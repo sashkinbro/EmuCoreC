@@ -210,13 +210,47 @@ private fun isLargeEnough(bitmap: Bitmap, decodeEdgePx: Int): Boolean =
 
 object UrlImageDiskCache {
     private const val CACHE_DIR_NAME = "image_cache"
+    private val migrationLock = Any()
+    @Volatile private var migrated = false
 
+    /**
+     * Downloaded covers live in persistent app storage, not cacheDir: Android and OEM cleaners
+     * wipe cacheDir at will, which made covers vanish offline and re-download once back online.
+     * Only [clearCache] (Settings) removes them.
+     */
     fun getCacheDir(context: Context): File {
-        val dir = File(context.cacheDir, CACHE_DIR_NAME)
+        val dir = File(context.filesDir, CACHE_DIR_NAME)
+        migrateLegacyCache(context, dir)
         if (!dir.exists()) {
             dir.mkdirs()
         }
         return dir
+    }
+
+    private fun legacyCacheDir(context: Context): File = File(context.cacheDir, CACHE_DIR_NAME)
+
+    private fun migrateLegacyCache(context: Context, target: File) {
+        if (migrated) return
+        synchronized(migrationLock) {
+            if (migrated) return
+            runCatching {
+                val legacy = legacyCacheDir(context)
+                if (legacy.isDirectory && legacy.canonicalFile != target.canonicalFile) {
+                    target.parentFile?.mkdirs()
+                    if (target.exists() || !legacy.renameTo(target)) {
+                        target.mkdirs()
+                        legacy.listFiles()?.filter { it.isFile && !it.name.endsWith(".tmp") }?.forEach { file ->
+                            val destination = File(target, file.name)
+                            if (!destination.exists() && !file.renameTo(destination)) {
+                                file.copyTo(destination, overwrite = false)
+                            }
+                        }
+                        legacy.deleteRecursively()
+                    }
+                }
+            }
+            migrated = true
+        }
     }
 
     fun getCachedFile(context: Context, url: String): File? {
@@ -271,6 +305,10 @@ object UrlImageDiskCache {
                 if (file.deleteRecursively()) {
                     bytesFreed += size
                 }
+            }
+            legacyCacheDir(context).takeIf { it.exists() }?.let { legacy ->
+                val size = legacy.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+                if (legacy.deleteRecursively()) bytesFreed += size
             }
             UrlBitmapMemoryCache.clear()
             bytesFreed
