@@ -165,6 +165,11 @@ fun EmulationOverlayHost(
     var controlsEditMode by remember { mutableStateOf(false) }
     var editorProfileRevision by remember { mutableIntStateOf(0) }
     var menuOpen by remember { mutableStateOf(false) }
+    val secondDisplaySession = remember(activity, gameId) {
+        SecondaryDisplaySession().apply {
+            gameplaySurface = activity.emulationSurface()
+        }
+    }
     // Kept outside the menu composable so closing the menu and opening it again lands on the same
     // tab with the same scroll offset, like the EmuCoreX game menu does.
     var menuTabName by rememberSaveable(gameId) { mutableStateOf(EmulationMenuTab.Game.name) }
@@ -605,6 +610,41 @@ fun EmulationOverlayHost(
             onOpenKeyboardMouseSettings = { showKeyboardMouseSettings = true }
         )
 
+        val companionSaveReady = saveSlotsLoaded && !saveStateBusy && !saveRequesting && !launchingSaveState &&
+            Ps3Core.initialized && Ps3Core.instance.saveStatesSupported()
+        SecondDisplayHost(
+            session = secondDisplaySession,
+            active = gameId.isNotBlank() && !launchingSaveState,
+            game = CompanionGame(
+                title = gameTitle,
+                artwork = gameCoverUrl ?: gameIconPath,
+                paused = effectivePaused,
+                timePlayed = stringResource(R.string.emulation_play_time_badge, formatPlayDuration(sessionElapsedMs)),
+                slotLabel = when {
+                    !companionSaveReady -> null
+                    selectedSaveSlot == SaveStateRepository.QUICK_SLOT -> stringResource(R.string.emulation_savestate_quick_label)
+                    else -> stringResource(R.string.companion_slot_label, selectedSaveSlot)
+                }
+            ),
+            actions = CompanionActions(
+                pause = menuCallbacks.onPauseToggle,
+                openMenu = {
+                    menuOpen = !menuOpen
+                    menuButtonVisible = true
+                },
+                exit = menuCallbacks.onExit,
+                save = { menuCallbacks.onSaveStateSave(selectedSaveSlot) }.takeIf { companionSaveReady },
+                load = { menuCallbacks.onSaveStateLoad(selectedSaveSlot) }.takeIf {
+                    companionSaveReady && saveSlots.any { it.slot == selectedSaveSlot && it.exists }
+                },
+                changeSlot = { offset ->
+                    val slots = SaveStateRepository.SLOT_ORDER
+                    val index = slots.indexOf(selectedSaveSlot).coerceAtLeast(0)
+                    menuCallbacks.onSaveStateSlotSelected(slots[(index + offset).coerceIn(slots.indices)])
+                }
+            )
+        )
+
         AnimatedVisibility(visible = menuOpen, enter = fadeIn(tween(220)), exit = fadeOut(tween(180))) {
             Box(
                 modifier = Modifier
@@ -630,27 +670,29 @@ fun EmulationOverlayHost(
             },
             modifier = Modifier.fillMaxSize()
         ) {
-            EmulationGameMenu(
-                gameTitle = gameTitle,
-                gameIconPath = gameIconPath,
-                gameCoverUrl = gameCoverUrl,
-                gameId = gameId,
-                config = config,
-                paused = effectivePaused,
-                sessionElapsedMs = sessionElapsedMs,
-                expandHorizontally = useSidePanel,
-                layoutStyle = customization.gameMenuLayoutStyle,
-                physicalGamepadConnected = hasPhysicalGamepad,
-                saveStates = SaveStateMenuState(saveSlots, selectedSaveSlot,
-                    saveStateBusy || saveRequesting, saveRequestSaving,
-                    saveSlotsLoaded && Ps3Core.initialized && Ps3Core.instance.saveStatesSupported() && !launchingSaveState,
-                    busyDeleting = saveRequestDeleting),
-                selectedTab = EmulationMenuTab.values().firstOrNull { it.name == menuTabName }
-                    ?: EmulationMenuTab.Game,
-                onSelectedTab = { menuTabName = it.name },
-                scrollState = menuScrollStates.getOrPut(menuTabName) { ScrollState(0) },
-                callbacks = menuCallbacks
-            )
+            CompositionLocalProvider(LocalSecondaryDisplaySession provides secondDisplaySession) {
+                EmulationGameMenu(
+                    gameTitle = gameTitle,
+                    gameIconPath = gameIconPath,
+                    gameCoverUrl = gameCoverUrl,
+                    gameId = gameId,
+                    config = config,
+                    paused = effectivePaused,
+                    sessionElapsedMs = sessionElapsedMs,
+                    expandHorizontally = useSidePanel,
+                    layoutStyle = customization.gameMenuLayoutStyle,
+                    physicalGamepadConnected = hasPhysicalGamepad,
+                    saveStates = SaveStateMenuState(saveSlots, selectedSaveSlot,
+                        saveStateBusy || saveRequesting, saveRequestSaving,
+                        saveSlotsLoaded && Ps3Core.initialized && Ps3Core.instance.saveStatesSupported() && !launchingSaveState,
+                        busyDeleting = saveRequestDeleting),
+                    selectedTab = EmulationMenuTab.values().firstOrNull { it.name == menuTabName }
+                        ?: EmulationMenuTab.Game,
+                    onSelectedTab = { menuTabName = it.name },
+                    scrollState = menuScrollStates.getOrPut(menuTabName) { ScrollState(0) },
+                    callbacks = menuCallbacks
+                )
+            }
         }
 
         AnimatedVisibility(

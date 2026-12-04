@@ -1,5 +1,7 @@
 package com.sbro.emucorec.ui.settings
 
+import android.view.Display
+import com.sbro.emucorec.ui.emulation.SecondaryDisplaySettingsRows
 import com.sbro.emucorec.ui.common.SyncedSlider
 import com.sbro.emucorec.ui.common.appSliderColors
 
@@ -96,6 +98,7 @@ private const val PrivacyPolicyUrl = "https://sites.google.com/view/privacy-poli
 
 @Composable
 fun SettingsTabContent(
+    secondaryDisplay: Display? = null,
     selectedTab: SettingsTab,
     uiState: SettingsUiState,
     defaults: Ps3CoreConfig,
@@ -146,6 +149,9 @@ fun SettingsTabContent(
         SettingsTab.Network -> Ps3CoreSettingsSection(Ps3CoreSettingsCategory.Network, scope = Ps3CoreSettingsScope.Global)
         SettingsTab.Advanced -> Ps3CoreSettingsSection(Ps3CoreSettingsCategory.Advanced, scope = Ps3CoreSettingsScope.Global)
         SettingsTab.About -> AboutTab()
+        SettingsTab.DualScreen -> {
+            secondaryDisplay?.let { SecondaryDisplaySettingsRows(it, Modifier.padding(16.dp)) }
+        }
         SettingsTab.Updates -> AppUpdateTab(
             state = uiState.appUpdate,
             onLoadReleaseHistory = { forceRefresh ->

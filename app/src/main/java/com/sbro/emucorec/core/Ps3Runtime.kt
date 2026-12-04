@@ -28,6 +28,8 @@ object Ps3Runtime {
     @Volatile private var mainPumpThread: Thread? = null
     @Volatile private var compilePumpThread: Thread? = null
     @Volatile private var currentSurface: Surface? = null
+    @Volatile internal var hasRequestedGameBoot = false
+        private set
     @Volatile internal var currentLaunch: Pair<String, String?>? = null
         private set
 
@@ -240,6 +242,7 @@ object Ps3Runtime {
         ensurePumpsRunning()
         UsbPortals.prepareForGame(context)
         Ps3CoreSettingOverrides.applyForGame(context, titleId)
+        hasRequestedGameBoot = true
         return Ps3Core.boot(path).also { result ->
             if (result == BootResult.NoErrors || result == BootResult.AlreadyAdded) {
                 currentLaunch = path to titleId

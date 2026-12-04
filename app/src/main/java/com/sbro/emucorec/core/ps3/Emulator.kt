@@ -111,7 +111,8 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         super.onCreate(savedInstanceState)
 
-        Ps3Runtime.stop()
+        // A firmware install can initialize the native core before any game has started.
+        if (Ps3Runtime.hasRequestedGameBoot) Ps3Runtime.stop()
         // No EmulatorStorage.prepareRuntime here: it does disk work (dirs, the
         // bundled resources) and used to run on this UI thread during launch.
         // Ps3Runtime.ensureInitialized performs it on the boot worker before the

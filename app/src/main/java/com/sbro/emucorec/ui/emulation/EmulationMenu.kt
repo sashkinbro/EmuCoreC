@@ -365,6 +365,7 @@ private fun MenuSelectedContent(
             }
             EmulationMenuTab.SaveStates -> SaveStatesTab(saveStates = saveStates, callbacks = callbacks)
             EmulationMenuTab.Graphics -> {
+                rememberSecondaryDisplay()?.let { SecondaryDisplaySettingsRows(it) }
                 InGameCoreSettings(
                     Ps3CoreSettingsCategory.Graphics,
                     gameId,
@@ -458,7 +459,7 @@ private fun GameTab(
 
 
 @Composable
-private fun formatPlayDuration(durationMs: Long): String {
+internal fun formatPlayDuration(durationMs: Long): String {
     val totalSeconds = (durationMs / 1_000L).coerceAtLeast(0L)
     val hours = totalSeconds / 3_600L
     val minutes = (totalSeconds % 3_600L) / 60L
