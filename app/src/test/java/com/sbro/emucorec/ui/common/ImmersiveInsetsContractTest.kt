@@ -32,21 +32,22 @@ class ImmersiveInsetsContractTest {
         val emulationMenu = sourceRoot
             .resolve("com/sbro/emucorec/ui/emulation/EmulationMenu.kt")
             .readText()
+        val menuLayout = sourceRoot
+            .resolve("com/sbro/emucorec/ui/emulation/GameMenuLayout.kt")
+            .readText()
         assertTrue(
             "The sidebar must render its content and navigation rail as separate surfaces",
-            "Spacer(modifier = Modifier.width(12.dp))" in emulationMenu &&
-                ".width(74.dp)" in emulationMenu &&
-                ".widthIn(min = 300.dp, max = 420.dp)" in emulationMenu
+            "Spacer(modifier = Modifier.width(12.dp))" in menuLayout &&
+                ".width(74.dp)" in menuLayout &&
+                ".widthIn(min = 300.dp, max = 420.dp)" in menuLayout
         )
         val emulationOverlay = sourceRoot
             .resolve("com/sbro/emucorec/ui/emulation/EmulationOverlay.kt")
             .readText()
         assertTrue(
-            "The game menu must keep fixed compact spacing from the top, right and bottom edges",
-            "start = if (useSidePanel) 0.dp else 16.dp" in emulationOverlay &&
-                "top = 16.dp" in emulationOverlay &&
-                "end = 16.dp" in emulationOverlay &&
-                "bottom = 16.dp" in emulationOverlay
+            "The game menu must keep fixed spacing from the top, right and bottom edges (wider on tablets)",
+            "val menuVerticalMargin = if (LocalConfiguration.current.screenHeightDp >= 600) 28.dp else 16.dp" in menuLayout &&
+                "end = 16.dp + rightInset, top = menuVerticalMargin, bottom = menuVerticalMargin" in menuLayout
         )
         assertTrue(
             "The game menu spacing must not expand with system safe-area insets",

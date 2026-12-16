@@ -51,8 +51,10 @@ import com.sbro.emucorec.data.GameMenuLayoutStyle
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.neon.neonShapeCorners
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 
 // Visual layout and navigation ported from EmuCoreX GameMenuLayoutHost.
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun GameMenuLayoutHost(
     style: GameMenuLayoutStyle,
@@ -74,7 +76,7 @@ internal fun GameMenuLayoutHost(
     val safeModifier = modifier
         .testTag("game-menu")
         .padding(WindowInsets.displayCutout.asPaddingValues())
-        .padding(WindowInsets.statusBars.asPaddingValues())
+        .padding(WindowInsets.statusBarsIgnoringVisibility.asPaddingValues())
 
     when (style) {
         GameMenuLayoutStyle.SIDEBAR -> {

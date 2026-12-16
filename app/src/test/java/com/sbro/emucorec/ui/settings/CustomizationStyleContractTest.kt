@@ -32,6 +32,7 @@ class CustomizationStyleContractTest {
         val gameMenuPicker = root.resolve("ui/settings/GameMenuCustomizationTab.kt").readText()
         val vectorControls = root.resolve("ui/common/VectorTouchControls.kt").readText()
         val overlay = root.resolve("ui/emulation/EmulationOverlay.kt").readText()
+        val menuLayout = root.resolve("ui/emulation/GameMenuLayout.kt").readText()
         val menu = root.resolve("ui/emulation/EmulationMenu.kt").readText()
         val drawer = root.resolve("navigation/AdaptiveShell.kt").readText()
 
@@ -47,13 +48,13 @@ class CustomizationStyleContractTest {
         assertTrue("Touch styles must reach the runtime overlay", "customization.touchControlVisualStyle" in overlay)
         assertTrue("Press effects must reach the runtime overlay", "customization.touchControlPressEffect" in overlay)
         assertTrue("Menu layout must reach the runtime menu", "layoutStyle = customization.gameMenuLayoutStyle" in overlay)
-        assertTrue("Runtime menu must branch over all layouts", "when (effectiveStyle)" in menu)
+        assertTrue("Runtime menu must branch over all layouts", "when (style)" in menuLayout && "GameMenuLayoutHost(" in menu)
         assertTrue("Drawer must use its selected appearance", "LocalDrawerVisualStyle provides drawerVisualStyle" in drawer)
         assertTrue("Settings preview must use the real vector analog", "VectorAnalogStick(" in pickers)
         assertTrue("Settings preview must use the real vector buttons", "VectorOverlayButton(" in pickers)
         assertTrue("Runtime analog must use the shared vector renderer", "VectorAnalogStick(" in overlay)
         assertTrue("Runtime buttons must use the shared vector renderer", "VectorOverlayButton(" in overlay)
-        assertTrue("Vector profiles must provide distinct button brushes", "val styleBrush = when (visualStyle)" in vectorControls)
+        assertTrue("Vector profiles must provide distinct button brushes", "val styleBrush = if (skinImage != null) null else when (visualStyle)" in vectorControls)
         assertTrue("Vector profiles must provide distinct analog rendering", "TouchControlVisualStyle.ARCADE ->" in vectorControls)
     }
 

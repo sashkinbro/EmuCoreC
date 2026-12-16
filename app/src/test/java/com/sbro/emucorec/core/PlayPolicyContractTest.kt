@@ -45,8 +45,8 @@ class PlayPolicyContractTest {
             .resolve("src/main/java/com/sbro/emucorec/ui/settings/SettingsTabContent.kt")
             .readText()
         assertTrue(
-            "Privacy policy card must use the published Google Sites URL",
-            "https://sites.google.com/view/privacy-policy-for-emucorec/" in settingsSource
+            "Privacy policy card must use the published EmuCoreC website URL",
+            "https://emucorec.web.app/privacy.html" in settingsSource
         )
         assertTrue("Privacy policy card must be visible in About", "settings_about_privacy_policy" in settingsSource)
     }
