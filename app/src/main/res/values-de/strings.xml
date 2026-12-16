@@ -2276,5 +2276,5 @@ Diese Einstellung wird nur angewendet, wenn der SPU-Decoder auf „Dynamisch“ 
     <string name="companion_speed_normal">1× Tempo</string>
     <string name="companion_speed_fast">Unbegrenzt</string>
     <string name="settings_dual_screen_gameplay">Spiel auf dem zweiten Bildschirm anzeigen</string>
-    <string name="picker_no_document_handler">Kein Dateimanager zum Auswählen von Ordnern gefunden. Bitte installiere eine Dateimanager-App und versuche es erneut.</string>
+    <string name="picker_no_document_handler">Kein Dateimanager zum Auswählen von Dateien oder Ordnern gefunden. Bitte installiere eine Dateimanager-App und versuche es erneut.</string>
 </resources>

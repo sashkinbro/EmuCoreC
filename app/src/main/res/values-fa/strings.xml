@@ -2065,5 +2065,5 @@
     <string name="companion_speed_normal">سرعت 1×</string>
     <string name="companion_speed_fast">نامحدود</string>
     <string name="settings_dual_screen_gameplay">نمایش بازی روی صفحه‌نمایش دوم</string>
-    <string name="picker_no_document_handler">هیچ مدیر فایلی برای انتخاب پوشه‌ها پیدا نشد. لطفاً یک برنامه مدیر فایل نصب کنید و دوباره تلاش کنید.</string>
+    <string name="picker_no_document_handler">هیچ مدیر فایلی برای انتخاب فایل‌ها یا پوشه‌ها پیدا نشد. لطفاً یک برنامه مدیر فایل نصب کنید و دوباره تلاش کنید.</string>
 </resources>

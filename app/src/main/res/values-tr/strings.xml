@@ -2276,5 +2276,5 @@ Bu ayar yalnızca SPU Kod Çözücü Dinamik veya LLVM olarak ayarlandığında 
     <string name="companion_speed_normal">1× Hız</string>
     <string name="companion_speed_fast">Sınırsız</string>
     <string name="settings_dual_screen_gameplay">Oyunu ikinci ekranda göster</string>
-    <string name="picker_no_document_handler">Klasör seçmek için dosya yöneticisi bulunamadı. Lütfen bir dosya yöneticisi uygulaması yükleyip tekrar deneyin.</string>
+    <string name="picker_no_document_handler">Dosya veya klasör seçmek için dosya yöneticisi bulunamadı. Lütfen bir dosya yöneticisi uygulaması yükleyip tekrar deneyin.</string>
 </resources>

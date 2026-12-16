@@ -2277,5 +2277,5 @@ Questa impostazione viene applicata solo quando il decodificatore SPU è imposta
     <string name="companion_speed_normal">Velocità 1×</string>
     <string name="companion_speed_fast">Senza limiti</string>
     <string name="settings_dual_screen_gameplay">Mostra il gioco sul secondo schermo</string>
-    <string name="picker_no_document_handler">Nessun file manager trovato per selezionare le cartelle. Installa un\'app di gestione file e riprova.</string>
+    <string name="picker_no_document_handler">Nessun file manager trovato per selezionare file o cartelle. Installa un\'app di gestione file e riprova.</string>
 </resources>
