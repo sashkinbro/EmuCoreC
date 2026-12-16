@@ -16,7 +16,7 @@ import androidx.compose.material.icons.automirrored.rounded.ViewList
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SortByAlpha
@@ -71,16 +71,6 @@ internal fun LibraryHeaderActions(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.50f)),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(modifier = Modifier.size(42.dp), onClick = onToggleSearch) {
-                Icon(if (searchExpanded) Icons.Rounded.Close else Icons.Rounded.Search,
-                    stringResource(R.string.home_search),
-                    tint = if (searchExpanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            HeaderActionDivider()
-            IconButton(modifier = Modifier.size(42.dp), onClick = onToggleLayout) {
-                Icon(viewIcon, viewLabel, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            HeaderActionDivider()
             Box {
                 IconButton(
                     modifier = Modifier.size(42.dp).testTag("library-options"),
@@ -88,7 +78,7 @@ internal fun LibraryHeaderActions(
                 ) {
                     if (refreshing) CircularProgressIndicator(modifier = Modifier.size(19.dp), strokeWidth = 2.dp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    else Icon(Icons.Rounded.MoreVert, stringResource(R.string.home_library_options),
+                    else Icon(Icons.Rounded.Tune, stringResource(R.string.home_library_options),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 DropdownMenu(
@@ -128,6 +118,16 @@ internal fun LibraryHeaderActions(
                             onClick = { onSortSelected(option); onOptionsExpandedChange(false) })
                     }
                 }
+            }
+            HeaderActionDivider()
+            IconButton(modifier = Modifier.size(42.dp), onClick = onToggleSearch) {
+                Icon(if (searchExpanded) Icons.Rounded.Close else Icons.Rounded.Search,
+                    stringResource(R.string.home_search),
+                    tint = if (searchExpanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            HeaderActionDivider()
+            IconButton(modifier = Modifier.size(42.dp), onClick = onToggleLayout) {
+                Icon(viewIcon, viewLabel, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
