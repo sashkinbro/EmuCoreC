@@ -50,6 +50,7 @@ import com.sbro.emucorec.R
 import com.sbro.emucorec.data.GameMenuLayoutStyle
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.neon.neonShapeCorners
+import androidx.compose.ui.platform.LocalConfiguration
 
 // Visual layout and navigation ported from EmuCoreX GameMenuLayoutHost.
 @Composable
@@ -67,6 +68,9 @@ internal fun GameMenuLayoutHost(
     onClose: () -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    // Tablets get a wider top and bottom margin: with 16dp the panel lined up with the game's
+    // letterbox bars and looked like it ran into the screen edge.
+    val menuVerticalMargin = if (LocalConfiguration.current.screenHeightDp >= 600) 28.dp else 16.dp
     val safeModifier = modifier
         .testTag("game-menu")
         .padding(WindowInsets.displayCutout.asPaddingValues())
@@ -75,7 +79,7 @@ internal fun GameMenuLayoutHost(
     when (style) {
         GameMenuLayoutStyle.SIDEBAR -> {
             Row(
-                modifier = safeModifier.padding(end = 16.dp + rightInset, top = 16.dp, bottom = 16.dp),
+                modifier = safeModifier.padding(end = 16.dp + rightInset, top = menuVerticalMargin, bottom = menuVerticalMargin),
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.Top
             ) {
@@ -108,7 +112,7 @@ internal fun GameMenuLayoutHost(
             Box(
                 modifier = safeModifier
                     .fillMaxSize()
-                    .padding(end = rightInset, top = 16.dp, bottom = 16.dp),
+                    .padding(end = rightInset, top = menuVerticalMargin, bottom = menuVerticalMargin),
                 contentAlignment = Alignment.Center
             ) {
                 Surface(
@@ -151,7 +155,7 @@ internal fun GameMenuLayoutHost(
             Box(
                 modifier = safeModifier
                     .fillMaxSize()
-                    .padding(end = rightInset, top = 16.dp, bottom = 16.dp),
+                    .padding(end = rightInset, top = menuVerticalMargin, bottom = menuVerticalMargin),
                 contentAlignment = Alignment.BottomCenter
             ) {
                 Surface(
@@ -192,7 +196,7 @@ internal fun GameMenuLayoutHost(
             Box(
                 modifier = safeModifier
                     .fillMaxSize()
-                    .padding(end = 12.dp + rightInset, top = 16.dp, bottom = 16.dp),
+                    .padding(end = 12.dp + rightInset, top = menuVerticalMargin, bottom = menuVerticalMargin),
                 contentAlignment = Alignment.CenterEnd
             ) {
                 Surface(
