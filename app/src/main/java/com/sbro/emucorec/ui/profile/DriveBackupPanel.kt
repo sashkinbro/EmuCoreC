@@ -1,5 +1,8 @@
 package com.sbro.emucorec.ui.profile
 
+import com.sbro.emucorec.ui.common.AppAlertDialog as AlertDialog
+import com.sbro.emucorec.ui.common.DestructiveConfirmDialog
+import com.sbro.emucorec.ui.common.fadingHorizontalScroll
 import com.sbro.emucorec.ui.common.appSwitchColors
 
 import com.sbro.emucorec.ui.common.appFilterChipColors
@@ -12,7 +15,6 @@ import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -23,6 +25,7 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.CloudQueue
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.AccountCircle
@@ -169,7 +172,7 @@ internal fun DriveBackupPanel(viewModel: DriveBackupViewModel = sharedDriveViewM
             DriveSection {
                 Text(stringResource(R.string.drive_schedule), modifier = Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.titleMedium)
                 Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                    modifier = Modifier.fadingHorizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     listOf(0, 6, 12, 24).forEach { hours ->
@@ -187,7 +190,7 @@ internal fun DriveBackupPanel(viewModel: DriveBackupViewModel = sharedDriveViewM
             DriveSection {
                 Text(stringResource(R.string.drive_retention, settings.keepCopies), modifier = Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.titleSmall)
                 Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                    modifier = Modifier.fadingHorizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     listOf(1, 3, 5, 10, 20).forEach { count ->
@@ -283,14 +286,17 @@ internal fun DriveBackupPanel(viewModel: DriveBackupViewModel = sharedDriveViewM
             }, confirmButton = { TextButton(enabled = categories.isNotEmpty(), onClick = { viewModel.restore(copy, categories); restore = null }) { Text(stringResource(R.string.drive_restore)) } },
             dismissButton = { TextButton(onClick = { restore = null }) { Text(stringResource(R.string.drive_cancel)) } })
     }
-    if (disconnect || delete != null) AlertDialog(onDismissRequest = { disconnect = false; delete = null },
-        title = { Text(stringResource(if (disconnect) R.string.drive_disconnect else R.string.drive_delete)) },
-        text = { Text(stringResource(if (disconnect) R.string.drive_disconnect_warning else R.string.drive_delete_warning)) },
-        confirmButton = { TextButton(onClick = {
+    if (disconnect || delete != null) DestructiveConfirmDialog(
+        title = stringResource(if (disconnect) R.string.drive_disconnect else R.string.drive_delete),
+        message = stringResource(if (disconnect) R.string.drive_disconnect_warning else R.string.drive_delete_warning),
+        confirmLabel = stringResource(if (disconnect) R.string.drive_disconnect else R.string.drive_delete),
+        onConfirm = {
             if (disconnect) viewModel.disconnect() else delete?.let(viewModel::delete)
             disconnect = false; delete = null
-        }) { Text(stringResource(if (disconnect) R.string.drive_disconnect else R.string.drive_delete)) } },
-        dismissButton = { TextButton(onClick = { disconnect = false; delete = null }) { Text(stringResource(R.string.drive_cancel)) } })
+        },
+        onDismissRequest = { disconnect = false; delete = null },
+        icon = if (disconnect) Icons.Default.CloudOff else Icons.Default.DeleteOutline
+    )
 }
 
 @Composable

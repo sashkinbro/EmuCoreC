@@ -1,5 +1,6 @@
 package com.sbro.emucorec.ui.saves
 
+import com.sbro.emucorec.ui.common.DestructiveConfirmDialog
 import com.sbro.emucorec.ui.common.EmptyStateCard
 import android.net.Uri
 import android.widget.Toast
@@ -334,29 +335,20 @@ fun SaveDataScreen(
 
     val targetDeleteSave = deleteSave
     if (targetDeleteSave != null) {
-        AlertDialog(
-            onDismissRequest = { deleteSave = null },
-            title = { Text(stringResource(R.string.save_manager_delete_confirm_title)) },
-            text = { Text(stringResource(R.string.save_manager_delete_confirm_body, targetDeleteSave.title)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        deleteSave = null
-                        viewModel.delete(targetDeleteSave.saveId) { deleted ->
-                            if (!deleted) {
-                                Toast.makeText(context, deleteFailed, Toast.LENGTH_SHORT).show()
-                            }
-                        }
+        DestructiveConfirmDialog(
+            title = stringResource(R.string.save_manager_delete_confirm_title),
+            message = stringResource(R.string.save_manager_delete_confirm_body, targetDeleteSave.title),
+            confirmLabel = stringResource(R.string.save_manager_delete),
+            onConfirm = {
+                deleteSave = null
+                viewModel.delete(targetDeleteSave.saveId) { deleted ->
+                    if (!deleted) {
+                        Toast.makeText(context, deleteFailed, Toast.LENGTH_SHORT).show()
                     }
-                ) {
-                    Text(stringResource(R.string.save_manager_delete))
                 }
             },
-            dismissButton = {
-                TextButton(onClick = { deleteSave = null }) {
-                    Text(stringResource(R.string.install_dialog_close))
-                }
-            }
+            onDismissRequest = { deleteSave = null },
+            icon = Icons.Rounded.Delete
         )
     }
 }

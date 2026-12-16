@@ -1,5 +1,6 @@
 package com.sbro.emucorec.ui.achievements
 
+import com.sbro.emucorec.ui.common.FadingLazyRow
 import com.sbro.emucorec.ui.common.EmptyStateCard
 import com.sbro.emucorec.ui.common.appFilterChipColors
 import androidx.compose.foundation.BorderStroke
@@ -26,7 +27,6 @@ import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.sbro.emucorec.ui.settings.animateScrollToCenterItem
@@ -233,7 +233,7 @@ private fun TrophySetSelector(
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(horizontal = ScreenHorizontalPadding)
         )
-        LazyRow(
+        FadingLazyRow(
             state = listState,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             contentPadding = PaddingValues(horizontal = ScreenHorizontalPadding)

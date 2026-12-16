@@ -1,5 +1,6 @@
 package com.sbro.emucorec.ui.library
 
+import com.sbro.emucorec.ui.common.DestructiveConfirmDialog
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -687,32 +688,23 @@ fun LibraryScreen(
     }
 
     if (deleteGameId != null) {
-        AlertDialog(
-            onDismissRequest = { deleteGameId = null },
-            title = { Text(deleteGameConfirmTitle) },
-            text = { Text(deleteGameConfirmBody) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val targetGameId = deleteGameId
-                        if (targetGameId != null) {
-                            viewModel.deleteInstalledGame(targetGameId) { deleted ->
-                                if (!deleted) {
-                                    Toast.makeText(context, deleteGameFailedMessage, Toast.LENGTH_SHORT).show()
-                                }
-                            }
+        DestructiveConfirmDialog(
+            title = deleteGameConfirmTitle,
+            message = deleteGameConfirmBody,
+            confirmLabel = deleteGameLabel,
+            onConfirm = {
+                val targetGameId = deleteGameId
+                if (targetGameId != null) {
+                    viewModel.deleteInstalledGame(targetGameId) { deleted ->
+                        if (!deleted) {
+                            Toast.makeText(context, deleteGameFailedMessage, Toast.LENGTH_SHORT).show()
                         }
-                        deleteGameId = null
                     }
-                ) {
-                    Text(deleteGameLabel)
                 }
+                deleteGameId = null
             },
-            dismissButton = {
-                TextButton(onClick = { deleteGameId = null }) {
-                    Text(stringResource(R.string.install_dialog_close))
-                }
-            }
+            onDismissRequest = { deleteGameId = null },
+            icon = Icons.Rounded.Delete
         )
     }
 

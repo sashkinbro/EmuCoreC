@@ -1,5 +1,6 @@
 package com.sbro.emucorec.ui.store
 
+import com.sbro.emucorec.ui.common.FadingLazyRow
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -24,7 +25,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
@@ -419,7 +419,7 @@ fun LazyGridScope.storeContent(
                     }
                 }
                 item(key = "store-shelf-${tab.key}-${shelf.key}-row", span = { GridItemSpan(maxLineSpan) }) {
-                    LazyRow(
+                    FadingLazyRow(
                         modifier = Modifier.animateItem().fillMaxWidth().expandIntoHorizontalPadding(horizontalPadding)
                             .enterRise("store-shelf-${tab.key}-${shelf.key}-row", shelfIndex + 1),
                         contentPadding = PaddingValues(horizontal = horizontalPadding),
@@ -632,7 +632,7 @@ private fun StoreFeaturedCarousel(
             HorizontalPager(
                 state = pagerState,
                 pageSpacing = 10.dp,
-                modifier = Modifier.fillMaxWidth().widthIn(max = 1000.dp)
+                modifier = Modifier.widthIn(max = 1000.dp).fillMaxWidth()
             ) { page ->
                 val item = items[page]
                 val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }

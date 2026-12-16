@@ -1,5 +1,6 @@
 package com.sbro.emucorec.ui.settings
 
+import com.sbro.emucorec.ui.common.FadingLazyRow
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import com.sbro.emucorec.ui.theme.style.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -57,7 +57,7 @@ internal fun TouchControlStyleSection(
             modifier = Modifier.padding(horizontal = 14.dp),
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
         )
-        LazyRow(
+        FadingLazyRow(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -75,7 +75,7 @@ internal fun TouchControlStyleSection(
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
         )
-        LazyRow(
+        FadingLazyRow(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -123,7 +123,7 @@ internal fun DrawerStyleSection(
             modifier = Modifier.padding(horizontal = 14.dp),
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
         )
-        LazyRow(
+        FadingLazyRow(
             modifier = Modifier
                 .fillMaxWidth(),
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 2.dp),

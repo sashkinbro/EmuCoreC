@@ -234,10 +234,24 @@ fun HubScreen(
                 lastListMode = listMode
             }
         }
+        val hubRefreshing = uiState.showRefreshIndicator || storeRefreshing
+        val pullState = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()
         PullToRefreshBox(
-            isRefreshing = uiState.showRefreshIndicator || storeRefreshing,
+            isRefreshing = hubRefreshing,
             onRefresh = refreshAll,
-            modifier = Modifier.fillMaxSize()
+            state = pullState,
+            modifier = Modifier.fillMaxSize(),
+            // The default container is surfaceContainerHigh, which reads as a lighter disc than every
+            // card in the app; match the card surface instead.
+            indicator = {
+                androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator(
+                    state = pullState,
+                    isRefreshing = hubRefreshing,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
         ) {
             androidx.compose.runtime.CompositionLocalProvider(LocalHubMotion provides motionState) {
             LazyVerticalGrid(
@@ -706,12 +720,12 @@ private fun HubCard(item: HubItem, compact: Boolean, onOpen: () -> Unit, onToggl
     val open = rememberDebouncedClick(onClick = onOpen)
     Surface(
         modifier = Modifier
-            .fillMaxWidth()
             .widthIn(max = 560.dp)
+            .fillMaxWidth()
             .pressScale(interactionSource)
             .gamepadFocusableCard(shape = shape, interactionSource = interactionSource, addFocusTarget = false),
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = 1.dp,
         shadowElevation = 2.dp,
@@ -892,7 +906,7 @@ internal fun HubEmptyState(
             .height(340.dp)
             .padding(vertical = 8.dp),
         shape = neonShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = MaterialTheme.colorScheme.surface,
         tonalElevation = 1.dp
     ) {
         Column(
@@ -919,8 +933,8 @@ internal fun HubEmptyState(
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .padding(top = 18.dp)
-                    .fillMaxWidth()
                     .widthIn(max = 560.dp)
+                    .fillMaxWidth()
             )
             Text(
                 text = text,
@@ -929,8 +943,8 @@ internal fun HubEmptyState(
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .padding(top = 8.dp)
-                    .fillMaxWidth()
-                    .widthIn(max = 560.dp),
+                    .widthIn(max = 560.dp)
+                    .fillMaxWidth(),
                 maxLines = 3
             )
             when {

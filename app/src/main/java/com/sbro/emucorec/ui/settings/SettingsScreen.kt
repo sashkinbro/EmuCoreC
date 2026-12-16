@@ -1,5 +1,8 @@
 package com.sbro.emucorec.ui.settings
 
+import com.sbro.emucorec.ui.common.DestructiveConfirmDialog
+import com.sbro.emucorec.ui.common.FadingLazyRow
+import com.sbro.emucorec.ui.common.fadingHorizontalScroll
 import com.sbro.emucorec.ui.emulation.rememberSecondaryDisplay
 import androidx.compose.material.icons.rounded.OndemandVideo
 import com.sbro.emucorec.ui.common.appSwitchColors
@@ -14,7 +17,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.animateScrollBy
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,7 +34,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -257,31 +258,16 @@ fun SettingsScreen(
         }
 
         if (showResetDialog) {
-            AlertDialog(
+            DestructiveConfirmDialog(
+                title = stringResource(R.string.settings_reset_defaults_title),
+                message = stringResource(R.string.settings_reset_defaults_message),
+                confirmLabel = stringResource(R.string.settings_reset_defaults_confirm),
+                onConfirm = {
+                    showResetDialog = false
+                    resetSettingsClick()
+                },
                 onDismissRequest = { showResetDialog = false },
-                icon = {
-                    Icon(
-                        imageVector = Icons.Rounded.Restore,
-                        contentDescription = null
-                    )
-                },
-                title = { Text(stringResource(R.string.settings_reset_defaults_title)) },
-                text = { Text(stringResource(R.string.settings_reset_defaults_message)) },
-                confirmButton = {
-                    Button(shape = neonButtonShape(),
-                        onClick = {
-                            showResetDialog = false
-                            resetSettingsClick()
-                        }
-                    ) {
-                        Text(stringResource(R.string.settings_reset_defaults_confirm))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showResetDialog = false }) {
-                        Text(stringResource(R.string.settings_reset_defaults_cancel))
-                    }
-                }
+                icon = Icons.Rounded.Restore
             )
         }
 
@@ -443,7 +429,7 @@ private fun SettingsTabRow(
             }
         }
     }
-    LazyRow(
+    FadingLazyRow(
         state = listState,
         modifier = Modifier
             .fillMaxWidth()
@@ -610,7 +596,7 @@ fun SettingChoiceRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalBleed(14.dp)
-                .horizontalScroll(rememberScrollState())
+                .fadingHorizontalScroll(rememberScrollState())
                 .padding(horizontal = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,

@@ -1,5 +1,7 @@
 package com.sbro.emucorec.ui.detail
 
+import com.sbro.emucorec.ui.common.DestructiveConfirmDialog
+import com.sbro.emucorec.ui.common.FadingLazyRow
 import com.sbro.emucorec.ui.common.EmptyStateCard
 import androidx.compose.material.icons.rounded.SportsEsports
 import android.annotation.SuppressLint
@@ -41,7 +43,6 @@ import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -59,7 +60,6 @@ import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.SmartDisplay
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.VideoLibrary
-import com.sbro.emucorec.ui.common.AppAlertDialog as AlertDialog
 import com.sbro.emucorec.ui.theme.style.Button
 import com.sbro.emucorec.ui.theme.style.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -200,8 +200,8 @@ fun GameDetailScreen(
         Spacer(modifier = Modifier.height(topInset))
         Row(
             modifier = Modifier
-                .fillMaxWidth()
                 .widthIn(max = contentMaxWidth)
+                .fillMaxWidth()
                 .align(Alignment.CenterHorizontally)
                 .padding(horizontal = horizontalInset, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -369,8 +369,8 @@ fun GameDetailScreen(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .fillMaxWidth()
                                     .widthIn(max = heroMaxWidth)
+                                    .fillMaxWidth()
                                     .aspectRatio(COVER_ART_ASPECT_RATIO)
                                     .clip(neonShape(28.dp))
                                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
@@ -587,7 +587,7 @@ fun GameDetailScreen(
                         ) {
                             MediaSectionTitle(Icons.Rounded.VideoLibrary, stringResource(R.string.detail_screenshots_title))
                         }
-                        LazyRow(
+                        FadingLazyRow(
                             contentPadding = PaddingValues(horizontal = lazyRowHorizontalPad),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
@@ -606,7 +606,7 @@ fun GameDetailScreen(
                         ) {
                             MediaSectionTitle(Icons.Rounded.SmartDisplay, stringResource(R.string.detail_videos_title))
                         }
-                        LazyRow(
+                        FadingLazyRow(
                             contentPadding = PaddingValues(horizontal = lazyRowHorizontalPad),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
@@ -630,31 +630,22 @@ fun GameDetailScreen(
     }
 
     if (showDeleteDialog && game != null) {
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            title = { Text(deleteGameConfirmTitle) },
-            text = { Text(deleteGameConfirmBody) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showDeleteDialog = false
-                        viewModel.deleteInstalledGame(game.titleId) { deleted ->
-                            if (deleted) {
-                                onBack()
-                            } else {
-                                Toast.makeText(context, deleteGameFailedMessage, Toast.LENGTH_SHORT).show()
-                            }
-                        }
+        DestructiveConfirmDialog(
+            title = deleteGameConfirmTitle,
+            message = deleteGameConfirmBody,
+            confirmLabel = deleteGameLabel,
+            onConfirm = {
+                showDeleteDialog = false
+                viewModel.deleteInstalledGame(game.titleId) { deleted ->
+                    if (deleted) {
+                        onBack()
+                    } else {
+                        Toast.makeText(context, deleteGameFailedMessage, Toast.LENGTH_SHORT).show()
                     }
-                ) {
-                    Text(deleteGameLabel)
                 }
             },
-            dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) {
-                    Text(stringResource(R.string.install_dialog_close))
-                }
-            }
+            onDismissRequest = { showDeleteDialog = false },
+            icon = Icons.Rounded.Delete
         )
     }
 
@@ -728,7 +719,7 @@ private fun DetailSkeleton(horizontalInset: Dp) {
                 .height(24.dp)
                 .clip(neonShape(10.dp))
         )
-        LazyRow(
+        FadingLazyRow(
             contentPadding = PaddingValues(horizontal = horizontalInset),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {

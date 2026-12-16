@@ -1,5 +1,6 @@
 package com.sbro.emucorec.ui.settings
 
+import com.sbro.emucorec.ui.common.FadingLazyRow
 import com.sbro.emucorec.ui.common.EmptyStateCard
 import android.net.Uri
 import android.widget.Toast
@@ -34,7 +35,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -471,7 +471,7 @@ private fun FilterChipRow(
             listState.animateScrollToCenterItem(selectedIndex)
         }
     }
-    LazyRow(
+    FadingLazyRow(
         state = listState,
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = 14.dp),

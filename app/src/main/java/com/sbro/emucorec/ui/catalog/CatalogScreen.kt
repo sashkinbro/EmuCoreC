@@ -732,11 +732,11 @@ private fun CatalogProfileDialog(
             val scrollState = rememberScrollState()
             Surface(
                 modifier = Modifier
-                    .fillMaxWidth()
                     .widthIn(max = 620.dp)
+                    .fillMaxWidth()
                     .heightIn(max = maxHeight),
                 shape = neonShape(28.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                color = MaterialTheme.colorScheme.surface,
                 tonalElevation = 10.dp,
                 shadowElevation = 18.dp,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))

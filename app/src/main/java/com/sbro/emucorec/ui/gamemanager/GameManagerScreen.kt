@@ -1,5 +1,6 @@
 package com.sbro.emucorec.ui.gamemanager
 
+import com.sbro.emucorec.ui.common.FadingLazyRow
 import com.sbro.emucorec.ui.common.SyncedSlider
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -24,7 +25,6 @@ import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -280,7 +280,7 @@ private fun GameManagerTabs(
         val selectedIndex = tabs.indexOf(selectedTab).coerceAtLeast(0)
         listState.animateScrollToCenterItem(selectedIndex)
     }
-    LazyRow(
+    FadingLazyRow(
         state = listState,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = ScreenHorizontalPadding)
@@ -368,7 +368,7 @@ private fun GamePicker(
                 listState.animateScrollToCenterItem(selectedIndex)
             }
         }
-        LazyRow(
+        FadingLazyRow(
             state = listState,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = ScreenHorizontalPadding)

@@ -36,7 +36,7 @@ fun InstallGameChoiceDialog(
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp).widthIn(max = 560.dp),
+            modifier = Modifier.padding(horizontal = 18.dp).widthIn(max = 560.dp).fillMaxWidth(),
             shape = neonShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp,

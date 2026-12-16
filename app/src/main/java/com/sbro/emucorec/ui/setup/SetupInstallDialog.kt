@@ -109,8 +109,8 @@ fun SetupInstallDialog(
         ) {
             Surface(
                 modifier = Modifier
-                    .fillMaxWidth()
                     .widthIn(max = 560.dp)
+                    .fillMaxWidth()
                     .heightIn(max = maxHeight),
                 shape = neonShape(30.dp),
                 color = MaterialTheme.colorScheme.surface,

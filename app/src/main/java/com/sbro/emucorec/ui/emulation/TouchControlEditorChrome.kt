@@ -2,6 +2,7 @@
 
 package com.sbro.emucorec.ui.emulation
 
+import com.sbro.emucorec.ui.common.AppAlertDialog as AlertDialog
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll

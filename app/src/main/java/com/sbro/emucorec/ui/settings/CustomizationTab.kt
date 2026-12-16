@@ -1,5 +1,6 @@
 package com.sbro.emucorec.ui.settings
 
+import com.sbro.emucorec.ui.common.DestructiveConfirmDialog
 import com.sbro.emucorec.ui.common.SyncedSlider
 import com.sbro.emucorec.ui.common.appSliderColors
 
@@ -28,7 +29,6 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.TextFields
-import com.sbro.emucorec.ui.common.AppAlertDialog as AlertDialog
 import com.sbro.emucorec.ui.theme.style.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -285,25 +285,16 @@ fun CustomizationTab(
     }
 
     if (showResetDialog) {
-        AlertDialog(
-            onDismissRequest = { showResetDialog = false },
-            title = { Text(stringResource(R.string.customization_reset_confirm_title)) },
-            text = { Text(stringResource(R.string.customization_reset_confirm_body)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.resetCustomization()
-                        showResetDialog = false
-                    }
-                ) {
-                    Text(stringResource(R.string.customization_reset_action))
-                }
+        DestructiveConfirmDialog(
+            title = stringResource(R.string.customization_reset_confirm_title),
+            message = stringResource(R.string.customization_reset_confirm_body),
+            confirmLabel = stringResource(R.string.customization_reset_action),
+            onConfirm = {
+                viewModel.resetCustomization()
+                showResetDialog = false
             },
-            dismissButton = {
-                TextButton(onClick = { showResetDialog = false }) {
-                    Text(stringResource(R.string.common_cancel))
-                }
-            }
+            onDismissRequest = { showResetDialog = false },
+            icon = Icons.Rounded.Restore
         )
     }
 }

@@ -1,5 +1,6 @@
 package com.sbro.emucorec.ui.profile
 
+import com.sbro.emucorec.ui.common.FadingLazyRow
 import com.sbro.emucorec.ui.common.EmptyStateCard
 import android.app.Activity
 import android.content.Context
@@ -47,7 +48,6 @@ import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -1377,26 +1377,19 @@ private fun ProfileFriendsDialog(
         }
     }
     pendingRemove?.let { friendship ->
-        androidx.compose.material3.AlertDialog(
+        com.sbro.emucorec.ui.common.DestructiveConfirmDialog(
+            title = stringResource(R.string.profile_friend_remove_title),
+            message = stringResource(
+                R.string.profile_friend_remove_confirm,
+                profiles[friendship.otherUid]?.displayName ?: friendship.otherUid.take(8)
+            ),
+            confirmLabel = stringResource(R.string.profile_friend_remove_action),
+            onConfirm = {
+                onRemove(friendship.id)
+                pendingRemove = null
+            },
             onDismissRequest = { pendingRemove = null },
-            title = { Text(stringResource(R.string.profile_friend_remove_title)) },
-            text = {
-                Text(
-                    stringResource(
-                        R.string.profile_friend_remove_confirm,
-                        profiles[friendship.otherUid]?.displayName ?: friendship.otherUid.take(8)
-                    )
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    onRemove(friendship.id)
-                    pendingRemove = null
-                }) { Text(stringResource(R.string.profile_friend_remove_action)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingRemove = null }) { Text(stringResource(R.string.common_cancel)) }
-            }
+            icon = Icons.Rounded.Delete
         )
     }
 }
@@ -1983,8 +1976,8 @@ private fun EditProfileNameDialog(
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
             modifier = Modifier
-                .fillMaxWidth()
                 .widthIn(max = 520.dp)
+                .fillMaxWidth()
                 .padding(20.dp),
             shape = neonShape(26.dp),
             color = MaterialTheme.colorScheme.surface,
@@ -2094,7 +2087,7 @@ private fun FavoriteGamesShowcase(
             text = stringResource(R.string.profile_showcase_title),
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
         )
-        LazyRow(
+        FadingLazyRow(
             contentPadding = contentPadding,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -2347,7 +2340,7 @@ private fun ActivityChart(activity: List<PlayerActivityDay>) {
     val days = activity.takeLast(14)
     if (days.isEmpty()) return
     val maxValue = days.maxOf { it.playTimeMs }.coerceAtLeast(1L)
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FadingLazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(days, key = { it.day }) { day ->
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -2554,7 +2547,7 @@ private fun RecentGamesCard(
             text = stringResource(R.string.profile_recently_played),
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
         )
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        FadingLazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(games, key = { it.gameKey }) { game ->
                 Surface(
                     onClick = { onGameClick(game) },

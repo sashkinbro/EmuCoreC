@@ -746,9 +746,9 @@ private fun OnboardingStorageDialog(
     ) {
         Surface(
             modifier = Modifier
-                .fillMaxWidth()
                 .padding(horizontal = 18.dp)
-                .widthIn(max = 560.dp),
+                .widthIn(max = 560.dp)
+                .fillMaxWidth(),
             shape = neonShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp,
@@ -1056,8 +1056,8 @@ private fun FirmwareDownloadInfoDialog(
 
             Surface(
                 modifier = Modifier
-                    .fillMaxWidth()
                     .widthIn(max = 560.dp)
+                    .fillMaxWidth()
                     .heightIn(max = maxHeight),
                 shape = neonShape(28.dp),
                 color = MaterialTheme.colorScheme.surface,

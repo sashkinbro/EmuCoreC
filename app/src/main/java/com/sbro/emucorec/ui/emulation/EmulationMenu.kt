@@ -2,13 +2,13 @@
 
 package com.sbro.emucorec.ui.emulation
 
+import com.sbro.emucorec.ui.common.fadingHorizontalScroll
 import com.sbro.emucorec.ui.common.SyncedSlider
 import com.sbro.emucorec.ui.common.appSliderColors
 
 import com.sbro.emucorec.ui.common.appSwitchColors
 
 import androidx.compose.foundation.gestures.animateScrollBy
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -51,7 +51,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
@@ -1580,7 +1579,7 @@ internal fun MenuChipRow(
         if (showLabel) MenuSettingLabel(label, description, Modifier.fillMaxWidth(), enabled, strong = true)
         Row(
             modifier = Modifier.fillMaxWidth().horizontalBleed(LocalMenuScrollInset.current)
-                .horizontalScroll(rememberScrollState()).padding(horizontal = LocalMenuScrollInset.current),
+                .fadingHorizontalScroll(rememberScrollState()).padding(horizontal = LocalMenuScrollInset.current),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             options.forEach { (value, text) ->

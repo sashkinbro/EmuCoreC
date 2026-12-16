@@ -1,5 +1,6 @@
 package com.sbro.emucorec.ui.emulation
 
+import com.sbro.emucorec.ui.common.FadingLazyRow
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -11,7 +12,6 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -380,7 +380,7 @@ private fun GameMenuHorizontalNavigation(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            LazyRow(
+            FadingLazyRow(
                 state = listState,
                 modifier = Modifier
                     .weight(1f),
@@ -413,7 +413,7 @@ private fun GameMenuHorizontalNavigation(
         return
     }
 
-    LazyRow(
+    FadingLazyRow(
         state = listState,
         modifier = Modifier
             .fillMaxWidth(),

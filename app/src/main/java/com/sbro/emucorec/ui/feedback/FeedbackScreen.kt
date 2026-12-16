@@ -1,5 +1,6 @@
 package com.sbro.emucorec.ui.feedback
 
+import com.sbro.emucorec.ui.common.fadingHorizontalScroll
 import com.sbro.emucorec.ui.common.EmptyStateCard
 import com.sbro.emucorec.ui.common.horizontalBleed
 import androidx.compose.material.icons.rounded.SportsEsports
@@ -10,7 +11,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -218,7 +218,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
                 title = stringResource(R.string.feedback_title),
                 subtitle = stringResource(R.string.feedback_subtitle),
                 onBackClick = requestBack,
-                modifier = Modifier.fillMaxWidth().widthIn(max = 780.dp),
+                modifier = Modifier.widthIn(max = 780.dp).fillMaxWidth(),
                 titleMaxLines = 2,
                 subtitleMaxLines = 2
             )
@@ -237,7 +237,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalBleed(FeedbackChipInset)
-                        .horizontalScroll(rememberScrollState())
+                        .fadingHorizontalScroll(rememberScrollState())
                         .padding(horizontal = FeedbackChipInset),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -294,7 +294,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .horizontalBleed(FeedbackChipInset)
-                            .horizontalScroll(rememberScrollState())
+                            .fadingHorizontalScroll(rememberScrollState())
                             .padding(horizontal = FeedbackChipInset),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -394,7 +394,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
             Button(shape = neonButtonShape(),
                 onClick = submitFeedback,
                 enabled = !isQueueing && !isInspectingAttachments && FeedbackUploadScheduler.isConfigured,
-                modifier = Modifier.fillMaxWidth().widthIn(max = 780.dp).height(52.dp)
+                modifier = Modifier.widthIn(max = 780.dp).fillMaxWidth().height(52.dp)
             ) {
                 if (isQueueing) {
                     CircularProgressIndicator(

@@ -1,5 +1,6 @@
 package com.sbro.emucorec.ui.hub.detail
 
+import com.sbro.emucorec.ui.common.FadingLazyRow
 import android.app.Application
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -23,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -206,8 +206,8 @@ private fun HubArticleContent(
                 onBackClick = onBackClick,
                 titleMaxLines = 1,
                 modifier = Modifier
-                    .fillMaxWidth()
                     .widthIn(max = 920.dp)
+                    .fillMaxWidth()
                     .padding(bottom = 8.dp),
                 actions = {
                     IconButton(onClick = onToggleFavorite, enabled = !isUpdatingFavorite) {
@@ -350,7 +350,7 @@ private fun HubArticleContent(
                 Surface(
                     modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(vertical = 4.dp),
                     shape = neonShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    color = MaterialTheme.colorScheme.surface,
                     onClick = { runCatching { uriHandler.openUri(source.url) } }
                 ) {
                     Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -425,7 +425,7 @@ private fun HubRelatedMaterialCard(
             .fillMaxWidth()
             .padding(vertical = 5.dp),
         shape = neonShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
         onClick = onClick
     ) {
@@ -564,7 +564,7 @@ private fun HubArticleBlock(
         "gallery" -> {
             val ids = block.array("assetIds").map { it.jsonPrimitive.content }
             Column(modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FadingLazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(ids, key = { it }) { assetId ->
                         article.assets[assetId]?.let { asset ->
                             Surface(
@@ -598,7 +598,7 @@ private fun HubArticleBlock(
             Surface(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
                 shape = neonShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = MaterialTheme.colorScheme.surface,
                 onClick = { onOpenVideo(providerId) }
             ) {
                 Row(modifier = Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -712,7 +712,7 @@ private fun HubDetailStateScreen(
             ScreenTopBar(
                 title = stringResource(R.string.hub_title),
                 onBackClick = onBackClick,
-                modifier = Modifier.fillMaxWidth().widthIn(max = 920.dp).padding(bottom = 8.dp)
+                modifier = Modifier.widthIn(max = 920.dp).fillMaxWidth().padding(bottom = 8.dp)
             )
         }
         item(key = "state") {
