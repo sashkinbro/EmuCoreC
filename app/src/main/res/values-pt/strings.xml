@@ -2277,4 +2277,5 @@ Esta configuração só é aplicada quando o Decodificador SPU está definido co
     <string name="companion_speed_normal">Velocidade 1×</string>
     <string name="companion_speed_fast">Sem limite</string>
     <string name="settings_dual_screen_gameplay">Mostrar o jogo no segundo ecrã</string>
+    <string name="picker_no_document_handler">Nenhum gerenciador de arquivos encontrado para escolher pastas. Instale um aplicativo gerenciador de arquivos e tente novamente.</string>
 </resources>

@@ -67,6 +67,8 @@ import java.io.File
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.neon.neonPillShape
 import com.sbro.emucorec.ui.theme.neon.neonChipShape
+import com.sbro.emucorec.ui.common.safeLaunch
+import com.sbro.emucorec.ui.common.showNoDocumentPickerMessage
 
 @Composable
 fun CustomizationTab(
@@ -171,7 +173,7 @@ fun CustomizationTab(
                 subtitle = settings.backgroundPath?.let { File(it).name }
                     ?: stringResource(R.string.customization_background_default),
                 selected = settings.backgroundPath != null,
-                onClick = { backgroundPicker.launch(arrayOf("image/*", "video/*")) }
+                onClick = { backgroundPicker.safeLaunch(arrayOf("image/*", "video/*")) { context.showNoDocumentPickerMessage() } }
             )
             CustomizationHelpText(stringResource(R.string.customization_background_help))
             StoreEntryButton(tab = "wallpapers")
@@ -252,7 +254,7 @@ fun CustomizationTab(
                 icon = Icons.Rounded.Folder,
                 title = stringResource(R.string.customization_import_font),
                 subtitle = stringResource(R.string.customization_import_font_hint),
-                onClick = { fontPicker.launch(arrayOf("font/ttf", "font/otf", "application/x-font-ttf", "application/x-font-opentype")) }
+                onClick = { fontPicker.safeLaunch(arrayOf("font/ttf", "font/otf", "application/x-font-ttf", "application/x-font-opentype")) { context.showNoDocumentPickerMessage() } }
             )
             StoreEntryButton(tab = "fonts")
             CustomizationSlider(

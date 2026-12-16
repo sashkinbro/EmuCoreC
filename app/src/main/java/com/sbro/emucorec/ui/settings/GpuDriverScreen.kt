@@ -99,6 +99,8 @@ import kotlinx.coroutines.withContext
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.neon.neonChipShape
 import com.sbro.emucorec.ui.theme.neon.neonButtonShape
+import com.sbro.emucorec.ui.common.safeLaunch
+import com.sbro.emucorec.ui.common.showNoDocumentPickerMessage
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
@@ -248,7 +250,7 @@ fun GpuDriverScreen(
                 globalDriverName = uiState.coreConfig.customDriverName,
                 onUseGlobal = { applyGameDriverOverride(null) },
                 onUseSystem = ::useSystemDriver,
-                onInstallFromFile = { localDriverPicker.launch(arrayOf("application/zip", "*/*")) },
+                onInstallFromFile = { localDriverPicker.safeLaunch(arrayOf("application/zip", "*/*")) { context.showNoDocumentPickerMessage() } },
                 onRemove = {
                     val driverName = activeConfig.customDriverName
                     if (driverName.isNotBlank()) {

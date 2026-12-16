@@ -2063,4 +2063,5 @@
     <string name="companion_speed_normal">Kecepatan 1×</string>
     <string name="companion_speed_fast">Tanpa batas</string>
     <string name="settings_dual_screen_gameplay">Tampilkan game di layar kedua</string>
+    <string name="picker_no_document_handler">Tidak ditemukan pengelola file untuk memilih folder. Silakan instal aplikasi pengelola file lalu coba lagi.</string>
 </resources>

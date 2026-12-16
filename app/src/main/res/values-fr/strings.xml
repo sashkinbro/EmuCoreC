@@ -2281,4 +2281,5 @@ Ce paramètre n\'est appliqué que lorsque SPU Decoder est défini sur Dynamic o
     <string name="companion_speed_normal">Vitesse 1×</string>
     <string name="companion_speed_fast">Illimitée</string>
     <string name="settings_dual_screen_gameplay">Afficher le jeu sur le deuxième écran</string>
+    <string name="picker_no_document_handler">Aucun gestionnaire de fichiers trouvé pour choisir des dossiers. Veuillez installer une application de gestion de fichiers et réessayer.</string>
 </resources>

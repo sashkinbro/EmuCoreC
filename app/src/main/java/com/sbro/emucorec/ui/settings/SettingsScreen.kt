@@ -105,6 +105,8 @@ import com.sbro.emucorec.ui.theme.ScreenHorizontalPadding
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.neon.neonChipShape
 import com.sbro.emucorec.ui.theme.neon.neonButtonShape
+import com.sbro.emucorec.ui.common.safeLaunch
+import com.sbro.emucorec.ui.common.showNoDocumentPickerMessage
 
 private val SettingsRowHorizontalPadding = ScreenHorizontalPadding
 private val SettingsRowInnerHorizontalPadding = 14.dp
@@ -186,7 +188,7 @@ fun SettingsScreen(
             ).show()
         }
     }
-    val createBackupClick = rememberDebouncedClick { backupPicker.launch("emucorec-settings-backup.json") }
+    val createBackupClick = rememberDebouncedClick { backupPicker.safeLaunch("emucorec-settings-backup.json") { context.showNoDocumentPickerMessage() } }
     val backClick = rememberDebouncedClick(onClick = onBackClick)
     val resetSettingsClick = rememberDebouncedClick(onClick = viewModel::resetCoreSettingsToDefaults)
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
@@ -246,7 +248,7 @@ fun SettingsScreen(
                         onOpenLanguageSettings = onOpenLanguageSettings,
                         onOpenGpuDriverSettings = onOpenGpuDriverSettings,
                         onOpenTouchControlsEditor = onOpenTouchControlsEditor,
-                        onAddGameFolder = { gameFolderLauncher.launch(null) },
+                        onAddGameFolder = { gameFolderLauncher.safeLaunch(null) { context.showNoDocumentPickerMessage() } },
                         createBackupClick = createBackupClick,
                         restoreBackupClick = { showRestoreBackupDialog = true }
                     )
@@ -298,7 +300,7 @@ fun SettingsScreen(
                     Button(shape = neonButtonShape(),
                         onClick = {
                             showRestoreBackupDialog = false
-                            restorePicker.launch(arrayOf("application/json", "text/json", "*/*"))
+                            restorePicker.safeLaunch(arrayOf("application/json", "text/json", "*/*")) { context.showNoDocumentPickerMessage() }
                         }
                     ) {
                         Text(stringResource(R.string.settings_backup_restore_confirm))

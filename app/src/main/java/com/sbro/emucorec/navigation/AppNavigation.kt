@@ -83,6 +83,8 @@ import com.sbro.emucorec.ui.setup.InstallGameChoiceDialog
 import com.sbro.emucorec.ui.setup.SetupInstallDialog
 import com.sbro.emucorec.ui.setup.SetupInstallViewModel
 import com.sbro.emucorec.ui.setup.SetupScreen
+import com.sbro.emucorec.ui.common.safeLaunch
+import com.sbro.emucorec.ui.common.showNoDocumentPickerMessage
 
 private const val ROUTE_ONBOARDING = "onboarding"
 private const val ROUTE_SETUP = "setup"
@@ -201,9 +203,9 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
         }
     }
 
-    val openFirmwareInstall = { firmwarePicker.launch(arrayOf("*/*")) }
-    val openLicenseInstall = { licensePicker.launch(arrayOf("*/*")) }
-    val openPkgInstall = { pkgPicker.launch(arrayOf("*/*")) }
+    val openFirmwareInstall = { firmwarePicker.safeLaunch(arrayOf("*/*")) { context.showNoDocumentPickerMessage() } }
+    val openLicenseInstall = { licensePicker.safeLaunch(arrayOf("*/*")) { context.showNoDocumentPickerMessage() } }
+    val openPkgInstall = { pkgPicker.safeLaunch(arrayOf("*/*")) { context.showNoDocumentPickerMessage() } }
     val openInstallChoiceDialog = {
         showInstallChoiceDialog = true
     }

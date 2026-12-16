@@ -2286,4 +2286,5 @@
     <string name="companion_speed_normal">السرعة 1×</string>
     <string name="companion_speed_fast">بلا حد</string>
     <string name="settings_dual_screen_gameplay">عرض اللعبة على الشاشة الثانية</string>
+    <string name="picker_no_document_handler">تعذّر العثور على مدير ملفات لاختيار المجلدات. يُرجى تثبيت تطبيق مدير ملفات ثم إعادة المحاولة.</string>
 </resources>

@@ -81,6 +81,8 @@ import kotlinx.coroutines.withContext
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.neon.neonChipShape
 import com.sbro.emucorec.ui.theme.neon.neonButtonShape
+import com.sbro.emucorec.ui.common.safeLaunch
+import com.sbro.emucorec.ui.common.showNoDocumentPickerMessage
 
 private data class FeedbackCategory(val id: String, val label: String)
 
@@ -418,9 +420,9 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
                     Button(shape = neonButtonShape(),
                         onClick = {
                             showAttachmentSourceDialog = false
-                            mediaPicker.launch(
+                            mediaPicker.safeLaunch(
                                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
-                            )
+                            ) { context.showNoDocumentPickerMessage() }
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -431,7 +433,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
                     OutlinedButton(shape = neonButtonShape(),
                         onClick = {
                             showAttachmentSourceDialog = false
-                            filePicker.launch(arrayOf("*/*"))
+                            filePicker.safeLaunch(arrayOf("*/*")) { context.showNoDocumentPickerMessage() }
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {

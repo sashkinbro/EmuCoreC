@@ -2281,4 +2281,5 @@ Esta configuración solo se aplica cuando SPU Decoder está configurado en Diná
     <string name="companion_speed_normal">Velocidad 1×</string>
     <string name="companion_speed_fast">Sin límite</string>
     <string name="settings_dual_screen_gameplay">Mostrar el juego en la segunda pantalla</string>
+    <string name="picker_no_document_handler">No se encontró ningún explorador de archivos para elegir carpetas. Instala una aplicación de explorador de archivos e inténtalo de nuevo.</string>
 </resources>

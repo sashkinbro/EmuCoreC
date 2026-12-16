@@ -47,6 +47,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import com.sbro.emucorec.ui.common.safeLaunch
+import com.sbro.emucorec.ui.common.showNoDocumentPickerMessage
 
 /** Chip order matches the native portal kind index. */
 private val PORTAL_KINDS = listOf(
@@ -201,7 +203,7 @@ internal fun ToyPortalPanel() {
             confirmButton = {
                 Row {
                     TextButton(onClick = { creating = true; query = "" }) { Text(stringResource(R.string.emulation_portal_create)) }
-                    TextButton(onClick = { picker.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.save_manager_import)) }
+                    TextButton(onClick = { picker.safeLaunch(arrayOf("*/*")) { context.showNoDocumentPickerMessage() } }) { Text(stringResource(R.string.save_manager_import)) }
                 }
             },
             dismissButton = { TextButton(onClick = { selecting = null }) { Text(stringResource(R.string.common_cancel)) } },

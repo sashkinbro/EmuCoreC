@@ -2159,4 +2159,5 @@ Toto nikdy nepoužívejte.</string>
     <string name="companion_speed_normal">Rychlost 1×</string>
     <string name="companion_speed_fast">Bez limitu</string>
     <string name="settings_dual_screen_gameplay">Zobrazit hru na druhém displeji</string>
+    <string name="picker_no_document_handler">Nenalezen žádný správce souborů pro výběr složek. Nainstalujte si aplikaci správce souborů a zkuste to znovu.</string>
 </resources>

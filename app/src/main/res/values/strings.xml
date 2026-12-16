@@ -2274,4 +2274,5 @@ This setting is only applied when SPU Decoder is set to Dynamic or LLVM.</string
     <string name="companion_speed_normal">1× Speed</string>
     <string name="companion_speed_fast">Uncapped</string>
     <string name="settings_dual_screen_gameplay">Show game on second display</string>
+    <string name="picker_no_document_handler">No file manager found to pick folders. Please install a file manager app and try again.</string>
 </resources>

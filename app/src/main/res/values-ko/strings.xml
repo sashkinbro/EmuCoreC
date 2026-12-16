@@ -2154,4 +2154,5 @@ OpenGL을 사용하는 경우에는 필요하지 않습니다.</string>
     <string name="companion_speed_normal">1× 속도</string>
     <string name="companion_speed_fast">제한 없음</string>
     <string name="settings_dual_screen_gameplay">두 번째 화면에 게임 표시</string>
+    <string name="picker_no_document_handler">폴더를 선택할 파일 관리자를 찾을 수 없습니다. 파일 관리자 앱을 설치한 뒤 다시 시도해 주세요.</string>
 </resources>

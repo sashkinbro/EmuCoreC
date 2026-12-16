@@ -89,7 +89,10 @@ class MainActivity : AppCompatActivity() {
                     androidx.compose.runtime.CompositionLocalProvider(
                         androidx.compose.material3.LocalContentColor provides androidx.compose.material3.MaterialTheme.colorScheme.onBackground
                     ) {
-                        AppNavigation()
+                        // System back runs through the same path as the in-app back buttons.
+                        com.sbro.emucorec.navigation.UniformInAppBack(this@MainActivity) {
+                            AppNavigation()
+                        }
                     }
                 }
             }

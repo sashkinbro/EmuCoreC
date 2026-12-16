@@ -2275,4 +2275,5 @@ Over-Under 更接近原生立体声输出，但不太受支持。</string>
     <string name="companion_speed_normal">1× 速度</string>
     <string name="companion_speed_fast">不限速</string>
     <string name="settings_dual_screen_gameplay">在第二块屏幕上显示游戏</string>
+    <string name="picker_no_document_handler">未找到可用于选择文件夹的文件管理器。请安装文件管理器应用，然后重试。</string>
 </resources>

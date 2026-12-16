@@ -93,6 +93,8 @@ import java.util.Date
 import java.util.Locale
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.neon.neonButtonShape
+import com.sbro.emucorec.ui.common.safeLaunch
+import com.sbro.emucorec.ui.common.showNoDocumentPickerMessage
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -221,7 +223,7 @@ fun SaveDataScreen(
                 onRefreshClick = { viewModel.refresh(focusTitleId) },
                 onImportClick = {
                     pendingImportSaveId = uiState.focusTarget?.saveId
-                    importLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
+                    importLauncher.safeLaunch(arrayOf("application/zip", "application/octet-stream", "*/*")) { context.showNoDocumentPickerMessage() }
                 }
             )
         
@@ -259,10 +261,10 @@ fun SaveDataScreen(
                 restoreEnabled = !uiState.bulkBusy,
                 onBackupAll = {
                     val timestamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date())
-                    bulkExportLauncher.launch("emucorec-saves-$timestamp.zip")
+                    bulkExportLauncher.safeLaunch("emucorec-saves-$timestamp.zip") { context.showNoDocumentPickerMessage() }
                 },
                 onRestoreAll = {
-                    bulkRestoreLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
+                    bulkRestoreLauncher.safeLaunch(arrayOf("application/zip", "application/octet-stream", "*/*")) { context.showNoDocumentPickerMessage() }
                 }
             )
         }
@@ -289,7 +291,7 @@ fun SaveDataScreen(
                     focusTitle = uiState.focusTarget?.title,
                     onImportClick = {
                         pendingImportSaveId = uiState.focusTarget?.saveId
-                        importLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
+                        importLauncher.safeLaunch(arrayOf("application/zip", "application/octet-stream", "*/*")) { context.showNoDocumentPickerMessage() }
                     }
                 )
             }
@@ -300,11 +302,11 @@ fun SaveDataScreen(
                     busy = uiState.busySaveId == save.saveId,
                     onExport = {
                         pendingExportSaveId = save.saveId
-                        exportLauncher.launch("${save.saveId}-save.zip")
+                        exportLauncher.safeLaunch("${save.saveId}-save.zip") { context.showNoDocumentPickerMessage() }
                     },
                     onImport = {
                         pendingImportSaveId = save.saveId
-                        importLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
+                        importLauncher.safeLaunch(arrayOf("application/zip", "application/octet-stream", "*/*")) { context.showNoDocumentPickerMessage() }
                     },
                     onDelete = { deleteSave = save }
                 )

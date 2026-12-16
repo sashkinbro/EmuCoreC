@@ -2282,4 +2282,5 @@ Over-Under ближе к собственному стереовыходу, но
     <string name="companion_speed_normal">1× Скорость</string>
     <string name="companion_speed_fast">Без лимита</string>
     <string name="settings_dual_screen_gameplay">Показывать игру на втором экране</string>
+    <string name="picker_no_document_handler">Не найден файловый менеджер для выбора папок. Установите приложение файлового менеджера и попробуйте снова.</string>
 </resources>
