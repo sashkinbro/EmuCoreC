@@ -66,6 +66,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -138,6 +139,10 @@ import com.sbro.emucorec.ui.theme.neon.LocalNeonTheme
 import com.sbro.emucorec.ui.theme.neon.neonShape
 
 private enum class SaveAction { Save, Load, Delete }
+
+private const val EDITOR_HISTORY_LIMIT = 50
+/** Layout changes closer together than this (a drag) form one undo step. */
+private const val EDITOR_HISTORY_COALESCE_NANOS = 400_000_000L
 private data class SaveRequest(val action: SaveAction, val slot: Int)
 
 @SuppressLint("ConfigurationScreenWidthHeight")
@@ -922,10 +927,36 @@ internal fun OnScreenControls(
             100
         }
 
+        // Editor history. A drag sends a change every frame, so changes that follow each other
+        // within a short pause are one step; Undo then takes back the whole drag.
+        val undoStack = remember(editMode, editorProfileRevision) { mutableStateListOf<List<TouchControlElement>>() }
+        val redoStack = remember(editMode, editorProfileRevision) { mutableStateListOf<List<TouchControlElement>>() }
+        var lastHistoryNanos by remember(editMode, editorProfileRevision) { mutableLongStateOf(0L) }
+        var layoutsDialogOpen by remember(editMode) { mutableStateOf(false) }
+
         fun commitLayoutChange(transform: (List<TouchControlElement>) -> List<TouchControlElement>) {
-            val updated = transform(controls).map { it.coerceToCanvas() }
+            val before = controls
+            val updated = transform(before).map { it.coerceToCanvas() }
+            if (updated == before) return
+            val now = System.nanoTime()
+            if (editMode && (undoStack.isEmpty() || now - lastHistoryNanos > EDITOR_HISTORY_COALESCE_NANOS)) {
+                undoStack.add(before)
+                if (undoStack.size > EDITOR_HISTORY_LIMIT) undoStack.removeAt(0)
+                redoStack.clear()
+            }
+            lastHistoryNanos = now
             controls = updated
             onLayoutChange(updated)
+        }
+
+        fun restoreLayout(from: MutableList<List<TouchControlElement>>, to: MutableList<List<TouchControlElement>>) {
+            val target = from.removeLastOrNull() ?: return
+            to.add(controls)
+            lastHistoryNanos = 0L
+            selectedGroupIds = null
+            if (target.none { it.id == selectedId }) selectedId = null
+            controls = target
+            onLayoutChange(target)
         }
 
         fun snapDrag(id: String, x: Float, y: Float, delta: Offset): Offset {
@@ -1280,12 +1311,33 @@ internal fun OnScreenControls(
                 groupScalePercent = groupScalePercent,
                 onGroupScaleDecrease = { updateGroupScale(-GROUP_SCALE_STEP_PERCENT) },
                 onGroupScaleIncrease = { updateGroupScale(GROUP_SCALE_STEP_PERCENT) },
+                canUndo = undoStack.isNotEmpty(),
+                canRedo = redoStack.isNotEmpty(),
+                onUndo = { restoreLayout(undoStack, redoStack) },
+                onRedo = { restoreLayout(redoStack, undoStack) },
+                onOpenLayouts = { layoutsDialogOpen = true },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .heightIn(max = maxHeight * 0.62f)
                 )
               }
             }
+        }
+
+        if (editMode && layoutsDialogOpen) {
+          CompositionLocalProvider(LocalLayoutDirection provides editorLayoutDirection) {
+            TouchLayoutsDialog(
+                current = { controls },
+                onApply = { elements ->
+                    // Saved layouts are merged onto this screen's defaults, like a stored layout.
+                    lastHistoryNanos = 0L
+                    selectedId = null
+                    selectedGroupIds = null
+                    commitLayoutChange { mergeTouchLayout(defaultLayout, elements) }
+                },
+                onDismiss = { layoutsDialogOpen = false }
+            )
+          }
         }
 
         if (editMode && comboEditorOpen) {
@@ -1365,6 +1417,9 @@ private val touchControlGroups = listOf(
         )
     )
 )
+
+/** True for any action id an on-screen control can carry. */
+internal fun isKnownTouchControlAction(id: String): Boolean = touchControlDescriptor(id) != null
 
 private fun touchControlDescriptor(id: String): TouchControlDescriptor? = when (id) {
     TouchControlIds.L2 -> TouchControlDescriptor(id, R.string.controls_button_l2, R.drawable.ic_controller_l2_button, RoundedCornerShape(10.dp), TouchControlType.Button, InputOverlay.ControlId.l2)

@@ -2277,4 +2277,25 @@ Bu ayar yalnızca SPU Kod Çözücü Dinamik veya LLVM olarak ayarlandığında 
     <string name="companion_speed_fast">Sınırsız</string>
     <string name="settings_dual_screen_gameplay">Oyunu ikinci ekranda göster</string>
     <string name="picker_no_document_handler">Dosya veya klasör seçmek için dosya yöneticisi bulunamadı. Lütfen bir dosya yöneticisi uygulaması yükleyip tekrar deneyin.</string>
+    <string name="controls_editor_layout_applied">Düzen uygulandı</string>
+    <string name="controls_editor_layout_apply">Uygula</string>
+    <string name="controls_editor_layout_default_name">Düzen %1$d</string>
+    <string name="controls_editor_layout_delete">Sil</string>
+    <string name="controls_editor_layout_delete_confirm">Kaldırmak için sil\'e tekrar dokunun</string>
+    <string name="controls_editor_layout_export">Dışa aktar</string>
+    <string name="controls_editor_layout_exported">Düzen dışa aktarıldı</string>
+    <string name="controls_editor_layout_import">İçe aktar</string>
+    <string name="controls_editor_layout_invalid">Bu dosya bir dokunmatik düzen içermiyor</string>
+    <string name="controls_editor_layout_name">Düzen adı</string>
+    <string name="controls_editor_layout_save">Geçerli düzeni kaydet</string>
+    <string name="controls_editor_layout_saved">Düzen kaydedildi</string>
+    <string name="controls_editor_layouts">Düzenlerim</string>
+    <string name="controls_editor_layouts_empty">Henüz kayıtlı düzen yok.</string>
+    <string name="controls_editor_layouts_full">En fazla %1$d düzen saklayabilirsiniz. Yenisini kaydetmek için birini silin.</string>
+    <string name="controls_editor_layouts_hint">Düzenleri kaydedin ve tek dokunuşla aralarında geçiş yapın. Bir düzeni uygulamak geri alınabilir.</string>
+    <string name="controls_editor_more">Daha fazla</string>
+    <string name="controls_editor_redo">Yinele</string>
+    <string name="controls_editor_reset_all">Tüm düzeni sıfırla</string>
+    <string name="controls_editor_undo">Geri al</string>
+    <string name="controls_editor_reset_all_confirm">Tüm kontroller varsayılan konumuna, boyutuna ve opaklığına döner; özel düğmeler kaldırılır.</string>
 </resources>

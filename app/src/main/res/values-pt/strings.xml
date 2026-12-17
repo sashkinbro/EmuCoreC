@@ -2278,4 +2278,25 @@ Esta configuração só é aplicada quando o Decodificador SPU está definido co
     <string name="companion_speed_fast">Sem limite</string>
     <string name="settings_dual_screen_gameplay">Mostrar o jogo no segundo ecrã</string>
     <string name="picker_no_document_handler">Nenhum gerenciador de arquivos encontrado para escolher arquivos ou pastas. Instale um aplicativo gerenciador de arquivos e tente novamente.</string>
+    <string name="controls_editor_layout_applied">Layout aplicado</string>
+    <string name="controls_editor_layout_apply">Aplicar</string>
+    <string name="controls_editor_layout_default_name">Layout %1$d</string>
+    <string name="controls_editor_layout_delete">Excluir</string>
+    <string name="controls_editor_layout_delete_confirm">Toque em excluir novamente para remover</string>
+    <string name="controls_editor_layout_export">Exportar</string>
+    <string name="controls_editor_layout_exported">Layout exportado</string>
+    <string name="controls_editor_layout_import">Importar</string>
+    <string name="controls_editor_layout_invalid">Este arquivo não contém um layout de toque</string>
+    <string name="controls_editor_layout_name">Nome do layout</string>
+    <string name="controls_editor_layout_save">Salvar atual</string>
+    <string name="controls_editor_layout_saved">Layout salvo</string>
+    <string name="controls_editor_layouts">Meus layouts</string>
+    <string name="controls_editor_layouts_empty">Ainda não há layouts salvos.</string>
+    <string name="controls_editor_layouts_full">Você pode manter até %1$d layouts. Exclua um para salvar outro.</string>
+    <string name="controls_editor_layouts_hint">Salve layouts e alterne entre eles com um toque. A aplicação de um layout pode ser desfeita.</string>
+    <string name="controls_editor_more">Mais</string>
+    <string name="controls_editor_redo">Refazer</string>
+    <string name="controls_editor_reset_all">Redefinir todo o layout</string>
+    <string name="controls_editor_undo">Desfazer</string>
+    <string name="controls_editor_reset_all_confirm">Todos os controles voltam à posição, ao tamanho e à opacidade padrão, e os botões personalizados são removidos.</string>
 </resources>

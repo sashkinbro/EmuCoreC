@@ -2282,4 +2282,25 @@ Esta configuración solo se aplica cuando SPU Decoder está configurado en Diná
     <string name="companion_speed_fast">Sin límite</string>
     <string name="settings_dual_screen_gameplay">Mostrar el juego en la segunda pantalla</string>
     <string name="picker_no_document_handler">No se encontró ningún explorador de archivos para elegir archivos o carpetas. Instala una aplicación de explorador de archivos e inténtalo de nuevo.</string>
+    <string name="controls_editor_layout_applied">Diseño aplicado</string>
+    <string name="controls_editor_layout_apply">Aplicar</string>
+    <string name="controls_editor_layout_default_name">Diseño %1$d</string>
+    <string name="controls_editor_layout_delete">Eliminar</string>
+    <string name="controls_editor_layout_delete_confirm">Toca eliminar de nuevo para quitarlo</string>
+    <string name="controls_editor_layout_export">Exportar</string>
+    <string name="controls_editor_layout_exported">Diseño exportado</string>
+    <string name="controls_editor_layout_import">Importar</string>
+    <string name="controls_editor_layout_invalid">Este archivo no contiene un diseño táctil</string>
+    <string name="controls_editor_layout_name">Nombre del diseño</string>
+    <string name="controls_editor_layout_save">Guardar actual</string>
+    <string name="controls_editor_layout_saved">Diseño guardado</string>
+    <string name="controls_editor_layouts">Mis diseños</string>
+    <string name="controls_editor_layouts_empty">Aún no hay diseños guardados.</string>
+    <string name="controls_editor_layouts_full">Puedes guardar hasta %1$d diseños. Elimina uno para guardar otro.</string>
+    <string name="controls_editor_layouts_hint">Guarda diseños y cambia entre ellos con un toque. Aplicar un diseño se puede deshacer.</string>
+    <string name="controls_editor_more">Más</string>
+    <string name="controls_editor_redo">Rehacer</string>
+    <string name="controls_editor_reset_all">Restablecer todo el diseño</string>
+    <string name="controls_editor_undo">Deshacer</string>
+    <string name="controls_editor_reset_all_confirm">Todos los controles vuelven a su posición, tamaño y opacidad predeterminados, y se eliminan los botones personalizados.</string>
 </resources>

@@ -2066,4 +2066,25 @@
     <string name="companion_speed_fast">نامحدود</string>
     <string name="settings_dual_screen_gameplay">نمایش بازی روی صفحه‌نمایش دوم</string>
     <string name="picker_no_document_handler">هیچ مدیر فایلی برای انتخاب فایل‌ها یا پوشه‌ها پیدا نشد. لطفاً یک برنامه مدیر فایل نصب کنید و دوباره تلاش کنید.</string>
+    <string name="controls_editor_layout_applied">چیدمان اعمال شد</string>
+    <string name="controls_editor_layout_apply">اعمال</string>
+    <string name="controls_editor_layout_default_name">چیدمان %1$d</string>
+    <string name="controls_editor_layout_delete">حذف</string>
+    <string name="controls_editor_layout_delete_confirm">برای حذف، دوباره روی حذف بزنید</string>
+    <string name="controls_editor_layout_export">خروجی گرفتن</string>
+    <string name="controls_editor_layout_exported">از چیدمان خروجی گرفته شد</string>
+    <string name="controls_editor_layout_import">وارد کردن</string>
+    <string name="controls_editor_layout_invalid">این فایل چیدمان لمسی ندارد</string>
+    <string name="controls_editor_layout_name">نام چیدمان</string>
+    <string name="controls_editor_layout_save">ذخیرهٔ فعلی</string>
+    <string name="controls_editor_layout_saved">چیدمان ذخیره شد</string>
+    <string name="controls_editor_layouts">چیدمان‌های من</string>
+    <string name="controls_editor_layouts_empty">هنوز چیدمان ذخیره‌شده‌ای وجود ندارد.</string>
+    <string name="controls_editor_layouts_full">حداکثر %1$d چیدمان را می‌توانید نگه دارید. برای ذخیرهٔ چیدمان دیگر، یکی را حذف کنید.</string>
+    <string name="controls_editor_layouts_hint">چیدمان‌ها را ذخیره کنید و با یک لمس بین آن‌ها جابه‌جا شوید. اعمال چیدمان قابل واگرد است.</string>
+    <string name="controls_editor_more">بیشتر</string>
+    <string name="controls_editor_redo">از نو</string>
+    <string name="controls_editor_reset_all">بازنشانی کل چیدمان</string>
+    <string name="controls_editor_undo">واگرد</string>
+    <string name="controls_editor_reset_all_confirm">همه کنترل‌ها به جا، اندازه و شفافیت پیش‌فرض برمی‌گردند و دکمه‌های سفارشی حذف می‌شوند.</string>
 </resources>

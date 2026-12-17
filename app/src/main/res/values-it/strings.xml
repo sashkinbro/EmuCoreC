@@ -2278,4 +2278,25 @@ Questa impostazione viene applicata solo quando il decodificatore SPU è imposta
     <string name="companion_speed_fast">Senza limiti</string>
     <string name="settings_dual_screen_gameplay">Mostra il gioco sul secondo schermo</string>
     <string name="picker_no_document_handler">Nessun file manager trovato per selezionare file o cartelle. Installa un\'app di gestione file e riprova.</string>
+    <string name="controls_editor_layout_applied">Layout applicato</string>
+    <string name="controls_editor_layout_apply">Applica</string>
+    <string name="controls_editor_layout_default_name">Layout %1$d</string>
+    <string name="controls_editor_layout_delete">Elimina</string>
+    <string name="controls_editor_layout_delete_confirm">Tocca di nuovo Elimina per rimuoverlo</string>
+    <string name="controls_editor_layout_export">Esporta</string>
+    <string name="controls_editor_layout_exported">Layout esportato</string>
+    <string name="controls_editor_layout_import">Importa</string>
+    <string name="controls_editor_layout_invalid">Questo file non contiene un layout touch</string>
+    <string name="controls_editor_layout_name">Nome del layout</string>
+    <string name="controls_editor_layout_save">Salva attuale</string>
+    <string name="controls_editor_layout_saved">Layout salvato</string>
+    <string name="controls_editor_layouts">I miei layout</string>
+    <string name="controls_editor_layouts_empty">Nessun layout salvato.</string>
+    <string name="controls_editor_layouts_full">Puoi conservare fino a %1$d layout. Eliminane uno per salvarne un altro.</string>
+    <string name="controls_editor_layouts_hint">Salva i layout e passa dall\'uno all\'altro con un tocco. L\'applicazione di un layout si può annullare.</string>
+    <string name="controls_editor_more">Altro</string>
+    <string name="controls_editor_redo">Ripeti</string>
+    <string name="controls_editor_reset_all">Ripristina l\'intero layout</string>
+    <string name="controls_editor_undo">Annulla</string>
+    <string name="controls_editor_reset_all_confirm">Ogni controllo torna a posizione, dimensione e opacità predefinite e i pulsanti personalizzati vengono rimossi.</string>
 </resources>

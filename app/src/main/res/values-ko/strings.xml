@@ -2155,4 +2155,25 @@ OpenGL을 사용하는 경우에는 필요하지 않습니다.</string>
     <string name="companion_speed_fast">제한 없음</string>
     <string name="settings_dual_screen_gameplay">두 번째 화면에 게임 표시</string>
     <string name="picker_no_document_handler">파일이나 폴더를 선택할 파일 관리자를 찾을 수 없습니다. 파일 관리자 앱을 설치한 뒤 다시 시도해 주세요.</string>
+    <string name="controls_editor_layout_applied">레이아웃을 적용했습니다</string>
+    <string name="controls_editor_layout_apply">적용</string>
+    <string name="controls_editor_layout_default_name">레이아웃 %1$d</string>
+    <string name="controls_editor_layout_delete">삭제</string>
+    <string name="controls_editor_layout_delete_confirm">삭제하려면 삭제를 한 번 더 탭하세요</string>
+    <string name="controls_editor_layout_export">내보내기</string>
+    <string name="controls_editor_layout_exported">레이아웃을 내보냈습니다</string>
+    <string name="controls_editor_layout_import">가져오기</string>
+    <string name="controls_editor_layout_invalid">이 파일에는 터치 레이아웃이 없습니다</string>
+    <string name="controls_editor_layout_name">레이아웃 이름</string>
+    <string name="controls_editor_layout_save">현재 레이아웃 저장</string>
+    <string name="controls_editor_layout_saved">레이아웃을 저장했습니다</string>
+    <string name="controls_editor_layouts">내 레이아웃</string>
+    <string name="controls_editor_layouts_empty">아직 저장된 레이아웃이 없습니다.</string>
+    <string name="controls_editor_layouts_full">레이아웃은 최대 %1$d개까지 저장할 수 있습니다. 새로 저장하려면 하나를 삭제하세요.</string>
+    <string name="controls_editor_layouts_hint">레이아웃을 저장하고 한 번의 탭으로 전환하세요. 레이아웃 적용은 실행 취소할 수 있습니다.</string>
+    <string name="controls_editor_more">더보기</string>
+    <string name="controls_editor_redo">다시 실행</string>
+    <string name="controls_editor_reset_all">전체 레이아웃 초기화</string>
+    <string name="controls_editor_undo">실행 취소</string>
+    <string name="controls_editor_reset_all_confirm">모든 컨트롤이 기본 위치, 크기, 불투명도로 돌아가고 사용자 지정 버튼은 삭제됩니다.</string>
 </resources>

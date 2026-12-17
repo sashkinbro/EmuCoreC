@@ -71,22 +71,7 @@ class TouchControlLayoutRepository(context: Context) {
 
     /** Saves a per-game layout when gameId is provided, the global default otherwise. */
     fun save(gameId: String? = null, elements: List<TouchControlElement>) {
-        val array = JSONArray()
-        elements.distinctBy { it.id }.map { it.normalized() }.forEach { element ->
-            array.put(
-                JSONObject()
-                    .put("id", element.id)
-                    .put("x", element.x)
-                    .put("y", element.y)
-                    .put("width", element.width)
-                    .put("height", element.height)
-                    .put("visible", element.visible)
-                    .put("analogMode", element.analogMode.storageValue)
-                    .put("actionId", element.actionId)
-                    .put("secondaryActionId", element.secondaryActionId)
-                    .put("opacity", element.opacity)
-            )
-        }
+        val array = encodeTouchLayout(elements)
         val key = gameId?.takeIf(String::isNotBlank)?.let(::perGameKey) ?: KEY_LAYOUT
         preferences.edit { putString(key, array.toString()) }
     }
@@ -97,30 +82,7 @@ class TouchControlLayoutRepository(context: Context) {
         preferences.edit { remove(key) }
     }
 
-    private fun parse(raw: String): List<TouchControlElement>? = runCatching {
-        val array = JSONArray(raw)
-        buildList {
-            for (index in 0 until array.length()) {
-                val item = array.getJSONObject(index)
-                add(
-                    TouchControlElement(
-                        id = item.getString("id"),
-                        x = item.getDouble("x").toFloat(),
-                        y = item.getDouble("y").toFloat(),
-                        width = item.getDouble("width").toFloat(),
-                        height = item.getDouble("height").toFloat(),
-                        visible = item.optBoolean("visible", true),
-                        actionId = item.optString("actionId", item.getString("id")),
-                        secondaryActionId = item.optString("secondaryActionId").takeIf { it.isNotBlank() },
-                        opacity = item.optInt("opacity", CONTROL_OPACITY_MAX),
-                        analogMode = TouchAnalogMode.fromStorage(
-                            if (item.has("analogMode")) item.optString("analogMode") else null
-                        )
-                    ).coerceToCanvas()
-                )
-            }
-        }
-    }.getOrNull()
+    private fun parse(raw: String): List<TouchControlElement>? = runCatching { decodeTouchLayout(JSONArray(raw)) }.getOrNull()
 
     private fun perGameKey(gameId: String): String {
         // The intent-carried and the core-reported title IDs can differ in
@@ -128,8 +90,6 @@ class TouchControlLayoutRepository(context: Context) {
         val safe = gameId.trim().uppercase(Locale.ROOT).filter { it.isLetterOrDigit() }.take(64)
         return "layout_v2_game_$safe"
     }
-
-    private fun TouchControlElement.coerceToCanvas(): TouchControlElement = normalized()
 
     private companion object {
         const val PREFS_NAME = "touch_control_layout"
@@ -162,3 +122,47 @@ object TouchControlIds {
     val BUTTON_IDS = setOf(L2, L1, R2, R1, DPAD_UP, DPAD_DOWN, DPAD_LEFT, DPAD_RIGHT,
         L3, R3, TRIANGLE, CROSS, SQUARE, CIRCLE, SELECT, START)
 }
+
+/** The stored JSON form of a layout; shared by the per-game store and saved/exported layouts. */
+internal fun encodeTouchLayout(elements: List<TouchControlElement>): JSONArray {
+    val array = JSONArray()
+    elements.distinctBy { it.id }.map { it.normalized() }.forEach { element ->
+        array.put(
+            JSONObject()
+                .put("id", element.id)
+                .put("x", element.x)
+                .put("y", element.y)
+                .put("width", element.width)
+                .put("height", element.height)
+                .put("visible", element.visible)
+                .put("analogMode", element.analogMode.storageValue)
+                .put("actionId", element.actionId)
+                .put("secondaryActionId", element.secondaryActionId)
+                .put("opacity", element.opacity)
+        )
+    }
+    return array
+}
+
+internal fun decodeTouchLayout(array: JSONArray): List<TouchControlElement> =
+    buildList {
+        for (index in 0 until array.length()) {
+            val item = array.getJSONObject(index)
+            add(
+                TouchControlElement(
+                    id = item.getString("id"),
+                    x = item.getDouble("x").toFloat(),
+                    y = item.getDouble("y").toFloat(),
+                    width = item.getDouble("width").toFloat(),
+                    height = item.getDouble("height").toFloat(),
+                    visible = item.optBoolean("visible", true),
+                    actionId = item.optString("actionId", item.getString("id")),
+                    secondaryActionId = item.optString("secondaryActionId").takeIf { it.isNotBlank() },
+                    opacity = item.optInt("opacity", CONTROL_OPACITY_MAX),
+                    analogMode = TouchAnalogMode.fromStorage(
+                        if (item.has("analogMode")) item.optString("analogMode") else null
+                    )
+                ).normalized()
+            )
+        }
+    }

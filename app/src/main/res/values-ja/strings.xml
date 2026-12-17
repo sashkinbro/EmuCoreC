@@ -2155,4 +2155,25 @@ OpenGL を使用する場合、これは必要ありません。</string>
     <string name="companion_speed_fast">無制限</string>
     <string name="settings_dual_screen_gameplay">ゲームをセカンドディスプレイに表示</string>
     <string name="picker_no_document_handler">ファイルやフォルダーを選択するためのファイルマネージャーが見つかりません。ファイルマネージャーアプリをインストールして、もう一度お試しください。</string>
+    <string name="controls_editor_layout_applied">レイアウトを適用しました</string>
+    <string name="controls_editor_layout_apply">適用</string>
+    <string name="controls_editor_layout_default_name">レイアウト %1$d</string>
+    <string name="controls_editor_layout_delete">削除</string>
+    <string name="controls_editor_layout_delete_confirm">もう一度削除をタップすると削除されます</string>
+    <string name="controls_editor_layout_export">エクスポート</string>
+    <string name="controls_editor_layout_exported">レイアウトをエクスポートしました</string>
+    <string name="controls_editor_layout_import">インポート</string>
+    <string name="controls_editor_layout_invalid">このファイルにはタッチレイアウトが含まれていません</string>
+    <string name="controls_editor_layout_name">レイアウト名</string>
+    <string name="controls_editor_layout_save">現在のものを保存</string>
+    <string name="controls_editor_layout_saved">レイアウトを保存しました</string>
+    <string name="controls_editor_layouts">マイレイアウト</string>
+    <string name="controls_editor_layouts_empty">保存されたレイアウトはまだありません。</string>
+    <string name="controls_editor_layouts_full">保存できるレイアウトは最大 %1$d 個です。新しく保存するには 1 つ削除してください。</string>
+    <string name="controls_editor_layouts_hint">レイアウトを保存し、ワンタップで切り替えられます。レイアウトの適用は元に戻せます。</string>
+    <string name="controls_editor_more">その他</string>
+    <string name="controls_editor_redo">やり直す</string>
+    <string name="controls_editor_reset_all">レイアウト全体をリセット</string>
+    <string name="controls_editor_undo">元に戻す</string>
+    <string name="controls_editor_reset_all_confirm">すべての操作ボタンが既定の位置・サイズ・不透明度に戻り、カスタムボタンは削除されます。</string>
 </resources>

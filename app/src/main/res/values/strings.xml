@@ -2275,4 +2275,25 @@ This setting is only applied when SPU Decoder is set to Dynamic or LLVM.</string
     <string name="companion_speed_fast">Uncapped</string>
     <string name="settings_dual_screen_gameplay">Show game on second display</string>
     <string name="picker_no_document_handler">No file manager found to pick files or folders. Please install a file manager app and try again.</string>
+    <string name="controls_editor_layout_applied">Layout applied</string>
+    <string name="controls_editor_layout_apply">Apply</string>
+    <string name="controls_editor_layout_default_name">Layout %1$d</string>
+    <string name="controls_editor_layout_delete">Delete</string>
+    <string name="controls_editor_layout_delete_confirm">Tap delete again to remove it</string>
+    <string name="controls_editor_layout_export">Export</string>
+    <string name="controls_editor_layout_exported">Layout exported</string>
+    <string name="controls_editor_layout_import">Import</string>
+    <string name="controls_editor_layout_invalid">This file does not contain a touch layout</string>
+    <string name="controls_editor_layout_name">Layout name</string>
+    <string name="controls_editor_layout_save">Save current</string>
+    <string name="controls_editor_layout_saved">Layout saved</string>
+    <string name="controls_editor_layouts">My layouts</string>
+    <string name="controls_editor_layouts_empty">No saved layouts yet.</string>
+    <string name="controls_editor_layouts_full">You can keep up to %1$d layouts. Delete one to save another.</string>
+    <string name="controls_editor_layouts_hint">Save layouts and switch between them in one tap. Applying a layout can be undone.</string>
+    <string name="controls_editor_more">More</string>
+    <string name="controls_editor_redo">Redo</string>
+    <string name="controls_editor_reset_all">Reset whole layout</string>
+    <string name="controls_editor_undo">Undo</string>
+    <string name="controls_editor_reset_all_confirm">Every control goes back to its default place, size and opacity, and custom buttons are removed.</string>
 </resources>

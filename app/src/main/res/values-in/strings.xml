@@ -2064,4 +2064,25 @@
     <string name="companion_speed_fast">Tanpa batas</string>
     <string name="settings_dual_screen_gameplay">Tampilkan game di layar kedua</string>
     <string name="picker_no_document_handler">Tidak ditemukan pengelola file untuk memilih file atau folder. Silakan instal aplikasi pengelola file lalu coba lagi.</string>
+    <string name="controls_editor_layout_applied">Tata letak diterapkan</string>
+    <string name="controls_editor_layout_apply">Terapkan</string>
+    <string name="controls_editor_layout_default_name">Tata letak %1$d</string>
+    <string name="controls_editor_layout_delete">Hapus</string>
+    <string name="controls_editor_layout_delete_confirm">Ketuk hapus sekali lagi untuk menghapusnya</string>
+    <string name="controls_editor_layout_export">Ekspor</string>
+    <string name="controls_editor_layout_exported">Tata letak diekspor</string>
+    <string name="controls_editor_layout_import">Impor</string>
+    <string name="controls_editor_layout_invalid">File ini tidak berisi tata letak sentuh</string>
+    <string name="controls_editor_layout_name">Nama tata letak</string>
+    <string name="controls_editor_layout_save">Simpan saat ini</string>
+    <string name="controls_editor_layout_saved">Tata letak disimpan</string>
+    <string name="controls_editor_layouts">Tata letak saya</string>
+    <string name="controls_editor_layouts_empty">Belum ada tata letak tersimpan.</string>
+    <string name="controls_editor_layouts_full">Anda dapat menyimpan hingga %1$d tata letak. Hapus satu untuk menyimpan yang lain.</string>
+    <string name="controls_editor_layouts_hint">Simpan tata letak dan beralih di antaranya dengan satu ketukan. Penerapan tata letak dapat diurungkan.</string>
+    <string name="controls_editor_more">Lainnya</string>
+    <string name="controls_editor_redo">Ulangi</string>
+    <string name="controls_editor_reset_all">Atur ulang seluruh tata letak</string>
+    <string name="controls_editor_undo">Urungkan</string>
+    <string name="controls_editor_reset_all_confirm">Setiap kontrol kembali ke posisi, ukuran, dan opasitas bawaannya, dan tombol kustom dihapus.</string>
 </resources>

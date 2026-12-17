@@ -2276,4 +2276,25 @@ Over-Under 更接近原生立体声输出，但不太受支持。</string>
     <string name="companion_speed_fast">不限速</string>
     <string name="settings_dual_screen_gameplay">在第二块屏幕上显示游戏</string>
     <string name="picker_no_document_handler">未找到可用于选择文件或文件夹的文件管理器。请安装文件管理器应用，然后重试。</string>
+    <string name="controls_editor_layout_applied">布局已应用</string>
+    <string name="controls_editor_layout_apply">应用</string>
+    <string name="controls_editor_layout_default_name">布局 %1$d</string>
+    <string name="controls_editor_layout_delete">删除</string>
+    <string name="controls_editor_layout_delete_confirm">再次点击删除即可移除</string>
+    <string name="controls_editor_layout_export">导出</string>
+    <string name="controls_editor_layout_exported">布局已导出</string>
+    <string name="controls_editor_layout_import">导入</string>
+    <string name="controls_editor_layout_invalid">此文件不包含触屏布局</string>
+    <string name="controls_editor_layout_name">布局名称</string>
+    <string name="controls_editor_layout_save">保存当前布局</string>
+    <string name="controls_editor_layout_saved">布局已保存</string>
+    <string name="controls_editor_layouts">我的布局</string>
+    <string name="controls_editor_layouts_empty">还没有保存的布局。</string>
+    <string name="controls_editor_layouts_full">最多可保存 %1$d 个布局。删除一个后才能保存新的布局。</string>
+    <string name="controls_editor_layouts_hint">保存布局，一键切换。应用布局后可以撤销。</string>
+    <string name="controls_editor_more">更多</string>
+    <string name="controls_editor_redo">重做</string>
+    <string name="controls_editor_reset_all">重置整个布局</string>
+    <string name="controls_editor_undo">撤销</string>
+    <string name="controls_editor_reset_all_confirm">所有控件都会恢复默认的位置、大小和不透明度，自定义按钮将被删除。</string>
 </resources>

@@ -2160,4 +2160,25 @@ Toto nikdy nepoužívejte.</string>
     <string name="companion_speed_fast">Bez limitu</string>
     <string name="settings_dual_screen_gameplay">Zobrazit hru na druhém displeji</string>
     <string name="picker_no_document_handler">Nenalezen žádný správce souborů pro výběr souborů nebo složek. Nainstalujte si aplikaci správce souborů a zkuste to znovu.</string>
+    <string name="controls_editor_layout_applied">Rozložení použito</string>
+    <string name="controls_editor_layout_apply">Použít</string>
+    <string name="controls_editor_layout_default_name">Rozložení %1$d</string>
+    <string name="controls_editor_layout_delete">Smazat</string>
+    <string name="controls_editor_layout_delete_confirm">Klepněte znovu na smazat pro odstranění</string>
+    <string name="controls_editor_layout_export">Exportovat</string>
+    <string name="controls_editor_layout_exported">Rozložení exportováno</string>
+    <string name="controls_editor_layout_import">Importovat</string>
+    <string name="controls_editor_layout_invalid">Tento soubor neobsahuje dotykové rozložení</string>
+    <string name="controls_editor_layout_name">Název rozložení</string>
+    <string name="controls_editor_layout_save">Uložit aktuální</string>
+    <string name="controls_editor_layout_saved">Rozložení uloženo</string>
+    <string name="controls_editor_layouts">Moje rozložení</string>
+    <string name="controls_editor_layouts_empty">Zatím žádná uložená rozložení.</string>
+    <string name="controls_editor_layouts_full">Můžete uložit až %1$d rozložení. Smažte jedno, abyste mohli uložit další.</string>
+    <string name="controls_editor_layouts_hint">Ukládejte rozložení a přepínejte mezi nimi jedním klepnutím. Použití rozložení lze vrátit zpět.</string>
+    <string name="controls_editor_more">Další</string>
+    <string name="controls_editor_redo">Znovu</string>
+    <string name="controls_editor_reset_all">Obnovit celé rozložení</string>
+    <string name="controls_editor_undo">Zpět</string>
+    <string name="controls_editor_reset_all_confirm">Všechny ovládací prvky se vrátí na výchozí místo, velikost a průhlednost a vlastní tlačítka budou odstraněna.</string>
 </resources>

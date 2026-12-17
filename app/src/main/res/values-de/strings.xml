@@ -2277,4 +2277,25 @@ Diese Einstellung wird nur angewendet, wenn der SPU-Decoder auf „Dynamisch“ 
     <string name="companion_speed_fast">Unbegrenzt</string>
     <string name="settings_dual_screen_gameplay">Spiel auf dem zweiten Bildschirm anzeigen</string>
     <string name="picker_no_document_handler">Kein Dateimanager zum Auswählen von Dateien oder Ordnern gefunden. Bitte installiere eine Dateimanager-App und versuche es erneut.</string>
+    <string name="controls_editor_layout_applied">Layout angewendet</string>
+    <string name="controls_editor_layout_apply">Anwenden</string>
+    <string name="controls_editor_layout_default_name">Layout %1$d</string>
+    <string name="controls_editor_layout_delete">Löschen</string>
+    <string name="controls_editor_layout_delete_confirm">Zum Entfernen erneut auf Löschen tippen</string>
+    <string name="controls_editor_layout_export">Exportieren</string>
+    <string name="controls_editor_layout_exported">Layout exportiert</string>
+    <string name="controls_editor_layout_import">Importieren</string>
+    <string name="controls_editor_layout_invalid">Diese Datei enthält kein Touch-Layout</string>
+    <string name="controls_editor_layout_name">Layoutname</string>
+    <string name="controls_editor_layout_save">Aktuelles speichern</string>
+    <string name="controls_editor_layout_saved">Layout gespeichert</string>
+    <string name="controls_editor_layouts">Meine Layouts</string>
+    <string name="controls_editor_layouts_empty">Noch keine gespeicherten Layouts.</string>
+    <string name="controls_editor_layouts_full">Du kannst bis zu %1$d Layouts behalten. Lösche eines, um ein weiteres zu speichern.</string>
+    <string name="controls_editor_layouts_hint">Speichere Layouts und wechsle mit einem Tippen zwischen ihnen. Das Anwenden eines Layouts lässt sich rückgängig machen.</string>
+    <string name="controls_editor_more">Mehr</string>
+    <string name="controls_editor_redo">Wiederholen</string>
+    <string name="controls_editor_reset_all">Gesamtes Layout zurücksetzen</string>
+    <string name="controls_editor_undo">Rückgängig</string>
+    <string name="controls_editor_reset_all_confirm">Alle Bedienelemente kehren an ihren Standardplatz, ihre Standardgröße und -deckkraft zurück, eigene Tasten werden entfernt.</string>
 </resources>

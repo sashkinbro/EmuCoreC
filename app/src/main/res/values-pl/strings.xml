@@ -2072,4 +2072,25 @@
     <string name="companion_speed_fast">Bez limitu</string>
     <string name="settings_dual_screen_gameplay">Wyświetl grę na drugim ekranie</string>
     <string name="picker_no_document_handler">Nie znaleziono menedżera plików do wyboru plików lub folderów. Zainstaluj aplikację menedżera plików i spróbuj ponownie.</string>
+    <string name="controls_editor_layout_applied">Układ zastosowany</string>
+    <string name="controls_editor_layout_apply">Zastosuj</string>
+    <string name="controls_editor_layout_default_name">Układ %1$d</string>
+    <string name="controls_editor_layout_delete">Usuń</string>
+    <string name="controls_editor_layout_delete_confirm">Dotknij Usuń ponownie, aby go usunąć</string>
+    <string name="controls_editor_layout_export">Eksportuj</string>
+    <string name="controls_editor_layout_exported">Układ wyeksportowany</string>
+    <string name="controls_editor_layout_import">Importuj</string>
+    <string name="controls_editor_layout_invalid">Ten plik nie zawiera układu dotykowego</string>
+    <string name="controls_editor_layout_name">Nazwa układu</string>
+    <string name="controls_editor_layout_save">Zapisz bieżący</string>
+    <string name="controls_editor_layout_saved">Układ zapisany</string>
+    <string name="controls_editor_layouts">Moje układy</string>
+    <string name="controls_editor_layouts_empty">Brak zapisanych układów.</string>
+    <string name="controls_editor_layouts_full">Możesz zachować do %1$d układów. Usuń jeden, aby zapisać kolejny.</string>
+    <string name="controls_editor_layouts_hint">Zapisuj układy i przełączaj się między nimi jednym dotknięciem. Zastosowanie układu można cofnąć.</string>
+    <string name="controls_editor_more">Więcej</string>
+    <string name="controls_editor_redo">Ponów</string>
+    <string name="controls_editor_reset_all">Zresetuj cały układ</string>
+    <string name="controls_editor_undo">Cofnij</string>
+    <string name="controls_editor_reset_all_confirm">Każdy element sterowania wróci do domyślnego miejsca, rozmiaru i krycia, a własne przyciski zostaną usunięte.</string>
 </resources>

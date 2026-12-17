@@ -2277,4 +2277,25 @@ OpenGL का उपयोग करते समय इसकी आवश्�
     <string name="companion_speed_fast">असीमित</string>
     <string name="settings_dual_screen_gameplay">गेम दूसरी स्क्रीन पर दिखाएँ</string>
     <string name="picker_no_document_handler">फ़ाइलें या फ़ोल्डर चुनने के लिए कोई फ़ाइल मैनेजर नहीं मिला। कृपया कोई फ़ाइल मैनेजर ऐप इंस्टॉल करें और फिर से प्रयास करें।</string>
+    <string name="controls_editor_layout_applied">लेआउट लागू किया गया</string>
+    <string name="controls_editor_layout_apply">लागू करें</string>
+    <string name="controls_editor_layout_default_name">लेआउट %1$d</string>
+    <string name="controls_editor_layout_delete">हटाएँ</string>
+    <string name="controls_editor_layout_delete_confirm">हटाने के लिए फिर से हटाएँ पर टैप करें</string>
+    <string name="controls_editor_layout_export">निर्यात करें</string>
+    <string name="controls_editor_layout_exported">लेआउट निर्यात किया गया</string>
+    <string name="controls_editor_layout_import">आयात करें</string>
+    <string name="controls_editor_layout_invalid">इस फ़ाइल में कोई टच लेआउट नहीं है</string>
+    <string name="controls_editor_layout_name">लेआउट का नाम</string>
+    <string name="controls_editor_layout_save">वर्तमान सहेजें</string>
+    <string name="controls_editor_layout_saved">लेआउट सहेजा गया</string>
+    <string name="controls_editor_layouts">मेरे लेआउट</string>
+    <string name="controls_editor_layouts_empty">अभी तक कोई सहेजा गया लेआउट नहीं है।</string>
+    <string name="controls_editor_layouts_full">आप अधिकतम %1$d लेआउट रख सकते हैं। नया सहेजने के लिए एक हटाएँ।</string>
+    <string name="controls_editor_layouts_hint">लेआउट सहेजें और एक टैप में उनके बीच बदलें। लेआउट लागू करना पूर्ववत किया जा सकता है।</string>
+    <string name="controls_editor_more">और</string>
+    <string name="controls_editor_redo">फिर से करें</string>
+    <string name="controls_editor_reset_all">पूरा लेआउट रीसेट करें</string>
+    <string name="controls_editor_undo">पूर्ववत करें</string>
+    <string name="controls_editor_reset_all_confirm">हर नियंत्रण अपनी डिफ़ॉल्ट जगह, आकार और अपारदर्शिता पर लौट आएगा, और कस्टम बटन हटा दिए जाएँगे।</string>
 </resources>

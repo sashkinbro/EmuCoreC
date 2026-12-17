@@ -2282,4 +2282,25 @@ Over-Under ближче до рідного стереовиходу, але п�
     <string name="companion_speed_fast">Без ліміту</string>
     <string name="settings_dual_screen_gameplay">Показувати гру на другому екрані</string>
     <string name="picker_no_document_handler">Не знайдено файлового менеджера для вибору файлів або папок. Встановіть застосунок файлового менеджера та спробуйте ще раз.</string>
+    <string name="controls_editor_layout_applied">Макет застосовано</string>
+    <string name="controls_editor_layout_apply">Застосувати</string>
+    <string name="controls_editor_layout_default_name">Макет %1$d</string>
+    <string name="controls_editor_layout_delete">Видалити</string>
+    <string name="controls_editor_layout_delete_confirm">Натисніть «Видалити» ще раз, щоб прибрати макет</string>
+    <string name="controls_editor_layout_export">Експорт</string>
+    <string name="controls_editor_layout_exported">Макет експортовано</string>
+    <string name="controls_editor_layout_import">Імпорт</string>
+    <string name="controls_editor_layout_invalid">Цей файл не містить сенсорного макета</string>
+    <string name="controls_editor_layout_name">Назва макета</string>
+    <string name="controls_editor_layout_save">Зберегти поточний</string>
+    <string name="controls_editor_layout_saved">Макет збережено</string>
+    <string name="controls_editor_layouts">Мої макети</string>
+    <string name="controls_editor_layouts_empty">Збережених макетів ще немає.</string>
+    <string name="controls_editor_layouts_full">Можна зберегти до %1$d макетів. Видаліть один, щоб зберегти новий.</string>
+    <string name="controls_editor_layouts_hint">Зберігайте макети й перемикайтеся між ними одним натиском. Застосування макета можна скасувати.</string>
+    <string name="controls_editor_more">Ще</string>
+    <string name="controls_editor_redo">Повторити</string>
+    <string name="controls_editor_reset_all">Скинути весь макет</string>
+    <string name="controls_editor_undo">Скасувати</string>
+    <string name="controls_editor_reset_all_confirm">Усі елементи керування повернуться на стандартні місця, до стандартного розміру й прозорості, а власні кнопки буде видалено.</string>
 </resources>
