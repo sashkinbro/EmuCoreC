@@ -33,13 +33,15 @@ private const val TAG = "CustomizationBackground"
 fun CustomizationBackground(
     path: String?,
     mimeType: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Fill the screen exactly instead of cropping (a theme's `background.fit: stretch`). */
+    stretch: Boolean = false
 ) {
     val file = remember(path) { path?.let(::File)?.takeIf(File::isFile) } ?: return
     if (mimeType?.startsWith("video/") == true) {
         VideoBackground(file, modifier)
     } else {
-        ImageBackground(file, modifier)
+        ImageBackground(file, modifier, stretch)
     }
 }
 
@@ -61,7 +63,7 @@ private fun discardUnusableBackground(context: Context, file: File, reason: Stri
 }
 
 @Composable
-private fun ImageBackground(file: File, modifier: Modifier) {
+private fun ImageBackground(file: File, modifier: Modifier, stretch: Boolean = false) {
     val context = LocalContext.current
     var bitmap by remember(file.absolutePath) { mutableStateOf<Bitmap?>(null) }
 
@@ -85,7 +87,7 @@ private fun ImageBackground(file: File, modifier: Modifier) {
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
                 )
-                scaleType = ImageView.ScaleType.CENTER_CROP
+                scaleType = if (stretch) ImageView.ScaleType.FIT_XY else ImageView.ScaleType.CENTER_CROP
             }
         },
         update = { image ->

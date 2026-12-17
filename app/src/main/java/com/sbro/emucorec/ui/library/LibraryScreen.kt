@@ -241,7 +241,31 @@ fun LibraryScreen(
         }
         val liveBackgroundsOn by remember(context) { com.sbro.emucorec.data.AppPreferences(context).liveThemeBackgroundsFlow }
             .collectAsState(initial = true)
-        if (liveBackground != null && liveBackgroundsOn) {
+        // A theme's AGSL background (Android 13+) replaces its code-drawn motion; a shader that fails
+        // falls back to the motion. With live backgrounds off it shows a still frame.
+        val themeExtras = com.sbro.emucorec.ui.theme.LocalThemeExtras.current
+        val liveShader = themeExtras.liveShader?.takeIf {
+            customization.backgroundPath == null && com.sbro.emucorec.ui.theme.themeShadersSupported()
+        }
+        var liveShaderFailed by remember(liveShader) { mutableStateOf(false) }
+        if (liveShader != null && !liveShaderFailed &&
+            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU
+        ) {
+            com.sbro.emucorec.ui.theme.ShaderThemeBackground(
+                shader = liveShader,
+                image = themeExtras.backgroundFile,
+                stretchImage = themeExtras.backgroundStretch,
+                primary = MaterialTheme.colorScheme.primary,
+                secondary = MaterialTheme.colorScheme.secondary,
+                tertiary = MaterialTheme.colorScheme.tertiary,
+                ink = MaterialTheme.colorScheme.onBackground,
+                background = MaterialTheme.colorScheme.background,
+                animate = liveBackgroundsOn,
+                onFailure = { liveShaderFailed = true },
+                dim = themeExtras.backgroundDim,
+                modifier = Modifier.matchParentSize()
+            )
+        } else if (liveBackground != null && liveBackgroundsOn) {
             com.sbro.emucorec.ui.theme.LiveThemeBackground(
                 background = liveBackground,
                 primary = MaterialTheme.colorScheme.primary,
