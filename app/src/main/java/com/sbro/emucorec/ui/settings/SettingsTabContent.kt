@@ -86,8 +86,8 @@ import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.neon.neonChipShape
 import com.sbro.emucorec.ui.theme.neon.neonButtonShape
 
-private val SettingsSectionContentPadding = 14.dp
-private val SettingsSectionRowPadding = ScreenHorizontalPadding
+internal val SettingsSectionContentPadding = 14.dp
+internal val SettingsSectionRowPadding = ScreenHorizontalPadding
 private val SettingsCardInnerPadding = 14.dp
 private const val EmuCoreRepositoryUrl = "https://github.com/sashkinbro/EmuCoreC"
 private const val EmuCoreWebsiteUrl = "https://emucorec.web.app"
@@ -185,6 +185,7 @@ private fun GeneralTab(
             onResetDefault = { viewModel.updateShowEmulationQuickBar(false) }
         )
     }
+    GameMenuEdgeHandleSection()
 
 }
 

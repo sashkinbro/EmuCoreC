@@ -128,6 +128,8 @@ import com.sbro.emucorec.data.AppPreferences
 import com.sbro.emucorec.data.InstalledGameRepository
 import com.sbro.emucorec.data.CustomizationPreferences
 import com.sbro.emucorec.data.KeyboardMouseSettings
+import com.sbro.emucorec.data.QuickDockActionId
+import com.sbro.emucorec.data.QuickDockConfig
 import com.sbro.emucorec.data.TouchControlPressEffect
 import com.sbro.emucorec.data.TouchControlVisualStyle
 import com.sbro.emucorec.ui.common.VectorAnalogStick
@@ -143,6 +145,9 @@ private enum class SaveAction { Save, Load, Delete }
 private const val EDITOR_HISTORY_LIMIT = 50
 /** Layout changes closer together than this (a drag) form one undo step. */
 private const val EDITOR_HISTORY_COALESCE_NANOS = 400_000_000L
+
+/** How long the edge handle's quick-actions dock stays open without being touched. */
+private const val QUICK_DOCK_AUTO_CLOSE_MILLIS = 5_000L
 private data class SaveRequest(val action: SaveAction, val slot: Int)
 
 @SuppressLint("ConfigurationScreenWidthHeight")
@@ -558,6 +563,36 @@ fun EmulationOverlayHost(
         }
     }
 
+    val gameMenuEdgeHandle by remember(appPreferences) { appPreferences.gameMenuEdgeHandleFlow }
+        .collectAsState(initial = appPreferences.gameMenuEdgeHandle)
+    val gameMenuHandleStyle by remember(appPreferences) { appPreferences.gameMenuHandleStyleFlow }
+        .collectAsState(initial = appPreferences.gameMenuHandleStyle)
+    val gameMenuHandleSize by remember(appPreferences) { appPreferences.gameMenuHandleSizeFlow }
+        .collectAsState(initial = appPreferences.gameMenuHandleSize)
+    val gameMenuHandleOpacity by remember(appPreferences) { appPreferences.gameMenuHandleOpacityFlow }
+        .collectAsState(initial = appPreferences.gameMenuHandleOpacity)
+    val gameMenuHandleLeft by remember(appPreferences) { appPreferences.gameMenuHandleLeftFlow }
+        .collectAsState(initial = appPreferences.gameMenuHandleLeft)
+    val gameMenuHandlePosition by remember(appPreferences) { appPreferences.gameMenuHandlePositionFlow }
+        .collectAsState(initial = appPreferences.gameMenuHandlePosition)
+    val gameMenuHandleGestures by remember(appPreferences) { appPreferences.gameMenuHandleGesturesFlow }
+        .collectAsState(initial = appPreferences.gameMenuHandleGestures)
+    val quickDockConfig by remember(appPreferences) { appPreferences.quickDockActionsFlow }
+        .collectAsState(initial = appPreferences.quickDockActions)
+    var quickDockOpen by remember { mutableStateOf(false) }
+    var quickDockTouchNanos by remember { mutableLongStateOf(0L) }
+    // The dock closes by itself a few seconds after the last touch, and whenever the menu opens.
+    // While the game is paused it stays, so the Resume button is right where the player left it.
+    LaunchedEffect(quickDockOpen, quickDockTouchNanos, effectivePaused) {
+        if (quickDockOpen && !effectivePaused) {
+            kotlinx.coroutines.delay(QUICK_DOCK_AUTO_CLOSE_MILLIS)
+            quickDockOpen = false
+        }
+    }
+    LaunchedEffect(menuOpen, controlsEditMode, gameMenuEdgeHandle) {
+        if (menuOpen || controlsEditMode || !gameMenuEdgeHandle) quickDockOpen = false
+    }
+
     Box(modifier = modifier.fillMaxSize()) {
         if (showTouchControls) {
           CompositionLocalProvider(LocalTouchStickFeel provides touchStickFeel) {
@@ -766,6 +801,106 @@ fun EmulationOverlayHost(
                 onOpenMenu = {
                     menuOpen = !menuOpen
                     menuButtonVisible = true
+                }
+            )
+        }
+
+        val quickActionsReady = saveSlotsLoaded && !saveStateBusy && !saveRequesting && !launchingSaveState
+        val screenshotSaved = stringResource(R.string.game_screenshot_saved)
+        val screenshotFailed = stringResource(R.string.game_screenshot_failed)
+        val handleOpen: (HandleTarget) -> Unit = { target ->
+            when (target) {
+                HandleTarget.MENU -> {
+                    quickDockOpen = false
+                    menuOpen = !menuOpen
+                    menuButtonVisible = true
+                }
+                HandleTarget.DOCK -> {
+                    quickDockTouchNanos = System.nanoTime()
+                    quickDockOpen = !quickDockOpen
+                }
+            }
+        }
+        val takeScreenshot: () -> Unit = {
+            val surface = secondDisplaySession.gameplaySurface ?: activity.emulationSurface()
+            saveStateScope.launch {
+                // Let the dock fade first; PixelCopy only reads the game surface.
+                kotlinx.coroutines.delay(160)
+                val saved = captureGameScreenshot(activity, surface, gameTitle)
+                Toast.makeText(activity, if (saved) screenshotSaved else screenshotFailed, Toast.LENGTH_SHORT).show()
+            }
+        }
+        val quickDockActions = QuickDockConfig.visible(
+            quickDockConfig,
+            menuReachableOtherwise = gameMenuHandleGestures != AppPreferences.GAME_MENU_HANDLE_GESTURES_DOCK_ONLY
+        ).map { id ->
+            QuickDockAction(
+                icon = quickDockIcon(id, effectivePaused),
+                label = quickDockLabel(id, effectivePaused),
+                enabled = when (id) {
+                    QuickDockActionId.SAVE, QuickDockActionId.LOAD -> quickActionsReady
+                    QuickDockActionId.SCREENSHOT -> !activity.preparingGame
+                    else -> true
+                },
+                active = when (id) {
+                    QuickDockActionId.PAUSE -> effectivePaused
+                    QuickDockActionId.CONTROLS -> !config.enableGamepadOverlay
+                    else -> false
+                },
+                onClick = {
+                    when (id) {
+                        QuickDockActionId.SAVE -> {
+                            quickDockOpen = false
+                            requestSaveAction(SaveAction.Save, SaveStateRepository.QUICK_SLOT)
+                        }
+                        QuickDockActionId.LOAD -> {
+                            quickDockOpen = false
+                            requestSaveAction(SaveAction.Load, SaveStateRepository.QUICK_SLOT)
+                        }
+                        QuickDockActionId.SCREENSHOT -> {
+                            quickDockOpen = false
+                            takeScreenshot()
+                        }
+                        QuickDockActionId.HOME -> {
+                            quickDockOpen = false
+                            activity.openCoreHomeMenu()
+                        }
+                        QuickDockActionId.PAUSE -> menuCallbacks.onPauseToggle()
+                        QuickDockActionId.CONTROLS -> menuCallbacks.onControlsVisibility()
+                        QuickDockActionId.MENU -> handleOpen(HandleTarget.MENU)
+                    }
+                }
+            )
+        }
+        AnimatedVisibility(
+            visible = gameMenuEdgeHandle && !menuOpen && !controlsEditMode && !activity.preparingGame,
+            enter = fadeIn(tween(220)),
+            exit = fadeOut(tween(140)),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            GameMenuEdgeHandleHost(
+                look = GameMenuHandleLook(
+                    style = gameMenuHandleStyle,
+                    sizePercent = gameMenuHandleSize,
+                    opacityPercent = gameMenuHandleOpacity,
+                    left = gameMenuHandleLeft
+                ),
+                position = gameMenuHandlePosition,
+                dimFactor = if (showTouchControls) dimFactor else 1f,
+                contentDescription = stringResource(R.string.game_menu_edge_handle_open),
+                onInteraction = { lastOverlayTouchNanos = System.nanoTime() },
+                onPositionCommit = { fraction -> appPreferences.setGameMenuHandlePosition(fraction) },
+                onOpen = { handleOpen(gameMenuHandlePullTarget(gameMenuHandleGestures)) },
+                onTap = { handleOpen(gameMenuHandleTapTarget(gameMenuHandleGestures)) },
+                dockVisible = quickDockOpen,
+                dock = {
+                    GameQuickDock(
+                        actions = quickDockActions,
+                        onInteraction = {
+                            quickDockTouchNanos = System.nanoTime()
+                            lastOverlayTouchNanos = System.nanoTime()
+                        }
+                    )
                 }
             )
         }
