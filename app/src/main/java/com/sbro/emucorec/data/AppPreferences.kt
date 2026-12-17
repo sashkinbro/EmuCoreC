@@ -45,7 +45,7 @@ enum class AppLanguage(val storageValue: Int, val languageTag: String) {
 }
 
 internal enum class CompanionDisplayMode(val storageValue: Int) {
-    Dashboard(0), Info(1), Off(2);
+    Dashboard(0), Info(1), Off(2), Gamepad(3), Touchpad(4), Saves(5), Monitor(6), Ambient(7);
 
     companion object {
         fun fromStorage(value: Int?): CompanionDisplayMode =
@@ -55,8 +55,22 @@ internal enum class CompanionDisplayMode(val storageValue: Int) {
 
 internal data class CompanionDisplaySettings(
     val mode: CompanionDisplayMode = CompanionDisplayMode.Dashboard,
-    val showPerformance: Boolean = true
-)
+    val showPerformance: Boolean = true,
+    /** Touchpad drag gain in percent (50..200). */
+    val touchpadSensitivity: Int = 100,
+    /** Seconds without a touch before the second display dims; 0 keeps it lit. */
+    val dimAfterSeconds: Int = 0,
+    /** Move the game to the second display as soon as it starts. */
+    val startOnSecondDisplay: Boolean = false,
+    /** Keep the main screen's touch controls while the second display shows the gamepad. */
+    val keepMainOverlay: Boolean = false
+) {
+    companion object {
+        const val TOUCHPAD_MIN = 50
+        const val TOUCHPAD_MAX = 200
+        val DIM_CHOICES = listOf(0, 15, 30, 60, 120)
+    }
+}
 
 class AppPreferences(context: Context) {
     private val appContext = context.applicationContext
@@ -64,15 +78,28 @@ class AppPreferences(context: Context) {
 
     private val companionModeKey = "dual_screen_companion_display_mode"
     private val companionPerformanceKey = "dual_screen_companion_show_performance"
+    private val companionTouchpadKey = "dual_screen_touchpad_sensitivity"
+    private val companionDimKey = "dual_screen_dim_after_seconds"
+    private val companionStartKey = "dual_screen_start_on_second"
+    private val companionKeepOverlayKey = "dual_screen_keep_main_overlay"
+    private val companionKeys = setOf(
+        companionModeKey, companionPerformanceKey, companionTouchpadKey,
+        companionDimKey, companionStartKey, companionKeepOverlayKey
+    )
 
     internal val companionDisplaySettings: Flow<CompanionDisplaySettings>
         get() = callbackFlow {
             fun current() = CompanionDisplaySettings(
-                CompanionDisplayMode.fromStorage(prefs.getInt(companionModeKey, 0)),
-                prefs.getBoolean(companionPerformanceKey, true)
+                mode = CompanionDisplayMode.fromStorage(prefs.getInt(companionModeKey, 0)),
+                showPerformance = prefs.getBoolean(companionPerformanceKey, true),
+                touchpadSensitivity = prefs.getInt(companionTouchpadKey, 100)
+                    .coerceIn(CompanionDisplaySettings.TOUCHPAD_MIN, CompanionDisplaySettings.TOUCHPAD_MAX),
+                dimAfterSeconds = prefs.getInt(companionDimKey, 0).coerceAtLeast(0),
+                startOnSecondDisplay = prefs.getBoolean(companionStartKey, false),
+                keepMainOverlay = prefs.getBoolean(companionKeepOverlayKey, false)
             )
             val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                if (key == companionModeKey || key == companionPerformanceKey || key == null) trySend(current())
+                if (key == null || key in companionKeys) trySend(current())
             }
             prefs.registerOnSharedPreferenceChangeListener(listener)
             trySend(current())
@@ -86,6 +113,30 @@ class AppPreferences(context: Context) {
     internal fun setCompanionShowPerformance(enabled: Boolean) {
         prefs.edit { putBoolean(companionPerformanceKey, enabled) }
     }
+
+    internal fun setCompanionTouchpadSensitivity(value: Int) {
+        prefs.edit {
+            putInt(companionTouchpadKey, value.coerceIn(CompanionDisplaySettings.TOUCHPAD_MIN, CompanionDisplaySettings.TOUCHPAD_MAX))
+        }
+    }
+
+    internal fun setCompanionDimAfterSeconds(seconds: Int) {
+        prefs.edit { putInt(companionDimKey, seconds.coerceAtLeast(0)) }
+    }
+
+    internal fun setCompanionStartOnSecondDisplay(enabled: Boolean) {
+        prefs.edit { putBoolean(companionStartKey, enabled) }
+    }
+
+    internal fun setCompanionKeepMainOverlay(enabled: Boolean) {
+        prefs.edit { putBoolean(companionKeepOverlayKey, enabled) }
+    }
+
+    /** Which miniature game (race, shooter or RPG) the help previews are drawn on. */
+    val helpPreviewScene: Flow<String>
+        get() = preferenceFlow(setOf(KEY_HELP_PREVIEW_SCENE)) { prefs.getString(KEY_HELP_PREVIEW_SCENE, null) ?: "race" }
+
+    fun setHelpPreviewScene(scene: String) = prefs.edit { putString(KEY_HELP_PREVIEW_SCENE, scene) }
 
     var packagesFolderUri: String?
         get() = prefs.getString(KEY_PACKAGES_FOLDER_URI, null)
@@ -436,6 +487,17 @@ class AppPreferences(context: Context) {
         .put("gamepadHotkeys", encodeHotkeys(gamepadHotkeys))
         .put("keepScreenOn", keepScreenOn)
         .put("showEmulationQuickBar", showEmulationQuickBar)
+        .put("helpPreviewScene", prefs.getString(KEY_HELP_PREVIEW_SCENE, null) ?: "race")
+        .put(
+            "companionDisplay",
+            org.json.JSONObject()
+                .put("mode", prefs.getInt(companionModeKey, 0))
+                .put("showPerformance", prefs.getBoolean(companionPerformanceKey, true))
+                .put("touchpadSensitivity", prefs.getInt(companionTouchpadKey, 100))
+                .put("dimAfterSeconds", prefs.getInt(companionDimKey, 0))
+                .put("startOnSecondDisplay", prefs.getBoolean(companionStartKey, false))
+                .put("keepMainOverlay", prefs.getBoolean(companionKeepOverlayKey, false))
+        )
 
     fun restoreInterfaceJson(json: org.json.JSONObject) {
         if (json.has("gameMenuEdgeHandle")) setGameMenuEdgeHandle(json.optBoolean("gameMenuEdgeHandle", true))
@@ -468,6 +530,15 @@ class AppPreferences(context: Context) {
         }
         if (json.has("liveThemeBackgrounds")) setLiveThemeBackgrounds(json.optBoolean("liveThemeBackgrounds", true))
         if (json.has("keepScreenOn")) keepScreenOn = json.optBoolean("keepScreenOn", true)
+        if (json.has("helpPreviewScene")) setHelpPreviewScene(json.optString("helpPreviewScene", "race"))
+        json.optJSONObject("companionDisplay")?.let { companion ->
+            setCompanionDisplayMode(CompanionDisplayMode.fromStorage(companion.optInt("mode")))
+            setCompanionShowPerformance(companion.optBoolean("showPerformance", true))
+            setCompanionTouchpadSensitivity(companion.optInt("touchpadSensitivity", 100))
+            setCompanionDimAfterSeconds(companion.optInt("dimAfterSeconds", 0))
+            setCompanionStartOnSecondDisplay(companion.optBoolean("startOnSecondDisplay", false))
+            setCompanionKeepMainOverlay(companion.optBoolean("keepMainOverlay", false))
+        }
         if (json.has("showEmulationQuickBar")) showEmulationQuickBar = json.optBoolean("showEmulationQuickBar", false)
     }
 
@@ -754,6 +825,7 @@ class AppPreferences(context: Context) {
         private const val KEY_APP_LANGUAGE = "app_language"
         private const val KEY_SKIPPED_UPDATE_TAG = "skipped_update_tag"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
+        private const val KEY_HELP_PREVIEW_SCENE = "help_preview_scene"
         private const val KEY_SHOW_EMULATION_QUICK_BAR = "show_emulation_quick_bar"
     }
 }

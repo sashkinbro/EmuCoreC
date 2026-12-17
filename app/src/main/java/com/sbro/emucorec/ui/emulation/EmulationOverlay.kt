@@ -111,6 +111,7 @@ import com.sbro.emucorec.core.input.KeyboardMouseManager
 import com.sbro.emucorec.core.NativeSaveStateBackend
 import com.sbro.emucorec.core.SaveStateController
 import com.sbro.emucorec.core.SaveStateRepository
+import com.sbro.emucorec.data.CompanionDisplaySettings
 import com.sbro.emucorec.core.SaveStateOutcome
 import com.sbro.emucorec.core.Ps3Runtime
 import java.io.File
@@ -217,7 +218,28 @@ fun EmulationOverlayHost(
     val hasPhysicalGamepad = activity.hasPhysicalGamepad
     val touchControlsActive = controlsEditMode ||
         (config.enableGamepadOverlay && !(config.hideOverlayOnGamepad && hasPhysicalGamepad))
-    val showTouchControls = !menuOpen &&
+    val companionSettings by appPreferences.companionDisplaySettings.collectAsState(initial = CompanionDisplaySettings())
+    val companionDisplay = rememberSecondaryDisplay()
+    // While the second display shows the touch gamepad, the main overlay steps aside unless kept.
+    val companionGamepadTakesOver = secondDisplaySession.gamepadShown && !companionSettings.keepMainOverlay
+    val swapScreens: (() -> Unit)? = companionDisplay?.let { display ->
+        {
+            secondDisplaySession.requestedDisplayId =
+                if (secondDisplaySession.requestedDisplayId == display.displayId) null else display.displayId
+        }
+    }
+    // "Start games on the second display": move the game over once, when its surface first exists.
+    var movedToSecondDisplay by remember(gameId) { mutableStateOf(false) }
+    LaunchedEffect(companionDisplay?.displayId, companionSettings.startOnSecondDisplay, secondDisplaySession.gameplaySurface, gameId) {
+        val display = companionDisplay ?: return@LaunchedEffect
+        if (!movedToSecondDisplay && companionSettings.startOnSecondDisplay && gameId.isNotBlank() &&
+            secondDisplaySession.gameplaySurface != null
+        ) {
+            movedToSecondDisplay = true
+            secondDisplaySession.requestedDisplayId = display.displayId
+        }
+    }
+    val showTouchControls = !menuOpen && !companionGamepadTakesOver &&
         (
             controlsEditMode ||
                 (
@@ -712,6 +734,7 @@ fun EmulationOverlayHost(
             onOpenKeyboardMouseSettings = { showKeyboardMouseSettings = true }
         )
 
+        val currentSaveSlots by rememberUpdatedState(saveSlots)
         val companionSaveReady = saveSlotsLoaded && !saveStateBusy && !saveRequesting && !launchingSaveState &&
             Ps3Core.initialized && Ps3Core.instance.saveStatesSupported()
         SecondDisplayHost(
@@ -722,6 +745,7 @@ fun EmulationOverlayHost(
                 artwork = gameCoverUrl ?: gameIconPath,
                 paused = effectivePaused,
                 timePlayed = stringResource(R.string.emulation_play_time_badge, formatPlayDuration(sessionElapsedMs)),
+                slot = selectedSaveSlot.takeIf { companionSaveReady },
                 slotLabel = when {
                     !companionSaveReady -> null
                     selectedSaveSlot == SaveStateRepository.QUICK_SLOT -> stringResource(R.string.emulation_savestate_quick_label)
@@ -743,8 +767,52 @@ fun EmulationOverlayHost(
                     val slots = SaveStateRepository.SLOT_ORDER
                     val index = slots.indexOf(selectedSaveSlot).coerceAtLeast(0)
                     menuCallbacks.onSaveStateSlotSelected(slots[(index + offset).coerceIn(slots.indices)])
+                },
+                swapScreens = swapScreens
+            ),
+            input = CompanionInput(
+                rightStick = { x, y ->
+                    overlayBridge.setAxis(InputOverlay.ControlId.axis_right_x, (x * Short.MAX_VALUE).roundToInt().coerceIn(-32768, 32767).toShort())
+                    overlayBridge.setAxis(InputOverlay.ControlId.axis_right_y, (y * Short.MAX_VALUE).roundToInt().coerceIn(-32768, 32767).toShort())
+                },
+                padKey = { key, pressed -> overlayBridge.setButton(key, pressed) },
+                loadSlots = {
+                    SaveStateRepository.SLOT_ORDER.map { slot ->
+                        val info = currentSaveSlots.firstOrNull { it.slot == slot }
+                        CompanionSaveSlot(slot, info?.timestamp ?: 0L, info?.thumbnailPath)
+                    }
+                },
+                selectSlot = menuCallbacks.onSaveStateSlotSelected,
+                save = { menuCallbacks.onSaveStateSave(selectedSaveSlot) }.takeIf { companionSaveReady },
+                load = { menuCallbacks.onSaveStateLoad(selectedSaveSlot) }.takeIf {
+                    companionSaveReady && saveSlots.any { it.slot == selectedSaveSlot && it.exists }
+                },
+                slotsRevision = saveSlots.sumOf { it.modifiedSeconds + it.thumbnailRevision }
+            ),
+            gamepad = {
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides LayoutDirection.Ltr,
+                    LocalTouchStickFeel provides touchStickFeel
+                ) {
+                    OnScreenControls(
+                        modifier = Modifier.fillMaxSize(),
+                        overlayScale = config.overlayScale,
+                        overlayOpacity = 100,
+                        visualStyle = customization.touchControlVisualStyle,
+                        pressEffect = customization.touchControlPressEffect,
+                        touchHaptics = config.touchHaptics,
+                        touchHapticsPreset = config.touchHapticsPreset,
+                        touchHapticsStrength = config.touchHapticsStrength,
+                        editMode = false,
+                        savedLayout = controlLayout,
+                        onLayoutChange = {},
+                        onEditDone = {},
+                        onEditReset = {},
+                        onButtonChange = { button, pressed -> overlayBridge.setButton(button, pressed) },
+                        onAxisChange = { axis, value -> overlayBridge.setAxis(axis, value) }
+                    )
                 }
-            )
+            }
         )
 
         AnimatedVisibility(visible = menuOpen, enter = fadeIn(tween(220)), exit = fadeOut(tween(180))) {
@@ -838,7 +906,7 @@ fun EmulationOverlayHost(
         val quickDockActions = QuickDockConfig.visible(
             quickDockConfig,
             menuReachableOtherwise = gameMenuHandleGestures != AppPreferences.GAME_MENU_HANDLE_GESTURES_DOCK_ONLY
-        ).map { id ->
+        ).filter { it != QuickDockActionId.SWAP_SCREENS || swapScreens != null }.map { id ->
             QuickDockAction(
                 icon = quickDockIcon(id, effectivePaused),
                 label = quickDockLabel(id, effectivePaused),
@@ -850,6 +918,7 @@ fun EmulationOverlayHost(
                 active = when (id) {
                     QuickDockActionId.PAUSE -> effectivePaused
                     QuickDockActionId.CONTROLS -> !config.enableGamepadOverlay
+                    QuickDockActionId.SWAP_SCREENS -> secondDisplaySession.requestedDisplayId != null
                     else -> false
                 },
                 onClick = {
@@ -873,6 +942,10 @@ fun EmulationOverlayHost(
                         QuickDockActionId.PAUSE -> menuCallbacks.onPauseToggle()
                         QuickDockActionId.CONTROLS -> menuCallbacks.onControlsVisibility()
                         QuickDockActionId.MENU -> handleOpen(HandleTarget.MENU)
+                        QuickDockActionId.SWAP_SCREENS -> {
+                            quickDockOpen = false
+                            swapScreens?.invoke()
+                        }
                     }
                 }
             )

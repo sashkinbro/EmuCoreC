@@ -1,0 +1,366 @@
+package com.sbro.emucorec.ui.common.helppreview
+
+import android.content.Context
+import android.graphics.Canvas
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.sbro.emucorec.R
+import com.sbro.emucorec.data.AppPreferences
+import kotlinx.coroutines.launch
+
+/**
+ * What a setting's help dialog can show under its text: a live before/after comparison drawn in code
+ * (no image or video files). Each kind renders its own effect on a shared miniature game scene.
+ */
+enum class HelpPreviewKind(internal val layout: PreviewLayout = PreviewLayout.Split) {
+    Upscale,
+    TextureFiltering,
+    Anisotropic,
+    Trilinear,
+    Fxaa,
+    Sharpening,
+    AspectRatio(PreviewLayout.SideBySide),
+    Widescreen(PreviewLayout.SideBySide),
+    Deinterlacing,
+    Dithering,
+    Brightness,
+    Contrast,
+    Gamma,
+    Saturation,
+    VSync,
+    FrameSkip,
+    FrameLimiter
+}
+
+internal enum class PreviewLayout { Split, SideBySide }
+
+/**
+ * Draws one state of a custom preview. [after] is false for the "before" side and true for the "after"
+ * side of the split (or the left/right picture of a side-by-side preview). [t] is seconds since the
+ * dialog opened. [scene] is the race/shooter/RPG scene the user picked, for drawers that put their effect
+ * on top of the game picture; drawers that don't use it simply ignore it.
+ */
+internal fun interface PreviewDrawer {
+    fun draw(c: Canvas, w: Float, h: Float, t: Float, after: Boolean, scene: MiniScene, density: Float)
+}
+
+/** A preview with its own drawing code, registered for one or more help texts in a family file. */
+internal class CustomPreview(
+    val drawer: PreviewDrawer,
+    /** Whether the drawing shows the game scene, so the race/shooter/RPG switch is offered. */
+    val usesScene: Boolean = false,
+    val layout: PreviewLayout = PreviewLayout.Split,
+    /** Labels for the two sides, as string resources; defaults to "Before" / "After". */
+    val labels: Pair<Int, Int>? = null,
+    /** Labels built in code, for option names that are numbers or formatted values ("4x", "3 s"); wins over [labels]. */
+    val labelText: PreviewLabelText? = null
+) {
+    /** The same preview with other side labels. */
+    fun labeled(labels: Pair<Int, Int>? = this.labels, labelText: PreviewLabelText? = this.labelText) =
+        CustomPreview(drawer, usesScene, layout, labels, labelText)
+}
+
+/**
+ * Side labels built in code. Most labels are plain string resources ([CustomPreview.labels]); this is for the
+ * option names that are numbers ("16x", "60%") or need formatting ("3 s").
+ */
+internal fun interface PreviewLabelText {
+    fun resolve(context: Context): Pair<String, String>
+}
+
+/** Fixed side labels that need no translation, such as "4x" or "60%". */
+internal fun previewTexts(before: String, after: String) = PreviewLabelText { before to after }
+
+/** What a help dialog shows under its text: a scene effect or a custom drawing. */
+class HelpPreviewSpec internal constructor(
+    internal val kind: HelpPreviewKind?,
+    internal val custom: CustomPreview?,
+    private val kindLabels: Pair<Int, Int>? = null,
+    private val kindLabelText: PreviewLabelText? = null
+) {
+    internal val layout: PreviewLayout get() = kind?.layout ?: custom!!.layout
+    internal val usesScene: Boolean get() = kind != null || custom!!.usesScene
+    internal val labels: Pair<Int, Int>? get() = kindLabels ?: custom?.labels
+    internal val labelText: PreviewLabelText? get() = kindLabelText ?: custom?.labelText
+}
+
+/**
+ * A built-in scene effect for one help text, with the names of the two sides. A setting with several options
+ * names the two options the picture shows; a switch says Off / On; a slider says Less / More.
+ */
+private class KindPreview(
+    val help: Int,
+    val kind: HelpPreviewKind,
+    val labels: Pair<Int, Int>? = null,
+    val labelText: PreviewLabelText? = null
+)
+
+private val OFF_ON = R.string.help_preview_off to R.string.help_preview_on
+private val LESS_MORE = R.string.help_preview_less to R.string.help_preview_more
+
+/** Help texts that have a preview, by their string resource. Shared by Settings, the game profile and the in-game menu. */
+private val PREVIEW_BY_HELP_TEXT: List<KindPreview> = listOf(
+    // RPCS3 renders at a percentage of the game's own resolution: 100% vs. 300%.
+    KindPreview(R.string.core_help_video_resolution_scale, HelpPreviewKind.Upscale, labelText = previewTexts("100%", "300%")),
+    // 0 keeps what the game asks for (usually plain filtering); 16 is the strongest override.
+    KindPreview(R.string.core_help_video_anisotropic_filter_override, HelpPreviewKind.Anisotropic, labelText = previewTexts("0", "16")),
+    KindPreview(
+        R.string.core_help_video_msaa, HelpPreviewKind.Fxaa,
+        R.string.core_label_disabled to R.string.core_label_auto
+    ),
+    KindPreview(R.string.core_help_video_fidelityfx_cas_sharpening_intensity, HelpPreviewKind.Sharpening, LESS_MORE),
+    KindPreview(
+        R.string.core_help_video_aspect_ratio, HelpPreviewKind.AspectRatio,
+        R.string.core_label_4_3 to R.string.core_label_16_9
+    ),
+    KindPreview(
+        R.string.core_help_video_vsync_mode, HelpPreviewKind.VSync,
+        R.string.core_label_disabled to R.string.core_label_full
+    ),
+    KindPreview(
+        R.string.core_help_video_frame_limit, HelpPreviewKind.FrameLimiter,
+        R.string.core_label_off to R.string.core_label_ps3_native
+    ),
+    // Final image filtering: no filter vs. a smoothed picture.
+    KindPreview(
+        R.string.core_help_video_output_scaling_mode, HelpPreviewKind.TextureFiltering,
+        R.string.core_label_nearest to R.string.core_label_bilinear
+    ),
+    KindPreview(R.string.core_help_video_stretch_to_display_area, HelpPreviewKind.AspectRatio, OFF_ON),
+    KindPreview(R.string.core_help_video_sgsr_edge_sharpness, HelpPreviewKind.Sharpening, LESS_MORE),
+    KindPreview(
+        R.string.core_help_video_display_aspect_override, HelpPreviewKind.AspectRatio,
+        R.string.core_label_4_3 to R.string.core_label_16_9
+    )
+)
+
+/** Every custom preview, family by family. Each family file owns its own list. */
+private val CUSTOM_PREVIEWS: List<Pair<Int, CustomPreview>> by lazy {
+    controlsPreviews + audioAppPreviews + emulationPreviews + graphicsFixPreviews +
+        extraInputPreviews + portedInputPreviews + extraAppPreviews + dualScreenPreviews + miscPreviews +
+        ps3CorePreviews + ps3VideoPreviews
+}
+
+/** Every registered custom preview, for checks that walk all of them. */
+internal val allCustomPreviews: List<Pair<Int, CustomPreview>> get() = CUSTOM_PREVIEWS
+
+/** Every built-in scene-effect preview with its labels, for checks that walk all of them. */
+internal val allKindPreviews: List<Pair<Int, HelpPreviewSpec>>
+    get() = PREVIEW_BY_HELP_TEXT.map { it.help to HelpPreviewSpec(it.kind, null, it.labels, it.labelText) }
+
+/** The preview for a help dialog, found by its (already localized) description text. */
+@Composable
+fun rememberHelpPreview(description: String): HelpPreviewSpec? {
+    val context = LocalContext.current
+    return remember(description) {
+        PREVIEW_BY_HELP_TEXT.firstOrNull { context.getString(it.help) == description }
+            ?.let { HelpPreviewSpec(it.kind, null, it.labels, it.labelText) }
+            ?: CUSTOM_PREVIEWS.firstOrNull { (res, _) -> context.getString(res) == description }
+                ?.let { HelpPreviewSpec(null, it.second) }
+    }
+}
+
+/** The before/after panel. Split previews can be compared by dragging the divider. */
+@Composable
+fun HelpPreviewPanel(spec: HelpPreviewSpec, modifier: Modifier = Modifier) {
+    val kind = spec
+    var time by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(kind) {
+        val start = withFrameNanos { it }
+        while (true) {
+            withFrameNanos { now -> time = (now - start) / 1_000_000_000f }
+        }
+    }
+    val renderer = remember(kind) { HelpPreviewRenderer(spec.kind, spec.custom) }
+    val context = LocalContext.current
+    val preferences = remember(context) { AppPreferences(context) }
+    val sceneKey by preferences.helpPreviewScene.collectAsState(initial = SceneStyle.Race.key)
+    val style = SceneStyle.fromKey(sceneKey)
+    val scope = rememberCoroutineScope()
+    val shape = RoundedCornerShape(16.dp)
+    val outline = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+    val texts = spec.labelText?.resolve(context)
+    val before = texts?.first ?: stringResource(spec.labels?.first ?: R.string.help_preview_before)
+    val after = texts?.second ?: stringResource(spec.labels?.second ?: R.string.help_preview_after)
+    val named = texts != null || spec.labels != null
+
+    // Never let the picture take over the dialog: its height stays within a share of the screen height,
+    // so in landscape (or on a short window) it shrinks and centres instead of filling the screen.
+    val screenHeight = LocalConfiguration.current.screenHeightDp
+    val landscape = LocalConfiguration.current.screenWidthDp > screenHeight
+    val maxPictureWidth = (screenHeight * (if (landscape) 0.66f else 0.3f) * 16f / 9f).dp
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        when (spec.layout) {
+            PreviewLayout.Split -> {
+                var split by remember(kind) { mutableFloatStateOf(0.5f) }
+                Surface(
+                    modifier = Modifier.widthIn(max = maxPictureWidth),
+                    shape = shape,
+                    color = Color.Black,
+                    border = BorderStroke(1.dp, outline)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(16f / 9f)
+                            .clip(shape)
+                            .pointerInput(kind) {
+                                detectHorizontalDragGestures { change, _ ->
+                                    change.consume()
+                                    split = (change.position.x / size.width).coerceIn(0.08f, 0.92f)
+                                }
+                            }
+                    ) {
+                        Canvas(Modifier.fillMaxSize()) {
+                            val t = time
+                            renderer.setStyle(style)
+                            drawIntoCanvas { canvas ->
+                                renderer.drawSplit(canvas.nativeCanvas, size.width, size.height, t, split, density)
+                            }
+                        }
+                        PreviewChip(before, Modifier.align(Alignment.TopStart).padding(8.dp))
+                        PreviewChip(after, Modifier.align(Alignment.TopEnd).padding(8.dp))
+                    }
+                }
+                if (spec.usesScene) {
+                    SceneSwitch(style) { picked -> scope.launch { preferences.setHelpPreviewScene(picked.key) } }
+                }
+                Text(
+                    text = stringResource(R.string.help_preview_drag_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            PreviewLayout.SideBySide -> {
+                val labels = if (named) before to after else renderer.sideLabels() ?: (before to after)
+                Row(
+                    modifier = Modifier.widthIn(max = maxPictureWidth * 1.4f),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf(false, true).forEach { second ->
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Surface(shape = shape, color = Color.Black, border = BorderStroke(1.dp, outline)) {
+                                Canvas(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .aspectRatio(16f / 9f)
+                                        .clip(shape)
+                                ) {
+                                    val t = time
+                                    renderer.setStyle(style)
+                                    drawIntoCanvas { canvas ->
+                                        renderer.drawSide(canvas.nativeCanvas, size.width, size.height, t, second, density)
+                                    }
+                                }
+                            }
+                            Text(
+                                text = if (second) labels.second else labels.first,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+                }
+                if (spec.usesScene) {
+                    SceneSwitch(style) { picked -> scope.launch { preferences.setHelpPreviewScene(picked.key) } }
+                }
+            }
+        }
+    }
+}
+
+/** Race, shooter or RPG: which miniature game every preview is drawn on. Remembered for all of them. */
+@Composable
+private fun SceneSwitch(selected: SceneStyle, onPick: (SceneStyle) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
+    ) {
+        SceneStyle.entries.forEach { style ->
+            val on = style == selected
+            val label = stringResource(
+                when (style) {
+                    SceneStyle.Race -> R.string.help_preview_scene_race
+                    SceneStyle.Shooter -> R.string.help_preview_scene_shooter
+                    SceneStyle.Rpg -> R.string.help_preview_scene_rpg
+                }
+            )
+            Surface(
+                onClick = { onPick(style) },
+                shape = RoundedCornerShape(50),
+                color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                contentColor = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                border = if (on) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+            ) {
+                Text(
+                    text = label,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = if (on) FontWeight.Bold else FontWeight.Medium
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PreviewChip(text: String, modifier: Modifier) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(8.dp),
+        color = Color.Black.copy(alpha = 0.55f),
+        contentColor = Color.White
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold
+        )
+    }
+}
