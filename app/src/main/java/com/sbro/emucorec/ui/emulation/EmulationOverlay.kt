@@ -578,6 +578,12 @@ fun EmulationOverlayHost(
         .collectAsState(initial = appPreferences.gameMenuHandlePosition)
     val gameMenuHandleGestures by remember(appPreferences) { appPreferences.gameMenuHandleGesturesFlow }
         .collectAsState(initial = appPreferences.gameMenuHandleGestures)
+    val gameMenuHandleSkinId by remember(appPreferences) { appPreferences.gameMenuHandleSkinFlow }
+        .collectAsState(initial = appPreferences.gameMenuHandleSkin)
+    val gameMenuHandleSkin = rememberGameMenuHandleSkin(gameMenuHandleSkinId)
+    // How the menu opens and closes: Settings -> Customization, or an animation from the Store.
+    val gameMenuMotion by remember(appPreferences) { appPreferences.gameMenuMotionFlow }
+        .collectAsState(initial = appPreferences.gameMenuMotion)
     val quickDockConfig by remember(appPreferences) { appPreferences.quickDockActionsFlow }
         .collectAsState(initial = appPreferences.quickDockActions)
     val quickDockTapGuard = remember { QuickDockTapGuard() }
@@ -754,16 +760,9 @@ fun EmulationOverlayHost(
 
         AnimatedVisibility(
             visible = menuOpen,
-            enter = if (useSidePanel) {
-                slideInHorizontally(initialOffsetX = { it }) + fadeIn(tween(300))
-            } else {
-                androidx.compose.animation.slideInVertically(initialOffsetY = { it }) + fadeIn(tween(220))
-            },
-            exit = if (useSidePanel) {
-                slideOutHorizontally(targetOffsetX = { it }) + fadeOut(tween(250))
-            } else {
-                androidx.compose.animation.slideOutVertically(targetOffsetY = { it }) + fadeOut(tween(180))
-            },
+            // The bottom sheet (no side panel) treats its own edge, the bottom, as the menu's side.
+            enter = (if (useSidePanel) gameMenuMotion else gameMenuMotion.asBottomSheet()).enterTransition(),
+            exit = (if (useSidePanel) gameMenuMotion else gameMenuMotion.asBottomSheet()).exitTransition(),
             modifier = Modifier.fillMaxSize()
         ) {
             CompositionLocalProvider(LocalSecondaryDisplaySession provides secondDisplaySession) {
@@ -889,7 +888,8 @@ fun EmulationOverlayHost(
                     style = gameMenuHandleStyle,
                     sizePercent = gameMenuHandleSize,
                     opacityPercent = gameMenuHandleOpacity,
-                    left = gameMenuHandleLeft
+                    left = gameMenuHandleLeft,
+                    skin = gameMenuHandleSkin
                 ),
                 position = gameMenuHandlePosition,
                 dimFactor = if (showTouchControls) dimFactor else 1f,

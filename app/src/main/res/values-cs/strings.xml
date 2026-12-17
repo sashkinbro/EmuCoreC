@@ -2278,4 +2278,15 @@ Toto nikdy nepoužívejte.</string>
     <string name="game_dock_home">Domů</string>
     <string name="controls_editor_reset_all_confirm">Všechny ovládací prvky se vrátí na výchozí místo, velikost a průhlednost a vlastní tlačítka budou odstraněna.</string>
     <string name="controls_walk_remap_help">Přemapujte libovolné tlačítko na „Modifikátor chůze“: dokud je stisknuté, náklon levé páčky je omezen na tuto hodnotu.</string>
+    <string name="store_tab_game_menu">Herní menu</string>
+    <string name="game_menu_motion">Animace menu</string>
+    <string name="game_menu_motion_help">Jak se herní menu objevuje a skrývá. Další animace najdete v Obchodě na kartě Herní menu.</string>
+    <string name="game_menu_motion_slide">Posun</string>
+    <string name="game_menu_motion_fade">Prolnutí</string>
+    <string name="game_menu_motion_zoom">Přiblížení</string>
+    <string name="game_menu_motion_rise">Zdola</string>
+    <string name="game_menu_motion_drop">Shora</string>
+    <string name="game_menu_motion_spring">Pružina</string>
+    <string name="game_menu_motion_instant">Okamžitě</string>
+    <string name="game_menu_store_item">Z Obchodu</string>
 </resources>

@@ -2396,4 +2396,15 @@ Esta configuração só é aplicada quando o Decodificador SPU está definido co
     <string name="game_dock_home">Início</string>
     <string name="controls_editor_reset_all_confirm">Todos os controles voltam à posição, ao tamanho e à opacidade padrão, e os botões personalizados são removidos.</string>
     <string name="controls_walk_remap_help">Remapeie qualquer botão para \"Modificador de caminhada\": enquanto ele estiver pressionado, a inclinação do analógico esquerdo fica limitada a este valor.</string>
+    <string name="store_tab_game_menu">Menu do jogo</string>
+    <string name="game_menu_motion">Animação do menu</string>
+    <string name="game_menu_motion_help">Como o menu do jogo aparece e se oculta. Há mais animações na Loja, na aba Menu do jogo.</string>
+    <string name="game_menu_motion_slide">Deslizar</string>
+    <string name="game_menu_motion_fade">Esmaecer</string>
+    <string name="game_menu_motion_zoom">Zoom</string>
+    <string name="game_menu_motion_rise">De baixo</string>
+    <string name="game_menu_motion_drop">De cima</string>
+    <string name="game_menu_motion_spring">Mola</string>
+    <string name="game_menu_motion_instant">Instantâneo</string>
+    <string name="game_menu_store_item">Da Loja</string>
 </resources>

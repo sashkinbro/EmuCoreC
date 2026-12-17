@@ -2395,4 +2395,15 @@ Diese Einstellung wird nur angewendet, wenn der SPU-Decoder auf „Dynamisch“ 
     <string name="game_dock_home">Home</string>
     <string name="controls_editor_reset_all_confirm">Alle Bedienelemente kehren an ihren Standardplatz, ihre Standardgröße und -deckkraft zurück, eigene Tasten werden entfernt.</string>
     <string name="controls_walk_remap_help">Belege eine beliebige Taste mit „Geh-Modifikator“: Solange sie gedrückt ist, ist die Neigung des linken Sticks auf diesen Wert begrenzt.</string>
+    <string name="store_tab_game_menu">Spielmenü</string>
+    <string name="game_menu_motion">Menü-Animation</string>
+    <string name="game_menu_motion_help">Wie das Spielmenü erscheint und verschwindet. Weitere Animationen gibt es im Store im Tab Spielmenü.</string>
+    <string name="game_menu_motion_slide">Schieben</string>
+    <string name="game_menu_motion_fade">Blenden</string>
+    <string name="game_menu_motion_zoom">Zoom</string>
+    <string name="game_menu_motion_rise">Von unten</string>
+    <string name="game_menu_motion_drop">Von oben</string>
+    <string name="game_menu_motion_spring">Feder</string>
+    <string name="game_menu_motion_instant">Sofort</string>
+    <string name="game_menu_store_item">Aus dem Store</string>
 </resources>

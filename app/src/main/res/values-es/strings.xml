@@ -2400,4 +2400,15 @@ Esta configuración solo se aplica cuando SPU Decoder está configurado en Diná
     <string name="game_dock_home">Inicio</string>
     <string name="controls_editor_reset_all_confirm">Todos los controles vuelven a su posición, tamaño y opacidad predeterminados, y se eliminan los botones personalizados.</string>
     <string name="controls_walk_remap_help">Reasigna cualquier botón a «Modificador de caminar»: mientras lo mantengas pulsado, la inclinación del stick izquierdo se limita a este valor.</string>
+    <string name="store_tab_game_menu">Menú del juego</string>
+    <string name="game_menu_motion">Animación del menú</string>
+    <string name="game_menu_motion_help">Cómo aparece y se oculta el menú del juego. Hay más animaciones en la Tienda, en la pestaña Menú del juego.</string>
+    <string name="game_menu_motion_slide">Deslizar</string>
+    <string name="game_menu_motion_fade">Fundido</string>
+    <string name="game_menu_motion_zoom">Zoom</string>
+    <string name="game_menu_motion_rise">Desde abajo</string>
+    <string name="game_menu_motion_drop">Desde arriba</string>
+    <string name="game_menu_motion_spring">Resorte</string>
+    <string name="game_menu_motion_instant">Instantáneo</string>
+    <string name="game_menu_store_item">De la Tienda</string>
 </resources>

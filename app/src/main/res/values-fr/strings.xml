@@ -2400,4 +2400,15 @@ Ce paramètre n\'est appliqué que lorsque SPU Decoder est défini sur Dynamic o
     <string name="game_dock_home">Accueil</string>
     <string name="controls_editor_reset_all_confirm">Chaque contrôle retrouve sa position, sa taille et son opacité par défaut, et les boutons personnalisés sont supprimés.</string>
     <string name="controls_walk_remap_help">Réaffectez n’importe quel bouton à « Modificateur de marche » : tant qu’il est maintenu, l’inclinaison du stick gauche est limitée à cette valeur.</string>
+    <string name="store_tab_game_menu">Menu du jeu</string>
+    <string name="game_menu_motion">Animation du menu</string>
+    <string name="game_menu_motion_help">Comment le menu du jeu apparaît et se masque. D’autres animations sont dans la Boutique, onglet Menu du jeu.</string>
+    <string name="game_menu_motion_slide">Glisser</string>
+    <string name="game_menu_motion_fade">Fondu</string>
+    <string name="game_menu_motion_zoom">Zoom</string>
+    <string name="game_menu_motion_rise">Du bas</string>
+    <string name="game_menu_motion_drop">Du haut</string>
+    <string name="game_menu_motion_spring">Ressort</string>
+    <string name="game_menu_motion_instant">Instantané</string>
+    <string name="game_menu_store_item">De la Boutique</string>
 </resources>

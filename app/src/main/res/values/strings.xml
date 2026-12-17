@@ -2393,4 +2393,15 @@ This setting is only applied when SPU Decoder is set to Dynamic or LLVM.</string
     <string name="game_dock_home">Home</string>
     <string name="controls_editor_reset_all_confirm">Every control goes back to its default place, size and opacity, and custom buttons are removed.</string>
     <string name="controls_walk_remap_help">Remap any button to \"Walk modifier\": while it is held, the left stick tilt is limited to this value.</string>
+    <string name="store_tab_game_menu">Game menu</string>
+    <string name="game_menu_motion">Menu animation</string>
+    <string name="game_menu_motion_help">How the game menu appears and hides. More animations are in the Store, on the Game menu tab.</string>
+    <string name="game_menu_motion_slide">Slide</string>
+    <string name="game_menu_motion_fade">Fade</string>
+    <string name="game_menu_motion_zoom">Zoom</string>
+    <string name="game_menu_motion_rise">Rise</string>
+    <string name="game_menu_motion_drop">Drop</string>
+    <string name="game_menu_motion_spring">Spring</string>
+    <string name="game_menu_motion_instant">Instant</string>
+    <string name="game_menu_store_item">From Store</string>
 </resources>

@@ -213,6 +213,7 @@ fun CustomizationTab(
             selected = settings.gameMenuLayoutStyle,
             onSelected = viewModel::updateGameMenuLayoutStyle
         )
+        GameMenuMotionPicker()
 
         SectionCard(
             title = stringResource(R.string.customization_text_and_fonts),

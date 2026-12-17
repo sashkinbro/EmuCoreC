@@ -24,6 +24,7 @@ import com.sbro.emucorec.data.store.StorePackageInstaller
 import com.sbro.emucorec.data.store.StoreRepository
 import com.sbro.emucorec.data.store.StoreSnapshot
 import com.sbro.emucorec.data.store.storeScriptForLanguage
+import com.sbro.emucorec.data.GameMenuMotions
 import com.sbro.emucorec.ui.theme.ThemeMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -41,16 +42,18 @@ import kotlinx.coroutines.launch
 import java.text.Normalizer
 import java.util.Locale
 
-enum class StoreTab(val key: String, val kind: StoreKind) {
-    THEMES("themes", StoreKind.THEME),
-    WALLPAPERS("wallpapers", StoreKind.WALLPAPER),
-    SOUNDS("sounds", StoreKind.SOUNDS),
-    CONTROLS("controls", StoreKind.CONTROLS),
-    FONTS("fonts", StoreKind.FONT);
+/** A Store tab and the item kinds it lists; the game-menu tab holds handle skins and menu animations together. */
+enum class StoreTab(val key: String, val kinds: Set<StoreKind>) {
+    THEMES("themes", setOf(StoreKind.THEME)),
+    WALLPAPERS("wallpapers", setOf(StoreKind.WALLPAPER)),
+    SOUNDS("sounds", setOf(StoreKind.SOUNDS)),
+    CONTROLS("controls", setOf(StoreKind.CONTROLS)),
+    GAME_MENU("gamemenu", setOf(StoreKind.HANDLE, StoreKind.MOTION)),
+    FONTS("fonts", setOf(StoreKind.FONT));
 
     companion object {
         /** The tabs this app can apply items from (no sound packs here). */
-        val available: List<StoreTab> get() = entries.filter { it.kind in StorePlatform.SUPPORTED_KINDS }
+        val available: List<StoreTab> get() = entries.filter { tab -> tab.kinds.any { it in StorePlatform.SUPPORTED_KINDS } }
 
         fun fromKey(key: String?): StoreTab = available.firstOrNull { it.key == key } ?: THEMES
     }
@@ -101,7 +104,7 @@ private fun String.normalizedStoreText(): String = Normalizer.normalize(this, No
 /** Applies tab kind, access filter, category, search and sort. */
 internal fun filterStoreItems(
     items: List<StoreItem>,
-    kind: StoreKind,
+    kinds: Set<StoreKind>,
     access: StoreAccessFilter,
     categoryId: String?,
     query: String,
@@ -112,7 +115,7 @@ internal fun filterStoreItems(
 ): List<StoreItem> {
     val normalizedQuery = query.normalizedStoreText()
     val filtered = items.asSequence()
-        .filter { it.kind == kind }
+        .filter { it.kind in kinds }
         .filter {
             when (access) {
                 StoreAccessFilter.ALL -> true
@@ -164,13 +167,20 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
     val languageScript: String = storeScriptForLanguage(locale)
 
     /** Ids of items that are currently in use: the applied theme, controls skin and font. */
+    /** The applied Store handle skin and Store menu animation. */
+    private val appliedGameMenuIds = combine(preferences.gameMenuHandleSkinFlow, preferences.gameMenuMotionChoiceFlow) { handle, motion ->
+        setOfNotNull(handle, GameMenuMotions.storeId(motion))
+    }
+
     val appliedIds: StateFlow<Set<String>> = combine(
         preferences.themeModeFlow,
         preferences.themePackageIdFlow,
         preferences.touchControlSkinPackFlow,
-        customizationPreferences.settings
-    ) { mode, themeId, skinId, customization ->
+        customizationPreferences.settings,
+        appliedGameMenuIds
+    ) { mode, themeId, skinId, customization, gameMenuIds ->
         buildSet {
+            addAll(gameMenuIds)
             if (mode == ThemeMode.PACKAGE && themeId != null) add(themeId)
             if (skinId != null) add(skinId)
             customization.storeFontId?.takeIf { customization.appFont == AppFont.CUSTOM }?.let(::add)

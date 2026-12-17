@@ -7,6 +7,7 @@ import com.sbro.emucorec.data.AppFont
 import com.sbro.emucorec.data.AppPreferences
 import com.sbro.emucorec.data.CustomizationFileStore
 import com.sbro.emucorec.data.CustomizationPreferences
+import com.sbro.emucorec.data.GameMenuMotions
 import com.sbro.emucorec.data.TouchControlPressEffect
 import com.sbro.emucorec.data.theme.ThemePackageRepository
 import kotlinx.coroutines.CancellationException
@@ -87,6 +88,8 @@ class StoreApplier(context: Context) {
                 StoreKind.WALLPAPER -> applyWallpaper(installed)
                 StoreKind.CONTROLS -> applyControls(installed)
                 StoreKind.FONT -> applyFont(installed)
+                StoreKind.HANDLE -> applyHandle(installed)
+                StoreKind.MOTION -> applyMotion(installed)
                 StoreKind.SOUNDS -> StoreApplyResult.UNSUPPORTED
             }
         } catch (cancelled: CancellationException) {
@@ -102,6 +105,11 @@ class StoreApplier(context: Context) {
         when (installed.kind) {
             StoreKind.THEME -> preferences.clearThemePackage(id)
             StoreKind.CONTROLS -> if (preferences.touchControlSkinPack == id) preferences.touchControlSkinPack = null
+            StoreKind.HANDLE -> if (preferences.gameMenuHandleSkin == id) preferences.setGameMenuHandleSkin(null)
+            // The applied animation is a saved copy, but removing its package should not leave it silently in use.
+            StoreKind.MOTION -> if (GameMenuMotions.storeId(preferences.gameMenuMotionChoice) == id) {
+                preferences.setGameMenuMotionBuiltIn(GameMenuMotions.DEFAULT)
+            }
             // The wallpaper and an applied font are independent copies.
             StoreKind.SOUNDS, StoreKind.WALLPAPER, StoreKind.FONT -> Unit
         }
@@ -140,6 +148,18 @@ class StoreApplier(context: Context) {
         } finally {
             customization.close()
         }
+        return StoreApplyResult.APPLIED
+    }
+
+    private fun applyHandle(installed: InstalledStoreItem): StoreApplyResult {
+        StoreHandleSkins.load(appContext, installed.id) ?: return StoreApplyResult.NOT_INSTALLED
+        preferences.setGameMenuHandleSkin(installed.id)
+        return StoreApplyResult.APPLIED
+    }
+
+    private fun applyMotion(installed: InstalledStoreItem): StoreApplyResult {
+        val spec = StoreMotions.load(appContext, installed.id) ?: return StoreApplyResult.NOT_INSTALLED
+        preferences.setGameMenuMotionFromStore(installed.id, spec)
         return StoreApplyResult.APPLIED
     }
 

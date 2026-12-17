@@ -2273,4 +2273,15 @@ OpenGL을 사용하는 경우에는 필요하지 않습니다.</string>
     <string name="game_dock_home">홈</string>
     <string name="controls_editor_reset_all_confirm">모든 컨트롤이 기본 위치, 크기, 불투명도로 돌아가고 사용자 지정 버튼은 삭제됩니다.</string>
     <string name="controls_walk_remap_help">아무 버튼이나 \"걷기 보조\"로 재배치하세요. 누르고 있는 동안 왼쪽 스틱 기울기가 이 값으로 제한됩니다.</string>
+    <string name="store_tab_game_menu">게임 메뉴</string>
+    <string name="game_menu_motion">메뉴 애니메이션</string>
+    <string name="game_menu_motion_help">게임 메뉴가 나타나고 사라지는 방식입니다. 더 많은 애니메이션은 스토어의 게임 메뉴 탭에 있습니다.</string>
+    <string name="game_menu_motion_slide">슬라이드</string>
+    <string name="game_menu_motion_fade">페이드</string>
+    <string name="game_menu_motion_zoom">확대</string>
+    <string name="game_menu_motion_rise">아래에서</string>
+    <string name="game_menu_motion_drop">위에서</string>
+    <string name="game_menu_motion_spring">스프링</string>
+    <string name="game_menu_motion_instant">즉시</string>
+    <string name="game_menu_store_item">스토어에서</string>
 </resources>

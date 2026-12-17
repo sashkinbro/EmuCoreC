@@ -2395,4 +2395,15 @@ Bu ayar yalnızca SPU Kod Çözücü Dinamik veya LLVM olarak ayarlandığında 
     <string name="game_dock_home">Ana menü</string>
     <string name="controls_editor_reset_all_confirm">Tüm kontroller varsayılan konumuna, boyutuna ve opaklığına döner; özel düğmeler kaldırılır.</string>
     <string name="controls_walk_remap_help">Herhangi bir düğmeyi \"Yürüme değiştiricisi\" olarak atayın: basılı tutulduğu sürece sol çubuğun eğimi bu değerle sınırlanır.</string>
+    <string name="store_tab_game_menu">Oyun menüsü</string>
+    <string name="game_menu_motion">Menü animasyonu</string>
+    <string name="game_menu_motion_help">Oyun menüsünün nasıl açılıp kapandığı. Daha fazla animasyon Mağaza\'daki Oyun menüsü sekmesinde.</string>
+    <string name="game_menu_motion_slide">Kaydır</string>
+    <string name="game_menu_motion_fade">Solma</string>
+    <string name="game_menu_motion_zoom">Yakınlaştır</string>
+    <string name="game_menu_motion_rise">Aşağıdan</string>
+    <string name="game_menu_motion_drop">Yukarıdan</string>
+    <string name="game_menu_motion_spring">Yay</string>
+    <string name="game_menu_motion_instant">Anında</string>
+    <string name="game_menu_store_item">Mağaza\'dan</string>
 </resources>

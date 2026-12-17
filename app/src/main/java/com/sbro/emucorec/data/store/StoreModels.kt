@@ -59,7 +59,9 @@ enum class StoreKind {
     @SerialName("wallpaper") WALLPAPER,
     @SerialName("sounds") SOUNDS,
     @SerialName("controls") CONTROLS,
-    @SerialName("font") FONT
+    @SerialName("font") FONT,
+    @SerialName("handle") HANDLE,
+    @SerialName("motion") MOTION
 }
 
 @Serializable
@@ -154,7 +156,7 @@ object StorePlatform {
     const val CURRENT = "playstation"
 
     /** What this app can apply. EmuCoreC has no UI sound engine and no Pro tier, so sound packs are not offered. */
-    val SUPPORTED_KINDS = setOf(StoreKind.THEME, StoreKind.WALLPAPER, StoreKind.CONTROLS, StoreKind.FONT)
+    val SUPPORTED_KINDS = setOf(StoreKind.THEME, StoreKind.WALLPAPER, StoreKind.CONTROLS, StoreKind.FONT, StoreKind.HANDLE, StoreKind.MOTION)
 }
 
 fun StoreItem.fitsThisApp(): Boolean {

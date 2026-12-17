@@ -2401,4 +2401,15 @@ Over-Under ближе к собственному стереовыходу, но
     <string name="game_dock_home">Домой</string>
     <string name="controls_editor_reset_all_confirm">Все элементы управления вернутся на стандартные места, к стандартному размеру и прозрачности, а свои кнопки будут удалены.</string>
     <string name="controls_walk_remap_help">Назначьте любую кнопку на «Модификатор ходьбы»: пока она зажата, наклон левого стика ограничен этим значением.</string>
+    <string name="store_tab_game_menu">Игровое меню</string>
+    <string name="game_menu_motion">Анимация меню</string>
+    <string name="game_menu_motion_help">Как игровое меню появляется и скрывается. Больше анимаций — в Магазине, на вкладке «Игровое меню».</string>
+    <string name="game_menu_motion_slide">Сдвиг</string>
+    <string name="game_menu_motion_fade">Затухание</string>
+    <string name="game_menu_motion_zoom">Масштаб</string>
+    <string name="game_menu_motion_rise">Снизу</string>
+    <string name="game_menu_motion_drop">Сверху</string>
+    <string name="game_menu_motion_spring">Пружина</string>
+    <string name="game_menu_motion_instant">Мгновенно</string>
+    <string name="game_menu_store_item">Из Магазина</string>
 </resources>

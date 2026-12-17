@@ -2405,4 +2405,15 @@
     <string name="game_dock_home">الرئيسية</string>
     <string name="controls_editor_reset_all_confirm">ستعود كل عناصر التحكم إلى موضعها وحجمها وشفافيتها الافتراضية، وستُحذف الأزرار المخصصة.</string>
     <string name="controls_walk_remap_help">أعد تعيين أي زر إلى \"معدِّل المشي\": أثناء الضغط عليه يقتصر ميل العصا اليسرى على هذه القيمة.</string>
+    <string name="store_tab_game_menu">قائمة اللعبة</string>
+    <string name="game_menu_motion">حركة القائمة</string>
+    <string name="game_menu_motion_help">طريقة ظهور قائمة اللعبة واختفائها. توجد حركات أخرى في المتجر ضمن تبويب قائمة اللعبة.</string>
+    <string name="game_menu_motion_slide">انزلاق</string>
+    <string name="game_menu_motion_fade">تلاشٍ</string>
+    <string name="game_menu_motion_zoom">تكبير</string>
+    <string name="game_menu_motion_rise">صعود</string>
+    <string name="game_menu_motion_drop">هبوط</string>
+    <string name="game_menu_motion_spring">نابض</string>
+    <string name="game_menu_motion_instant">فوري</string>
+    <string name="game_menu_store_item">من المتجر</string>
 </resources>
