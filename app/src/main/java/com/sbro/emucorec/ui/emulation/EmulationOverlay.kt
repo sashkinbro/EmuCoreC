@@ -2,6 +2,7 @@
 
 package com.sbro.emucorec.ui.emulation
 
+import androidx.compose.runtime.SideEffect
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.key
@@ -579,7 +580,12 @@ fun EmulationOverlayHost(
         .collectAsState(initial = appPreferences.gameMenuHandleGestures)
     val quickDockConfig by remember(appPreferences) { appPreferences.quickDockActionsFlow }
         .collectAsState(initial = appPreferences.quickDockActions)
+    val quickDockTapGuard = remember { QuickDockTapGuard() }
     var quickDockOpen by remember { mutableStateOf(false) }
+    SideEffect {
+        quickDockTapGuard.open = quickDockOpen
+        quickDockTapGuard.onClose = { quickDockOpen = false }
+    }
     var quickDockTouchNanos by remember { mutableLongStateOf(0L) }
     // The dock closes by itself a few seconds after the last touch, and whenever the menu opens.
     // While the game is paused it stays, so the Resume button is right where the player left it.
@@ -593,7 +599,7 @@ fun EmulationOverlayHost(
         if (menuOpen || controlsEditMode || !gameMenuEdgeHandle) quickDockOpen = false
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize().closeQuickDockOnOutsideTap(quickDockTapGuard)) {
         if (showTouchControls) {
           CompositionLocalProvider(LocalTouchStickFeel provides touchStickFeel) {
             OnScreenControls(
@@ -893,6 +899,7 @@ fun EmulationOverlayHost(
                 onOpen = { handleOpen(gameMenuHandlePullTarget(gameMenuHandleGestures)) },
                 onTap = { handleOpen(gameMenuHandleTapTarget(gameMenuHandleGestures)) },
                 dockVisible = quickDockOpen,
+                tapGuard = quickDockTapGuard,
                 dock = {
                     GameQuickDock(
                         actions = quickDockActions,
