@@ -3,6 +3,7 @@ package com.sbro.emucorec.ui.playtime
 import com.sbro.emucorec.ui.common.FadingLazyRow
 import com.sbro.emucorec.ui.common.EmptyStateCard
 import com.sbro.emucorec.ui.common.appFilterChipColors
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -502,7 +503,7 @@ private fun DayChart(days: List<PlayTimeDayStats>) {
         horizontalArrangement = Arrangement.spacedBy(7.dp),
         verticalAlignment = Alignment.Bottom
     ) {
-        days.forEach { day ->
+        days.forEachIndexed { index, day ->
             val fraction = (day.totalMs.toFloat() / maxValue.toFloat()).coerceIn(0f, 1f)
             Column(
                 modifier = Modifier.weight(1f),
@@ -526,11 +527,22 @@ private fun DayChart(days: List<PlayTimeDayStats>) {
                             )
                     )
                 }
+                // Every other label keeps 14 dates readable on a phone; today always shows, and the date
+                // next to it is left out so the wider "today" label never runs into it. The last label grows
+                // leftwards instead of being cut off at the card's edge.
+                val showLabel = index == days.lastIndex || ((days.lastIndex - index) % 2 == 0 && index < days.lastIndex - 2)
                 Text(
-                    text = day.label.displayText(),
+                    text = if (showLabel) day.label.displayText() else "",
+                    modifier = if (index == days.lastIndex) {
+                        Modifier.wrapContentWidth(Alignment.End, unbounded = true)
+                    } else {
+                        Modifier
+                    },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Visible
                 )
             }
         }
