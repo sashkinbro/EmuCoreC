@@ -161,6 +161,11 @@ class AppPreferences(context: Context) {
             awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
         }.distinctUntilChanged()
 
+    /** Whether themes with an animated background animate it (on by default). */
+    val liveThemeBackgrounds: Boolean get() = prefs.getBoolean(KEY_LIVE_THEME_BACKGROUNDS, true)
+    val liveThemeBackgroundsFlow: Flow<Boolean> get() = preferenceFlow(setOf(KEY_LIVE_THEME_BACKGROUNDS)) { liveThemeBackgrounds }
+    fun setLiveThemeBackgrounds(enabled: Boolean) = prefs.edit { putBoolean(KEY_LIVE_THEME_BACKGROUNDS, enabled) }
+
     /** Applies an installed theme package (the id is validated by the caller against the repository). */
     fun applyThemePackage(id: String) {
         prefs.edit {
@@ -426,6 +431,7 @@ class AppPreferences(context: Context) {
         .put("gameMenuMotion", gameMenuMotionChoice)
         .put("gameMenuMotionJson", prefs.getString(KEY_GAME_MENU_MOTION_JSON, null))
         .put("gameMenuHandleSkin", gameMenuHandleSkin)
+        .put("liveThemeBackgrounds", liveThemeBackgrounds)
         .put("gamepadHotkeysEnabled", gamepadHotkeysEnabled)
         .put("gamepadHotkeys", encodeHotkeys(gamepadHotkeys))
         .put("keepScreenOn", keepScreenOn)
@@ -460,6 +466,7 @@ class AppPreferences(context: Context) {
         if (json.has("gamepadHotkeys")) {
             prefs.edit { putString(KEY_GAMEPAD_HOTKEYS, encodeHotkeys(decodeHotkeys(json.optString("gamepadHotkeys")))) }
         }
+        if (json.has("liveThemeBackgrounds")) setLiveThemeBackgrounds(json.optBoolean("liveThemeBackgrounds", true))
         if (json.has("keepScreenOn")) keepScreenOn = json.optBoolean("keepScreenOn", true)
         if (json.has("showEmulationQuickBar")) showEmulationQuickBar = json.optBoolean("showEmulationQuickBar", false)
     }
@@ -696,6 +703,7 @@ class AppPreferences(context: Context) {
         private const val KEY_GAME_MENU_MOTION = "game_menu_motion"
         private const val KEY_GAME_MENU_MOTION_JSON = "game_menu_motion_json"
         private const val KEY_GAME_MENU_HANDLE_SKIN = "game_menu_handle_skin"
+        private const val KEY_LIVE_THEME_BACKGROUNDS = "live_theme_backgrounds"
         private const val KEY_GAMEPAD_HOTKEYS_ENABLED = "gamepad_hotkeys_enabled"
         private const val KEY_GAMEPAD_HOTKEYS = "gamepad_hotkeys"
 

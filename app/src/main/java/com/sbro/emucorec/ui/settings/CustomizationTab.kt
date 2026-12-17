@@ -151,6 +151,7 @@ fun CustomizationTab(
                 }
             }
             StoreEntryButton(tab = "themes")
+            LiveThemeBackgroundsToggle()
         }
 
         SectionCard(

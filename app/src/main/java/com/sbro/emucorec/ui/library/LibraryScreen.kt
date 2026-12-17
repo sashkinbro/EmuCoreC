@@ -235,6 +235,22 @@ fun LibraryScreen(
                     .background(MaterialTheme.colorScheme.background.copy(alpha = 0.72f))
             )
         }
+        // A theme's animated background, when the user has not picked a background of their own.
+        val liveBackground = com.sbro.emucorec.ui.theme.LocalThemeExtras.current.liveBackground?.takeIf {
+            customization.backgroundPath == null
+        }
+        val liveBackgroundsOn by remember(context) { com.sbro.emucorec.data.AppPreferences(context).liveThemeBackgroundsFlow }
+            .collectAsState(initial = true)
+        if (liveBackground != null && liveBackgroundsOn) {
+            com.sbro.emucorec.ui.theme.LiveThemeBackground(
+                background = liveBackground,
+                primary = MaterialTheme.colorScheme.primary,
+                secondary = MaterialTheme.colorScheme.secondary,
+                tertiary = MaterialTheme.colorScheme.tertiary,
+                ink = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.matchParentSize()
+            )
+        }
         // X shows the loader as the whole content area on a first scan, centred on the screen,
         // instead of a spinner below a header that still reads "0 games". Keyed on the load
         // result rather than on isLoading so no transient loading=false can uncover the list.
