@@ -110,6 +110,11 @@
     <string name="play_time_no_game_sessions_body">Game ini belum pernah dimainkan. Jalankan dan sesi bermainnya akan muncul di sini.</string>
     <string name="play_time_today">Hari ini</string>
     <string name="play_time_yesterday">Kemarin</string>
+    <string name="play_time_source_profile">Disinkronkan dengan profil Anda</string>
+    <string name="play_time_source_device">Disimpan di perangkat ini</string>
+    <string name="play_time_source_fallback">Profil tidak tersedia, menampilkan data perangkat ini</string>
+    <string name="play_time_device_sessions_note">Sesi di perangkat ini</string>
+    <string name="play_time_no_device_sessions">Belum ada sesi di perangkat ini. Total di atas berasal dari profil Anda.</string>
     <string name="achievements_title">Pencapaian</string>
     <string name="achievements_open_for_game">Pencapaian</string>
     <string name="achievements_how_to_unlock">Bagaimana cara membuka?</string>

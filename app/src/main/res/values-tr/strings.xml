@@ -376,6 +376,11 @@
     <string name="settings_app_language_arabic">Arapça</string>
     <string name="play_time_today">Bugün</string>
     <string name="play_time_yesterday">Dün</string>
+    <string name="play_time_source_profile">Profilinizle eşitlendi</string>
+    <string name="play_time_source_device">Bu cihazda kayıtlı</string>
+    <string name="play_time_source_fallback">Profil kullanılamıyor, bu cihazın verileri gösteriliyor</string>
+    <string name="play_time_device_sessions_note">Bu cihazdaki oturumlar</string>
+    <string name="play_time_no_device_sessions">Bu cihazda henüz oturum yok. Yukarıdaki toplamlar profilinizden alınmıştır.</string>
     <string name="settings_gpu_driver_global">Globali kullan</string>
     <string name="settings_gpu_driver_status_global">Global GPU sürücüsü kullanılıyor: %1$s</string>
     <string name="settings_gpu_driver_status_global_system">Global GPU sürücüsü kullanılıyor: Sistem Vulkan</string>

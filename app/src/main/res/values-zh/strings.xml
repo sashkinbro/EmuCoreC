@@ -376,6 +376,11 @@
     <string name="settings_app_language_arabic">阿拉伯语</string>
     <string name="play_time_today">今天</string>
     <string name="play_time_yesterday">昨天</string>
+    <string name="play_time_source_profile">已与你的个人资料同步</string>
+    <string name="play_time_source_device">保存在此设备上</string>
+    <string name="play_time_source_fallback">无法读取个人资料，正在显示此设备的数据</string>
+    <string name="play_time_device_sessions_note">此设备上的会话</string>
+    <string name="play_time_no_device_sessions">此设备上还没有会话。上方的总计来自你的个人资料。</string>
     <string name="settings_gpu_driver_global">使用全局</string>
     <string name="settings_gpu_driver_status_global">使用全局 GPU 驱动程序：%1$s</string>
     <string name="settings_gpu_driver_status_global_system">使用全局 GPU 驱动程序：系统 Vulkan</string>

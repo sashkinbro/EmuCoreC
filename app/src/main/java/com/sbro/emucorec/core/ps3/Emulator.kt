@@ -710,6 +710,7 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
         val sessionId = playTimeSessionId
         if (sessionId != null) {
             PlayTimeRepository(this).finishSession(sessionId, endedAt)
+            ProfilePlayTimeSyncer.recordRecentSessionAsync(applicationContext, sessionId)
             val durationMs = (endedAt - playTimeSessionStartedAt).coerceAtLeast(0L)
             val titleId = playTimeSessionTitleId
             if (titleId.isNotBlank() && durationMs > 0L) {

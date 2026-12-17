@@ -110,6 +110,11 @@
     <string name="play_time_no_game_sessions_body">این بازی هنوز انجام نشده است. آن را اجرا کنید تا نشست‌های بازی آن اینجا نمایش داده شوند.</string>
     <string name="play_time_today">امروز</string>
     <string name="play_time_yesterday">دیروز</string>
+    <string name="play_time_source_profile">همگام‌شده با پروفایل شما</string>
+    <string name="play_time_source_device">ذخیره‌شده در این دستگاه</string>
+    <string name="play_time_source_fallback">پروفایل در دسترس نیست؛ داده‌های این دستگاه نمایش داده می‌شود</string>
+    <string name="play_time_device_sessions_note">نشست‌ها در این دستگاه</string>
+    <string name="play_time_no_device_sessions">هنوز نشستی در این دستگاه ثبت نشده است. مجموع‌های بالا از پروفایل شما گرفته شده‌اند.</string>
     <string name="achievements_title">دستاوردها</string>
     <string name="achievements_open_for_game">دستاوردها</string>
     <string name="achievements_how_to_unlock">چگونه باز می‌شود؟</string>

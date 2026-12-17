@@ -1,6 +1,7 @@
 package com.sbro.emucorec.data
 
 import android.content.Context
+import com.sbro.emucorec.core.PlayTimeRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -57,6 +58,24 @@ class ProfilePlayTimeSyncer(private val context: Context) {
                     val syncer = ProfilePlayTimeSyncer(applicationContext)
                     syncer.recordSession(titleId, title, durationMs)
                     syncer.syncPending()
+                }
+            }
+        }
+
+        /**
+         * Keeps the finished session [sessionId] of the local log in the signed-in profile, so the
+         * Play Time log comes back after signing in again or on another device.
+         */
+        fun recordRecentSessionAsync(context: Context, sessionId: String) {
+            val applicationContext = context.applicationContext
+            scope.launch {
+                runCatching {
+                    val profileRepository = PlayerProfileRepository(applicationContext)
+                    if (!profileRepository.hasSignedInUser()) return@runCatching
+                    val session = PlayTimeRepository(applicationContext).loadSessions()
+                        .firstOrNull { it.id == sessionId && it.endedAt != null }
+                        ?: return@runCatching
+                    profileRepository.recordRecentSession(session)
                 }
             }
         }

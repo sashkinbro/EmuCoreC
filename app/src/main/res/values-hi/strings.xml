@@ -376,6 +376,11 @@
     <string name="settings_app_language_arabic">अरबी</string>
     <string name="play_time_today">आज</string>
     <string name="play_time_yesterday">कल</string>
+    <string name="play_time_source_profile">आपकी प्रोफ़ाइल के साथ सिंक किया गया</string>
+    <string name="play_time_source_device">इस डिवाइस पर सहेजा गया</string>
+    <string name="play_time_source_fallback">प्रोफ़ाइल उपलब्ध नहीं है, इस डिवाइस का डेटा दिखाया जा रहा है</string>
+    <string name="play_time_device_sessions_note">इस डिवाइस पर सत्र</string>
+    <string name="play_time_no_device_sessions">इस डिवाइस पर अभी कोई सत्र नहीं है। ऊपर दिए गए कुल आँकड़े आपकी प्रोफ़ाइल से हैं।</string>
     <string name="settings_gpu_driver_global">ग्लोबल का उपयोग करें</string>
     <string name="settings_gpu_driver_status_global">ग्लोबल GPU ड्राइवर का उपयोग कर रहा है: %1$s</string>
     <string name="settings_gpu_driver_status_global_system">ग्लोबल GPU ड्राइवर का उपयोग कर रहा है: सिस्टम Vulkan</string>

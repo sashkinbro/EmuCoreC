@@ -110,6 +110,11 @@
     <string name="play_time_no_game_sessions_body">このゲームはまだプレイされていません。起動すると、ここにプレイセッションが表示されます。</string>
     <string name="play_time_today">今日</string>
     <string name="play_time_yesterday">昨日</string>
+    <string name="play_time_source_profile">プロフィールと同期済み</string>
+    <string name="play_time_source_device">この端末に保存</string>
+    <string name="play_time_source_fallback">プロフィールを読み込めないため、この端末のデータを表示しています</string>
+    <string name="play_time_device_sessions_note">この端末のセッション</string>
+    <string name="play_time_no_device_sessions">この端末にはまだセッションがありません。上の合計はプロフィールのデータです。</string>
     <string name="achievements_title">実績</string>
     <string name="achievements_open_for_game">実績</string>
     <string name="achievements_how_to_unlock">解除方法は？</string>

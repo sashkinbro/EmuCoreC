@@ -30,6 +30,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.sbro.emucorec.ui.settings.animateScrollToCenterItem
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.QueryStats
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
@@ -61,6 +63,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.sbro.emucorec.R
 import com.sbro.emucorec.core.PlayTimeSession
+import com.sbro.emucorec.data.PlayTimeSource
 import com.sbro.emucorec.ui.common.LocalImage
 import com.sbro.emucorec.ui.common.UrlImage
 import com.sbro.emucorec.ui.common.ScreenTopBar
@@ -114,6 +117,7 @@ fun PlayTimeScreen(
     ) {
         item {
             PlayTimeTopBar(
+                source = uiState.source.takeIf { uiState.hasLoadedOnce },
                 onMenuClick = onMenuClick,
                 onBackClick = onBackClick,
                 onRefreshClick = { viewModel.refresh(uiState.selectedTitleId ?: focusTitleId) },
@@ -149,7 +153,17 @@ fun PlayTimeScreen(
                 )
             }
 
-            if (uiState.visibleSessions.isEmpty()) {
+            if (uiState.source == PlayTimeSource.DeviceFallback) {
+                item {
+                    NoticeRow(
+                        icon = Icons.Rounded.CloudOff,
+                        text = stringResource(R.string.play_time_source_fallback),
+                        modifier = Modifier.padding(horizontal = ScreenHorizontalPadding)
+                    )
+                }
+            }
+
+            if (!uiState.hasPlayTime) {
                 item {
                     EmptyPlayTimeState(
                         body = stringResource(
@@ -184,11 +198,24 @@ fun PlayTimeScreen(
                 item {
                     PlayTimeSection(
                         title = stringResource(R.string.play_time_recent_sessions),
+                        // Only a device-only log needs the hint; profile sessions cover every device.
+                        note = if (uiState.source == PlayTimeSource.Profile && !uiState.hasProfileSessions) {
+                            stringResource(R.string.play_time_device_sessions_note)
+                        } else {
+                            null
+                        },
                         modifier = Modifier.padding(horizontal = ScreenHorizontalPadding)
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            uiState.visibleSessions.take(18).forEach { session ->
-                                SessionRow(session = session)
+                        if (uiState.visibleSessions.isEmpty()) {
+                            NoticeRow(
+                                icon = Icons.Rounded.PhoneAndroid,
+                                text = stringResource(R.string.play_time_no_device_sessions)
+                            )
+                        } else {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                uiState.visibleSessions.take(18).forEach { session ->
+                                    SessionRow(session = session)
+                                }
                             }
                         }
                     }
@@ -200,13 +227,20 @@ fun PlayTimeScreen(
 
 @Composable
 private fun PlayTimeTopBar(
+    source: PlayTimeSource?,
     onMenuClick: (() -> Unit)?,
     onBackClick: (() -> Unit)?,
     onRefreshClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val subtitle = when (source) {
+        PlayTimeSource.Profile -> stringResource(R.string.play_time_source_profile)
+        PlayTimeSource.Device, PlayTimeSource.DeviceFallback -> stringResource(R.string.play_time_source_device)
+        null -> null
+    }
     ScreenTopBar(
         title = stringResource(R.string.play_time_title),
+        subtitle = subtitle,
         onBackClick = onBackClick,
         onMenuClick = onMenuClick,
         modifier = modifier,
@@ -415,17 +449,31 @@ private fun SummaryTile(
 private fun PlayTimeSection(
     title: String,
     modifier: Modifier = Modifier,
+    note: String? = null,
     content: @Composable () -> Unit
 ) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-            color = MaterialTheme.colorScheme.onBackground
-        )
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            if (note != null) {
+                Text(
+                    text = note,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(bottom = 3.dp)
+                )
+            }
+        }
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = neonShape(24.dp),
@@ -581,6 +629,31 @@ private fun SessionRow(session: PlayTimeSession) {
                 color = MaterialTheme.colorScheme.primary
             )
         }
+    }
+}
+
+@Composable
+private fun NoticeRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    text: String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp)
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

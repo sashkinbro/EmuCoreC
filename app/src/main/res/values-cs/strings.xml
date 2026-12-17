@@ -110,6 +110,11 @@
     <string name="play_time_no_game_sessions_body">Tato hra ještě nebyla hrána. Spusťte ji a její relace hraní se zobrazí zde.</string>
     <string name="play_time_today">Dnes</string>
     <string name="play_time_yesterday">Včera</string>
+    <string name="play_time_source_profile">Synchronizováno s profilem</string>
+    <string name="play_time_source_device">Uloženo v tomto zařízení</string>
+    <string name="play_time_source_fallback">Profil není dostupný, zobrazují se data tohoto zařízení</string>
+    <string name="play_time_device_sessions_note">Relace v tomto zařízení</string>
+    <string name="play_time_no_device_sessions">V tomto zařízení zatím nejsou žádné relace. Součty výše pocházejí z vašeho profilu.</string>
     <string name="achievements_title">Trofeje</string>
     <string name="achievements_open_for_game">Trofeje</string>
     <string name="achievements_how_to_unlock">Jak odemknout?</string>

@@ -376,6 +376,11 @@
     <string name="settings_app_language_arabic">العربية</string>
     <string name="play_time_today">اليوم</string>
     <string name="play_time_yesterday">أمس</string>
+    <string name="play_time_source_profile">متزامن مع ملفك الشخصي</string>
+    <string name="play_time_source_device">محفوظ على هذا الجهاز</string>
+    <string name="play_time_source_fallback">الملف الشخصي غير متاح، يتم عرض بيانات هذا الجهاز</string>
+    <string name="play_time_device_sessions_note">الجلسات على هذا الجهاز</string>
+    <string name="play_time_no_device_sessions">لا توجد جلسات على هذا الجهاز بعد. الإجماليات أعلاه مأخوذة من ملفك الشخصي.</string>
     <string name="settings_gpu_driver_global">استخدام العالمي</string>
     <string name="settings_gpu_driver_status_global">استخدام برنامج تشغيل GPU العالمي: %1$s</string>
     <string name="settings_gpu_driver_status_global_system">استخدام برنامج تشغيل GPU العالمي: System Vulkan</string>

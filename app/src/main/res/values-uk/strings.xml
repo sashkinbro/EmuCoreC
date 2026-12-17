@@ -378,6 +378,11 @@
     <string name="settings_app_language_arabic">Арабська</string>
     <string name="play_time_today">Сьогодні</string>
     <string name="play_time_yesterday">Вчора</string>
+    <string name="play_time_source_profile">Синхронізовано з профілем</string>
+    <string name="play_time_source_device">Збережено на цьому пристрої</string>
+    <string name="play_time_source_fallback">Профіль недоступний, показано дані цього пристрою</string>
+    <string name="play_time_device_sessions_note">Сеанси на цьому пристрої</string>
+    <string name="play_time_no_device_sessions">На цьому пристрої ще немає сеансів. Підсумки вище взято з вашого профілю.</string>
     <string name="settings_gpu_driver_global">Використовувати глобальний</string>
     <string name="settings_gpu_driver_status_global">Використовується глобальний драйвер GPU: %1$s</string>
     <string name="settings_gpu_driver_status_global_system">Використовується глобальний драйвер GPU: системний Vulkan</string>

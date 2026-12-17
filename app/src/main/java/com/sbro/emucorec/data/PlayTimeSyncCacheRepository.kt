@@ -67,6 +67,18 @@ class PlayTimeSyncCacheRepository(context: Context) {
         }
     }
 
+    /**
+     * Read-only view of the play time waiting for upload. Nothing is moved, so a running sync is
+     * untouched; a batch that is uploading right now is in neither the cache nor the profile yet.
+     */
+    suspend fun snapshotPending(): List<PlayerPlayTimeDelta> {
+        return mutex.withLock {
+            withContext(Dispatchers.IO) {
+                readEntriesLocked().values.toList()
+            }
+        }
+    }
+
     suspend fun getLastCloudSyncAtMs(): Long {
         return mutex.withLock {
             withContext(Dispatchers.IO) {

@@ -376,6 +376,11 @@
     <string name="settings_app_language_arabic">Arabo</string>
     <string name="play_time_today">Oggi</string>
     <string name="play_time_yesterday">Ieri</string>
+    <string name="play_time_source_profile">Sincronizzato con il tuo profilo</string>
+    <string name="play_time_source_device">Salvato su questo dispositivo</string>
+    <string name="play_time_source_fallback">Profilo non disponibile, vengono mostrati i dati di questo dispositivo</string>
+    <string name="play_time_device_sessions_note">Sessioni su questo dispositivo</string>
+    <string name="play_time_no_device_sessions">Nessuna sessione su questo dispositivo per ora. I totali qui sopra provengono dal tuo profilo.</string>
     <string name="settings_gpu_driver_global">Usa globale</string>
     <string name="settings_gpu_driver_status_global">Uso del driver GPU globale: %1$s</string>
     <string name="settings_gpu_driver_status_global_system">Uso del driver GPU globale: System Vulkan</string>
