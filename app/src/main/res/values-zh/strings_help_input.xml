@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_input_handle_side">菜单把手位于屏幕哪一侧边缘；快捷操作面板也从同一侧打开。选择屏幕按键没占用的一侧，或拇指更容易够到的一侧。</string>
+    <string name="help_input_handle_size">把菜单把手调小或调大。大的更容易抓住，小的遮挡画面更少。</string>
+    <string name="help_input_handle_opacity">菜单把手的透明程度。数值低时在游戏上几乎看不见，数值高时一眼就能找到。</string>
+    <string name="help_input_turbo_rate">按住连发键时每秒触发的次数。有些游戏会漏掉过快的按压；如果连发键不再响应，请降低速度。</string>
+    <string name="help_input_overlay_dim_opacity">屏幕按键在闲置一段时间变淡后还保留多少可见度。数值低能看到更多游戏画面，数值高则更容易找到按键。任何触摸都会让它们完全恢复。</string>
+</resources>

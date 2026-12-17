@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_input_handle_side">Menü tutamacının hangi ekran kenarında durduğu; hızlı eylemler paneli de aynı taraftan açılır. Ekran kontrollerinin boş bıraktığı kenarı ya da başparmağınızın daha kolay ulaştığı kenarı seçin.</string>
+    <string name="help_input_handle_size">Menü tutamacını küçültür veya büyütür. Büyük tutamaç daha kolay yakalanır; küçüğü görüntünün daha azını kapatır.</string>
+    <string name="help_input_handle_opacity">Menü tutamacının ne kadar saydam olduğu. Düşük değerler onu oyunun üzerinde zar zor görünür kılar; yüksek değerler kolayca fark edilmesini sağlar.</string>
+    <string name="help_input_turbo_rate">Turbo tuşlarının basılı tutulduğunda saniyede kaç kez tetiklendiği. Bazı oyunlar çok hızlı basışları kaçırır; bir turbo tuşu tepki vermiyorsa hızı düşürün.</string>
+    <string name="help_input_overlay_dim_opacity">Ekran kontrolleri boşta kalma süresinden sonra soluklaştığında ne kadar görünür kalacağı. Düşük değerler oyunun daha fazlasını gösterir; yüksek değerler tuşları bulmayı kolaylaştırır. Herhangi bir dokunuş onları tamamen geri getirir.</string>
+</resources>

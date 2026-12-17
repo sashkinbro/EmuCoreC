@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_app_theme">Tüm uygulamanın renklerini değiştirir. “Sistem” telefonunuzun açık veya koyu modunu izler, “Açık” ve “Koyu” hep aynı kalır ve “Neon” parlak sarı ve camgöbeği vurgulu siyah bir temadır. Tema Yöneticisi’nde oluşturduğunuz veya Mağaza’dan indirdiğiniz temalar da bu listede görünür.</string>
+    <string name="help_app_language">EmuCoreC arayüzünün dilini ayarlar. “Sistem varsayılanı”, destekleniyorsa telefonunuzun dilini kullanır. Oyunların kendi dilini değiştirmez.</string>
+</resources>

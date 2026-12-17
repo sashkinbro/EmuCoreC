@@ -1,9 +1,10 @@
 package com.sbro.emucorec.ui.common.helppreview
 
 /**
- * Help previews for the RPCS3 core options outside the video and audio sections: PPU/SPU decoders and
- * threads, compilation, accuracy, timing, system, storage, savestates, network and diagnostics.
+ * Help previews for the RPCS3 core options outside the video section: PPU/SPU decoders and threads,
+ * accuracy, timing, savestates, audio, network, input and devices, system and the miscellaneous options.
+ * The drawings live in the Ps3*Previews.kt files, one family per file.
  */
 internal val ps3CorePreviews: List<Pair<Int, CustomPreview>> by lazy {
-    emptyList<Pair<Int, CustomPreview>>()
+    ps3CpuEntries + ps3DeviceEntries + ps3SystemEntries
 }

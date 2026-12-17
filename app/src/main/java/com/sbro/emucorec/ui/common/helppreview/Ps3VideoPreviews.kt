@@ -26,5 +26,5 @@ internal val ps3VideoPreviews: List<Pair<Int, CustomPreview>> by lazy {
             gfxFpsPosition, R.string.core_label_bottom_left to R.string.core_label_top_right
         ),
         R.string.core_help_video_performance_overlay_font_size_px to onSceneSideBySide(gfxFpsScale, LESS_MORE)
-    )
+    ) + ps3GpuEntries + ps3OverlayEntries
 }

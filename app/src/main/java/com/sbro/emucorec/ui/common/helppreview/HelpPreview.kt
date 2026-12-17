@@ -173,7 +173,7 @@ private val PREVIEW_BY_HELP_TEXT: List<KindPreview> = listOf(
 private val CUSTOM_PREVIEWS: List<Pair<Int, CustomPreview>> by lazy {
     controlsPreviews + audioAppPreviews + emulationPreviews + graphicsFixPreviews +
         extraInputPreviews + portedInputPreviews + extraAppPreviews + dualScreenPreviews + miscPreviews +
-        ps3CorePreviews + ps3VideoPreviews
+        ps3CorePreviews + ps3VideoPreviews + appHelpPreviews
 }
 
 /** Every registered custom preview, for checks that walk all of them. */

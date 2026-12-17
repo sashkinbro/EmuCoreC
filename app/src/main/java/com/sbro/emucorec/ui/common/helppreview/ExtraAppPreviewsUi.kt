@@ -36,7 +36,7 @@ private val xuRect = RectF()
 
 // ---- Theme -------------------------------------------------------------------------------------------
 
-private val xuThemes = arrayOf(XA_LIGHT, XA_DARK, XA_NEON, XA_CRIMSON)
+private val xuThemes = arrayOf(XA_LIGHT, XA_DARK, XA_NEON)
 private const val XU_THEME_STEP = 1.9f
 
 /** A round swatch: the theme's background on the left half, its accent on the right. */
@@ -374,7 +374,21 @@ private val xuSoundVolume = PreviewDrawer { c, w, h, t, after, _, d ->
 
 internal val extraAppUiEntries: List<Pair<Int, CustomPreview>> by lazy {
     val lessMore = com.sbro.emucorec.R.string.help_preview_less to com.sbro.emucorec.R.string.help_preview_more
+    val themePreview = CustomPreview(
+        xuTheme, layout = PreviewLayout.SideBySide,
+        labelText = PreviewLabelText {
+            it.getString(com.sbro.emucorec.R.string.settings_theme_system) to listOf(
+                com.sbro.emucorec.R.string.settings_theme_light,
+                com.sbro.emucorec.R.string.settings_theme_dark,
+                com.sbro.emucorec.R.string.settings_theme_neon
+            ).joinToString(" · ") { res -> it.getString(res) }
+        }
+    )
     listOf(
+        com.sbro.emucorec.R.string.help_app_theme to themePreview,
+        com.sbro.emucorec.R.string.help_app_language to CustomPreview(
+            xuLanguage, layout = PreviewLayout.SideBySide, labelText = previewTexts("EN", "UA · 繁 · AR")
+        ),
         com.sbro.emucorec.R.string.customization_theme_help to CustomPreview(
             xuTheme, layout = PreviewLayout.SideBySide,
             labelText = PreviewLabelText {

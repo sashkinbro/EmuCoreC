@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_input_handle_side">Di tepi layar mana gagang menu berada; panel aksi cepat terbuka dari sisi yang sama. Pilih tepi yang tidak dipakai kontrol layar atau yang lebih mudah dijangkau ibu jari.</string>
+    <string name="help_input_handle_size">Membuat gagang menu lebih kecil atau lebih besar. Gagang besar lebih mudah diraih; yang kecil menutupi lebih sedikit gambar.</string>
+    <string name="help_input_handle_opacity">Seberapa tembus pandang gagang menu. Nilai rendah membuatnya nyaris tak terlihat di atas game; nilai tinggi membuatnya mudah ditemukan.</string>
+    <string name="help_input_turbo_rate">Berapa kali per detik tombol turbo menembak selama ditahan. Beberapa game melewatkan tekanan yang terlalu cepat; turunkan kecepatan jika tombol turbo berhenti merespons.</string>
+    <string name="help_input_overlay_dim_opacity">Seberapa terlihat kontrol layar setelah meredup karena tidak digunakan. Nilai rendah menampilkan lebih banyak game; nilai tinggi membuat tombol lebih mudah ditemukan. Sentuhan apa pun mengembalikannya sepenuhnya.</string>
+</resources>

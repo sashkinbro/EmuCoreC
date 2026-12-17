@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_input_handle_side">Em qual borda da tela fica a alça do menu; o painel de ações rápidas abre do mesmo lado. Escolha a borda que os controles na tela deixam livre ou a que o polegar alcança com mais facilidade.</string>
+    <string name="help_input_handle_size">Deixa a alça do menu menor ou maior. Uma alça maior é mais fácil de pegar; uma menor cobre menos da imagem.</string>
+    <string name="help_input_handle_opacity">O quanto a alça do menu é transparente. Valores baixos a deixam quase invisível sobre o jogo; valores altos a tornam fácil de ver.</string>
+    <string name="help_input_turbo_rate">Quantas vezes por segundo os botões turbo se repetem enquanto pressionados. Alguns jogos perdem toques rápidos demais; diminua a velocidade se um botão turbo parar de responder.</string>
+    <string name="help_input_overlay_dim_opacity">O quanto os controles na tela continuam visíveis depois de esmaecerem pela inatividade. Valores baixos mostram mais do jogo; valores altos deixam os botões mais fáceis de achar. Qualquer toque os traz de volta por completo.</string>
+</resources>

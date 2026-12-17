@@ -159,7 +159,7 @@ internal fun GameMenuEdgeHandleSection() {
         }
         HandleChoiceRow(
             title = stringResource(R.string.game_menu_handle_side),
-            description = stringResource(R.string.game_menu_handle_move_hint),
+            description = stringResource(R.string.help_input_handle_side),
             options = listOf(
                 0 to stringResource(R.string.game_menu_handle_side_right),
                 1 to stringResource(R.string.game_menu_handle_side_left)
@@ -170,7 +170,7 @@ internal fun GameMenuEdgeHandleSection() {
         )
         SettingSliderRow(
             title = stringResource(R.string.game_menu_handle_size),
-            description = stringResource(R.string.game_menu_edge_handle_desc),
+            description = stringResource(R.string.help_input_handle_size),
             valueText = stringResource(R.string.settings_gamepad_percent_value, size),
             onResetDefault = { preferences.setGameMenuHandleSize(AppPreferences.DEFAULT_GAME_MENU_HANDLE_SIZE) }
         ) {
@@ -184,7 +184,7 @@ internal fun GameMenuEdgeHandleSection() {
         }
         SettingSliderRow(
             title = stringResource(R.string.game_menu_handle_opacity),
-            description = stringResource(R.string.game_menu_handle_move_hint),
+            description = stringResource(R.string.help_input_handle_opacity),
             valueText = stringResource(R.string.settings_gamepad_percent_value, opacity),
             onResetDefault = { preferences.setGameMenuHandleOpacity(AppPreferences.DEFAULT_GAME_MENU_HANDLE_OPACITY) }
         ) {

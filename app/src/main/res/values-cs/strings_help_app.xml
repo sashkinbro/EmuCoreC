@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_app_theme">Mění barvy celé aplikace. „Systémový“ sleduje světlý nebo tmavý režim telefonu, „Světlý“ a „Tmavý“ zůstávají vždy stejné, a „Neon“ je černý s jasně žlutými a tyrkysovými akcenty. Motivy vytvořené ve Správci motivů nebo stažené z Obchodu se v tomto seznamu objeví také.</string>
+    <string name="help_app_language">Nastavuje jazyk rozhraní EmuCoreC. „Výchozí nastavení systému“ použije jazyk telefonu, pokud je podporován. Jazyk samotných her se tím nemění.</string>
+</resources>

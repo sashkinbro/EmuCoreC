@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_app_theme">Change les couleurs de toute l\'application. « Système » suit le mode clair ou sombre du téléphone, « Clair » et « Sombre » ne changent jamais, et « Néon » est noir avec des accents jaune vif et cyan. Les thèmes créés dans le Gestionnaire de thème ou téléchargés depuis la Boutique apparaissent aussi dans cette liste.</string>
+    <string name="help_app_language">Définit la langue de l\'interface d\'EmuCoreC. « Par défaut du système » reprend la langue du téléphone si elle est prise en charge. La langue des jeux eux-mêmes ne change pas.</string>
+</resources>

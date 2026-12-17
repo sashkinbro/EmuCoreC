@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_input_handle_side">En qué borde de la pantalla está la pestaña del menú; el panel de acciones rápidas se abre por el mismo lado. Elige el borde que dejan libre tus controles en pantalla o el que alcanzas mejor con el pulgar.</string>
+    <string name="help_input_handle_size">Hace la pestaña del menú más pequeña o más grande. Una pestaña grande es más fácil de agarrar; una pequeña tapa menos imagen.</string>
+    <string name="help_input_handle_opacity">Lo transparente que es la pestaña del menú. Valores bajos la dejan casi invisible sobre el juego; valores altos la hacen fácil de ver.</string>
+    <string name="help_input_turbo_rate">Cuántas veces por segundo se repiten los botones turbo mientras los mantienes. Algunos juegos pierden pulsaciones demasiado rápidas; baja la velocidad si un botón turbo deja de responder.</string>
+    <string name="help_input_overlay_dim_opacity">Lo visibles que quedan los controles en pantalla cuando se atenúan tras el tiempo de inactividad. Valores bajos muestran más del juego; valores altos hacen que los botones sean más fáciles de encontrar. Cualquier toque los devuelve por completo.</string>
+</resources>

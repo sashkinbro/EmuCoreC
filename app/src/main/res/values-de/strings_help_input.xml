@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_input_handle_side">An welchem Bildschirmrand der Menügriff sitzt; das Schnellaktionsfeld öffnet sich von derselben Seite. Wähle den Rand, den deine Bildschirmsteuerung frei lässt, oder den, den dein Daumen leichter erreicht.</string>
+    <string name="help_input_handle_size">Macht den Menügriff kleiner oder größer. Ein größerer Griff ist leichter zu fassen, ein kleinerer verdeckt weniger vom Bild.</string>
+    <string name="help_input_handle_opacity">Wie durchsichtig der Menügriff ist. Niedrigere Werte lassen ihn über dem Spiel kaum sichtbar, höhere machen ihn gut erkennbar.</string>
+    <string name="help_input_turbo_rate">Wie oft pro Sekunde Turbo-Tasten beim Halten auslösen. Manche Spiele verpassen zu schnelle Drücke; senke das Tempo, wenn eine Turbo-Taste nicht mehr reagiert.</string>
+    <string name="help_input_overlay_dim_opacity">Wie sichtbar die Bildschirmsteuerung bleibt, wenn sie nach der Leerlaufzeit verblasst ist. Niedrigere Werte zeigen mehr vom Spiel, höhere lassen die Tasten leichter finden. Jede Berührung holt sie wieder voll zurück.</string>
+</resources>

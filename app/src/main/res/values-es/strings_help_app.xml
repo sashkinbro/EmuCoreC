@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_app_theme">Cambia los colores de toda la aplicación. «Sistema» sigue el modo claro u oscuro del teléfono, «Claro» y «Oscuro» no cambian nunca, y «Neón» es negro con acentos amarillos y cian brillantes. Los temas que crees en el Gestor de Temas o descargues de la Tienda también aparecen en esta lista.</string>
+    <string name="help_app_language">Establece el idioma de la interfaz de EmuCoreC. «Predeterminado del sistema» usa el idioma del teléfono si es compatible. No cambia el idioma de los propios juegos.</string>
+</resources>

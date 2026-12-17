@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_app_theme">Mengubah warna seluruh aplikasi. “Sistem” mengikuti mode terang atau gelap ponsel, “Terang” dan “Gelap” selalu tetap, dan “Neon” berwarna hitam dengan aksen kuning cerah dan sian. Tema yang Anda buat di Manajer Tema atau unduh dari Toko juga muncul di daftar ini.</string>
+    <string name="help_app_language">Mengatur bahasa antarmuka EmuCoreC. “Default sistem” memakai bahasa ponsel jika didukung. Bahasa game itu sendiri tidak berubah.</string>
+</resources>

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -38,6 +39,7 @@ import com.sbro.emucorec.core.Ps3CoreConfig
 import com.sbro.emucorec.core.TouchFeelConfig
 import com.sbro.emucorec.data.AppPreferences
 import com.sbro.emucorec.ui.common.AppAlertDialog
+import com.sbro.emucorec.ui.common.SettingHelpButton
 import com.sbro.emucorec.ui.common.SyncedSlider
 import com.sbro.emucorec.ui.common.appFilterChipColors
 import com.sbro.emucorec.ui.common.appSliderColors
@@ -266,7 +268,7 @@ private fun TouchFeelRows(
     if (feel.autoDimSeconds > 0) {
         rows.Slider(
             title = stringResource(R.string.controls_overlay_dim_opacity),
-            description = stringResource(R.string.controls_overlay_auto_dim_help),
+            description = stringResource(R.string.help_input_overlay_dim_opacity),
             valueText = stringResource(R.string.settings_gamepad_percent_value, feel.dimOpacity),
             value = feel.dimOpacity.toFloat(),
             range = TouchFeelConfig.MIN_DIM_OPACITY.toFloat()..TouchFeelConfig.MAX_DIM_OPACITY.toFloat(),
@@ -444,6 +446,7 @@ private fun RemapProfileEditor(profile: PadRemapProfile, onChange: (PadRemapProf
         if (profile.turboKeys.isNotEmpty()) {
             RemapSlider(
                 title = stringResource(R.string.controls_turbo_rate),
+                help = stringResource(R.string.help_input_turbo_rate),
                 valueText = stringResource(R.string.controls_turbo_rate_value, profile.turboRateHz),
                 value = profile.turboRateHz.toFloat(),
                 range = PadRemapProfile.MIN_TURBO_RATE_HZ.toFloat()..PadRemapProfile.MAX_TURBO_RATE_HZ.toFloat(),
@@ -510,11 +513,14 @@ private fun RemapSlider(
     value: Float,
     range: ClosedFloatingPointRange<Float>,
     steps: Int,
-    onChange: (Float) -> Unit
+    onChange: (Float) -> Unit,
+    help: String? = null
 ) {
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Text(title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f, fill = false))
+            help?.let { SettingHelpButton(title = title, description = it) }
+            Spacer(Modifier.weight(1f))
             Text(valueText, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
         SyncedSlider(colors = appSliderColors(), value = value, onValueChange = onChange, valueRange = range, steps = steps)
