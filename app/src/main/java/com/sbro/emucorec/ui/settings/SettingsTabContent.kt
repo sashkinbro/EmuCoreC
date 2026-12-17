@@ -301,35 +301,44 @@ private fun ControlsTab(
             { enabled -> viewModel.updateCoreSettings { it.copy(touchHaptics = enabled) } },
             { viewModel.updateCoreSettings { it.copy(touchHaptics = defaults.touchHaptics) } }
         )
-        Chips(
-            stringResource(R.string.settings_touch_haptics_preset),
-            stringResource(R.string.settings_help_touch_haptics_preset),
-            { viewModel.updateCoreSettings { it.copy(touchHapticsPreset = defaults.touchHapticsPreset) } }
-        ) {
-            IntChip(Ps3CoreConfig.TOUCH_HAPTICS_PRESET_SOFT, stringResource(R.string.settings_touch_haptics_preset_soft), uiState.coreConfig.touchHapticsPreset, viewModel, enabled = uiState.coreConfig.touchHaptics) { config, value -> config.copy(touchHapticsPreset = value) }
-            IntChip(Ps3CoreConfig.TOUCH_HAPTICS_PRESET_BALANCED, stringResource(R.string.settings_touch_haptics_preset_balanced), uiState.coreConfig.touchHapticsPreset, viewModel, enabled = uiState.coreConfig.touchHaptics) { config, value -> config.copy(touchHapticsPreset = value) }
-            IntChip(Ps3CoreConfig.TOUCH_HAPTICS_PRESET_CRISP, stringResource(R.string.settings_touch_haptics_preset_crisp), uiState.coreConfig.touchHapticsPreset, viewModel, enabled = uiState.coreConfig.touchHaptics) { config, value -> config.copy(touchHapticsPreset = value) }
-            IntChip(Ps3CoreConfig.TOUCH_HAPTICS_PRESET_STRONG, stringResource(R.string.settings_touch_haptics_preset_strong), uiState.coreConfig.touchHapticsPreset, viewModel, enabled = uiState.coreConfig.touchHaptics) { config, value -> config.copy(touchHapticsPreset = value) }
-        }
-        SliderRow(
-            stringResource(R.string.settings_touch_haptics_strength),
-            stringResource(R.string.settings_help_touch_haptics_strength),
-            stringResource(R.string.settings_gamepad_percent_value, uiState.coreConfig.touchHapticsStrength),
-            { viewModel.updateCoreSettings { it.copy(touchHapticsStrength = defaults.touchHapticsStrength) } }
-        ) {
-            SyncedSlider(colors = appSliderColors(),
+        // Preset, strength and the test only matter while touch haptics are on.
+        if (uiState.coreConfig.touchHaptics) {
+            Chips(
+                stringResource(R.string.settings_touch_haptics_preset),
+                stringResource(R.string.settings_help_touch_haptics_preset),
+                { viewModel.updateCoreSettings { it.copy(touchHapticsPreset = defaults.touchHapticsPreset) } }
+            ) {
+                IntChip(Ps3CoreConfig.TOUCH_HAPTICS_PRESET_SOFT, stringResource(R.string.settings_touch_haptics_preset_soft), uiState.coreConfig.touchHapticsPreset, viewModel, enabled = uiState.coreConfig.touchHaptics) { config, value -> config.copy(touchHapticsPreset = value) }
+                IntChip(Ps3CoreConfig.TOUCH_HAPTICS_PRESET_BALANCED, stringResource(R.string.settings_touch_haptics_preset_balanced), uiState.coreConfig.touchHapticsPreset, viewModel, enabled = uiState.coreConfig.touchHaptics) { config, value -> config.copy(touchHapticsPreset = value) }
+                IntChip(Ps3CoreConfig.TOUCH_HAPTICS_PRESET_CRISP, stringResource(R.string.settings_touch_haptics_preset_crisp), uiState.coreConfig.touchHapticsPreset, viewModel, enabled = uiState.coreConfig.touchHaptics) { config, value -> config.copy(touchHapticsPreset = value) }
+                IntChip(Ps3CoreConfig.TOUCH_HAPTICS_PRESET_STRONG, stringResource(R.string.settings_touch_haptics_preset_strong), uiState.coreConfig.touchHapticsPreset, viewModel, enabled = uiState.coreConfig.touchHaptics) { config, value -> config.copy(touchHapticsPreset = value) }
+            }
+            SliderRow(
+                stringResource(R.string.settings_touch_haptics_strength),
+                stringResource(R.string.settings_help_touch_haptics_strength),
+                stringResource(R.string.settings_gamepad_percent_value, uiState.coreConfig.touchHapticsStrength),
+                { viewModel.updateCoreSettings { it.copy(touchHapticsStrength = defaults.touchHapticsStrength) } }
+            ) {
+                SyncedSlider(colors = appSliderColors(),
+                    enabled = uiState.coreConfig.touchHaptics,
+                    value = uiState.coreConfig.touchHapticsStrength.toFloat(),
+                    onValueChange = { value -> viewModel.updateCoreSettings { it.copy(touchHapticsStrength = value.roundToInt().coerceIn(10, 100)) } },
+                    valueRange = 10f..100f,
+                    steps = 17
+                )
+            }
+            VibrationTestRow(
+                title = stringResource(R.string.settings_touch_haptics_test),
+                description = stringResource(R.string.settings_help_touch_haptics_test),
                 enabled = uiState.coreConfig.touchHaptics,
-                value = uiState.coreConfig.touchHapticsStrength.toFloat(),
-                onValueChange = { value -> viewModel.updateCoreSettings { it.copy(touchHapticsStrength = value.roundToInt().coerceIn(10, 100)) } },
-                valueRange = 10f..100f,
-                steps = 17
+                onClick = viewModel::testTouchHaptics
             )
         }
-        VibrationTestRow(
-            title = stringResource(R.string.settings_touch_haptics_test),
-            description = stringResource(R.string.settings_help_touch_haptics_test),
-            enabled = uiState.coreConfig.touchHaptics,
-            onClick = viewModel::testTouchHaptics
+        RemapAndTouchFeelRows(
+            config = uiState.coreConfig,
+            defaults = defaults,
+            onUpdate = viewModel::updateCoreSettings,
+            rows = SettingsControlRows
         )
     }
     GlobalKeyboardMouseSettingsSection()
@@ -360,6 +369,14 @@ private fun ControlsTab(
         Toggle(stringResource(R.string.settings_gamepad_swap_sticks), stringResource(R.string.settings_help_gamepad_swap_sticks), uiState.coreConfig.gamepadSwapSticks, { enabled -> if (gamepadConnected) viewModel.updateCoreSettings { it.copy(gamepadSwapSticks = enabled) } }, { viewModel.updateCoreSettings { it.copy(gamepadSwapSticks = defaults.gamepadSwapSticks) } })
         Toggle(stringResource(R.string.settings_gamepad_invert_left_y), stringResource(R.string.settings_help_gamepad_invert_y), uiState.coreConfig.gamepadInvertLeftY, { enabled -> if (gamepadConnected) viewModel.updateCoreSettings { it.copy(gamepadInvertLeftY = enabled) } }, { viewModel.updateCoreSettings { it.copy(gamepadInvertLeftY = defaults.gamepadInvertLeftY) } })
         Toggle(stringResource(R.string.settings_gamepad_invert_right_y), stringResource(R.string.settings_help_gamepad_invert_y), uiState.coreConfig.gamepadInvertRightY, { enabled -> if (gamepadConnected) viewModel.updateCoreSettings { it.copy(gamepadInvertRightY = enabled) } }, { viewModel.updateCoreSettings { it.copy(gamepadInvertRightY = defaults.gamepadInvertRightY) } })
+        GamepadStickTuningRows(
+            config = uiState.coreConfig,
+            defaults = defaults,
+            onUpdate = viewModel::updateCoreSettings,
+            rows = SettingsControlRows,
+            enabled = gamepadConnected
+        )
+        GamepadHotkeyRows(rows = SettingsControlRows)
     }
     SectionCard(title = stringResource(R.string.settings_vibration_section), contentPadding = androidx.compose.foundation.layout.PaddingValues(SettingsSectionContentPadding)) {
         Toggle(
@@ -1124,7 +1141,7 @@ private fun SliderRow(title: String, description: String, valueText: String, onR
     SettingSliderRow(title = title, description = description, valueText = valueText, onResetDefault = onResetDefault, slider = content)
 
 @Composable
-private fun ActionRow(
+internal fun ActionRow(
     title: String,
     description: String,
     onClick: () -> Unit

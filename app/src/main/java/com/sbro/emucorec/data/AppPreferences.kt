@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.edit
 import androidx.core.os.LocaleListCompat
 import androidx.documentfile.provider.DocumentFile
+import com.sbro.emucorec.core.PadRemapKeys
 import com.sbro.emucorec.core.input.KeyboardMouseBindings
 import com.sbro.emucorec.ui.theme.ThemeMode
 import kotlinx.coroutines.channels.awaitClose
@@ -294,6 +295,127 @@ class AppPreferences(context: Context) {
             awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
         }.distinctUntilChanged()
 
+    /** Emits [read] now and again whenever one of [keys] changes. */
+    private fun <T> preferenceFlow(keys: Set<String>, read: () -> T): Flow<T> = callbackFlow {
+        trySend(read())
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key in keys) trySend(read())
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.distinctUntilChanged()
+
+    // Game-menu edge handle and its quick-actions dock.
+    val gameMenuEdgeHandle: Boolean get() = prefs.getBoolean(KEY_GAME_MENU_EDGE_HANDLE, true)
+    val gameMenuEdgeHandleFlow: Flow<Boolean> get() = preferenceFlow(setOf(KEY_GAME_MENU_EDGE_HANDLE)) { gameMenuEdgeHandle }
+    fun setGameMenuEdgeHandle(enabled: Boolean) = prefs.edit { putBoolean(KEY_GAME_MENU_EDGE_HANDLE, enabled) }
+
+    val gameMenuHandleStyle: Int
+        get() = prefs.getInt(KEY_GAME_MENU_HANDLE_STYLE, GAME_MENU_HANDLE_STYLE_PILL)
+            .takeIf { it in 0 until GAME_MENU_HANDLE_STYLE_COUNT } ?: GAME_MENU_HANDLE_STYLE_PILL
+    val gameMenuHandleStyleFlow: Flow<Int> get() = preferenceFlow(setOf(KEY_GAME_MENU_HANDLE_STYLE)) { gameMenuHandleStyle }
+    fun setGameMenuHandleStyle(style: Int) = prefs.edit {
+        putInt(KEY_GAME_MENU_HANDLE_STYLE, style.coerceIn(0, GAME_MENU_HANDLE_STYLE_COUNT - 1))
+    }
+
+    val gameMenuHandleSize: Int
+        get() = prefs.getInt(KEY_GAME_MENU_HANDLE_SIZE, DEFAULT_GAME_MENU_HANDLE_SIZE)
+            .coerceIn(MIN_GAME_MENU_HANDLE_SIZE, MAX_GAME_MENU_HANDLE_SIZE)
+    val gameMenuHandleSizeFlow: Flow<Int> get() = preferenceFlow(setOf(KEY_GAME_MENU_HANDLE_SIZE)) { gameMenuHandleSize }
+    fun setGameMenuHandleSize(percent: Int) = prefs.edit {
+        putInt(KEY_GAME_MENU_HANDLE_SIZE, percent.coerceIn(MIN_GAME_MENU_HANDLE_SIZE, MAX_GAME_MENU_HANDLE_SIZE))
+    }
+
+    val gameMenuHandleOpacity: Int
+        get() = prefs.getInt(KEY_GAME_MENU_HANDLE_OPACITY, DEFAULT_GAME_MENU_HANDLE_OPACITY)
+            .coerceIn(MIN_GAME_MENU_HANDLE_OPACITY, MAX_GAME_MENU_HANDLE_OPACITY)
+    val gameMenuHandleOpacityFlow: Flow<Int> get() = preferenceFlow(setOf(KEY_GAME_MENU_HANDLE_OPACITY)) { gameMenuHandleOpacity }
+    fun setGameMenuHandleOpacity(percent: Int) = prefs.edit {
+        putInt(KEY_GAME_MENU_HANDLE_OPACITY, percent.coerceIn(MIN_GAME_MENU_HANDLE_OPACITY, MAX_GAME_MENU_HANDLE_OPACITY))
+    }
+
+    val gameMenuHandleLeft: Boolean get() = prefs.getBoolean(KEY_GAME_MENU_HANDLE_LEFT, false)
+    val gameMenuHandleLeftFlow: Flow<Boolean> get() = preferenceFlow(setOf(KEY_GAME_MENU_HANDLE_LEFT)) { gameMenuHandleLeft }
+    fun setGameMenuHandleLeft(left: Boolean) = prefs.edit { putBoolean(KEY_GAME_MENU_HANDLE_LEFT, left) }
+
+    val gameMenuHandlePosition: Float
+        get() = prefs.getFloat(KEY_GAME_MENU_HANDLE_POSITION, DEFAULT_GAME_MENU_HANDLE_POSITION)
+            .takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: DEFAULT_GAME_MENU_HANDLE_POSITION
+    val gameMenuHandlePositionFlow: Flow<Float> get() = preferenceFlow(setOf(KEY_GAME_MENU_HANDLE_POSITION)) { gameMenuHandlePosition }
+    fun setGameMenuHandlePosition(fraction: Float) = prefs.edit {
+        putFloat(KEY_GAME_MENU_HANDLE_POSITION, fraction.takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: DEFAULT_GAME_MENU_HANDLE_POSITION)
+    }
+
+    val gameMenuHandleGestures: Int
+        get() = prefs.getInt(KEY_GAME_MENU_HANDLE_GESTURES, GAME_MENU_HANDLE_GESTURES_TAP_DOCK)
+            .coerceIn(GAME_MENU_HANDLE_GESTURES_TAP_DOCK, GAME_MENU_HANDLE_GESTURES_DOCK_ONLY)
+    val gameMenuHandleGesturesFlow: Flow<Int> get() = preferenceFlow(setOf(KEY_GAME_MENU_HANDLE_GESTURES)) { gameMenuHandleGestures }
+    fun setGameMenuHandleGestures(mode: Int) = prefs.edit {
+        putInt(KEY_GAME_MENU_HANDLE_GESTURES, mode.coerceIn(GAME_MENU_HANDLE_GESTURES_TAP_DOCK, GAME_MENU_HANDLE_GESTURES_DOCK_ONLY))
+    }
+
+    val quickDockActions: List<QuickDockEntry> get() = QuickDockConfig.parse(prefs.getString(KEY_QUICK_DOCK_ACTIONS, null))
+    val quickDockActionsFlow: Flow<List<QuickDockEntry>> get() = preferenceFlow(setOf(KEY_QUICK_DOCK_ACTIONS)) { quickDockActions }
+    fun setQuickDockActions(entries: List<QuickDockEntry>) = prefs.edit {
+        putString(KEY_QUICK_DOCK_ACTIONS, QuickDockConfig.serialize(entries))
+    }
+
+    // Gamepad hotkeys: hold Select and press a partner button.
+    val gamepadHotkeysEnabled: Boolean get() = prefs.getBoolean(KEY_GAMEPAD_HOTKEYS_ENABLED, false)
+    val gamepadHotkeysEnabledFlow: Flow<Boolean> get() = preferenceFlow(setOf(KEY_GAMEPAD_HOTKEYS_ENABLED)) { gamepadHotkeysEnabled }
+    fun setGamepadHotkeysEnabled(enabled: Boolean) = prefs.edit { putBoolean(KEY_GAMEPAD_HOTKEYS_ENABLED, enabled) }
+
+    /** Hotkey action -> partner button (a [PadRemapKeys] button id). */
+    val gamepadHotkeys: Map<String, String> get() = decodeHotkeys(prefs.getString(KEY_GAMEPAD_HOTKEYS, null))
+    val gamepadHotkeysFlow: Flow<Map<String, String>> get() = preferenceFlow(setOf(KEY_GAMEPAD_HOTKEYS)) { gamepadHotkeys }
+
+    /** Sets one action's partner; null turns the action off. A partner already used elsewhere moves here. */
+    fun setGamepadHotkey(action: String, partner: String?) {
+        if (action !in HOTKEY_ACTIONS) return
+        val current = gamepadHotkeys.toMutableMap()
+        if (partner == null) {
+            current.remove(action)
+        } else {
+            current.entries.removeAll { it.value == partner }
+            current[action] = partner
+        }
+        prefs.edit { putString(KEY_GAMEPAD_HOTKEYS, encodeHotkeys(current)) }
+    }
+
+    /** Portable snapshot of the game-menu handle, dock and hotkey settings for backups. */
+    fun exportInterfaceJson(): org.json.JSONObject = org.json.JSONObject()
+        .put("gameMenuEdgeHandle", gameMenuEdgeHandle)
+        .put("gameMenuHandleStyle", gameMenuHandleStyle)
+        .put("gameMenuHandleSize", gameMenuHandleSize)
+        .put("gameMenuHandleOpacity", gameMenuHandleOpacity)
+        .put("gameMenuHandleLeft", gameMenuHandleLeft)
+        .put("gameMenuHandlePosition", gameMenuHandlePosition.toDouble())
+        .put("gameMenuHandleGestures", gameMenuHandleGestures)
+        .put("quickDockActions", QuickDockConfig.serialize(quickDockActions))
+        .put("gamepadHotkeysEnabled", gamepadHotkeysEnabled)
+        .put("gamepadHotkeys", encodeHotkeys(gamepadHotkeys))
+        .put("keepScreenOn", keepScreenOn)
+        .put("showEmulationQuickBar", showEmulationQuickBar)
+
+    fun restoreInterfaceJson(json: org.json.JSONObject) {
+        if (json.has("gameMenuEdgeHandle")) setGameMenuEdgeHandle(json.optBoolean("gameMenuEdgeHandle", true))
+        if (json.has("gameMenuHandleStyle")) setGameMenuHandleStyle(json.optInt("gameMenuHandleStyle", GAME_MENU_HANDLE_STYLE_PILL))
+        if (json.has("gameMenuHandleSize")) setGameMenuHandleSize(json.optInt("gameMenuHandleSize", DEFAULT_GAME_MENU_HANDLE_SIZE))
+        if (json.has("gameMenuHandleOpacity")) setGameMenuHandleOpacity(json.optInt("gameMenuHandleOpacity", DEFAULT_GAME_MENU_HANDLE_OPACITY))
+        if (json.has("gameMenuHandleLeft")) setGameMenuHandleLeft(json.optBoolean("gameMenuHandleLeft", false))
+        if (json.has("gameMenuHandlePosition")) {
+            setGameMenuHandlePosition(json.optDouble("gameMenuHandlePosition", DEFAULT_GAME_MENU_HANDLE_POSITION.toDouble()).toFloat())
+        }
+        if (json.has("gameMenuHandleGestures")) setGameMenuHandleGestures(json.optInt("gameMenuHandleGestures", GAME_MENU_HANDLE_GESTURES_TAP_DOCK))
+        if (json.has("quickDockActions")) setQuickDockActions(QuickDockConfig.parse(json.optString("quickDockActions")))
+        if (json.has("gamepadHotkeysEnabled")) setGamepadHotkeysEnabled(json.optBoolean("gamepadHotkeysEnabled", false))
+        if (json.has("gamepadHotkeys")) {
+            prefs.edit { putString(KEY_GAMEPAD_HOTKEYS, encodeHotkeys(decodeHotkeys(json.optString("gamepadHotkeys")))) }
+        }
+        if (json.has("keepScreenOn")) keepScreenOn = json.optBoolean("keepScreenOn", true)
+        if (json.has("showEmulationQuickBar")) showEmulationQuickBar = json.optBoolean("showEmulationQuickBar", false)
+    }
+
     var gameDirectories: Set<String>
         get() = prefs.getStringSet(KEY_GAME_DIRECTORIES, emptySet()) ?: emptySet()
         set(value) = prefs.edit { putStringSet(KEY_GAME_DIRECTORIES, value) }
@@ -468,6 +590,63 @@ class AppPreferences(context: Context) {
         const val MOUSE_WHEEL_LEFT_STICK = KeyboardMouseBindings.MOUSE_WHEEL_LEFT_STICK
         const val MOUSE_WHEEL_RIGHT_STICK = KeyboardMouseBindings.MOUSE_WHEEL_RIGHT_STICK
         const val MOUSE_WHEEL_SHOULDERS = KeyboardMouseBindings.MOUSE_WHEEL_SHOULDERS
+
+        const val GAME_MENU_HANDLE_STYLE_PILL = 0
+        const val GAME_MENU_HANDLE_STYLE_GLASS = 1
+        const val GAME_MENU_HANDLE_STYLE_NEON = 2
+        const val GAME_MENU_HANDLE_STYLE_TAB = 3
+        const val GAME_MENU_HANDLE_STYLE_DOTS = 4
+        const val GAME_MENU_HANDLE_STYLE_COUNT = 5
+        /** Which edge-handle gesture opens what: tap → quick actions and pull → menu, swapped, or one only. */
+        const val GAME_MENU_HANDLE_GESTURES_TAP_DOCK = 0
+        const val GAME_MENU_HANDLE_GESTURES_PULL_DOCK = 1
+        const val GAME_MENU_HANDLE_GESTURES_MENU_ONLY = 2
+        const val GAME_MENU_HANDLE_GESTURES_DOCK_ONLY = 3
+        const val DEFAULT_GAME_MENU_HANDLE_SIZE = 100
+        const val MIN_GAME_MENU_HANDLE_SIZE = 60
+        const val MAX_GAME_MENU_HANDLE_SIZE = 160
+        const val DEFAULT_GAME_MENU_HANDLE_OPACITY = 45
+        const val MIN_GAME_MENU_HANDLE_OPACITY = 15
+        const val MAX_GAME_MENU_HANDLE_OPACITY = 100
+        /** Vertical centre of the handle as a fraction of the screen height (0 top, 1 bottom). */
+        const val DEFAULT_GAME_MENU_HANDLE_POSITION = 0.28f
+
+        const val HOTKEY_QUICK_SAVE = "quick_save"
+        const val HOTKEY_QUICK_LOAD = "quick_load"
+        const val HOTKEY_PAUSE = "pause"
+        const val HOTKEY_OPEN_MENU = "open_menu"
+        val HOTKEY_ACTIONS = listOf(HOTKEY_QUICK_SAVE, HOTKEY_QUICK_LOAD, HOTKEY_PAUSE, HOTKEY_OPEN_MENU)
+        /** Select + partner defaults. */
+        val DEFAULT_HOTKEYS: Map<String, String> = mapOf(
+            HOTKEY_QUICK_SAVE to PadRemapKeys.R1,
+            HOTKEY_QUICK_LOAD to PadRemapKeys.L1,
+            HOTKEY_PAUSE to PadRemapKeys.SQUARE,
+            HOTKEY_OPEN_MENU to PadRemapKeys.START,
+        )
+
+        /** "action:key,action:key"; null = defaults. Unknown actions and keys are dropped. */
+        internal fun decodeHotkeys(raw: String?): Map<String, String> {
+            if (raw == null) return DEFAULT_HOTKEYS
+            return raw.split(',').mapNotNull { part ->
+                val action = part.substringBefore(':').trim()
+                val key = part.substringAfter(':', "").trim()
+                if (action in HOTKEY_ACTIONS && key in PadRemapKeys.BUTTONS && key != PadRemapKeys.SELECT) action to key else null
+            }.toMap()
+        }
+
+        internal fun encodeHotkeys(map: Map<String, String>): String =
+            map.filterKeys { it in HOTKEY_ACTIONS }.entries.joinToString(",") { "${it.key}:${it.value}" }
+
+        private const val KEY_GAME_MENU_EDGE_HANDLE = "game_menu_edge_handle"
+        private const val KEY_GAME_MENU_HANDLE_STYLE = "game_menu_handle_style"
+        private const val KEY_GAME_MENU_HANDLE_SIZE = "game_menu_handle_size"
+        private const val KEY_GAME_MENU_HANDLE_OPACITY = "game_menu_handle_opacity"
+        private const val KEY_GAME_MENU_HANDLE_LEFT = "game_menu_handle_left"
+        private const val KEY_GAME_MENU_HANDLE_POSITION = "game_menu_handle_position"
+        private const val KEY_GAME_MENU_HANDLE_GESTURES = "game_menu_handle_gestures"
+        private const val KEY_QUICK_DOCK_ACTIONS = "quick_dock_actions"
+        private const val KEY_GAMEPAD_HOTKEYS_ENABLED = "gamepad_hotkeys_enabled"
+        private const val KEY_GAMEPAD_HOTKEYS = "gamepad_hotkeys"
 
         private const val KEY_KEYBOARD_ENABLED = "keyboard_enabled"
         private const val KEY_MOUSE_ENABLED = "mouse_enabled"

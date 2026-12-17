@@ -113,6 +113,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.sbro.emucorec.R
 import com.sbro.emucorec.core.AndroidGyroscopeInput
+import com.sbro.emucorec.core.GamepadStickTuning
 import com.sbro.emucorec.core.Ps3CoreConfig
 import com.sbro.emucorec.data.TrophyRepository
 import com.sbro.emucorec.data.GameMenuLayoutStyle
@@ -863,6 +864,7 @@ private fun GamepadTab(
             enabled = physicalGamepadConnected,
             onValueChange = { callbacks.onGamepadTriggerThreshold((it * 100f).roundToInt() / 100f) }
         )
+        GamepadStickTuningMenuRows(config.stickTuning, physicalGamepadConnected, callbacks.onStickTuning)
         MenuChipRow(
             label = stringResource(R.string.settings_gamepad_button_profile),
             description = stringResource(R.string.settings_help_gamepad_button_profile),
@@ -1291,6 +1293,65 @@ private fun MenuTopActions(paused: Boolean, callbacks: EmulationMenuCallbacks) {
     }
 }
 
+/** The X in-game stick sliders: negative dead zone, anti-dead zone and curve for each stick. */
+@Composable
+private fun GamepadStickTuningMenuRows(
+    tuning: GamepadStickTuning,
+    enabled: Boolean,
+    onChange: (GamepadStickTuning) -> Unit
+) {
+    listOf(true, false).forEach { left ->
+        val negative = if (left) tuning.leftNegativeDeadzone else tuning.rightNegativeDeadzone
+        val anti = if (left) tuning.leftAntiDeadzone else tuning.rightAntiDeadzone
+        val curve = if (left) tuning.leftCurve else tuning.rightCurve
+        MenuSliderRow(
+            label = stringResource(
+                if (left) R.string.settings_gamepad_left_stick_negative_deadzone
+                else R.string.settings_gamepad_right_stick_negative_deadzone
+            ),
+            description = stringResource(R.string.settings_help_gamepad_stick_negative_deadzone),
+            value = negative.toFloat(),
+            valueText = stringResource(R.string.settings_gamepad_percent_value, negative),
+            valueRange = 0f..GamepadStickTuning.MAX_NEGATIVE_DEADZONE.toFloat(),
+            steps = GamepadStickTuning.MAX_NEGATIVE_DEADZONE / 5 - 1,
+            enabled = enabled,
+            onValueChange = {
+                val value = (it / 5f).roundToInt() * 5
+                onChange(if (left) tuning.copy(leftNegativeDeadzone = value) else tuning.copy(rightNegativeDeadzone = value))
+            }
+        )
+        MenuSliderRow(
+            label = stringResource(
+                if (left) R.string.settings_gamepad_left_stick_anti_deadzone
+                else R.string.settings_gamepad_right_stick_anti_deadzone
+            ),
+            description = stringResource(R.string.settings_help_gamepad_stick_anti_deadzone),
+            value = anti.toFloat(),
+            valueText = stringResource(R.string.settings_gamepad_percent_value, anti),
+            valueRange = 0f..GamepadStickTuning.MAX_ANTI_DEADZONE.toFloat(),
+            steps = GamepadStickTuning.MAX_ANTI_DEADZONE / 5 - 1,
+            enabled = enabled,
+            onValueChange = {
+                val value = (it / 5f).roundToInt() * 5
+                onChange(if (left) tuning.copy(leftAntiDeadzone = value) else tuning.copy(rightAntiDeadzone = value))
+            }
+        )
+        MenuSliderRow(
+            label = stringResource(if (left) R.string.settings_gamepad_left_stick_curve else R.string.settings_gamepad_right_stick_curve),
+            description = stringResource(R.string.settings_help_gamepad_stick_curve),
+            value = curve.toFloat(),
+            valueText = stringResource(R.string.settings_gamepad_percent_value, curve),
+            valueRange = GamepadStickTuning.MIN_CURVE.toFloat()..GamepadStickTuning.MAX_CURVE.toFloat(),
+            steps = (GamepadStickTuning.MAX_CURVE - GamepadStickTuning.MIN_CURVE) / 10 - 1,
+            enabled = enabled,
+            onValueChange = {
+                val value = (it / 10f).roundToInt() * 10
+                onChange(if (left) tuning.copy(leftCurve = value) else tuning.copy(rightCurve = value))
+            }
+        )
+    }
+}
+
 /** Callbacks bag — keeps `EmulationGameMenu` signature compact and testable. */
 data class EmulationMenuCallbacks(
     val onPauseToggle: () -> Unit,
@@ -1321,6 +1382,8 @@ data class EmulationMenuCallbacks(
     val onGamepadInvertRightX: (Boolean) -> Unit,
     val onGamepadInvertRightY: (Boolean) -> Unit,
     val onOpenKeyboardMouseSettings: () -> Unit = {},
+    /** Per-stick negative dead zone, anti-dead zone and curve of the running game's controls. */
+    val onStickTuning: (GamepadStickTuning) -> Unit = {},
     val onSaveStateSlotSelected: (Int) -> Unit = {},
     val onSaveStateSave: (Int) -> Unit = {},
     val onSaveStateLoad: (Int) -> Unit = {},

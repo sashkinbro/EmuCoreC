@@ -80,6 +80,9 @@ import com.sbro.emucorec.ui.common.appSwitchColors
 import com.sbro.emucorec.ui.common.rememberDelayedLoading
 import com.sbro.emucorec.ui.common.rememberStickyTabHeaderPinned
 import com.sbro.emucorec.ui.common.stickyTabTopInset
+import com.sbro.emucorec.ui.settings.ControlSettingRows
+import com.sbro.emucorec.ui.settings.GamepadStickTuningRows
+import com.sbro.emucorec.ui.settings.RemapAndTouchFeelRows
 import com.sbro.emucorec.ui.settings.PerGameKeyboardMouseSettingsSection
 import com.sbro.emucorec.ui.settings.Ps3CoreSettingsCategory
 import com.sbro.emucorec.ui.settings.Ps3CoreSettingsScope
@@ -549,30 +552,33 @@ private fun GamepadProfileSection(
             stringResource(R.string.settings_help_touch_haptics),
             { onUpdate { it.copy(touchHaptics = defaults.touchHaptics) } }
         ) { enabled -> onUpdate { it.copy(touchHaptics = enabled) } }
-        IntChoiceRow(
-            title = stringResource(R.string.settings_touch_haptics_preset),
-            description = stringResource(R.string.settings_help_touch_haptics_preset),
-            selected = config.touchHapticsPreset,
-            options = listOf(
-                Ps3CoreConfig.TOUCH_HAPTICS_PRESET_SOFT to stringResource(R.string.settings_touch_haptics_preset_soft),
-                Ps3CoreConfig.TOUCH_HAPTICS_PRESET_BALANCED to stringResource(R.string.settings_touch_haptics_preset_balanced),
-                Ps3CoreConfig.TOUCH_HAPTICS_PRESET_CRISP to stringResource(R.string.settings_touch_haptics_preset_crisp),
-                Ps3CoreConfig.TOUCH_HAPTICS_PRESET_STRONG to stringResource(R.string.settings_touch_haptics_preset_strong)
-            ),
-            enabled = config.touchHaptics,
-            onReset = { onUpdate { it.copy(touchHapticsPreset = defaults.touchHapticsPreset) } }
-        ) { value -> onUpdate { it.copy(touchHapticsPreset = value) } }
-        SliderRow(
-            title = stringResource(R.string.settings_touch_haptics_strength),
-            description = stringResource(R.string.settings_help_touch_haptics_strength),
-            valueText = stringResource(R.string.settings_gamepad_percent_value, config.touchHapticsStrength),
-            value = config.touchHapticsStrength.toFloat(),
-            valueRange = 10f..100f,
-            steps = 17,
-            enabled = config.touchHaptics,
-            onReset = { onUpdate { it.copy(touchHapticsStrength = defaults.touchHapticsStrength) } },
-            onChange = { value -> onUpdate { it.copy(touchHapticsStrength = value.roundToInt()) } }
-        )
+        if (config.touchHaptics) {
+            IntChoiceRow(
+                title = stringResource(R.string.settings_touch_haptics_preset),
+                description = stringResource(R.string.settings_help_touch_haptics_preset),
+                selected = config.touchHapticsPreset,
+                options = listOf(
+                    Ps3CoreConfig.TOUCH_HAPTICS_PRESET_SOFT to stringResource(R.string.settings_touch_haptics_preset_soft),
+                    Ps3CoreConfig.TOUCH_HAPTICS_PRESET_BALANCED to stringResource(R.string.settings_touch_haptics_preset_balanced),
+                    Ps3CoreConfig.TOUCH_HAPTICS_PRESET_CRISP to stringResource(R.string.settings_touch_haptics_preset_crisp),
+                    Ps3CoreConfig.TOUCH_HAPTICS_PRESET_STRONG to stringResource(R.string.settings_touch_haptics_preset_strong)
+                ),
+                enabled = config.touchHaptics,
+                onReset = { onUpdate { it.copy(touchHapticsPreset = defaults.touchHapticsPreset) } }
+            ) { value -> onUpdate { it.copy(touchHapticsPreset = value) } }
+            SliderRow(
+                title = stringResource(R.string.settings_touch_haptics_strength),
+                description = stringResource(R.string.settings_help_touch_haptics_strength),
+                valueText = stringResource(R.string.settings_gamepad_percent_value, config.touchHapticsStrength),
+                value = config.touchHapticsStrength.toFloat(),
+                valueRange = 10f..100f,
+                steps = 17,
+                enabled = config.touchHaptics,
+                onReset = { onUpdate { it.copy(touchHapticsStrength = defaults.touchHapticsStrength) } },
+                onChange = { value -> onUpdate { it.copy(touchHapticsStrength = value.roundToInt()) } }
+            )
+        }
+        RemapAndTouchFeelRows(config = config, defaults = defaults, onUpdate = onUpdate, rows = GameManagerControlRows)
     }
     SectionCard(title = stringResource(R.string.settings_gamepad_section)) {
         SliderRow(
@@ -635,6 +641,7 @@ private fun GamepadProfileSection(
         ToggleRow(stringResource(R.string.settings_gamepad_invert_left_y), config.gamepadInvertLeftY, stringResource(R.string.settings_help_gamepad_invert_y), { onUpdate { it.copy(gamepadInvertLeftY = defaults.gamepadInvertLeftY) } }) { onUpdate { cfg -> cfg.copy(gamepadInvertLeftY = it) } }
         ToggleRow(stringResource(R.string.game_manager_invert_right_x), config.gamepadInvertRightX, stringResource(R.string.settings_help_gamepad_invert_x), { onUpdate { it.copy(gamepadInvertRightX = defaults.gamepadInvertRightX) } }) { onUpdate { cfg -> cfg.copy(gamepadInvertRightX = it) } }
         ToggleRow(stringResource(R.string.settings_gamepad_invert_right_y), config.gamepadInvertRightY, stringResource(R.string.settings_help_gamepad_invert_y), { onUpdate { it.copy(gamepadInvertRightY = defaults.gamepadInvertRightY) } }) { onUpdate { cfg -> cfg.copy(gamepadInvertRightY = it) } }
+        GamepadStickTuningRows(config = config, defaults = defaults, onUpdate = onUpdate, rows = GameManagerControlRows)
     }
     SectionCard(title = stringResource(R.string.settings_gyro_mode)) {
         IntChoiceRow(
@@ -736,8 +743,74 @@ private fun IntChoiceRow(
     }
 }
 
+/** The per-game manager's row look for the control sections shared with Settings. */
+private object GameManagerControlRows : ControlSettingRows {
+    @Composable
+    override fun Toggle(
+        title: String,
+        description: String,
+        checked: Boolean,
+        enabled: Boolean,
+        onReset: () -> Unit,
+        onChange: (Boolean) -> Unit
+    ) = ToggleRow(title, checked, description, onReset, enabled, onChange)
+
+    @Composable
+    override fun Slider(
+        title: String,
+        description: String,
+        valueText: String,
+        value: Float,
+        range: ClosedFloatingPointRange<Float>,
+        steps: Int,
+        enabled: Boolean,
+        onReset: () -> Unit,
+        onChange: (Float) -> Unit
+    ) = SliderRow(
+        title = title,
+        description = description,
+        valueText = valueText,
+        value = value,
+        valueRange = range,
+        steps = steps,
+        enabled = enabled,
+        onReset = onReset,
+        onChange = onChange
+    )
+
+    @Composable
+    override fun Choice(
+        title: String,
+        description: String,
+        options: List<Pair<Int, String>>,
+        selected: Int,
+        enabled: Boolean,
+        onReset: () -> Unit,
+        onSelect: (Int) -> Unit
+    ) = IntChoiceRow(
+        title = title,
+        description = description,
+        selected = selected,
+        options = options,
+        enabled = enabled,
+        onReset = onReset,
+        onSelected = onSelect
+    )
+
+    @Composable
+    override fun Action(title: String, description: String, onClick: () -> Unit) =
+        ManagerActionRow(title = title, description = description, onClick = onClick)
+}
+
 @Composable
-private fun TouchControlsEditRow(onClick: () -> Unit) {
+private fun TouchControlsEditRow(onClick: () -> Unit) = ManagerActionRow(
+    title = stringResource(R.string.settings_edit_touch_controls),
+    description = stringResource(R.string.settings_help_edit_touch_controls),
+    onClick = onClick
+)
+
+@Composable
+private fun ManagerActionRow(title: String, description: String, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
@@ -754,12 +827,12 @@ private fun TouchControlsEditRow(onClick: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = stringResource(R.string.settings_edit_touch_controls),
+                    text = title,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = stringResource(R.string.settings_help_edit_touch_controls),
+                    text = description,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

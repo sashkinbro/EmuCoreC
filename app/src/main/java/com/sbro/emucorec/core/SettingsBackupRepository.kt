@@ -27,7 +27,8 @@ class SettingsBackupRepository(
                     .put("onboardingCompleted", preferences.onboardingCompleted)
                     .put("themeMode", preferences.themeMode.name)
                     .put("appLanguage", preferences.appLanguage.name)
-                    .putNullable("skippedUpdateTag", preferences.skippedUpdateTag),
+                    .putNullable("skippedUpdateTag", preferences.skippedUpdateTag)
+                    .put("interface", preferences.exportInterfaceJson()),
             )
             .put("androidControls", coreConfigRepository.ensureDefaultsPersisted().toJsonObject())
             .put("keyboardMouse", KeyboardMouseSettingsCodec.encode(preferences.keyboardMouseSettings))
@@ -71,6 +72,7 @@ class SettingsBackupRepository(
                 preferences.themeMode = app.optEnum("themeMode", preferences.themeMode)
                 preferences.appLanguage = app.optEnum("appLanguage", preferences.appLanguage)
                 preferences.applyAppLanguage()
+                app.optJSONObject("interface")?.let(preferences::restoreInterfaceJson)
             }
             KeyboardMouseSettingsCodec.decode(root.optJSONObject("keyboardMouse"))?.let {
                 preferences.setKeyboardMouseSettings(it)

@@ -209,7 +209,8 @@ fun EmulationOverlayHost(
     val gameIconPath = activity.currentGameIconPath
     val gameCoverUrl = activity.currentGameCoverUrl
     val hasPhysicalGamepad = activity.hasPhysicalGamepad
-    val touchControlsActive = controlsEditMode || config.enableGamepadOverlay
+    val touchControlsActive = controlsEditMode ||
+        (config.enableGamepadOverlay && !(config.hideOverlayOnGamepad && hasPhysicalGamepad))
     val showTouchControls = !menuOpen &&
         (
             controlsEditMode ||
@@ -436,6 +437,23 @@ fun EmulationOverlayHost(
         }
     }
 
+    // Gamepad hotkeys (Select + partner) arrive from the activity's key handling.
+    val hotkeyHandler by rememberUpdatedState<(String) -> Unit> { action ->
+        when (action) {
+            AppPreferences.HOTKEY_QUICK_SAVE -> requestSaveAction(SaveAction.Save, SaveStateRepository.QUICK_SLOT)
+            AppPreferences.HOTKEY_QUICK_LOAD -> requestSaveAction(SaveAction.Load, SaveStateRepository.QUICK_SLOT)
+            AppPreferences.HOTKEY_PAUSE -> if (!menuOpen && !controlsEditMode) userPaused = !userPaused
+            AppPreferences.HOTKEY_OPEN_MENU -> if (!controlsEditMode) {
+                menuOpen = !menuOpen
+                menuButtonVisible = true
+            }
+        }
+    }
+    DisposableEffect(activity) {
+        activity.setOverlayHotkeyHandler { action -> hotkeyHandler(action) }
+        onDispose { activity.setOverlayHotkeyHandler(null) }
+    }
+
     LaunchedEffect(effectivePaused) {
         KeyboardMouseManager.setEmulationInputEnabled(!effectivePaused)
     }
@@ -512,10 +530,40 @@ fun EmulationOverlayHost(
         }
     }
 
+    // Idle dimming is shared by the on-screen controls and the game-menu edge handle; touching
+    // either one wakes both.
+    val touchFeel = config.touchFeel
+    val touchStickFeel = remember(touchFeel) { TouchStickFeel.from(touchFeel) }
+    var lastOverlayTouchNanos by remember { mutableLongStateOf(0L) }
+    var overlayIdle by remember { mutableStateOf(false) }
+    LaunchedEffect(lastOverlayTouchNanos, touchFeel.autoDimSeconds, controlsEditMode, menuOpen) {
+        overlayIdle = false
+        if (touchFeel.autoDimSeconds > 0 && !controlsEditMode && !menuOpen) {
+            kotlinx.coroutines.delay(touchFeel.autoDimSeconds * 1000L)
+            overlayIdle = true
+        }
+    }
+    val dimFactor by animateFloatAsState(
+        targetValue = if (overlayIdle) touchFeel.dimOpacity / 100f else 1f,
+        animationSpec = tween(durationMillis = if (overlayIdle) 600 else 120),
+        label = "overlay_auto_dim"
+    )
+    val overlayActivity = Modifier.pointerInput(touchFeel.autoDimSeconds) {
+        if (touchFeel.autoDimSeconds <= 0) return@pointerInput
+        awaitPointerEventScope {
+            while (true) {
+                awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                lastOverlayTouchNanos = System.nanoTime()
+            }
+        }
+    }
+
     Box(modifier = modifier.fillMaxSize()) {
         if (showTouchControls) {
+          CompositionLocalProvider(LocalTouchStickFeel provides touchStickFeel) {
             OnScreenControls(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().then(overlayActivity),
+                dimFactor = if (controlsEditMode) 1f else dimFactor,
                 overlayScale = config.overlayScale,
                 overlayOpacity = config.overlayOpacity,
                 visualStyle = customization.touchControlVisualStyle,
@@ -543,6 +591,7 @@ fun EmulationOverlayHost(
                 onButtonChange = { button, pressed -> overlayBridge.setButton(button, pressed) },
                 onAxisChange = { axis, value -> overlayBridge.setAxis(axis, value) }
             )
+          }
         }
 
         val configuration = LocalConfiguration.current
@@ -612,6 +661,7 @@ fun EmulationOverlayHost(
             onGamepadInvertLeftY = { enabled -> persistConfig { it.copy(gamepadInvertLeftY = enabled) } },
             onGamepadInvertRightX = { enabled -> persistConfig { it.copy(gamepadInvertRightX = enabled) } },
             onGamepadInvertRightY = { enabled -> persistConfig { it.copy(gamepadInvertRightY = enabled) } },
+            onStickTuning = { tuning -> persistConfig { it.copy(stickTuning = tuning) } },
             onOpenKeyboardMouseSettings = { showKeyboardMouseSettings = true }
         )
 
@@ -834,7 +884,9 @@ internal fun OnScreenControls(
     onButtonChange: (Int, Boolean) -> Unit,
     onAxisChange: (Int, Short) -> Unit,
     modifier: Modifier = Modifier,
-    editorProfileRevision: Int = 0
+    editorProfileRevision: Int = 0,
+    /** Idle dimming multiplier from the overlay host; 1 while the controls are in use. */
+    dimFactor: Float = 1f
 ) {
     val context = LocalContext.current
     val hapticView = LocalView.current
@@ -847,7 +899,7 @@ internal fun OnScreenControls(
         WindowInsets.statusBarsIgnoringVisibility.asPaddingValues().calculateTopPadding(),
     )
     val bottomInset = navInsets.calculateBottomPadding()
-    val alpha = overlayOpacity / 100f
+    val alpha = overlayOpacity / 100f * dimFactor
 
     val editorLayoutDirection = LocalLayoutDirection.current
     // Controller positions and pointer coordinates use physical screen axes,
@@ -1724,6 +1776,7 @@ private fun TouchControlCanvasItem(
                     }
                 } else if (element.analogMode == TouchAnalogMode.TouchArea) {
                     AnalogTouchArea(
+                        feel = LocalTouchStickFeel.current,
                         alpha = alpha,
                         visualStyle = visualStyle,
                         pressEffect = pressEffect,
@@ -1733,8 +1786,11 @@ private fun TouchControlCanvasItem(
                         }
                     )
                 } else {
+                    val feel = LocalTouchStickFeel.current
                     AnalogStick(
                         analogSize = with(density) { minOf(widthPx, heightPx).toDp() },
+                        feel = feel,
+                        floating = if (element.actionId == TouchControlIds.RIGHT_STICK) feel.floatingRight else feel.floatingLeft,
                         alpha = alpha,
                         visualStyle = visualStyle,
                         pressEffect = pressEffect,
@@ -1915,6 +1971,7 @@ private fun AssetButton(
 
 @Composable
 private fun AnalogTouchArea(
+    feel: TouchStickFeel,
     alpha: Float,
     visualStyle: TouchControlVisualStyle,
     pressEffect: TouchControlPressEffect,
@@ -1950,8 +2007,10 @@ private fun AnalogTouchArea(
         val raw = position - startOffset
         val distance = raw.getDistance()
         val clamped = if (distance > maxDistance && distance > 0f) raw * (maxDistance / distance) else raw
-        val nx = (clamped.x / maxDistance).coerceIn(-1f, 1f).let { if (abs(it) < 0.08f) 0f else it }
-        val ny = (clamped.y / maxDistance).coerceIn(-1f, 1f).let { if (abs(it) < 0.08f) 0f else it }
+        val (nx, ny) = feel.shape(
+            (clamped.x / maxDistance).coerceIn(-1f, 1f),
+            (clamped.y / maxDistance).coerceIn(-1f, 1f)
+        )
         sendAxis(nx, ny)
     }
 
@@ -2014,6 +2073,8 @@ private fun AnalogTouchArea(
 @Composable
 private fun AnalogStick(
     analogSize: Dp,
+    feel: TouchStickFeel,
+    floating: Boolean,
     alpha: Float,
     visualStyle: TouchControlVisualStyle,
     pressEffect: TouchControlPressEffect,
@@ -2023,6 +2084,8 @@ private fun AnalogStick(
     val currentOnAxisChange by rememberUpdatedState(onAxisChange)
     var sizePx by remember { mutableStateOf(androidx.compose.ui.geometry.Size.Zero) }
     var thumbOffset by remember { mutableStateOf(Offset.Zero) }
+    // Floating sticks centre where the thumb lands; fixed sticks always use the middle of the base.
+    var floatingCenter by remember { mutableStateOf<Offset?>(null) }
     var pressed by remember { mutableStateOf(false) }
     var lastX by remember { mutableIntStateOf(0) }
     var lastY by remember { mutableIntStateOf(0) }
@@ -2041,19 +2104,22 @@ private fun AnalogStick(
         pressed = false
         activePointerId = MotionEvent.INVALID_POINTER_ID
         thumbOffset = Offset.Zero
+        floatingCenter = null
         sendAxis(0f, 0f)
     }
 
     fun updateStick(position: Offset) {
         if (sizePx.width == 0f || sizePx.height == 0f) return
-        val center = Offset(sizePx.width / 2f, sizePx.height / 2f)
+        val center = floatingCenter ?: Offset(sizePx.width / 2f, sizePx.height / 2f)
         val maxDistance = minOf(sizePx.width, sizePx.height) * 0.48f
         val raw = position - center
         val distance = raw.getDistance()
         val clamped = if (distance > maxDistance && distance > 0f) raw * (maxDistance / distance) else raw
         thumbOffset = clamped
-        val nx = (clamped.x / maxDistance).coerceIn(-1f, 1f).let { if (abs(it) < 0.12f) 0f else it }
-        val ny = (clamped.y / maxDistance).coerceIn(-1f, 1f).let { if (abs(it) < 0.12f) 0f else it }
+        val (nx, ny) = feel.shape(
+            (clamped.x / maxDistance).coerceIn(-1f, 1f),
+            (clamped.y / maxDistance).coerceIn(-1f, 1f)
+        )
         sendAxis(nx, ny)
     }
 
@@ -2077,7 +2143,9 @@ private fun AnalogStick(
                             val index = event.actionIndex
                             activePointerId = event.getPointerId(index)
                             pressed = true
-                            updateStick(Offset(event.getX(index), event.getY(index)))
+                            val touch = Offset(event.getX(index), event.getY(index))
+                            if (floating) floatingCenter = touch
+                            updateStick(touch)
                         }
                         true
                     }
@@ -2103,8 +2171,10 @@ private fun AnalogStick(
         contentAlignment = Alignment.Center
     ) {
         val maxDistance = minOf(sizePx.width, sizePx.height) * 0.48f
+        val baseShift = floatingCenter?.let { it - Offset(sizePx.width / 2f, sizePx.height / 2f) } ?: Offset.Zero
         VectorAnalogStick(
             analogSize = analogSize,
+            modifier = Modifier.offset { IntOffset(baseShift.x.roundToInt(), baseShift.y.roundToInt()) },
             analogWidth = analogSize,
             analogHeight = analogSize,
             alpha = alpha,

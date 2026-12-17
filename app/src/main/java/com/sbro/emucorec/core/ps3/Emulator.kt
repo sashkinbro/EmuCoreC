@@ -33,6 +33,7 @@ import com.sbro.emucorec.R
 import com.sbro.emucorec.core.BackupSessionGate
 import com.sbro.emucorec.core.EmulatorStorage
 import com.sbro.emucorec.core.PlayTimeRepository
+import com.sbro.emucorec.core.PadRemapKeys
 import com.sbro.emucorec.core.Ps3CoreConfig
 import com.sbro.emucorec.core.Ps3CoreConfigRepository
 import com.sbro.emucorec.core.Ps3GameSettingsRepository
@@ -96,6 +97,12 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
     private var overlayBackHandler: (() -> Boolean)? = null
     private var overlayMenuButtonRevealHandler: (() -> Unit)? = null
     private var overlayPauseMenuOpenHandler: (() -> Unit)? = null
+    private var overlayHotkeyHandler: ((String) -> Unit)? = null
+    private val hotkeyPreferences by lazy { AppPreferences(this) }
+    /** Key codes holding Select on a physical controller. */
+    private val selectHeldKeys = mutableSetOf<Int>()
+    /** Partner key code -> hotkey it fired, until that key is released. */
+    private val hotkeyHeldKeys = mutableMapOf<Int, String>()
 
     private var playTimeSessionId: String? = null
     private var playTimeSessionTitleId = ""
@@ -197,6 +204,8 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
         DiscordIntegration.setPaused(true)
         finishPlayTimeSessionIfNeeded(accumulate = true)
         Ps3Runtime.pause()
+        selectHeldKeys.clear()
+        hotkeyHeldKeys.clear()
         KeyboardMouseManager.cancelBindingCapture()
         KeyboardMouseManager.releaseAll()
         KeyboardMouseManager.setEmulationInputEnabled(false)
@@ -437,6 +446,7 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
     fun setOverlayBackHandler(handler: (() -> Boolean)?) { overlayBackHandler = handler }
     fun setOverlayMenuButtonRevealHandler(handler: (() -> Unit)?) { overlayMenuButtonRevealHandler = handler }
     fun setOverlayPauseMenuOpenHandler(handler: (() -> Unit)?) { overlayPauseMenuOpenHandler = handler }
+    fun setOverlayHotkeyHandler(handler: ((String) -> Unit)?) { overlayHotkeyHandler = handler }
 
     fun requestOverlayMenuButtonReveal() {
         runOnUiThread { overlayMenuButtonRevealHandler?.invoke() }
@@ -537,8 +547,46 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
             return super.onKeyDown(keyCode, event)
         }
         val control = keyCodeToControl(keyCode) ?: return super.onKeyDown(keyCode, event)
+        if (control == InputOverlay.ControlId.select) {
+            selectHeldKeys += keyCode
+        } else if (tryFireHotkey(keyCode, control)) {
+            return true
+        }
         inputOverlay.setPhysicalButton(control, true)
         return true
+    }
+
+    /**
+     * Select + partner hotkeys: when one fires, the game sees Select go up and never sees the partner,
+     * so the combo does not also act as Select in the game.
+     */
+    private fun tryFireHotkey(keyCode: Int, control: Int): Boolean {
+        if (selectHeldKeys.isEmpty() || !hotkeyPreferences.gamepadHotkeysEnabled) return false
+        val partner = controlToRemapKey(control) ?: return false
+        val action = hotkeyPreferences.gamepadHotkeys.entries.firstOrNull { it.value == partner }?.key ?: return false
+        inputOverlay.setPhysicalButton(InputOverlay.ControlId.select, false)
+        hotkeyHeldKeys[keyCode] = action
+        overlayHotkeyHandler?.invoke(action)
+        return true
+    }
+
+    private fun controlToRemapKey(control: Int): String? = when (control) {
+        InputOverlay.ControlId.a -> PadRemapKeys.CROSS
+        InputOverlay.ControlId.b -> PadRemapKeys.CIRCLE
+        InputOverlay.ControlId.x -> PadRemapKeys.SQUARE
+        InputOverlay.ControlId.y -> PadRemapKeys.TRIANGLE
+        InputOverlay.ControlId.start -> PadRemapKeys.START
+        InputOverlay.ControlId.l1 -> PadRemapKeys.L1
+        InputOverlay.ControlId.r1 -> PadRemapKeys.R1
+        InputOverlay.ControlId.l2 -> PadRemapKeys.L2
+        InputOverlay.ControlId.r2 -> PadRemapKeys.R2
+        InputOverlay.ControlId.l3 -> PadRemapKeys.L3
+        InputOverlay.ControlId.r3 -> PadRemapKeys.R3
+        InputOverlay.ControlId.dup -> PadRemapKeys.UP
+        InputOverlay.ControlId.ddown -> PadRemapKeys.DOWN
+        InputOverlay.ControlId.dleft -> PadRemapKeys.LEFT
+        InputOverlay.ControlId.dright -> PadRemapKeys.RIGHT
+        else -> null
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
@@ -546,6 +594,9 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
             return super.onKeyUp(keyCode, event)
         }
         val control = keyCodeToControl(keyCode) ?: return super.onKeyUp(keyCode, event)
+        // The partner of a fired hotkey never reached the game; swallow its release too.
+        if (hotkeyHeldKeys.remove(keyCode) != null) return true
+        if (control == InputOverlay.ControlId.select) selectHeldKeys -= keyCode
         inputOverlay.setPhysicalButton(control, false)
         return true
     }

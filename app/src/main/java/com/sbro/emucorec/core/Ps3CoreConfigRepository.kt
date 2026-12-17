@@ -35,6 +35,14 @@ data class Ps3CoreConfig(
     val gamepadInvertLeftY: Boolean = false,
     val gamepadInvertRightX: Boolean = false,
     val gamepadInvertRightY: Boolean = false,
+    /** Hides the touch overlay while a physical controller is connected. */
+    val hideOverlayOnGamepad: Boolean = false,
+    /** Swaps, remap table, turbo, toggle and walk modifier applied to every input source. */
+    val remap: PadRemapProfile = PadRemapProfile.DEFAULT,
+    /** Per-stick negative dead zone, anti-dead zone and curve for physical controllers. */
+    val stickTuning: GamepadStickTuning = GamepadStickTuning(),
+    /** On-screen stick feel and idle dimming of the touch controls. */
+    val touchFeel: TouchFeelConfig = TouchFeelConfig(),
 ) {
     companion object {
         const val GAMEPAD_PROFILE_STANDARD = "standard"
@@ -155,6 +163,9 @@ internal fun Ps3CoreConfig.normalized(): Ps3CoreConfig = copy(
         )
     } ?: Ps3CoreConfig.GAMEPAD_PROFILE_STANDARD,
     gamepadVibrationStrength = gamepadVibrationStrength.coerceIn(0, 100),
+    remap = remap.sanitized(),
+    stickTuning = stickTuning.sanitized(),
+    touchFeel = touchFeel.sanitized(),
 )
 
 internal fun Ps3CoreConfig.toJsonObject(): JSONObject = JSONObject()
@@ -182,6 +193,10 @@ internal fun Ps3CoreConfig.toJsonObject(): JSONObject = JSONObject()
     .put("gamepadInvertLeftY", gamepadInvertLeftY)
     .put("gamepadInvertRightX", gamepadInvertRightX)
     .put("gamepadInvertRightY", gamepadInvertRightY)
+    .put("hideOverlayOnGamepad", hideOverlayOnGamepad)
+    .put("remap", remap.toJsonObject())
+    .put("stickTuning", stickTuning.toJsonObject())
+    .put("touchFeel", touchFeel.toJsonObject())
 
 internal fun JSONObject.toPs3CoreConfig(defaults: Ps3CoreConfig): Ps3CoreConfig = Ps3CoreConfig(
     customDriverName = optString("customDriverName", defaults.customDriverName),
@@ -208,4 +223,8 @@ internal fun JSONObject.toPs3CoreConfig(defaults: Ps3CoreConfig): Ps3CoreConfig 
     gamepadInvertLeftY = optBoolean("gamepadInvertLeftY", defaults.gamepadInvertLeftY),
     gamepadInvertRightX = optBoolean("gamepadInvertRightX", defaults.gamepadInvertRightX),
     gamepadInvertRightY = optBoolean("gamepadInvertRightY", defaults.gamepadInvertRightY),
+    hideOverlayOnGamepad = optBoolean("hideOverlayOnGamepad", defaults.hideOverlayOnGamepad),
+    remap = optJSONObject("remap")?.let(PadRemapProfile::fromJson) ?: defaults.remap,
+    stickTuning = optJSONObject("stickTuning")?.let(GamepadStickTuning::fromJson) ?: defaults.stickTuning,
+    touchFeel = optJSONObject("touchFeel")?.let(TouchFeelConfig::fromJson) ?: defaults.touchFeel,
 ).normalized()

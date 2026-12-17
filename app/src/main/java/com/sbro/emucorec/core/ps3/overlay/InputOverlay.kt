@@ -9,12 +9,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.sbro.emucorec.core.Digital1Flags
 import com.sbro.emucorec.core.Digital2Flags
+import com.sbro.emucorec.core.GamepadStickTuning
+import com.sbro.emucorec.core.PadRemapper
+import com.sbro.emucorec.core.PadSnapshot
 import com.sbro.emucorec.core.Ps3Core
 import com.sbro.emucorec.core.Ps3CoreConfig
 import com.sbro.emucorec.core.Ps3GameSettingsRepository
 import com.sbro.emucorec.core.input.KeyboardMouseBindings
 import com.sbro.emucorec.core.input.KeyboardMousePadSink
 import com.sbro.emucorec.core.ps3.Emulator
+import kotlin.concurrent.thread
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -55,6 +59,11 @@ class InputOverlay(context: Context) : KeyboardMousePadSink {
     private val mouseAimAxes = FloatArray(4)
     private val keyboardActionCounts = mutableMapOf<String, Int>()
     private val mouseActionCounts = mutableMapOf<String, Int>()
+
+    // Remapping (swaps, remap table, toggle, turbo, walk) runs on the merged snapshot right before
+    // it is pushed, so every input source gets the same mapping. Guarded by [lock].
+    private val remapper = PadRemapper()
+    private var turboClock: Thread? = null
 
     var hasReceivedCoreState by mutableStateOf(false)
         private set
@@ -129,6 +138,7 @@ class InputOverlay(context: Context) : KeyboardMousePadSink {
         rightX = STICK_CENTER
         rightY = STICK_CENTER
         clearKeyboardMouseStateLocked()
+        remapper.reset()
         if (attached) pushLocked()
         attached = false
     }
@@ -166,15 +176,17 @@ class InputOverlay(context: Context) : KeyboardMousePadSink {
             else -> false
         }
         val normalized = (value.toInt() / Short.MAX_VALUE.toFloat()).coerceIn(-1f, 1f)
-        val deadzone = latestConfig.gamepadDeadzone.coerceIn(0f, 0.95f)
-        val outsideDeadzone = if (abs(normalized) <= deadzone) {
-            0f
-        } else {
-            val magnitude = ((abs(normalized) - deadzone) / (1f - deadzone))
-                .times(latestConfig.analogMultiplier)
-                .coerceIn(0f, 1f)
-            if (normalized < 0f) -magnitude else magnitude
-        }
+        // Tuning follows the physical stick the axis came from.
+        val leftStick = axis == ControlId.axis_left_x || axis == ControlId.axis_left_y
+        val tuning = latestConfig.stickTuning
+        val outsideDeadzone = GamepadStickTuning.shapeAxis(
+            value = normalized,
+            deadzone = latestConfig.gamepadDeadzone,
+            sensitivity = latestConfig.analogMultiplier,
+            negativeDeadzone = (if (leftStick) tuning.leftNegativeDeadzone else tuning.rightNegativeDeadzone) / 100f,
+            antiDeadzone = (if (leftStick) tuning.leftAntiDeadzone else tuning.rightAntiDeadzone) / 100f,
+            curve = (if (leftStick) tuning.leftCurve else tuning.rightCurve) / 100f,
+        )
         val transformed = if (inverted) -outsideDeadzone else outsideDeadzone
         setAxis(
             target,
@@ -449,16 +461,24 @@ class InputOverlay(context: Context) : KeyboardMousePadSink {
 
     private fun pushLocked(): Boolean {
         if (!attached || !Ps3Core.initialized) return false
-        val mergedDigital1 = digital1 or keyboardDigital1 or mouseDigital1
-        val mergedDigital2 = digital2 or keyboardDigital2 or mouseDigital2
+        val merged = PadSnapshot(
+            digital1 = digital1 or keyboardDigital1 or mouseDigital1,
+            digital2 = digital2 or keyboardDigital2 or mouseDigital2,
+            leftX = mergedAxis(leftX, 0),
+            leftY = mergedAxis(leftY, 1),
+            rightX = mergedAxis(rightX, 2),
+            rightY = mergedAxis(rightY, 3),
+        )
+        val out = remapper.apply(merged, latestConfig.remap)
+        updateTurboClockLocked()
         val pushed = runCatching {
             Ps3Core.instance.overlayPadData(
-                mergedDigital1,
-                mergedDigital2,
-                mergedAxis(leftX, 0),
-                mergedAxis(leftY, 1),
-                mergedAxis(rightX, 2),
-                mergedAxis(rightY, 3),
+                out.digital1,
+                out.digital2,
+                out.leftX,
+                out.leftY,
+                out.rightX,
+                out.rightY,
             )
         }.getOrDefault(false)
         if (!pushed && !pushFailureLogged) {
@@ -470,6 +490,31 @@ class InputOverlay(context: Context) : KeyboardMousePadSink {
             )
         }
         return pushed
+    }
+
+    /** Runs while a turbo button is held: flips its phase and re-sends the pad at the turbo rate. */
+    private fun updateTurboClockLocked() {
+        if (!remapper.turboHeld || turboClock != null) return
+        turboClock = thread(name = "emucorec-turbo", isDaemon = true) {
+            while (true) {
+                val rate = latestConfig.remap.turboRateHz.coerceAtLeast(1)
+                try {
+                    Thread.sleep((500L / rate).coerceAtLeast(8L))
+                } catch (_: InterruptedException) {
+                    synchronized(lock) { turboClock = null }
+                    return@thread
+                }
+                synchronized(lock) {
+                    if (!remapper.turboHeld || !attached) {
+                        remapper.turboPhase = true
+                        turboClock = null
+                        return@thread
+                    }
+                    remapper.turboPhase = !remapper.turboPhase
+                    pushLocked()
+                }
+            }
+        }
     }
 
     private fun Int.withBit(bit: Int, enabled: Boolean): Int = when {
