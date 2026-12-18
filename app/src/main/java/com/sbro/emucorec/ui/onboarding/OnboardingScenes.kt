@@ -29,6 +29,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -75,12 +76,14 @@ internal fun OnboardingSceneCard(scene: OnboardingScene, modifier: Modifier = Mo
     val landscapeWidth: Dp = (((configuration.screenHeightDp - LandscapeButtonsReserveDp - LandscapeTextReserveDp)
         .coerceIn(110, 300)) * aspect).dp
     val shape = neonShape(24.dp)
+    // Light themes get a light stage (backdrops, routes, marks); devices and screens stay dark, like real ones.
+    val light = MaterialTheme.colorScheme.background.luminance() > 0.5f
     Surface(
         // The cap goes first: a fillMaxWidth from the caller would otherwise pin the width and the cap would do nothing.
         modifier = (if (landscape) Modifier.width(landscapeWidth) else Modifier.widthIn(max = maxWidth)).then(modifier),
         shape = shape,
-        color = Color.Black,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
+        color = if (light) MaterialTheme.colorScheme.surface else Color.Black,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = if (light) 0.25f else 0.35f))
     ) {
         ComposeCanvas(
             Modifier
@@ -90,7 +93,7 @@ internal fun OnboardingSceneCard(scene: OnboardingScene, modifier: Modifier = Mo
         ) {
             val t = time
             drawIntoCanvas { canvas ->
-                renderer.draw(canvas.nativeCanvas, size.width, size.height, t, density, primary, tertiary)
+                renderer.draw(canvas.nativeCanvas, size.width, size.height, t, density, primary, tertiary, light)
             }
         }
     }
@@ -108,9 +111,11 @@ private class OnboardingSceneRenderer(private val scene: OnboardingScene) {
     private val path2 = Path()
     private val rect = RectF()
     private var d = 1f
+    private var light = false
 
-    fun draw(c: Canvas, w: Float, h: Float, t: Float, density: Float, primary: Int, tertiary: Int) {
+    fun draw(c: Canvas, w: Float, h: Float, t: Float, density: Float, primary: Int, tertiary: Int, light: Boolean = false) {
         d = density
+        this.light = light
         when (scene) {
             OnboardingScene.Console -> console(c, w, h, t, primary, tertiary)
             OnboardingScene.Games -> games(c, w, h, t, primary, tertiary)
@@ -120,12 +125,19 @@ private class OnboardingSceneRenderer(private val scene: OnboardingScene) {
 
     // ---- shared bits ----
 
+    /** Marks drawn straight on the stage: white on the dark stage, deep slate on the light one. */
+    private fun ink(alpha: Float): Int = withAlpha(if (light) 0xFF334155.toInt() else 0xFFFFFFFF.toInt(), alpha)
+
     private fun backdrop(c: Canvas, w: Float, h: Float, accent: Int) {
         fill.color = 0xFF000000.toInt()
-        fill.shader = LinearGradient(0f, 0f, 0f, h, mix(0xFF0B0E16.toInt(), accent, 0.22f), 0xFF06070B.toInt(), Shader.TileMode.CLAMP)
+        fill.shader = if (light) {
+            LinearGradient(0f, 0f, 0f, h, mix(0xFFF8FAFD.toInt(), accent, 0.10f), 0xFFE6ECF4.toInt(), Shader.TileMode.CLAMP)
+        } else {
+            LinearGradient(0f, 0f, 0f, h, mix(0xFF0B0E16.toInt(), accent, 0.22f), 0xFF06070B.toInt(), Shader.TileMode.CLAMP)
+        }
         c.drawRect(0f, 0f, w, h, fill)
         fill.color = 0xFF000000.toInt()
-        fill.shader = RadialGradient(w * 0.5f, h * 0.35f, max(w, h) * 0.6f, withAlpha(accent, 0.28f), 0, Shader.TileMode.CLAMP)
+        fill.shader = RadialGradient(w * 0.5f, h * 0.35f, max(w, h) * 0.6f, withAlpha(accent, if (light) 0.16f else 0.28f), 0, Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, w, h, fill)
         fill.shader = null
     }
@@ -260,7 +272,7 @@ private class OnboardingSceneRenderer(private val scene: OnboardingScene) {
             val pm = android.graphics.PathMeasure(link, false)
             val pos = FloatArray(2)
             pm.getPosTan(pm.length * q, pos, null)
-            fill.color = 0xFFFFFFFF.toInt()
+            fill.color = ink(1f)
             c.drawCircle(pos[0], pos[1], 2.1f * d, fill)
         }
         // The many-core chip: one big main core and seven lanes.
@@ -378,10 +390,10 @@ private class OnboardingSceneRenderer(private val scene: OnboardingScene) {
         }
         // Title strip under the picked icon.
         val tw = pitch * 1.2f
-        fill.color = withAlpha(0xFFFFFFFF.toInt(), 0.8f * out)
+        fill.color = ink(0.8f * out)
         rect.set(w * 0.5f - tw / 2, rowY + base * 0.95f, w * 0.5f + tw / 2, rowY + base * 0.95f + 5 * d)
         c.drawRoundRect(rect, 2 * d, 2 * d, fill)
-        fill.color = withAlpha(0xFFFFFFFF.toInt(), 0.35f * out)
+        fill.color = ink(0.35f * out)
         rect.set(w * 0.5f - tw * 0.3f, rowY + base * 0.95f + 10 * d, w * 0.5f + tw * 0.3f, rowY + base * 0.95f + 14 * d)
         c.drawRoundRect(rect, 2 * d, 2 * d, fill)
     }
@@ -434,7 +446,7 @@ private class OnboardingSceneRenderer(private val scene: OnboardingScene) {
         val vh = h * 0.42f
         glow(c, vl + vw / 2, vt + vh / 2, vw * 0.7f, accent, 0.18f)
         shot(c, vl, vt, vw, vh, 5, t * 1.7f)
-        stroke.color = withAlpha(0xFFFFFFFF.toInt(), 0.35f)
+        stroke.color = ink(0.35f)
         stroke.strokeWidth = 1.2f * d
         rect.set(vl, vt, vl + vw, vt + vh)
         c.drawRoundRect(rect, 5 * d, 5 * d, stroke)
@@ -478,7 +490,7 @@ private class OnboardingSceneRenderer(private val scene: OnboardingScene) {
             rect.set(2 * d, 3 * d, cardW + 2 * d, cardH + 3 * d)
             c.drawRoundRect(rect, 6 * d, 6 * d, fill)
             shot(c, 0f, 0f, cardW, cardH, k * 3 + 1, t * 0.8f + k)
-            stroke.color = withAlpha(0xFFFFFFFF.toInt(), 0.3f)
+            stroke.color = ink(0.3f)
             stroke.strokeWidth = 1f * d
             rect.set(0f, 0f, cardW, cardH)
             c.drawRoundRect(rect, 5 * d, 5 * d, stroke)
