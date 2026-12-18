@@ -78,6 +78,7 @@ import com.sbro.emucorec.ui.theme.shouldUseExpandedShell
 import kotlinx.coroutines.launch
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.neon.neonShapeCorners
+import com.sbro.emucorec.ui.common.fadingVerticalScroll
 
 enum class PrimaryDestination {
     Library, Setup, GameManager, Patches, PlayTime, Achievements, SaveData, SaveStates, Search, Hub, Settings, Profile, Discord, Projects, Feedback
@@ -454,7 +455,7 @@ private fun SideNavigation(
         Column(
             modifier = Modifier
                 .fillMaxHeight()
-                .verticalScroll(rememberScrollState())
+                .fadingVerticalScroll(rememberScrollState())
                 .padding(
                     start = drawerInset,
                     end = drawerInset,

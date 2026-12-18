@@ -96,6 +96,7 @@ import com.sbro.emucorec.ui.theme.neon.neonButtonShape
 import com.sbro.emucorec.ui.theme.neon.neonChipShape
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import kotlin.math.roundToInt
+import com.sbro.emucorec.ui.common.FadingLazyColumn
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -145,7 +146,7 @@ fun GameManagerScreen(
     }
 
     val showLoading = rememberDelayedLoading(uiState.isLoading && !uiState.hasLoadedOnce)
-    LazyColumn(
+    FadingLazyColumn(
         state = listState,
         modifier = Modifier
             .fillMaxSize()

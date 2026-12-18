@@ -158,6 +158,8 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import com.sbro.emucorec.ui.common.FadingLazyColumn
+import com.sbro.emucorec.ui.common.fadingVerticalScroll
 
 private enum class ProfileTab {
     Overview,
@@ -311,7 +313,7 @@ fun ProfileScreen(
                 )
             } else {
                 Box(modifier = Modifier.weight(1f)) {
-                    LazyColumn(
+                    FadingLazyColumn(
                         state = mainListState,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(
@@ -592,7 +594,7 @@ private fun AuthContent(
     var displayName by rememberSaveable { mutableStateOf("") }
     var createMode by rememberSaveable { mutableStateOf(false) }
 
-    LazyColumn(
+    FadingLazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(
             start = ScreenHorizontalPadding,
@@ -735,7 +737,7 @@ private fun ViewedPlayerProfile(
     onBlock: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LazyColumn(
+    FadingLazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(
             start = ScreenHorizontalPadding,
@@ -1750,7 +1752,7 @@ private fun ProfileFeatureDialog(
         ) {
             Column(
                 modifier = Modifier
-                    .verticalScroll(rememberScrollState())
+                    .fadingVerticalScroll(rememberScrollState())
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {

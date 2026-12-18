@@ -79,6 +79,7 @@ import com.sbro.emucorec.ui.theme.ScreenContentBottomPadding
 import com.sbro.emucorec.ui.theme.ScreenHorizontalPadding
 import com.sbro.emucorec.ui.theme.neon.neonButtonShape
 import com.sbro.emucorec.ui.theme.neon.neonShape
+import com.sbro.emucorec.ui.common.FadingLazyColumn
 
 @Composable
 fun SaveStatesScreen(
@@ -132,7 +133,7 @@ fun SaveStatesScreen(
     // takes long enough to see; refreshing with slots already on screen just
     // updates the list. This is what made the animation "blink" here.
     val showLoading = rememberDelayedLoading(uiState.isLoading && !uiState.hasLoadedOnce)
-    LazyColumn(
+    FadingLazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)

@@ -90,6 +90,7 @@ import java.util.Date
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.neon.neonPillShape
 import com.sbro.emucorec.ui.theme.neon.neonChipShape
+import com.sbro.emucorec.ui.common.FadingLazyColumn
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -114,7 +115,7 @@ fun AchievementsScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    LazyColumn(
+    FadingLazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)

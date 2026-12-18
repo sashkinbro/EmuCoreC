@@ -136,6 +136,7 @@ import java.util.Locale
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.neon.neonPillShape
 import com.sbro.emucorec.ui.theme.neon.neonButtonShape
+import com.sbro.emucorec.ui.common.fadingVerticalScroll
 
 @OptIn(ExperimentalLayoutApi::class)
 @SuppressLint("SetJavaScriptEnabled", "ConfigurationScreenWidthHeight")
@@ -195,7 +196,7 @@ fun GameDetailScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .navigationBarsPadding()
-            .verticalScroll(rememberScrollState())
+            .fadingVerticalScroll(rememberScrollState())
     ) {
         Spacer(modifier = Modifier.height(topInset))
         Row(

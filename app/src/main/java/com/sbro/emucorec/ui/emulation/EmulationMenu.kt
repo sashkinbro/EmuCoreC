@@ -33,8 +33,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
-import com.sbro.emucorec.ui.theme.GradientStart
-import com.sbro.emucorec.ui.theme.GradientEnd
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -1423,7 +1421,7 @@ private fun MenuHeader(
         Row(
             modifier = Modifier.fillMaxWidth()
                 .background(Brush.horizontalGradient(listOf(
-                    GradientStart.copy(alpha = 0.14f), GradientEnd.copy(alpha = 0.08f)
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.14f), MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
                 )))
                 .padding(horizontal = 18.dp, vertical = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),

@@ -48,6 +48,7 @@ import com.sbro.emucorec.R
 import kotlin.math.roundToInt
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.neon.neonButtonShape
+import com.sbro.emucorec.ui.common.fadingVerticalScroll
 
 @Composable
 fun SetupInstallDialog(
@@ -124,7 +125,7 @@ fun SetupInstallDialog(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
+                        .fadingVerticalScroll(rememberScrollState())
                         .padding(22.dp),
                     verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {

@@ -73,6 +73,7 @@ import com.sbro.emucorec.ui.theme.CardContentPadding
 import com.sbro.emucorec.ui.theme.ScreenContentBottomPadding
 import com.sbro.emucorec.ui.theme.ScreenHorizontalPadding
 import com.sbro.emucorec.ui.theme.neon.neonShape
+import com.sbro.emucorec.ui.common.FadingLazyColumn
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -108,7 +109,7 @@ fun PatchesScreen(
     }
 
     val showLoading = rememberDelayedLoading(uiState.isLoading && !uiState.hasLoadedOnce)
-    LazyColumn(
+    FadingLazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .navigationBarsPadding(),

@@ -133,6 +133,7 @@ import java.util.Locale
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.neon.neonShapeCorners
 import com.sbro.emucorec.ui.theme.neon.neonButtonShape
+import com.sbro.emucorec.ui.common.FadingLazyVerticalGrid
 
 @Composable
 fun HubScreen(
@@ -258,7 +259,7 @@ fun HubScreen(
             }
         ) {
             androidx.compose.runtime.CompositionLocalProvider(LocalHubMotion provides motionState) {
-            LazyVerticalGrid(
+            FadingLazyVerticalGrid(
                 columns = if (storeActive) {
                     GridCells.Fixed(
                         ((LocalConfiguration.current.screenWidthDp - horizontalPadding.value * 2) / 180).toInt().coerceIn(2, 6)

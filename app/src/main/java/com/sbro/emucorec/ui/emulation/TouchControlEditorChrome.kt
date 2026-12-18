@@ -60,16 +60,19 @@ internal fun TouchControlEditorChrome(
     var confirmDelete by remember { mutableStateOf(false) }
     var confirmResetAll by remember { mutableStateOf(false) }
     var moreOpen by remember { mutableStateOf(false) }
+    // Captured before the editor's fixed dark scheme: the accent, menus and dialogs follow the app theme.
+    val appColorScheme = MaterialTheme.colorScheme
+    CompositionLocalProvider(LocalEditorAppColorScheme provides appColorScheme) {
     MaterialTheme(colorScheme = touchControlEditorColorScheme()) {
     Column(
         modifier.fillMaxWidth().testTag("controls_editor_panel").padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Surface(modifier = Modifier.padding(horizontal = 16.dp), color = Color(0xFF2B3F93).copy(alpha = .88f), shape = neonShape(16.dp)) {
+        Surface(modifier = Modifier.padding(horizontal = 16.dp), color = editorAccent().copy(alpha = .9f), shape = neonShape(16.dp)) {
             Text(
                 text = stringResource(R.string.emulation_controls_editor_title),
-                color = Color.White,
+                color = editorOnAccent(),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -106,6 +109,7 @@ internal fun TouchControlEditorChrome(
             EditorTool(Icons.Rounded.Grid4x4, stringResource(R.string.controls_editor_snap), "snap", onSnapToggle, active = snapToGrid)
             Box {
                 EditorTool(Icons.Rounded.MoreVert, stringResource(R.string.controls_editor_more), "more", { moreOpen = true }, active = moreOpen)
+                AppThemed {
                 DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.controls_editor_layouts)) },
@@ -118,11 +122,12 @@ internal fun TouchControlEditorChrome(
                         onClick = { moreOpen = false; confirmResetAll = true }
                     )
                 }
+                }
             }
         }
         Button(onClick = onDone, modifier = Modifier.padding(end = 16.dp).testTag("controls_editor_done"), shape = neonShape(16.dp),
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3565FF), contentColor = Color.White)) {
+            colors = ButtonDefaults.buttonColors(containerColor = editorAccent(), contentColor = editorOnAccent())) {
             Text(stringResource(R.string.emulation_controls_editor_done))
         }
         }
@@ -173,7 +178,7 @@ internal fun TouchControlEditorChrome(
             }
         }
     }
-    if (confirmDelete && canDelete) {
+    if (confirmDelete && canDelete) AppThemed {
         AlertDialog(onDismissRequest = { confirmDelete = false }, title = { Text(stringResource(R.string.controls_editor_delete)) },
             text = { Text(selectedLabel) }, confirmButton = {
                 TextButton(onClick = { confirmDelete = false; onDelete() }, modifier = Modifier.testTag("controls_editor_confirm_delete_custom")) {
@@ -181,7 +186,7 @@ internal fun TouchControlEditorChrome(
                 }
             }, dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.common_cancel)) } })
     }
-    if (confirmResetAll) {
+    if (confirmResetAll) AppThemed {
         AlertDialog(onDismissRequest = { confirmResetAll = false }, title = { Text(stringResource(R.string.controls_editor_reset_all)) },
             text = { Text(stringResource(R.string.controls_editor_reset_all_confirm)) }, confirmButton = {
                 TextButton(onClick = { confirmResetAll = false; onReset() }, modifier = Modifier.testTag("controls_editor_confirm_reset_all")) {
@@ -190,7 +195,25 @@ internal fun TouchControlEditorChrome(
             }, dismissButton = { TextButton(onClick = { confirmResetAll = false }) { Text(stringResource(R.string.common_cancel)) } })
     }
     }
+    }
 }
+
+private val LocalEditorAppColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
+
+/** Menus and dialogs are app UI: they take the app theme, not the editor's fixed dark scheme. */
+@Composable
+private fun AppThemed(content: @Composable () -> Unit) {
+    val scheme = LocalEditorAppColorScheme.current ?: MaterialTheme.colorScheme
+    MaterialTheme(colorScheme = scheme, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
+        CompositionLocalProvider(LocalContentColor provides scheme.onSurface, content = content)
+    }
+}
+
+@Composable
+private fun editorAccent(): Color = LocalEditorAppColorScheme.current?.primary ?: Color(0xFF3565FF)
+
+@Composable
+private fun editorOnAccent(): Color = LocalEditorAppColorScheme.current?.onPrimary ?: Color.White
 
 /**
  * The editor is a dark overlay drawn over gameplay with its own fixed palette, so it gets a fixed dark color scheme:
@@ -225,8 +248,8 @@ private fun touchControlEditorColorScheme() = darkColorScheme(
 
 @Composable
 private fun editorButtonColors(active: Boolean = false) = ButtonDefaults.outlinedButtonColors(
-    containerColor = if (active) Color(0xFF3565FF).copy(alpha = .78f) else Color.White.copy(alpha = .08f),
-    contentColor = Color.White, disabledContentColor = Color.White.copy(alpha = .38f)
+    containerColor = if (active) editorAccent().copy(alpha = .78f) else Color.White.copy(alpha = .08f),
+    contentColor = if (active) editorOnAccent() else Color.White, disabledContentColor = Color.White.copy(alpha = .38f)
 )
 
 @Composable

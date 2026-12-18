@@ -106,6 +106,8 @@ import java.util.Locale
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.neon.neonPillShape
 import com.sbro.emucorec.ui.theme.neon.neonButtonShape
+import com.sbro.emucorec.ui.common.FadingLazyVerticalGrid
+import com.sbro.emucorec.ui.common.fadingVerticalScroll
 
 @OptIn(ExperimentalLayoutApi::class)
 @SuppressLint("DefaultLocale", "FrequentlyChangingValue", "ConfigurationScreenWidthHeight")
@@ -173,7 +175,7 @@ fun CatalogScreen(
             }
 
             else -> {
-                LazyVerticalGrid(
+                FadingLazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = if (useDenseCards) 128.dp else 154.dp),
                     state = gridState,
                     modifier = Modifier.fillMaxSize(),
@@ -744,7 +746,7 @@ private fun CatalogProfileDialog(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .verticalScroll(scrollState)
+                        .fadingVerticalScroll(scrollState)
                         .padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {

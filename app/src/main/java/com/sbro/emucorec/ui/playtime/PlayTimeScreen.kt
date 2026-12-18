@@ -80,6 +80,7 @@ import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.neon.neonShapeCorners
 import com.sbro.emucorec.ui.theme.neon.neonPillShape
 import com.sbro.emucorec.ui.theme.neon.neonChipShape
+import com.sbro.emucorec.ui.common.FadingLazyColumn
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -105,7 +106,7 @@ fun PlayTimeScreen(
     }
 
     val showLoading = rememberDelayedLoading(uiState.isLoading && !uiState.hasLoadedOnce)
-    LazyColumn(
+    FadingLazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)

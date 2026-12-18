@@ -68,6 +68,7 @@ import com.sbro.emucorec.ui.common.ScreenTopBar
 import com.sbro.emucorec.ui.common.UrlImage
 import com.sbro.emucorec.ui.theme.ScreenHorizontalPadding
 import com.sbro.emucorec.ui.theme.neon.neonShape
+import com.sbro.emucorec.ui.common.fadingVerticalScroll
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -96,7 +97,7 @@ fun DiscordScreen(onBackClick: () -> Unit) {
             modifier = Modifier
                 .widthIn(max = 920.dp)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .fadingVerticalScroll(rememberScrollState())
                 .padding(
                     start = ScreenHorizontalPadding,
                     end = ScreenHorizontalPadding,
@@ -433,7 +434,7 @@ private fun DiscordInfoDialog(onDismiss: () -> Unit) {
         ) {
             Column(
                 modifier = Modifier
-                    .verticalScroll(rememberScrollState())
+                    .fadingVerticalScroll(rememberScrollState())
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {

@@ -96,6 +96,7 @@ import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.neon.neonButtonShape
 import com.sbro.emucorec.ui.common.safeLaunch
 import com.sbro.emucorec.ui.common.showNoDocumentPickerMessage
+import com.sbro.emucorec.ui.common.FadingLazyColumn
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -196,7 +197,7 @@ fun SaveDataScreen(
     }
 
     val showLoading = rememberDelayedLoading(uiState.isLoading && !uiState.hasLoadedOnce)
-    LazyColumn(
+    FadingLazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)

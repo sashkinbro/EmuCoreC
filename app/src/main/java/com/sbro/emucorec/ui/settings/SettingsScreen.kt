@@ -108,6 +108,7 @@ import com.sbro.emucorec.ui.theme.neon.neonChipShape
 import com.sbro.emucorec.ui.theme.neon.neonButtonShape
 import com.sbro.emucorec.ui.common.safeLaunch
 import com.sbro.emucorec.ui.common.showNoDocumentPickerMessage
+import com.sbro.emucorec.ui.common.FadingLazyColumn
 
 private val SettingsRowHorizontalPadding = ScreenHorizontalPadding
 private val SettingsRowInnerHorizontalPadding = 14.dp
@@ -211,7 +212,7 @@ fun SettingsScreen(
                 listState.scrollToItem(if (listState.firstVisibleItemIndex == 0) 0 else 1)
             }
         }
-        LazyColumn(
+        FadingLazyColumn(
             state = listState,
             modifier = Modifier
                 .testTag("settings-scroll")

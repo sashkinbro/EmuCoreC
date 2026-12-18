@@ -86,6 +86,7 @@ import kotlin.math.roundToInt
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.neon.neonChipShape
 import com.sbro.emucorec.ui.theme.neon.neonButtonShape
+import com.sbro.emucorec.ui.common.fadingVerticalScroll
 
 internal val SettingsSectionContentPadding = 14.dp
 internal val SettingsSectionRowPadding = ScreenHorizontalPadding
@@ -801,7 +802,7 @@ private fun StorageMigrationDialog(
         ) {
             Column(
                 modifier = Modifier
-                    .verticalScroll(rememberScrollState())
+                    .fadingVerticalScroll(rememberScrollState())
                     .padding(22.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {

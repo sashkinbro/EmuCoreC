@@ -83,6 +83,7 @@ import com.sbro.emucorec.ui.theme.neon.neonChipShape
 import com.sbro.emucorec.ui.theme.neon.neonButtonShape
 import com.sbro.emucorec.ui.common.safeLaunch
 import com.sbro.emucorec.ui.common.showNoDocumentPickerMessage
+import com.sbro.emucorec.ui.common.FadingLazyColumn
 
 private data class FeedbackCategory(val id: String, val label: String)
 
@@ -202,7 +203,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
         }
     }
 
-    LazyColumn(
+    FadingLazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             start = 8.dp,

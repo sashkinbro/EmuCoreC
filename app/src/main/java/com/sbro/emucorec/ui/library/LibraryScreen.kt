@@ -93,6 +93,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.neon.neonButtonShape
+import com.sbro.emucorec.ui.common.FadingLazyColumn
 
 internal enum class LibraryLayoutMode {
     LIST,
@@ -287,7 +288,7 @@ fun LibraryScreen(
                 EmuCoreLoadingAnimation(size = 80.dp)
             }
         } else {
-        LazyColumn(
+        FadingLazyColumn(
             state = libraryState,
             modifier = Modifier
                 .fillMaxSize()

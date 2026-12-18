@@ -67,6 +67,7 @@ import java.util.Date
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.neon.neonChipShape
 import com.sbro.emucorec.ui.theme.neon.neonButtonShape
+import com.sbro.emucorec.ui.common.fadingVerticalScroll
 
 @Composable
 internal fun DriveBackupPanel(viewModel: DriveBackupViewModel = sharedDriveViewModel()) {
@@ -271,7 +272,7 @@ internal fun DriveBackupPanel(viewModel: DriveBackupViewModel = sharedDriveViewM
         var categories by remember(copy.id) { mutableStateOf(DriveBackupArchive.ALL_CATEGORIES) }
         AlertDialog(onDismissRequest = { restore = null }, title = { Text(stringResource(R.string.drive_restore)) },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
+                Column(Modifier.fadingVerticalScroll(rememberScrollState())) {
                     Text(stringResource(R.string.drive_restore_warning))
                     if (copy.coreVersion != ProfileDeviceInfoProvider.CORE_VERSION) Text(stringResource(R.string.drive_core_warning), color = MaterialTheme.colorScheme.error)
                     listOf("settings" to R.string.drive_category_settings, "customization" to R.string.drive_category_style,

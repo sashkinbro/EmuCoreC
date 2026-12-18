@@ -290,7 +290,7 @@ fun OnboardingScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .fadingVerticalScroll(rememberScrollState())
+                            .fadingVerticalScroll(rememberScrollState(), edgeAlpha = 0f)
                             .windowInsetsPadding(WindowInsets.statusBarsIgnoringVisibility)
                             .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
                             .padding(
@@ -1048,7 +1048,7 @@ private fun FirmwareDownloadInfoDialog(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .verticalScroll(scrollState)
+                        .fadingVerticalScroll(scrollState)
                         .padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
