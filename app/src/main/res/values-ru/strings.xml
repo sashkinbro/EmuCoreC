@@ -656,6 +656,9 @@
     <string name="onboarding_page_2_body">Ваши установленные игры собраны в одной библиотеке.</string>
     <string name="onboarding_page_3_title">Встроенный каталог</string>
     <string name="onboarding_page_3_body">Просматривайте обложки, скриншоты, видео и информацию об играх в одном месте.</string>
+    <string name="onboarding_page_1_short">Ваша библиотека и лаунчер PS3 — на любом экране.</string>
+    <string name="onboarding_page_2_short">Все установленные игры — в одной библиотеке.</string>
+    <string name="onboarding_page_3_short">Обложки, скриншоты и детали — всё в одном месте.</string>
     <string name="onboarding_page_4_title">Почти готово</string>
     <string name="home_empty_library_body">Установите официальную прошивку PS3, затем добавляйте PKG-игры или RAP-лицензии с экрана Игры.</string>
     <string name="onboarding_page_4_body">Установите официальную прошивку PS3 перед запуском игр.</string>

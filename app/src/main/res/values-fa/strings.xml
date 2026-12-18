@@ -655,6 +655,9 @@
     <string name="onboarding_page_2_body">بازی‌های نصب‌شده شما در یک کتابخانه گردآوری می‌شوند.</string>
     <string name="onboarding_page_3_title">فهرست داخلی</string>
     <string name="onboarding_page_3_body">کاورها، تصاویر، ویدئوها و جزئیات بازی‌ها را در یک مکان مرور کنید.</string>
+    <string name="onboarding_page_1_short">کتابخانه و لانچر PS3 شما، آماده روی هر صفحه‌ای.</string>
+    <string name="onboarding_page_2_short">همه بازی‌های نصب‌شده شما، در یک کتابخانه.</string>
+    <string name="onboarding_page_3_short">کاورها، اسکرین‌شات‌ها و جزئیات، همه در یک جا.</string>
     <string name="onboarding_page_4_title">تقریباً آماده</string>
     <string name="home_empty_library_body">میان‌افزار رسمی PS3 را نصب کنید، سپس بازی‌های PKG یا مجوزهای RAP را از صفحه بازی‌ها اضافه کنید.</string>
     <string name="onboarding_page_4_body">پیش از اجرای بازی‌ها، میان‌افزار رسمی PS3 را نصب کنید.</string>

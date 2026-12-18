@@ -17,7 +17,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import com.sbro.emucorec.core.InstallStateBus
 import com.sbro.emucorec.data.AppPreferences
@@ -51,12 +50,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.Gamepad
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Memory
-import androidx.compose.material.icons.rounded.SmartDisplay
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import com.sbro.emucorec.ui.theme.style.Button
@@ -307,19 +304,19 @@ fun OnboardingScreen(
                     ) {
                         when (page) {
                             0 -> OnboardingHero(
-                                icon = Icons.Rounded.Gamepad,
+                                scene = OnboardingScene.Welcome,
                                 title = stringResource(R.string.onboarding_page_1_title),
-                                subtitle = stringResource(R.string.onboarding_page_1_body)
+                                subtitle = stringResource(R.string.onboarding_page_1_short)
                             )
                             1 -> OnboardingHero(
-                                icon = Icons.Rounded.SmartDisplay,
+                                scene = OnboardingScene.Arcade,
                                 title = stringResource(R.string.onboarding_page_2_title),
-                                subtitle = stringResource(R.string.onboarding_page_2_body)
+                                subtitle = stringResource(R.string.onboarding_page_2_short)
                             )
                             2 -> OnboardingHero(
-                                icon = Icons.AutoMirrored.Rounded.LibraryBooks,
+                                scene = OnboardingScene.Library,
                                 title = stringResource(R.string.onboarding_page_3_title),
-                                subtitle = stringResource(R.string.onboarding_page_3_body)
+                                subtitle = stringResource(R.string.onboarding_page_3_short)
                             )
                             else -> OnboardingSetupContent(
                                 storagePath = uiState.storagePath,
@@ -428,7 +425,7 @@ fun OnboardingScreen(
 
 @Composable
 private fun OnboardingHero(
-    icon: ImageVector,
+    scene: OnboardingScene,
     title: String,
     subtitle: String
 ) {
@@ -436,28 +433,8 @@ private fun OnboardingHero(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Surface(
-            modifier = Modifier.size(112.dp),
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.82f),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.52f)),
-            shadowElevation = 8.dp
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(56.dp)
-                )
-            }
-        }
-        Spacer(modifier = Modifier.height(36.dp))
+        OnboardingSceneCard(scene = scene, modifier = Modifier.fillMaxWidth())
+        Spacer(modifier = Modifier.height(28.dp))
         Text(
             text = title,
             style = MaterialTheme.typography.displayLarge.copy(
