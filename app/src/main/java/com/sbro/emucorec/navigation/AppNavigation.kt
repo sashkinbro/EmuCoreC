@@ -1051,7 +1051,8 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
             ) { backStackEntry ->
                 StoreItemScreen(
                     itemId = backStackEntry.arguments?.getString("id").orEmpty(),
-                    onBackClick = { navController.popBackStack() }
+                    onBackClick = { navController.popBackStack() },
+                    onOpenItem = { id -> navController.navigate(storeItemRoute(id)) }
                 )
             }
             composable(ROUTE_PROJECTS) {

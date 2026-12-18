@@ -2303,4 +2303,6 @@ Toto nikdy nepoužívejte.</string>
     <string name="store_try_on_hint">Motiv zůstane zapnutý, dokud se rozhlížíte; po opuštění stránky se vrátí váš.</string>
     <string name="store_update_all">Aktualizovat vše (%1$d)</string>
     <string name="settings_more_options">Další možnosti</string>
+    <string name="store_similar">Podobné</string>
+    <string name="store_shelf_for_games">Pro tvé hry</string>
 </resources>

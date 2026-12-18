@@ -126,6 +126,39 @@ class Ps3CatalogRepository(private val context: Context) {
         } ?: search(query = query, limit = 1).firstOrNull()
     }
 
+    /**
+     * How many of the given games belong to each catalog genre. A game is found by its title ID or, without a
+     * known one, by its exact title (never the fuzzy search); when a title names a few catalog entries
+     * (re-releases), their genres are taken together, once for that game. An unknown game counts for nothing.
+     */
+    fun libraryGenreCounts(games: List<InstalledPs3Game>): Map<String, Int> {
+        if (games.isEmpty()) return emptyMap()
+        val counts = HashMap<String, Int>()
+        openDatabase()?.use { database ->
+            games.forEach { game ->
+                val genres = HashSet<String>()
+                val serial = normalizeSerial(game.titleId)
+                if (serial.isNotBlank()) {
+                    database.rawQuery(
+                        "SELECT igdb_id FROM game_serials WHERE UPPER(REPLACE(REPLACE(serial, '-', ''), ' ', '')) = ? LIMIT 1",
+                        arrayOf(serial)
+                    ).use { cursor -> if (cursor.moveToFirst()) genres += loadGenres(database, cursor.getLong(0)) }
+                }
+                val title = game.title.trim()
+                if (genres.isEmpty() && title.isNotBlank() && title != game.titleId) {
+                    database.rawQuery(
+                        "SELECT DISTINCT igdb_id FROM games WHERE name = ? COLLATE NOCASE LIMIT 4",
+                        arrayOf(title)
+                    ).use { cursor ->
+                        while (cursor.moveToNext()) genres += loadGenres(database, cursor.getLong(0))
+                    }
+                }
+                genres.forEach { counts.merge(it, 1, Int::plus) }
+            }
+        }
+        return counts
+    }
+
     /** Exact installed-game lookup. PS3 TITLE_ID is read from PARAM.SFO by the core. */
     fun findBySerial(serial: String): Ps3CatalogEntry? {
         val normalized = serial.trim().uppercase().takeIf(String::isNotBlank) ?: return null

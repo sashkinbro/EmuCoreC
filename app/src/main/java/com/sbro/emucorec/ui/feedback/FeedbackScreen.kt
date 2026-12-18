@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -84,6 +83,7 @@ import com.sbro.emucorec.ui.theme.neon.neonButtonShape
 import com.sbro.emucorec.ui.common.safeLaunch
 import com.sbro.emucorec.ui.common.showNoDocumentPickerMessage
 import com.sbro.emucorec.ui.common.FadingLazyColumn
+import com.sbro.emucorec.ui.common.appScreenTopPadding
 
 private data class FeedbackCategory(val id: String, val label: String)
 
@@ -206,12 +206,12 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
     FadingLazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
-            start = 8.dp,
-            top = WindowInsets.statusBarsIgnoringVisibility.asPaddingValues().calculateTopPadding(),
-            end = 8.dp,
+            start = 12.dp,
+            top = appScreenTopPadding(),
+            end = 12.dp,
             bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 18.dp
         ),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         item {
@@ -219,18 +219,18 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
                 title = stringResource(R.string.feedback_title),
                 subtitle = stringResource(R.string.feedback_subtitle),
                 onBackClick = requestBack,
-                modifier = Modifier.widthIn(max = 780.dp).fillMaxWidth(),
+                modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth(),
                 titleMaxLines = 2,
                 subtitleMaxLines = 2
             )
         }
         if (!FeedbackUploadScheduler.isConfigured) {
-            item { FeedbackConfigurationWarning(Modifier.widthIn(max = 780.dp)) }
+            item { FeedbackConfigurationWarning(Modifier.widthIn(max = 760.dp)) }
         }
         item {
             FeedbackCard(
                 title = stringResource(R.string.feedback_category_title),
-                modifier = Modifier.widthIn(max = 780.dp)
+                modifier = Modifier.widthIn(max = 760.dp)
             ) {
                 // One horizontally scrolling row with the inset applied inside the scroll
                 // content (not on the container), matching the settings chip rows.
@@ -256,7 +256,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
         item {
             FeedbackCard(
                 title = stringResource(R.string.feedback_details_title),
-                modifier = Modifier.widthIn(max = 780.dp)
+                modifier = Modifier.widthIn(max = 760.dp)
             ) {
                 OutlinedTextField(
                     value = selectedGame?.let { "${it.title} · ${it.titleId}" } ?: manualGame,
@@ -344,7 +344,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
         item {
             FeedbackCard(
                 title = stringResource(R.string.feedback_attachments_title),
-                modifier = Modifier.widthIn(max = 780.dp)
+                modifier = Modifier.widthIn(max = 760.dp)
             ) {
                 Text(
                     text = stringResource(
@@ -356,7 +356,8 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Button(shape = neonButtonShape(),
+                // Secondary to Send: an outlined button, not a second filled one.
+                OutlinedButton(shape = neonButtonShape(),
                     onClick = { showAttachmentSourceDialog = true },
                     enabled = !isInspectingAttachments && attachments.size < FeedbackLimits.MAX_ATTACHMENTS,
                     modifier = Modifier.fillMaxWidth()
@@ -373,7 +374,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
         item {
             FeedbackCard(
                 title = stringResource(R.string.feedback_tip_title),
-                modifier = Modifier.widthIn(max = 780.dp)
+                modifier = Modifier.widthIn(max = 760.dp)
             ) {
                 Text(
                     text = stringResource(R.string.feedback_tip_body),
@@ -387,7 +388,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
                         FeedbackLimits.MAX_ATTACHMENTS
                     ),
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -395,7 +396,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
             Button(shape = neonButtonShape(),
                 onClick = submitFeedback,
                 enabled = !isQueueing && !isInspectingAttachments && FeedbackUploadScheduler.isConfigured,
-                modifier = Modifier.widthIn(max = 780.dp).fillMaxWidth().height(52.dp)
+                modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth().height(52.dp)
             ) {
                 if (isQueueing) {
                     CircularProgressIndicator(
@@ -479,9 +480,12 @@ private fun FeedbackCard(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = neonShape(22.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.58f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.56f))
+        shape = neonShape(20.dp),
+        // The same card as the other content screens.
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 1.dp,
+        shadowElevation = 3.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
     ) {
         Column(
             modifier = Modifier.padding(16.dp),

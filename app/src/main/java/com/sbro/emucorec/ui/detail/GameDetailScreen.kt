@@ -119,7 +119,7 @@ import com.sbro.emucorec.data.Ps3CatalogDetails
 import com.sbro.emucorec.ui.common.COVER_ART_ASPECT_RATIO
 import com.sbro.emucorec.ui.common.LocalImage
 import com.sbro.emucorec.ui.common.ImmersiveMode
-import com.sbro.emucorec.ui.common.NavigationBackButton
+import com.sbro.emucorec.ui.common.ScreenTopBar
 import com.sbro.emucorec.ui.common.SectionCard
 import com.sbro.emucorec.ui.common.UrlImage
 import com.sbro.emucorec.ui.common.rememberDebouncedClick
@@ -199,19 +199,16 @@ fun GameDetailScreen(
             .fadingVerticalScroll(rememberScrollState())
     ) {
         Spacer(modifier = Modifier.height(topInset))
-        Row(
+        // The same top bar as every other screen, carrying the game's name once it has loaded.
+        ScreenTopBar(
+            title = if (uiState.isLoading) "" else (game?.title ?: catalog?.name).orEmpty(),
+            onBackClick = backClick,
             modifier = Modifier
                 .widthIn(max = contentMaxWidth)
                 .fillMaxWidth()
                 .align(Alignment.CenterHorizontally)
-                .padding(horizontal = horizontalInset, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .padding(start = horizontalInset, end = horizontalInset, top = 12.dp, bottom = 12.dp)
         ) {
-            NavigationBackButton(
-                onClick = backClick,
-                contentColor = MaterialTheme.colorScheme.onSurface
-            )
             Box {
                 if (game != null) {
                     IconButton(onClick = { showOverflowMenu = true }) {
@@ -254,8 +251,6 @@ fun GameDetailScreen(
                             )
                         }
                     }
-                } else {
-                    Spacer(modifier = Modifier.size(48.dp))
                 }
             }
         }
@@ -289,6 +284,7 @@ fun GameDetailScreen(
                             modifier = Modifier
                                 .align(Alignment.CenterHorizontally)
                                 .widthIn(max = contentMaxWidth)
+                                .fillMaxWidth()
                                 .padding(horizontal = horizontalInset),
                             horizontalArrangement = Arrangement.spacedBy(18.dp),
                             verticalAlignment = Alignment.Top
@@ -401,6 +397,7 @@ fun GameDetailScreen(
                             modifier = Modifier
                                 .align(Alignment.CenterHorizontally)
                                 .widthIn(max = contentMaxWidth)
+                                .fillMaxWidth()
                                 .padding(horizontal = horizontalInset)
                         )
 
@@ -408,6 +405,7 @@ fun GameDetailScreen(
                             modifier = Modifier
                                 .align(Alignment.CenterHorizontally)
                                 .widthIn(max = contentMaxWidth)
+                                .fillMaxWidth()
                                 .padding(horizontal = horizontalInset)
                         ) {
                             MetaRow(
@@ -423,6 +421,7 @@ fun GameDetailScreen(
                                 modifier = Modifier
                                     .align(Alignment.CenterHorizontally)
                                     .widthIn(max = contentMaxWidth)
+                                    .fillMaxWidth()
                                     .padding(horizontal = horizontalInset)
                             ) {
                                 FlowRow(
@@ -439,6 +438,7 @@ fun GameDetailScreen(
                                 modifier = Modifier
                                     .align(Alignment.CenterHorizontally)
                                     .widthIn(max = contentMaxWidth)
+                                    .fillMaxWidth()
                                     .padding(horizontal = horizontalInset)
                             ) {
                                 ExpandableInfoSection(
@@ -450,6 +450,7 @@ fun GameDetailScreen(
                                 modifier = Modifier
                                     .align(Alignment.CenterHorizontally)
                                     .widthIn(max = contentMaxWidth)
+                                    .fillMaxWidth()
                                     .padding(horizontal = horizontalInset)
                             ) {
                                 DetailSourceCard(text = stringResource(R.string.detail_igdb_source_note))
@@ -461,6 +462,7 @@ fun GameDetailScreen(
                                 modifier = Modifier
                                     .align(Alignment.CenterHorizontally)
                                     .widthIn(max = contentMaxWidth)
+                                    .fillMaxWidth()
                                     .padding(horizontal = horizontalInset)
                             ) {
                                 Button(shape = neonButtonShape(),
@@ -483,6 +485,7 @@ fun GameDetailScreen(
                             modifier = Modifier
                                 .align(Alignment.CenterHorizontally)
                                 .widthIn(max = contentMaxWidth)
+                                .fillMaxWidth()
                                 .padding(horizontal = horizontalInset)
                         ) {
                             MetadataRow(stringResource(R.string.detail_title_id), game.titleId)
@@ -497,6 +500,7 @@ fun GameDetailScreen(
                         modifier = Modifier
                             .align(Alignment.CenterHorizontally)
                             .widthIn(max = contentMaxWidth)
+                            .fillMaxWidth()
                             .padding(horizontal = horizontalInset)
                     ) {
                         when {
@@ -565,6 +569,7 @@ fun GameDetailScreen(
                             modifier = Modifier
                                 .align(Alignment.CenterHorizontally)
                                 .widthIn(max = contentMaxWidth)
+                                .fillMaxWidth()
                                 .padding(horizontal = horizontalInset)
                         ) {
                             MetadataRow(stringResource(R.string.detail_release_year), catalog.year?.toString() ?: stringResource(R.string.common_unknown))
@@ -584,6 +589,7 @@ fun GameDetailScreen(
                             modifier = Modifier
                                 .align(Alignment.CenterHorizontally)
                                 .widthIn(max = contentMaxWidth)
+                                .fillMaxWidth()
                                 .padding(horizontal = horizontalInset)
                         ) {
                             MediaSectionTitle(Icons.Rounded.VideoLibrary, stringResource(R.string.detail_screenshots_title))
@@ -603,6 +609,7 @@ fun GameDetailScreen(
                             modifier = Modifier
                                 .align(Alignment.CenterHorizontally)
                                 .widthIn(max = contentMaxWidth)
+                                .fillMaxWidth()
                                 .padding(horizontal = horizontalInset)
                         ) {
                             MediaSectionTitle(Icons.Rounded.SmartDisplay, stringResource(R.string.detail_videos_title))
