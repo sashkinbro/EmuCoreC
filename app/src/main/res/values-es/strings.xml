@@ -655,9 +655,6 @@
     <string name="onboarding_page_2_body">Tus juegos instalados se recopilan en una sola biblioteca.</string>
     <string name="onboarding_page_3_title">Catálogo integrado</string>
     <string name="onboarding_page_3_body">Explora carátulas, capturas de pantalla, vídeos y detalles de los juegos en un solo lugar.</string>
-    <string name="onboarding_page_1_short">Tu biblioteca y lanzador de PS3, listos en cualquier pantalla.</string>
-    <string name="onboarding_page_2_short">Todos tus juegos instalados, reunidos en una sola biblioteca.</string>
-    <string name="onboarding_page_3_short">Portadas, capturas y detalles, todo en un solo lugar.</string>
     <string name="onboarding_page_4_title">Casi listo</string>
     <string name="home_empty_library_body">Instala el firmware oficial de PS3 y después añade juegos PKG o licencias RAP desde la pantalla Juegos.</string>
     <string name="onboarding_page_4_body">Instala el firmware oficial de PS3 antes de iniciar juegos.</string>

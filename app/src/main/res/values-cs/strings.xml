@@ -655,9 +655,6 @@
     <string name="onboarding_page_2_body">Vaše nainstalované hry jsou shromážděny v jedné knihovně.</string>
     <string name="onboarding_page_3_title">Vestavěný katalog</string>
     <string name="onboarding_page_3_body">Procházejte obaly, snímky obrazovky, videa a podrobnosti o hrách na jednom místě.</string>
-    <string name="onboarding_page_1_short">Vaše knihovna a spouštěč PS3 – připravené na každé obrazovce.</string>
-    <string name="onboarding_page_2_short">Všechny nainstalované hry pohromadě v jedné knihovně.</string>
-    <string name="onboarding_page_3_short">Obaly, snímky obrazovky a podrobnosti – vše na jednom místě.</string>
     <string name="onboarding_page_4_title">Téměř připraveno</string>
     <string name="home_empty_library_body">Nainstalujte oficiální firmware PS3 a poté přidejte hry PKG nebo licence RAP z obrazovky Hry.</string>
     <string name="onboarding_page_4_body">Před spuštěním her nainstalujte oficiální firmware PS3.</string>
