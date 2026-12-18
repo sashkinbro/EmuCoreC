@@ -87,13 +87,16 @@ fun TitleWithHelp(
     }
     val dot = 18.dp
     val density = LocalDensity.current
-    // A no-break space ties the dot to the last word, so it wraps together with it.
-    val annotated = androidx.compose.ui.text.buildAnnotatedString {
-        append(text)
-        append(' ')
-        appendInlineContent(HELP_DOT_ID, "(?)")
+    // A no-break space ties the dot to the last word, so it wraps together with it. Both are remembered: a
+    // settings page has dozens of these, and rebuilding them on every recomposition is wasted work.
+    val annotated = remember(text) {
+        androidx.compose.ui.text.buildAnnotatedString {
+            append(text)
+            append('\u00A0')
+            appendInlineContent(HELP_DOT_ID, "(?)")
+        }
     }
-    val inline = mapOf(
+    val inline = remember(dot, density, helpTitle, helpText) { mapOf(
         HELP_DOT_ID to androidx.compose.foundation.text.InlineTextContent(
             androidx.compose.ui.text.Placeholder(
                 width = with(density) { (dot + 2.dp).toSp() },
@@ -105,7 +108,7 @@ fun TitleWithHelp(
                 SettingHelpButton(title = helpTitle, description = helpText)
             }
         }
-    )
+    ) }
     Text(
         text = annotated,
         modifier = modifier,
