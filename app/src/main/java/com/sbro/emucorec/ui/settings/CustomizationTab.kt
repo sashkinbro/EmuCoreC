@@ -195,6 +195,7 @@ fun CustomizationTab(
         ) {
             CustomizationSlider(
                 title = stringResource(R.string.customization_cover_size),
+                help = stringResource(R.string.customization_cover_size_help),
                 valueLabel = stringResource(
                     R.string.customization_percent_value,
                     settings.coverSizePercent
@@ -204,7 +205,6 @@ fun CustomizationTab(
                     CustomizationSettings.MAX_COVER_SIZE_PERCENT,
                 onValueChange = viewModel::updateCoverSizePercent
             )
-            CustomizationHelpText(stringResource(R.string.customization_cover_size_help))
         }
 
         TouchControlStyleSection(
@@ -229,11 +229,17 @@ fun CustomizationTab(
             title = stringResource(R.string.customization_text_and_fonts),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)
         ) {
-            CustomizationHelpText(stringResource(R.string.customization_font_help))
-            Text(
-                text = stringResource(R.string.customization_app_font),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.customization_app_font),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    modifier = Modifier.weight(1f)
+                )
+                SettingHelpButton(
+                    title = stringResource(R.string.customization_app_font),
+                    description = stringResource(R.string.customization_font_help)
+                )
+            }
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -270,6 +276,7 @@ fun CustomizationTab(
             StoreEntryButton(tab = "fonts")
             CustomizationSlider(
                 title = stringResource(R.string.customization_text_size),
+                help = stringResource(R.string.customization_text_size_help),
                 valueLabel = stringResource(
                     R.string.customization_percent_value,
                     settings.textSizePercent
@@ -279,7 +286,6 @@ fun CustomizationTab(
                     CustomizationSettings.MAX_TEXT_SIZE_PERCENT,
                 onValueChange = viewModel::updateTextSizePercent
             )
-            CustomizationHelpText(stringResource(R.string.customization_text_size_help))
         }
 
         SectionCard(
@@ -432,6 +438,7 @@ private fun CustomizationPreview(settings: CustomizationSettings) {
 @Composable
 private fun CustomizationSlider(
     title: String,
+    help: String,
     valueLabel: String,
     value: Int,
     range: IntRange,
@@ -445,13 +452,14 @@ private fun CustomizationSlider(
                 tint = MaterialTheme.colorScheme.primary
             )
             Spacer(Modifier.width(10.dp))
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
                 )
                 Text(valueLabel, color = MaterialTheme.colorScheme.primary)
             }
+            SettingHelpButton(title = title, description = help)
         }
         SyncedSlider(colors = appSliderColors(),
             value = value.toFloat(),

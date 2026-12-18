@@ -532,10 +532,7 @@ internal fun CompanionMonitor(game: CompanionGame) {
         val wide = maxWidth > maxHeight
         val tiles: @Composable (Modifier) -> Unit = { mod ->
             Column(mod, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MonitorTile("FPS", if (game.fps == null) "—" else "%.1f".format(latestFps), Modifier.weight(1f))
-                    MonitorTile(stringResource(R.string.companion_monitor_speed), game.speedPercent?.let { "$it%" } ?: "—", Modifier.weight(1f))
-                }
+                // The core reports no frame rate or speed, so there are no FPS and speed tiles rather than dashes.
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MonitorTile(stringResource(R.string.companion_monitor_session), game.timePlayed.substringAfterLast(' ').ifBlank { game.timePlayed }, Modifier.weight(1f))
                     MonitorTile(stringResource(R.string.companion_monitor_clock), clock, Modifier.weight(1f))

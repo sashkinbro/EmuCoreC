@@ -1018,7 +1018,15 @@ private val aaProGames = PreviewDrawer { c, w, h, t, after, _, d ->
 
 internal val audioAppLibraryEntries: List<Pair<Int, CustomPreview>> by lazy {
     val offOn = R.string.help_preview_off to R.string.help_preview_on
+    val lessMore = R.string.help_preview_less to R.string.help_preview_more
     listOf(
         R.string.settings_live_theme_background_help to CustomPreview(aaLiveThemeBackground, labels = offOn),
+        // Customization tab: cover size, app font and text size.
+        R.string.customization_cover_size_help to CustomPreview(aaGridSize, layout = PreviewLayout.SideBySide, labels = lessMore),
+        R.string.customization_font_help to CustomPreview(
+            aaAppFont, layout = PreviewLayout.SideBySide,
+            labelText = PreviewLabelText { it.getString(R.string.customization_font_system) to "Rubik" }
+        ),
+        R.string.customization_text_size_help to CustomPreview(aaFontSize, layout = PreviewLayout.SideBySide, labels = lessMore),
 )
 }
