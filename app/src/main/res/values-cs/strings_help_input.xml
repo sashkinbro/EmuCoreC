@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="help_input_handle_side">U kterého okraje obrazovky je úchyt menu; panel rychlých akcí se otevírá ze stejné strany. Vyberte okraj, který ovládací prvky nechávají volný, nebo ten, na který palcem snáz dosáhnete.</string>
-    <string name="help_input_handle_size">Zmenší nebo zvětší úchyt menu. Větší úchyt se snáz chytá; menší zakrývá méně obrazu.</string>
-    <string name="help_input_handle_opacity">Jak průhledný je úchyt menu. Nižší hodnoty ho nad hrou nechají sotva viditelný; vyšší ho učiní dobře patrným.</string>
-    <string name="help_input_turbo_rate">Kolikrát za sekundu se držená turbo tlačítka spustí. Některé hry příliš rychlé stisky přehlédnou; pokud turbo tlačítko přestane reagovat, snižte rychlost.</string>
-    <string name="help_input_overlay_dim_opacity">Jak viditelné zůstanou ovládací prvky na obrazovce, když po nečinnosti zeslábnou. Nižší hodnoty ukážou víc ze hry; vyšší usnadní hledání tlačítek. Jakýkoli dotyk je vrátí naplno.</string>
-</resources>

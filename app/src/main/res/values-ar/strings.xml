@@ -2432,4 +2432,58 @@
     <string name="settings_more_options">خيارات إضافية</string>
     <string name="store_similar">مشابهة</string>
     <string name="store_shelf_for_games">لألعابك</string>
+
+    <string name="companion_mode_gamepad">يد التحكم</string>
+    <string name="companion_mode_touchpad">لوحة اللمس</string>
+    <string name="companion_mode_saves">الحفظ</string>
+    <string name="companion_mode_monitor">المراقبة</string>
+    <string name="companion_mode_ambient">الشاشة الهادئة</string>
+    <string name="companion_mode_gamepad_note">يد تحكم لمسية كاملة على الشاشة الثانية. تبقى اللعبة على الشاشة الرئيسية خالية.</string>
+    <string name="companion_mode_touchpad_note">اسحب لتنظر حولك كما بالعصا اليمنى.</string>
+    <string name="companion_mode_saves_note">خانات حفظ مع صورة ووقت: اختر خانة ثم احفظ أو حمّل.</string>
+    <string name="companion_mode_monitor_note">رسم بياني مباشر للإطارات، والسرعة، ومدة الجلسة، والساعة، والبطارية، والحرارة.</string>
+    <string name="companion_mode_ambient_note">غلاف ضبابي مع ساعة كبيرة ومستوى البطارية.</string>
+    <string name="dual_swap_screens">تبديل الشاشتين</string>
+    <string name="dual_start_on_second">تشغيل الألعاب على الشاشة الثانية</string>
+    <string name="dual_keep_main_overlay">إبقاء أزرار اللمس على الشاشة الرئيسية</string>
+    <string name="dual_touchpad_sensitivity">حساسية لوحة اللمس</string>
+    <string name="dual_dim_after">تعتيم الشاشة الثانية</string>
+    <string name="dual_dim_never">أبدًا</string>
+    <string name="help_dual_show_game">ينقل صورة اللعبة إلى الشاشة الثانية. تحتفظ الشاشة الرئيسية بأزرار اللمس وقائمة اللعبة. يفعل الإجراء السريع «تبديل الشاشتين» الشيء نفسه أثناء اللعب.</string>
+    <string name="help_dual_start_on_second">تبدأ كل لعبة مباشرة على الشاشة الثانية. مفيد عندما تكون الشاشة الثانية تلفازًا أو الشاشة الأكبر.</string>
+    <string name="help_dual_mode">اختر ما تعرضه الشاشة الثانية أثناء اللعب: إجراءات سريعة، أو يد تحكم لمسية، أو لوحة لمس، أو خانات الحفظ، أو إحصاءات مباشرة، أو شاشة هادئة مع الغلاف. يمكنك أيضًا التبديل عبر الألسنة أعلى الشاشة الثانية.</string>
+    <string name="help_dual_keep_main_overlay">عندما تعرض الشاشة الثانية يد التحكم، تختفي أزرار اللمس على الشاشة الرئيسية لتبقى اللعبة خالية. فعّل هذا الخيار لإبقاء الاثنين.</string>
+    <string name="help_dual_touchpad_sensitivity">مدى دوران الكاميرا مع السحبة نفسها على لوحة اللمس. ارفعها على الشاشات الثانية الصغيرة.</string>
+    <string name="help_dual_dim_after">بعد هذه المدة دون لمس، تخفت الشاشة الثانية حتى السواد تقريبًا، ما يوفّر البطارية في شاشات OLED. المسها مرة لإيقاظها.</string>
+    <string name="companion_slot_empty">فارغة</string>
+    <string name="companion_load_confirm">تحميل الخانة %1$s؟ سيضيع التقدم منذ ذلك الحفظ.</string>
+    <string name="companion_monitor_speed">السرعة</string>
+    <string name="companion_monitor_session">الجلسة</string>
+    <string name="companion_monitor_clock">الوقت</string>
+    <string name="companion_monitor_battery">البطارية</string>
+    <string name="companion_monitor_temperature">الحرارة</string>
+    <string name="companion_touchpad_hint">اسحب لتنظر حولك</string>
+    <string name="settings_companion_show_performance_desc">يعرض مدة اللعب في الجلسة الحالية على الشاشة الثانية.</string>
+
+    <string name="help_app_theme">يغيّر ألوان التطبيق بالكامل. «النظام» يتبع الوضع الفاتح أو الداكن في هاتفك، و«فاتح» و«داكن» يبقيان ثابتين دائمًا، و«نيون» سمة سوداء بلمسات صفراء زاهية وسماوية. تظهر في هذه القائمة أيضًا السمات التي تنشئها في مدير السمات أو تنزّلها من المتجر.</string>
+    <string name="help_app_language">يضبط لغة واجهة EmuCoreC. يستخدم «الافتراضي للنظام» لغة هاتفك إذا كانت مدعومة. لا يغيّر ذلك لغة الألعاب نفسها.</string>
+
+    <string name="help_input_handle_side">على أي حافة من الشاشة يقع مقبض القائمة؛ وتُفتح لوحة الإجراءات السريعة من الجانب نفسه. اختر الحافة التي تتركها أزرار الشاشة فارغة أو التي يصلها إبهامك بسهولة أكبر.</string>
+    <string name="help_input_handle_size">يجعل مقبض القائمة أصغر أو أكبر. المقبض الأكبر أسهل في الإمساك، والأصغر يغطي جزءًا أقل من الصورة.</string>
+    <string name="help_input_handle_opacity">مدى شفافية مقبض القائمة. القيم المنخفضة تجعله بالكاد مرئيًا فوق اللعبة، والمرتفعة تجعله سهل الملاحظة.</string>
+    <string name="help_input_turbo_rate">عدد مرات تكرار أزرار التوربو في الثانية أثناء الضغط عليها. بعض الألعاب تفوّت الضغطات السريعة جدًا؛ خفّض السرعة إذا توقف زر التوربو عن الاستجابة.</string>
+    <string name="help_input_overlay_dim_opacity">مدى وضوح أزرار التحكم على الشاشة بعد أن تخفت إثر فترة الخمول. القيم المنخفضة تُظهر المزيد من اللعبة، والمرتفعة تجعل الأزرار أسهل في العثور عليها. أي لمسة تعيدها بالكامل.</string>
+
+    <string name="help_preview_before">قبل</string>
+    <string name="help_preview_after">بعد</string>
+    <string name="help_preview_drag_hint">اسحب الفاصل للمقارنة</string>
+    <string name="help_preview_scene_race">سباق</string>
+    <string name="help_preview_scene_shooter">تصويب</string>
+    <string name="help_preview_scene_rpg">تقمّص أدوار</string>
+    <string name="help_preview_off">إيقاف</string>
+    <string name="help_preview_on">تشغيل</string>
+    <string name="help_preview_less">أقل</string>
+    <string name="help_preview_more">أكثر</string>
+    <string name="help_preview_tap">لمس</string>
+    <string name="help_preview_pull">سحب</string>
 </resources>

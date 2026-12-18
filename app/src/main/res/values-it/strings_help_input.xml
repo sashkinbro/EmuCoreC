@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="help_input_handle_side">Su quale bordo dello schermo si trova la linguetta del menu; il pannello delle azioni rapide si apre dallo stesso lato. Scegli il bordo lasciato libero dai controlli a schermo o quello che raggiungi meglio col pollice.</string>
-    <string name="help_input_handle_size">Rende la linguetta del menu più piccola o più grande. Una linguetta grande si afferra più facilmente; una piccola copre meno immagine.</string>
-    <string name="help_input_handle_opacity">Quanto è trasparente la linguetta del menu. Valori bassi la rendono appena visibile sopra il gioco; valori alti la rendono facile da notare.</string>
-    <string name="help_input_turbo_rate">Quante volte al secondo si ripetono i tasti turbo tenuti premuti. Alcuni giochi perdono pressioni troppo rapide; abbassa la velocità se un tasto turbo smette di rispondere.</string>
-    <string name="help_input_overlay_dim_opacity">Quanto restano visibili i controlli a schermo dopo che si sono attenuati per inattività. Valori bassi mostrano più gioco; valori alti rendono i tasti più facili da trovare. Qualsiasi tocco li riporta del tutto visibili.</string>
-</resources>

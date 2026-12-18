@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="help_input_handle_side">메뉴 탭이 놓일 화면 가장자리입니다. 빠른 작업 패널도 같은 쪽에서 열립니다. 화면 컨트롤이 비워 둔 가장자리나 엄지가 닿기 쉬운 쪽을 고르세요.</string>
-    <string name="help_input_handle_size">메뉴 탭을 작게 또는 크게 만듭니다. 크면 잡기 쉽고, 작으면 화면을 덜 가립니다.</string>
-    <string name="help_input_handle_opacity">메뉴 탭이 얼마나 비쳐 보이는지 정합니다. 낮으면 게임 위에서 거의 보이지 않고, 높으면 눈에 잘 띕니다.</string>
-    <string name="help_input_turbo_rate">연사 버튼을 누르고 있을 때 1초에 몇 번 입력되는지 정합니다. 너무 빠른 입력을 놓치는 게임도 있으니, 연사 버튼이 반응하지 않으면 속도를 낮추세요.</string>
-    <string name="help_input_overlay_dim_opacity">대기 시간이 지나 흐려진 화면 컨트롤이 얼마나 보일지 정합니다. 낮을수록 게임 화면이 더 보이고, 높을수록 버튼을 찾기 쉽습니다. 화면을 누르면 다시 완전히 보입니다.</string>
-</resources>

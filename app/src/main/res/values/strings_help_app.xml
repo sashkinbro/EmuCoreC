@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="help_app_theme">Changes the colors of the whole app. System follows your phone\'s light or dark mode, Light and Dark always stay the same, and Neon is black with bright yellow and cyan accents. Themes you build in the Theme Manager or download from the Store appear in this list too.</string>
-    <string name="help_app_language">Sets the language of the EmuCoreC interface. System default follows your phone\'s language when it is supported. It does not change the language of the games themselves.</string>
-</resources>

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="help_input_handle_side">Przy której krawędzi ekranu jest uchwyt menu; panel szybkich akcji otwiera się z tej samej strony. Wybierz krawędź wolną od przycisków ekranowych albo tę, do której łatwiej sięgnąć kciukiem.</string>
-    <string name="help_input_handle_size">Zmniejsza lub powiększa uchwyt menu. Większy łatwiej złapać; mniejszy zasłania mniej obrazu.</string>
-    <string name="help_input_handle_opacity">Jak przezroczysty jest uchwyt menu. Niższe wartości sprawiają, że ledwo go widać nad grą; wyższe czynią go dobrze widocznym.</string>
-    <string name="help_input_turbo_rate">Ile razy na sekundę powtarzają się przytrzymane przyciski turbo. Niektóre gry gubią zbyt szybkie naciśnięcia; zmniejsz szybkość, jeśli przycisk turbo przestał reagować.</string>
-    <string name="help_input_overlay_dim_opacity">Jak widoczne pozostają przyciski ekranowe, gdy przygasną po bezczynności. Niższe wartości odsłaniają więcej gry; wyższe ułatwiają znalezienie przycisków. Każdy dotyk przywraca je w pełni.</string>
-</resources>

@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="help_app_theme">Zmienia kolory całej aplikacji. „Systemowy” podąża za jasnym lub ciemnym trybem telefonu, „Jasny” i „Ciemny” zawsze pozostają takie same, a „Neon” to czerń z jaskrawożółtymi i turkusowymi akcentami. Motywy utworzone w Menedżerze motywów lub pobrane ze Sklepu też pojawiają się na tej liście.</string>
-    <string name="help_app_language">Ustawia język interfejsu EmuCoreC. „Domyślny systemowy” używa języka telefonu, jeśli jest obsługiwany. Nie zmienia języka samych gier.</string>
-</resources>

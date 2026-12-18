@@ -2423,4 +2423,58 @@ Questa impostazione viene applicata solo quando il decodificatore SPU è imposta
     <string name="settings_more_options">Altre opzioni</string>
     <string name="store_similar">Simili</string>
     <string name="store_shelf_for_games">Per i tuoi giochi</string>
+
+    <string name="companion_mode_gamepad">Gamepad</string>
+    <string name="companion_mode_touchpad">Touchpad</string>
+    <string name="companion_mode_saves">Salvataggi</string>
+    <string name="companion_mode_monitor">Monitor</string>
+    <string name="companion_mode_ambient">Ambiente</string>
+    <string name="companion_mode_gamepad_note">Un controller touch completo sul secondo schermo. Il gioco sullo schermo principale resta pulito.</string>
+    <string name="companion_mode_touchpad_note">Trascina per guardarti intorno come con lo stick destro.</string>
+    <string name="companion_mode_saves_note">Slot di salvataggio con immagine e ora: scegli uno slot, poi salva o carica.</string>
+    <string name="companion_mode_monitor_note">Grafico FPS dal vivo, velocità, durata della sessione, orologio, batteria e temperatura.</string>
+    <string name="companion_mode_ambient_note">Copertina sfocata con un grande orologio e il livello della batteria.</string>
+    <string name="dual_swap_screens">Scambia schermi</string>
+    <string name="dual_start_on_second">Avvia i giochi sul secondo schermo</string>
+    <string name="dual_keep_main_overlay">Mantieni i controlli touch sullo schermo principale</string>
+    <string name="dual_touchpad_sensitivity">Sensibilità del touchpad</string>
+    <string name="dual_dim_after">Oscura il secondo schermo</string>
+    <string name="dual_dim_never">Mai</string>
+    <string name="help_dual_show_game">Sposta l’immagine del gioco sul secondo schermo. Lo schermo principale mantiene i controlli touch e il menu di gioco. L’azione rapida «Scambia schermi» fa lo stesso durante il gioco.</string>
+    <string name="help_dual_start_on_second">Ogni gioco parte direttamente sul secondo schermo. Utile quando il secondo schermo è una TV o il display più grande.</string>
+    <string name="help_dual_mode">Scegli cosa mostra il secondo schermo mentre giochi: azioni rapide, un gamepad touch, un touchpad, slot di salvataggio, statistiche dal vivo o una schermata tranquilla con la copertina. Puoi anche cambiare con le schede in alto sul secondo schermo.</string>
+    <string name="help_dual_keep_main_overlay">Mentre il secondo schermo mostra il gamepad, i controlli touch sullo schermo principale si nascondono per lasciare il gioco pulito. Attiva per tenerli entrambi.</string>
+    <string name="help_dual_touchpad_sensitivity">Quanto ruota la telecamera con lo stesso trascinamento sul touchpad. Aumentala sui secondi schermi piccoli.</string>
+    <string name="help_dual_dim_after">Dopo questo tempo senza tocchi il secondo schermo si spegne quasi al nero, risparmiando batteria sugli schermi OLED. Toccalo una volta per riattivarlo.</string>
+    <string name="companion_slot_empty">Vuoto</string>
+    <string name="companion_load_confirm">Caricare lo slot %1$s? I progressi successivi a quel salvataggio andranno persi.</string>
+    <string name="companion_monitor_speed">Velocità</string>
+    <string name="companion_monitor_session">Sessione</string>
+    <string name="companion_monitor_clock">Ora</string>
+    <string name="companion_monitor_battery">Batteria</string>
+    <string name="companion_monitor_temperature">Temperatura</string>
+    <string name="companion_touchpad_hint">Trascina per guardarti intorno</string>
+    <string name="settings_companion_show_performance_desc">Mostra sul secondo schermo il tempo di gioco della sessione corrente.</string>
+
+    <string name="help_app_theme">Cambia i colori dell\'intera app. «Sistema» segue la modalità chiara o scura del telefono, «Chiaro» e «Scuro» restano sempre uguali, e «Neon» è nero con accenti giallo acceso e ciano. Anche i temi creati nel Gestore Temi o scaricati dallo Store compaiono in questo elenco.</string>
+    <string name="help_app_language">Imposta la lingua dell\'interfaccia di EmuCoreC. «Predefinita di sistema» usa la lingua del telefono, se supportata. Non cambia la lingua dei giochi stessi.</string>
+
+    <string name="help_input_handle_side">Su quale bordo dello schermo si trova la linguetta del menu; il pannello delle azioni rapide si apre dallo stesso lato. Scegli il bordo lasciato libero dai controlli a schermo o quello che raggiungi meglio col pollice.</string>
+    <string name="help_input_handle_size">Rende la linguetta del menu più piccola o più grande. Una linguetta grande si afferra più facilmente; una piccola copre meno immagine.</string>
+    <string name="help_input_handle_opacity">Quanto è trasparente la linguetta del menu. Valori bassi la rendono appena visibile sopra il gioco; valori alti la rendono facile da notare.</string>
+    <string name="help_input_turbo_rate">Quante volte al secondo si ripetono i tasti turbo tenuti premuti. Alcuni giochi perdono pressioni troppo rapide; abbassa la velocità se un tasto turbo smette di rispondere.</string>
+    <string name="help_input_overlay_dim_opacity">Quanto restano visibili i controlli a schermo dopo che si sono attenuati per inattività. Valori bassi mostrano più gioco; valori alti rendono i tasti più facili da trovare. Qualsiasi tocco li riporta del tutto visibili.</string>
+
+    <string name="help_preview_before">Prima</string>
+    <string name="help_preview_after">Dopo</string>
+    <string name="help_preview_drag_hint">Trascina il divisore per confrontare</string>
+    <string name="help_preview_scene_race">Corsa</string>
+    <string name="help_preview_scene_shooter">Sparatutto</string>
+    <string name="help_preview_scene_rpg">GDR</string>
+    <string name="help_preview_off">No</string>
+    <string name="help_preview_on">Sì</string>
+    <string name="help_preview_less">Meno</string>
+    <string name="help_preview_more">Più</string>
+    <string name="help_preview_tap">Tocco</string>
+    <string name="help_preview_pull">Tira</string>
 </resources>

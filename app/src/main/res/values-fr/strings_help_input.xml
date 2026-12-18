@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="help_input_handle_side">Bord de l\'écran où se trouve la poignée du menu ; le panneau d\'actions rapides s\'ouvre du même côté. Choisissez le bord laissé libre par vos commandes à l\'écran ou celui que votre pouce atteint le plus facilement.</string>
-    <string name="help_input_handle_size">Rend la poignée du menu plus petite ou plus grande. Une poignée plus grande s\'attrape plus facilement ; une plus petite masque moins l\'image.</string>
-    <string name="help_input_handle_opacity">Transparence de la poignée du menu. Une valeur basse la rend à peine visible sur le jeu ; une valeur haute la rend facile à repérer.</string>
-    <string name="help_input_turbo_rate">Nombre de répétitions par seconde des boutons turbo maintenus. Certains jeux ratent les appuis trop rapides ; baissez la vitesse si un bouton turbo ne réagit plus.</string>
-    <string name="help_input_overlay_dim_opacity">Visibilité des commandes à l\'écran une fois estompées après l\'inactivité. Une valeur basse montre davantage le jeu ; une valeur haute rend les boutons plus faciles à retrouver. Tout toucher les ramène entièrement.</string>
-</resources>

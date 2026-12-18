@@ -2427,4 +2427,58 @@ Esta configuración solo se aplica cuando SPU Decoder está configurado en Diná
     <string name="settings_more_options">Más opciones</string>
     <string name="store_similar">Similares</string>
     <string name="store_shelf_for_games">Para tus juegos</string>
+
+    <string name="companion_mode_gamepad">Mando</string>
+    <string name="companion_mode_touchpad">Panel táctil</string>
+    <string name="companion_mode_saves">Partidas</string>
+    <string name="companion_mode_monitor">Monitor</string>
+    <string name="companion_mode_ambient">Ambiente</string>
+    <string name="companion_mode_gamepad_note">Un mando táctil completo en la segunda pantalla. El juego en la pantalla principal queda despejado.</string>
+    <string name="companion_mode_touchpad_note">Desliza para mirar alrededor como con el stick derecho.</string>
+    <string name="companion_mode_saves_note">Ranuras de guardado con imagen y hora: elige una ranura y guarda o carga.</string>
+    <string name="companion_mode_monitor_note">Gráfica de FPS en vivo, velocidad, tiempo de sesión, reloj, batería y temperatura.</string>
+    <string name="companion_mode_ambient_note">Portada difuminada con un reloj grande y el nivel de batería.</string>
+    <string name="dual_swap_screens">Intercambiar pantallas</string>
+    <string name="dual_start_on_second">Iniciar juegos en la segunda pantalla</string>
+    <string name="dual_keep_main_overlay">Mantener los controles táctiles en la pantalla principal</string>
+    <string name="dual_touchpad_sensitivity">Sensibilidad del panel táctil</string>
+    <string name="dual_dim_after">Atenuar la segunda pantalla</string>
+    <string name="dual_dim_never">Nunca</string>
+    <string name="help_dual_show_game">Mueve la imagen del juego a la segunda pantalla. La pantalla principal conserva los controles táctiles y el menú del juego. La acción rápida «Intercambiar pantallas» hace lo mismo durante la partida.</string>
+    <string name="help_dual_start_on_second">Cada juego se inicia directamente en la segunda pantalla. Útil cuando la segunda pantalla es un televisor o la más grande.</string>
+    <string name="help_dual_mode">Elige qué muestra la segunda pantalla mientras juegas: acciones rápidas, un mando táctil, un panel táctil, ranuras de guardado, estadísticas en vivo o una pantalla tranquila con la portada. También puedes cambiar con las pestañas de arriba de la segunda pantalla.</string>
+    <string name="help_dual_keep_main_overlay">Mientras la segunda pantalla muestra el mando, los controles táctiles de la pantalla principal se ocultan para dejar el juego despejado. Actívalo para mantener ambos.</string>
+    <string name="help_dual_touchpad_sensitivity">Cuánto gira la cámara con el mismo deslizamiento en el panel táctil. Súbelo en segundas pantallas pequeñas.</string>
+    <string name="help_dual_dim_after">Tras este tiempo sin tocarla, la segunda pantalla se oscurece casi a negro, lo que ahorra batería en pantallas OLED. Tócala una vez para despertarla.</string>
+    <string name="companion_slot_empty">Vacía</string>
+    <string name="companion_load_confirm">¿Cargar la ranura %1$s? Se perderá el progreso desde ese guardado.</string>
+    <string name="companion_monitor_speed">Velocidad</string>
+    <string name="companion_monitor_session">Sesión</string>
+    <string name="companion_monitor_clock">Hora</string>
+    <string name="companion_monitor_battery">Batería</string>
+    <string name="companion_monitor_temperature">Temperatura</string>
+    <string name="companion_touchpad_hint">Desliza para mirar alrededor</string>
+    <string name="settings_companion_show_performance_desc">Muestra en la segunda pantalla el tiempo de juego de la sesión actual.</string>
+
+    <string name="help_app_theme">Cambia los colores de toda la aplicación. «Sistema» sigue el modo claro u oscuro del teléfono, «Claro» y «Oscuro» no cambian nunca, y «Neón» es negro con acentos amarillos y cian brillantes. Los temas que crees en el Gestor de Temas o descargues de la Tienda también aparecen en esta lista.</string>
+    <string name="help_app_language">Establece el idioma de la interfaz de EmuCoreC. «Predeterminado del sistema» usa el idioma del teléfono si es compatible. No cambia el idioma de los propios juegos.</string>
+
+    <string name="help_input_handle_side">En qué borde de la pantalla está la pestaña del menú; el panel de acciones rápidas se abre por el mismo lado. Elige el borde que dejan libre tus controles en pantalla o el que alcanzas mejor con el pulgar.</string>
+    <string name="help_input_handle_size">Hace la pestaña del menú más pequeña o más grande. Una pestaña grande es más fácil de agarrar; una pequeña tapa menos imagen.</string>
+    <string name="help_input_handle_opacity">Lo transparente que es la pestaña del menú. Valores bajos la dejan casi invisible sobre el juego; valores altos la hacen fácil de ver.</string>
+    <string name="help_input_turbo_rate">Cuántas veces por segundo se repiten los botones turbo mientras los mantienes. Algunos juegos pierden pulsaciones demasiado rápidas; baja la velocidad si un botón turbo deja de responder.</string>
+    <string name="help_input_overlay_dim_opacity">Lo visibles que quedan los controles en pantalla cuando se atenúan tras el tiempo de inactividad. Valores bajos muestran más del juego; valores altos hacen que los botones sean más fáciles de encontrar. Cualquier toque los devuelve por completo.</string>
+
+    <string name="help_preview_before">Antes</string>
+    <string name="help_preview_after">Después</string>
+    <string name="help_preview_drag_hint">Arrastra el divisor para comparar</string>
+    <string name="help_preview_scene_race">Carreras</string>
+    <string name="help_preview_scene_shooter">Disparos</string>
+    <string name="help_preview_scene_rpg">RPG</string>
+    <string name="help_preview_off">No</string>
+    <string name="help_preview_on">Sí</string>
+    <string name="help_preview_less">Menos</string>
+    <string name="help_preview_more">Más</string>
+    <string name="help_preview_tap">Tocar</string>
+    <string name="help_preview_pull">Tirar</string>
 </resources>

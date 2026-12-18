@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="help_input_handle_side">メニューのタブを置く画面の端です。クイック操作パネルも同じ側から開きます。画面コントロールと重ならない端か、親指が届きやすい端を選んでください。</string>
-    <string name="help_input_handle_size">メニューのタブを小さく、または大きくします。大きいほどつかみやすく、小さいほど画面を隠しません。</string>
-    <string name="help_input_handle_opacity">メニューのタブの透け具合です。低いとゲームの上でほとんど目立たず、高いと見つけやすくなります。</string>
-    <string name="help_input_turbo_rate">連射ボタンを押し続けたときに1秒間に何回押されるかを決めます。速すぎる入力を取りこぼすゲームもあるので、連射ボタンが反応しなくなったら速度を下げてください。</string>
-    <string name="help_input_overlay_dim_opacity">待機時間が過ぎて薄くなった画面コントロールがどれだけ見えるかを決めます。低いほどゲーム画面が見やすく、高いほどボタンを見つけやすくなります。触れればすぐ元の表示に戻ります。</string>
-</resources>

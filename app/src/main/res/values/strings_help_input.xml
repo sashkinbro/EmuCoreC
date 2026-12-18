@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="help_input_handle_side">Which screen edge the menu handle sits on; the quick-actions panel opens from the same side. Pick the edge your on-screen controls leave free or the one your thumb reaches more easily.</string>
-    <string name="help_input_handle_size">Makes the menu handle smaller or bigger. A bigger tab is easier to grab; a smaller one covers less of the picture.</string>
-    <string name="help_input_handle_opacity">How see-through the menu handle is. Lower values keep it barely visible over the game; higher values make it easy to spot.</string>
-    <string name="help_input_turbo_rate">How many times per second turbo buttons fire while held. Some games miss presses that come too fast; lower the speed if a turbo button stops reacting.</string>
-    <string name="help_input_overlay_dim_opacity">How visible the on-screen controls stay once they have faded after the idle time. Lower values show more of the game; higher values keep the buttons easier to find. Any touch brings them back in full.</string>
-</resources>

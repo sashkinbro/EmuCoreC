@@ -2420,4 +2420,58 @@ This setting is only applied when SPU Decoder is set to Dynamic or LLVM.</string
     <string name="settings_more_options">More options</string>
     <string name="store_similar">Similar</string>
     <string name="store_shelf_for_games">For your games</string>
+
+    <string name="companion_mode_gamepad">Gamepad</string>
+    <string name="companion_mode_touchpad">Touchpad</string>
+    <string name="companion_mode_saves">Saves</string>
+    <string name="companion_mode_monitor">Monitor</string>
+    <string name="companion_mode_ambient">Ambient</string>
+    <string name="companion_mode_gamepad_note">A full touch controller on the second display. The game on the main screen stays clean.</string>
+    <string name="companion_mode_touchpad_note">Drag to look around like with the right stick.</string>
+    <string name="companion_mode_saves_note">Save slots with pictures and times: pick a slot, then save or load.</string>
+    <string name="companion_mode_monitor_note">Live FPS graph, speed, session time, clock, battery and temperature.</string>
+    <string name="companion_mode_ambient_note">Blurred cover art with a big clock and the battery level.</string>
+    <string name="dual_swap_screens">Swap screens</string>
+    <string name="dual_start_on_second">Start games on the second display</string>
+    <string name="dual_keep_main_overlay">Keep touch controls on the main screen</string>
+    <string name="dual_touchpad_sensitivity">Touchpad sensitivity</string>
+    <string name="dual_dim_after">Dim the second display</string>
+    <string name="dual_dim_never">Never</string>
+    <string name="help_dual_show_game">Moves the game picture to the second display. The main screen keeps the touch controls and the game menu. The Swap screens quick action does the same during play.</string>
+    <string name="help_dual_start_on_second">Every game starts on the second display. Useful when the second display is a TV or the larger screen.</string>
+    <string name="help_dual_mode">Choose what the second display shows while you play: quick actions, a touch gamepad, a touchpad, save slots, live stats or a calm cover screen. You can also switch with the tabs at the top of the second display.</string>
+    <string name="help_dual_keep_main_overlay">While the second display shows the gamepad, the touch controls on the main screen hide so the game stays clean. Turn this on to keep both.</string>
+    <string name="help_dual_touchpad_sensitivity">How far the camera turns for the same swipe on the touchpad. Raise it on small second screens.</string>
+    <string name="help_dual_dim_after">After this long without a touch the second display fades to near-black, which saves battery on OLED screens. Touch it once to wake it.</string>
+    <string name="companion_slot_empty">Empty</string>
+    <string name="companion_load_confirm">Load slot %1$s? Progress since that save will be lost.</string>
+    <string name="companion_monitor_speed">Speed</string>
+    <string name="companion_monitor_session">Session</string>
+    <string name="companion_monitor_clock">Time</string>
+    <string name="companion_monitor_battery">Battery</string>
+    <string name="companion_monitor_temperature">Temperature</string>
+    <string name="companion_touchpad_hint">Drag to look around</string>
+    <string name="settings_companion_show_performance_desc">Shows the play time of the current session on the second display.</string>
+
+    <string name="help_app_theme">Changes the colors of the whole app. System follows your phone\'s light or dark mode, Light and Dark always stay the same, and Neon is black with bright yellow and cyan accents. Themes you build in the Theme Manager or download from the Store appear in this list too.</string>
+    <string name="help_app_language">Sets the language of the EmuCoreC interface. System default follows your phone\'s language when it is supported. It does not change the language of the games themselves.</string>
+
+    <string name="help_input_handle_side">Which screen edge the menu handle sits on; the quick-actions panel opens from the same side. Pick the edge your on-screen controls leave free or the one your thumb reaches more easily.</string>
+    <string name="help_input_handle_size">Makes the menu handle smaller or bigger. A bigger tab is easier to grab; a smaller one covers less of the picture.</string>
+    <string name="help_input_handle_opacity">How see-through the menu handle is. Lower values keep it barely visible over the game; higher values make it easy to spot.</string>
+    <string name="help_input_turbo_rate">How many times per second turbo buttons fire while held. Some games miss presses that come too fast; lower the speed if a turbo button stops reacting.</string>
+    <string name="help_input_overlay_dim_opacity">How visible the on-screen controls stay once they have faded after the idle time. Lower values show more of the game; higher values keep the buttons easier to find. Any touch brings them back in full.</string>
+
+    <string name="help_preview_before">Before</string>
+    <string name="help_preview_after">After</string>
+    <string name="help_preview_drag_hint">Drag the divider to compare</string>
+    <string name="help_preview_scene_race">Race</string>
+    <string name="help_preview_scene_shooter">Shooter</string>
+    <string name="help_preview_scene_rpg">RPG</string>
+    <string name="help_preview_off">Off</string>
+    <string name="help_preview_on">On</string>
+    <string name="help_preview_less">Less</string>
+    <string name="help_preview_more">More</string>
+    <string name="help_preview_tap">Tap</string>
+    <string name="help_preview_pull">Pull</string>
 </resources>
