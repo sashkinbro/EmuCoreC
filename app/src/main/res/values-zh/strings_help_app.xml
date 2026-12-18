@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="help_app_theme">更改整个应用的配色。“系統”跟随手机的浅色或深色模式，“淺色”和“深色”始终不变，“霓虹”是带有亮黄色和青色点缀的黑色主题。在主题管理器中创建或从商店下载的主题也会出现在此列表中。</string>
-    <string name="help_app_language">设置 EmuCoreC 界面的语言。“系統預設”在支持时使用手机的语言。游戏本身的语言不会改变。</string>
+    <string name="help_app_theme">更改整个应用的配色。“系统”跟随手机的浅色或深色模式，“浅色”和“深色”始终不变，“霓虹”是带有亮黄色和青色点缀的黑色主题。在主题管理器中创建或从商店下载的主题也会出现在此列表中。</string>
+    <string name="help_app_language">设置 EmuCoreC 界面的语言。“系统默认”在支持时使用手机的语言。游戏本身的语言不会改变。</string>
 </resources>
