@@ -2201,4 +2201,5 @@
     <string name="settings_live_theme_background">Latar tema animasi</string>
     <string name="settings_live_theme_background_desc">Tema ini punya latar hidup di perpustakaan</string>
     <string name="settings_live_theme_background_help">Matikan agar latar diam. Latar juga diam saat penghemat baterai aktif atau animasi sistem mati.</string>
+    <string name="shell_app_section">Aplikasi</string>
 </resources>

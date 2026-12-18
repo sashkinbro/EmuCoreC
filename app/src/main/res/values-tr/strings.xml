@@ -2414,4 +2414,5 @@ Bu ayar yalnızca SPU Kod Çözücü Dinamik veya LLVM olarak ayarlandığında 
     <string name="settings_live_theme_background">Animasyonlu tema arka planı</string>
     <string name="settings_live_theme_background_desc">Bu temanın kitaplıkta hareketli bir arka planı var</string>
     <string name="settings_live_theme_background_help">Arka planı sabit tutmak için kapatın. Pil tasarrufu açıkken veya sistem animasyonları kapalıyken de sabit kalır.</string>
+    <string name="shell_app_section">Uygulama</string>
 </resources>

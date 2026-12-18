@@ -2415,4 +2415,5 @@ Esta configuração só é aplicada quando o Decodificador SPU está definido co
     <string name="settings_live_theme_background">Fundo animado do tema</string>
     <string name="settings_live_theme_background_desc">Este tema tem um fundo vivo na biblioteca</string>
     <string name="settings_live_theme_background_help">Desative para deixar o fundo parado. Ele também fica parado com a economia de bateria ou sem animações do sistema.</string>
+    <string name="shell_app_section">Aplicativo</string>
 </resources>

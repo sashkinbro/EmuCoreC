@@ -2413,4 +2413,5 @@ Over-Under 更接近原生立体声输出，但不太受支持。</string>
     <string name="settings_live_theme_background">主题动态背景</string>
     <string name="settings_live_theme_background_desc">此主题在游戏库中有动态背景</string>
     <string name="settings_live_theme_background_help">关闭后背景保持静止。开启省电模式或关闭系统动画时也会静止。</string>
+    <string name="shell_app_section">應用程式</string>
 </resources>
