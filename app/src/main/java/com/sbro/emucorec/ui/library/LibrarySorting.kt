@@ -33,11 +33,15 @@ internal fun sortLibraryGames(
     option: LibrarySortOption,
     metadata: Map<String, LibrarySortMetadata> = emptyMap(),
 ): List<InstalledPs3Game> {
-    val titleOrder = compareBy<InstalledPs3Game> { librarySortToken(it.title) }
+    // Normalising a title (NFD plus a regex) is the costly part of a comparison, so it is done once per game
+    // and not twice for every comparison the sort makes.
+    val tokens = java.util.IdentityHashMap<InstalledPs3Game, String>(games.size * 2)
+    games.forEach { tokens[it] = librarySortToken(it.title) }
+    val titleOrder = compareBy<InstalledPs3Game> { tokens.getValue(it) }
         .thenBy { it.titleId }.thenBy { it.installPath }
     val comparator = when (option) {
         LibrarySortOption.TITLE_ASC -> titleOrder
-        LibrarySortOption.TITLE_DESC -> compareByDescending<InstalledPs3Game> { librarySortToken(it.title) }
+        LibrarySortOption.TITLE_DESC -> compareByDescending<InstalledPs3Game> { tokens.getValue(it) }
             .thenBy { it.titleId }.thenBy { it.installPath }
         LibrarySortOption.RECENT_DESC -> compareByDescending<InstalledPs3Game> { metadata[it.installPath]?.modified ?: 0 }.then(titleOrder)
         LibrarySortOption.RECENT_ASC -> compareBy<InstalledPs3Game> { metadata[it.installPath]?.modified ?: 0 }.then(titleOrder)
@@ -72,6 +76,8 @@ internal suspend fun readLibrarySortMetadata(
     }
 }
 
+private val combiningMarks = Regex("\\p{InCombiningDiacriticalMarks}+")
+
 private fun librarySortToken(value: String): String = Normalizer.normalize(value, Normalizer.Form.NFD)
-    .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
+    .replace(combiningMarks, "")
     .lowercase(Locale.ROOT).trim()
