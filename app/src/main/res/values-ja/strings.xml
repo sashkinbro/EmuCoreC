@@ -2293,4 +2293,7 @@ OpenGL を使用する場合、これは必要ありません。</string>
     <string name="settings_live_theme_background_desc">このテーマはライブラリに動く背景があります</string>
     <string name="settings_live_theme_background_help">オフにすると背景が止まります。バッテリーセーバー中やシステムのアニメーションがオフのときも止まります。</string>
     <string name="shell_app_section">アプリケーション</string>
+    <string name="store_try_on">試す</string>
+    <string name="store_try_on_stop">試用をやめる</string>
+    <string name="store_try_on_hint">見て回る間はテーマが適用されたままです。このページを離れると元のテーマに戻ります。</string>
 </resources>

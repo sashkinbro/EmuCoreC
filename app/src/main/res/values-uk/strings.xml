@@ -2420,4 +2420,7 @@ Over-Under ближче до рідного стереовиходу, але п�
     <string name="settings_live_theme_background_desc">У цієї теми живий фон у бібліотеці</string>
     <string name="settings_live_theme_background_help">Вимкніть, щоб фон стояв на місці. Він також не рухається з економією заряду або вимкненими системними анімаціями.</string>
     <string name="shell_app_section">Застосунок</string>
+    <string name="store_try_on">Приміряти</string>
+    <string name="store_try_on_stop">Завершити примірку</string>
+    <string name="store_try_on_hint">Тема діє, поки ви роздивляєтесь; коли вийдете з цієї сторінки, повернеться ваша.</string>
 </resources>

@@ -2202,4 +2202,7 @@
     <string name="settings_live_theme_background_desc">Tema ini punya latar hidup di perpustakaan</string>
     <string name="settings_live_theme_background_help">Matikan agar latar diam. Latar juga diam saat penghemat baterai aktif atau animasi sistem mati.</string>
     <string name="shell_app_section">Aplikasi</string>
+    <string name="store_try_on">Coba</string>
+    <string name="store_try_on_stop">Berhenti mencoba</string>
+    <string name="store_try_on_hint">Tema tetap aktif selama kamu melihat-lihat; keluar dari halaman ini mengembalikan temamu.</string>
 </resources>

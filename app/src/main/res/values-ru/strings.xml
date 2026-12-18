@@ -2421,4 +2421,7 @@ Over-Under ближе к собственному стереовыходу, но
     <string name="settings_live_theme_background_desc">У этой темы живой фон в библиотеке</string>
     <string name="settings_live_theme_background_help">Выключите, чтобы фон стоял на месте. Он также не двигается при экономии заряда или выключенных системных анимациях.</string>
     <string name="shell_app_section">Приложение</string>
+    <string name="store_try_on">Примерить</string>
+    <string name="store_try_on_stop">Закончить примерку</string>
+    <string name="store_try_on_hint">Тема остаётся, пока вы осматриваетесь; при выходе с этой страницы вернётся ваша.</string>
 </resources>

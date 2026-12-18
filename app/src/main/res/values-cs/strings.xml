@@ -2298,4 +2298,7 @@ Toto nikdy nepoužívejte.</string>
     <string name="settings_live_theme_background_desc">Tento motiv má v knihovně živé pozadí</string>
     <string name="settings_live_theme_background_help">Vypnutím bude pozadí statické. Statické zůstane i při spořiči baterie nebo vypnutých systémových animacích.</string>
     <string name="shell_app_section">Aplikace</string>
+    <string name="store_try_on">Vyzkoušet</string>
+    <string name="store_try_on_stop">Ukončit zkoušení</string>
+    <string name="store_try_on_hint">Motiv zůstane zapnutý, dokud se rozhlížíte; po opuštění stránky se vrátí váš.</string>
 </resources>

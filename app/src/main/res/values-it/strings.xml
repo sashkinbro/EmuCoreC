@@ -2416,4 +2416,7 @@ Questa impostazione viene applicata solo quando il decodificatore SPU è imposta
     <string name="settings_live_theme_background_desc">Questo tema ha uno sfondo vivo nella libreria</string>
     <string name="settings_live_theme_background_help">Disattiva per uno sfondo fermo. Resta fermo anche con il risparmio batteria o senza animazioni di sistema.</string>
     <string name="shell_app_section">Applicazione</string>
+    <string name="store_try_on">Prova</string>
+    <string name="store_try_on_stop">Smetti di provare</string>
+    <string name="store_try_on_hint">Il tema resta attivo mentre dai un’occhiata; uscendo da questa pagina torna il tuo.</string>
 </resources>

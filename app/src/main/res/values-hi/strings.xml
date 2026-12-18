@@ -2415,4 +2415,7 @@ OpenGL का उपयोग करते समय इसकी आवश्�
     <string name="settings_live_theme_background_desc">इस थीम की लाइब्रेरी में चलती हुई पृष्ठभूमि है</string>
     <string name="settings_live_theme_background_help">बैकग्राउंड को स्थिर रखने के लिए बंद करें। बैटरी सेवर चालू होने या सिस्टम एनिमेशन बंद होने पर भी यह स्थिर रहता है।</string>
     <string name="shell_app_section">एप्लीकेशन</string>
+    <string name="store_try_on">आज़माएँ</string>
+    <string name="store_try_on_stop">आज़माना बंद करें</string>
+    <string name="store_try_on_hint">थीम तब तक लगी रहती है जब तक आप देख रहे हैं; यह पेज छोड़ते ही आपकी थीम लौट आती है।</string>
 </resources>

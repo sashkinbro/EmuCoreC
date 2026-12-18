@@ -2210,4 +2210,7 @@
     <string name="settings_live_theme_background_desc">Ten motyw ma w bibliotece żywe tło</string>
     <string name="settings_live_theme_background_help">Wyłącz, aby tło było nieruchome. Pozostaje nieruchome także przy oszczędzaniu baterii lub wyłączonych animacjach systemu.</string>
     <string name="shell_app_section">Aplikacja</string>
+    <string name="store_try_on">Przymierz</string>
+    <string name="store_try_on_stop">Zakończ przymiarkę</string>
+    <string name="store_try_on_hint">Motyw działa, gdy się rozglądasz; po opuszczeniu tej strony wraca Twój.</string>
 </resources>

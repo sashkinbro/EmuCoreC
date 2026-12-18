@@ -2204,4 +2204,7 @@
     <string name="settings_live_theme_background_desc">این پوسته در کتابخانه پس‌زمینه زنده دارد</string>
     <string name="settings_live_theme_background_help">برای ثابت ماندن پس‌زمینه خاموشش کنید. با صرفه‌جویی باتری یا خاموش بودن انیمیشن‌های سیستم هم ثابت می‌ماند.</string>
     <string name="shell_app_section">برنامه</string>
+    <string name="store_try_on">امتحان کن</string>
+    <string name="store_try_on_stop">پایان امتحان</string>
+    <string name="store_try_on_hint">پوسته تا وقتی نگاه می‌کنید فعال می‌ماند؛ با ترک این صفحه پوستهٔ خودتان برمی‌گردد.</string>
 </resources>

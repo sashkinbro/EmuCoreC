@@ -2413,4 +2413,7 @@ This setting is only applied when SPU Decoder is set to Dynamic or LLVM.</string
     <string name="settings_live_theme_background_desc">This theme has a living background in the library</string>
     <string name="settings_live_theme_background_help">Turn off to keep the background still. It also stays still with battery saver on or when system animations are off.</string>
     <string name="shell_app_section">Application</string>
+    <string name="store_try_on">Try on</string>
+    <string name="store_try_on_stop">Stop trying on</string>
+    <string name="store_try_on_hint">The theme stays on while you look around; leaving this page brings yours back.</string>
 </resources>

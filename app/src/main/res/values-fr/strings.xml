@@ -2420,4 +2420,7 @@ Ce paramètre n\'est appliqué que lorsque SPU Decoder est défini sur Dynamic o
     <string name="settings_live_theme_background_desc">Ce thème a un fond vivant dans la bibliothèque</string>
     <string name="settings_live_theme_background_help">Désactivez pour figer le fond. Il reste aussi figé avec l’économiseur de batterie ou sans animations système.</string>
     <string name="shell_app_section">Application</string>
+    <string name="store_try_on">Essayer</string>
+    <string name="store_try_on_stop">Arrêter l’essai</string>
+    <string name="store_try_on_hint">Le thème reste actif pendant que vous regardez ; en quittant cette page, le vôtre revient.</string>
 </resources>

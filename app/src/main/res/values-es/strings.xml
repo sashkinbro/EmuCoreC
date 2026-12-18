@@ -2420,4 +2420,7 @@ Esta configuración solo se aplica cuando SPU Decoder está configurado en Diná
     <string name="settings_live_theme_background_desc">Este tema tiene un fondo vivo en la biblioteca</string>
     <string name="settings_live_theme_background_help">Desactívalo para que el fondo quede fijo. También queda fijo con el ahorro de batería o sin animaciones del sistema.</string>
     <string name="shell_app_section">Aplicación</string>
+    <string name="store_try_on">Probar</string>
+    <string name="store_try_on_stop">Dejar de probar</string>
+    <string name="store_try_on_hint">El tema se mantiene mientras miras; al salir de esta página vuelve el tuyo.</string>
 </resources>
