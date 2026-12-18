@@ -29,7 +29,10 @@ object DriveAuthorization {
             GetSignInWithGoogleOption.Builder(clientId).build()
         ).build()
         val result = CredentialManager.create(activity).getCredential(activity, request)
-        return GoogleIdTokenCredential.createFrom(result.credential.data).id
+        // Keep the legacy id; uniqueId is not guaranteed to match it for stored accounts.
+        @Suppress("DEPRECATION")
+        val id = GoogleIdTokenCredential.createFrom(result.credential.data).id
+        return id
     }
 
     suspend fun authorize(context: Context, email: String): AuthorizationResult =

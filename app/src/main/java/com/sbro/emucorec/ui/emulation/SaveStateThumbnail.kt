@@ -23,7 +23,7 @@ internal suspend fun captureSaveStateThumbnail(activity: Emulator, destination: 
         try {
             PixelCopy.request(view, bitmap, { result ->
                 if (continuation.isActive && result == PixelCopy.SUCCESS) {
-                    continuation.resume(bitmap) { _, image, _ -> image?.recycle() }
+                    continuation.resume(bitmap) { _, image, _ -> image.recycle() }
                 }
                 else {
                     bitmap.recycle()

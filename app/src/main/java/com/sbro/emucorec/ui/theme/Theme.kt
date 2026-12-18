@@ -191,7 +191,7 @@ fun EmuCoreCTheme(
     val usePackageFontFile = packageFont == ThemeFont.PACKAGE && packageFontFile != null
     val effectiveCustomization = remember(customization, packageFont, usePackageFontFile, packageFontFile) {
         when {
-            usePackageFontFile -> customization.copy(appFont = AppFont.CUSTOM, customFontPath = packageFontFile!!.absolutePath)
+            usePackageFontFile -> customization.copy(appFont = AppFont.CUSTOM, customFontPath = packageFontFile.absolutePath)
             packageFont == ThemeFont.SYSTEM -> customization.copy(appFont = AppFont.SYSTEM)
             packageFont == ThemeFont.RUBIK -> customization.copy(appFont = AppFont.RUBIK)
             packageFont == ThemeFont.EXO2 -> customization.copy(appFont = AppFont.EXO2)

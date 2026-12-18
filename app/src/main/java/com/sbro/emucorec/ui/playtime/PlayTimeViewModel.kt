@@ -120,13 +120,13 @@ class PlayTimeViewModel(application: Application) : AndroidViewModel(application
                 else -> PlayTimeSource.Profile
             }
             val gameStats = if (cloudGames != null) {
-                buildCloudGameStats(games, cloudGames, cloud?.unflushed.orEmpty())
+                buildCloudGameStats(games, cloudGames, cloud.unflushed.orEmpty())
             } else {
                 buildGameStats(games, sessions)
             }
             val activity = cloud?.activity
             val dayStats = if (cloudGames != null && activity != null) {
-                buildCloudDayStats(activity, cloud?.unflushed.orEmpty())
+                buildCloudDayStats(activity, cloud.unflushed.orEmpty())
             } else {
                 buildDayStats(sessions)
             }
