@@ -141,6 +141,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import com.sbro.emucorec.ui.theme.neon.LocalNeonTheme
 import com.sbro.emucorec.ui.theme.neon.neonShape
+import kotlinx.coroutines.flow.collectLatest
 
 private enum class SaveAction { Save, Load, Delete }
 
@@ -562,13 +563,18 @@ fun EmulationOverlayHost(
     // either one wakes both.
     val touchFeel = config.touchFeel
     val touchStickFeel = remember(touchFeel) { TouchStickFeel.from(touchFeel) }
-    var lastOverlayTouchNanos by remember { mutableLongStateOf(0L) }
+    // Every pointer event on the overlay stamps this. It is read only inside the effect below (through a
+    // snapshot flow), never in composition: a keyed LaunchedEffect read it here and recomposed the whole
+    // overlay on every touch move while playing.
+    val lastOverlayTouchNanos = remember { mutableLongStateOf(0L) }
     var overlayIdle by remember { mutableStateOf(false) }
-    LaunchedEffect(lastOverlayTouchNanos, touchFeel.autoDimSeconds, controlsEditMode, menuOpen) {
-        overlayIdle = false
-        if (touchFeel.autoDimSeconds > 0 && !controlsEditMode && !menuOpen) {
-            kotlinx.coroutines.delay(touchFeel.autoDimSeconds * 1000L)
-            overlayIdle = true
+    LaunchedEffect(touchFeel.autoDimSeconds, controlsEditMode, menuOpen) {
+        androidx.compose.runtime.snapshotFlow { lastOverlayTouchNanos.longValue }.collectLatest {
+            overlayIdle = false
+            if (touchFeel.autoDimSeconds > 0 && !controlsEditMode && !menuOpen) {
+                kotlinx.coroutines.delay(touchFeel.autoDimSeconds * 1000L)
+                overlayIdle = true
+            }
         }
     }
     val dimFactor by animateFloatAsState(
@@ -581,7 +587,7 @@ fun EmulationOverlayHost(
         awaitPointerEventScope {
             while (true) {
                 awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-                lastOverlayTouchNanos = System.nanoTime()
+                lastOverlayTouchNanos.longValue = System.nanoTime()
             }
         }
     }
@@ -967,7 +973,7 @@ fun EmulationOverlayHost(
                 position = gameMenuHandlePosition,
                 dimFactor = if (showTouchControls) dimFactor else 1f,
                 contentDescription = stringResource(R.string.game_menu_edge_handle_open),
-                onInteraction = { lastOverlayTouchNanos = System.nanoTime() },
+                onInteraction = { lastOverlayTouchNanos.longValue = System.nanoTime() },
                 onPositionCommit = { fraction -> appPreferences.setGameMenuHandlePosition(fraction) },
                 onOpen = { handleOpen(gameMenuHandlePullTarget(gameMenuHandleGestures)) },
                 onTap = { handleOpen(gameMenuHandleTapTarget(gameMenuHandleGestures)) },
@@ -978,7 +984,7 @@ fun EmulationOverlayHost(
                         actions = quickDockActions,
                         onInteraction = {
                             quickDockTouchNanos = System.nanoTime()
-                            lastOverlayTouchNanos = System.nanoTime()
+                            lastOverlayTouchNanos.longValue = System.nanoTime()
                         }
                     )
                 }
