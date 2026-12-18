@@ -81,7 +81,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.mutableFloatStateOf
-import com.sbro.emucorec.ui.common.SettingHelpButton
+import com.sbro.emucorec.ui.common.TitleWithHelp
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.BuildConfig
 import com.sbro.emucorec.R
@@ -316,8 +316,7 @@ private fun SettingTitle(title: String, help: String) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f, fill = false))
-        SettingHelpButton(title = title.substringBefore("  ·  "), description = help)
+        TitleWithHelp(title, help, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), helpTitle = title.substringBefore("  ·  "))
     }
 }
 
@@ -331,8 +330,7 @@ private fun DisplayToggle(title: String, help: String?, checked: Boolean, enable
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, modifier = Modifier.weight(1f, fill = false))
-            if (help != null) SettingHelpButton(title = title, description = help)
+            TitleWithHelp(title, help, modifier = Modifier.weight(1f))
         }
         Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }

@@ -122,7 +122,7 @@ import com.sbro.emucorec.data.Ps3TrophyGrade
 import com.sbro.emucorec.data.Ps3TrophySet
 import com.sbro.emucorec.ui.common.COVER_ART_ASPECT_RATIO
 import com.sbro.emucorec.ui.common.LocalImage
-import com.sbro.emucorec.ui.common.SettingHelpButton
+import com.sbro.emucorec.ui.common.TitleWithHelp
 import com.sbro.emucorec.ui.common.UrlImage
 import com.sbro.emucorec.ui.common.appFilterChipColors
 import com.sbro.emucorec.ui.settings.Ps3CoreSettingsCategory
@@ -1509,16 +1509,15 @@ internal fun MenuSection(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
+            TitleWithHelp(
                 // X's sidebar label: uppercase accent caption, tight tracking.
                 text = title.uppercase(),
+                helpText = description?.takeIf(String::isNotBlank),
+                helpTitle = title,
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp),
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f)
             )
-            description?.takeIf(String::isNotBlank)?.let {
-                SettingHelpButton(title = title, description = it)
-            }
         }
         if (subtitle.isNotBlank()) {
             Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
@@ -1538,26 +1537,18 @@ private fun MenuSettingLabel(
     strong: Boolean = false,
 ) {
     val palette = emulationMenuPalette()
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(
-            text = label,
-            style = if (strong) {
-                MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
-            } else {
-                MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
-            },
-            color = (if (strong) MaterialTheme.colorScheme.onSurfaceVariant else palette.textPrimary)
-                .copy(alpha = if (enabled) 1f else 0.48f),
-            modifier = Modifier.weight(1f, fill = false)
-        )
-        description?.takeIf(String::isNotBlank)?.let {
-            SettingHelpButton(title = label, description = it)
-        }
-    }
+    TitleWithHelp(
+        text = label,
+        helpText = description?.takeIf(String::isNotBlank),
+        style = if (strong) {
+            MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+        } else {
+            MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+        },
+        color = (if (strong) MaterialTheme.colorScheme.onSurfaceVariant else palette.textPrimary)
+            .copy(alpha = if (enabled) 1f else 0.48f),
+        modifier = modifier
+    )
 }
 
 @Composable
@@ -1704,13 +1695,13 @@ private fun MenuActionRow(
         ) {
             Icon(imageVector = icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.width(12.dp))
-            Text(
+            TitleWithHelp(
                 text = title,
+                helpText = subtitle.takeIf(String::isNotBlank),
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold),
                 color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
-            if (subtitle.isNotBlank()) SettingHelpButton(title = title, description = subtitle)
         }
     }
 }

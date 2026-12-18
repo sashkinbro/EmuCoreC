@@ -2,7 +2,7 @@ package com.sbro.emucorec.ui.settings
 
 import android.view.Display
 import com.sbro.emucorec.ui.emulation.SecondaryDisplaySettingsRows
-import com.sbro.emucorec.ui.common.SettingHelpButton
+import com.sbro.emucorec.ui.common.TitleWithHelp
 import com.sbro.emucorec.ui.common.SyncedSlider
 import com.sbro.emucorec.ui.common.appSliderColors
 
@@ -1262,15 +1262,12 @@ private fun AppLanguageSettingRow(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
+                    TitleWithHelp(
                         text = stringResource(R.string.settings_app_language),
+                        helpText = stringResource(R.string.help_app_language),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                    SettingHelpButton(
-                        title = stringResource(R.string.settings_app_language),
-                        description = stringResource(R.string.help_app_language)
+                        modifier = Modifier.weight(1f)
                     )
                 }
                 Text(

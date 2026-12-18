@@ -39,7 +39,7 @@ import com.sbro.emucorec.core.Ps3CoreConfig
 import com.sbro.emucorec.core.TouchFeelConfig
 import com.sbro.emucorec.data.AppPreferences
 import com.sbro.emucorec.ui.common.AppAlertDialog
-import com.sbro.emucorec.ui.common.SettingHelpButton
+import com.sbro.emucorec.ui.common.TitleWithHelp
 import com.sbro.emucorec.ui.common.SyncedSlider
 import com.sbro.emucorec.ui.common.appFilterChipColors
 import com.sbro.emucorec.ui.common.appSliderColors
@@ -518,9 +518,7 @@ private fun RemapSlider(
 ) {
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f, fill = false))
-            help?.let { SettingHelpButton(title = title, description = it) }
-            Spacer(Modifier.weight(1f))
+            TitleWithHelp(title, help, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             Text(valueText, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
         SyncedSlider(colors = appSliderColors(), value = value, onValueChange = onChange, valueRange = range, steps = steps)

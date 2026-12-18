@@ -60,7 +60,7 @@ import com.sbro.emucorec.data.AppPreferences
 import com.sbro.emucorec.data.CustomizationSettings
 import com.sbro.emucorec.ui.common.COVER_ART_ASPECT_RATIO
 import com.sbro.emucorec.ui.common.SectionCard
-import com.sbro.emucorec.ui.common.SettingHelpButton
+import com.sbro.emucorec.ui.common.TitleWithHelp
 import com.sbro.emucorec.ui.store.StoreEntryButton
 import com.sbro.emucorec.ui.theme.ThemeMode
 import com.sbro.emucorec.ui.library.LibraryGridSizing
@@ -118,15 +118,13 @@ fun CustomizationTab(
             title = stringResource(R.string.settings_theme),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.weight(1f)) {
-                    CustomizationHelpText(stringResource(R.string.customization_theme_help))
-                }
-                SettingHelpButton(
-                    title = stringResource(R.string.settings_theme),
-                    description = stringResource(R.string.help_app_theme)
-                )
-            }
+            TitleWithHelp(
+                text = stringResource(R.string.customization_theme_help),
+                helpText = stringResource(R.string.help_app_theme),
+                helpTitle = stringResource(R.string.settings_theme),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -229,17 +227,12 @@ fun CustomizationTab(
             title = stringResource(R.string.customization_text_and_fonts),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(R.string.customization_app_font),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                    modifier = Modifier.weight(1f)
-                )
-                SettingHelpButton(
-                    title = stringResource(R.string.customization_app_font),
-                    description = stringResource(R.string.customization_font_help)
-                )
-            }
+            TitleWithHelp(
+                text = stringResource(R.string.customization_app_font),
+                helpText = stringResource(R.string.customization_font_help),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                modifier = Modifier.fillMaxWidth()
+            )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -453,13 +446,13 @@ private fun CustomizationSlider(
             )
             Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                TitleWithHelp(
                     text = title,
+                    helpText = help,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
                 )
                 Text(valueLabel, color = MaterialTheme.colorScheme.primary)
             }
-            SettingHelpButton(title = title, description = help)
         }
         SyncedSlider(colors = appSliderColors(),
             value = value.toFloat(),

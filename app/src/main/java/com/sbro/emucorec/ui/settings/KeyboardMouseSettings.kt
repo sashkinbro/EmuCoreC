@@ -61,7 +61,7 @@ import com.sbro.emucorec.data.KeyboardMouseSettings
 import com.sbro.emucorec.ui.common.AppAlertDialog
 import com.sbro.emucorec.ui.common.ImmersiveDialogWindow
 import com.sbro.emucorec.ui.common.SectionCard
-import com.sbro.emucorec.ui.common.SettingHelpButton
+import com.sbro.emucorec.ui.common.TitleWithHelp
 import com.sbro.emucorec.ui.common.SettingsStyledDialog
 import com.sbro.emucorec.ui.theme.neon.neonChipShape
 import com.sbro.emucorec.ui.theme.neon.neonShape
@@ -723,15 +723,13 @@ private fun KeyboardMouseChoiceSection(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
+            TitleWithHelp(
                 text = title,
+                helpText = helpText,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
-            helpText?.let {
-                SettingHelpButton(title = title, description = it)
-            }
         }
         FlowRow(
             modifier = Modifier
@@ -772,15 +770,13 @@ private fun KeyboardMouseSliderItem(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            TitleWithHelp(
                 text = title,
+                helpText = helpText,
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f)
             )
-            helpText?.let {
-                SettingHelpButton(title = title, description = it)
-            }
             Text(
                 text = stringResource(valueFormatRes, sliderValue.toInt()),
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),

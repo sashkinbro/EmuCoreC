@@ -71,7 +71,7 @@ import com.sbro.emucorec.ui.common.EmuCoreLoadingAnimation
 import com.sbro.emucorec.ui.common.LocalImage
 import com.sbro.emucorec.ui.common.ScreenTopBar
 import com.sbro.emucorec.ui.common.SectionCard
-import com.sbro.emucorec.ui.common.SettingHelpButton
+import com.sbro.emucorec.ui.common.TitleWithHelp
 import com.sbro.emucorec.ui.common.StickyTabHeader
 import com.sbro.emucorec.ui.common.UrlImage
 import com.sbro.emucorec.ui.common.appFilterChipColors
@@ -452,7 +452,7 @@ private fun GraphicsProfileSection(
     onDriverOverrideSelected: (String?) -> Unit
 ) {
     if (remember { GpuDriverCompatibility.supportsAdrenoToolsCustomDrivers() }) {
-        SectionCard(title = stringResource(R.string.settings_gpu_driver)) {
+        SectionCard(title = stringResource(R.string.settings_gpu_driver), helpText = stringResource(R.string.settings_help_gpu_driver)) {
             GpuDriverChoiceRow(
                 effectiveDriverName = config.customDriverName,
                 globalDriverName = defaults.customDriverName,
@@ -486,8 +486,6 @@ private fun GpuDriverChoiceRow(
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SettingHelpButton(title = stringResource(R.string.settings_gpu_driver),
-                description = stringResource(R.string.settings_help_gpu_driver))
             TextButton(onClick = onReset) { Text(stringResource(R.string.settings_reset_defaults_menu)) }
         }
         Text(
@@ -923,13 +921,13 @@ private fun SettingContainer(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text(
+                TitleWithHelp(
                     text = title,
+                    helpText = description,
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                     color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                 )
-                SettingHelpButton(title = title, description = description)
             }
             content()
         }

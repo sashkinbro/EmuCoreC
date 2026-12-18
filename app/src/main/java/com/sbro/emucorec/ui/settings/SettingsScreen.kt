@@ -100,7 +100,7 @@ import com.sbro.emucorec.ui.common.StickyTabHeader
 import com.sbro.emucorec.ui.common.stickyTabTopInset
 import com.sbro.emucorec.ui.common.rememberStickyTabHeaderPinned
 import com.sbro.emucorec.ui.common.NavigationBackButton
-import com.sbro.emucorec.ui.common.SettingHelpButton
+import com.sbro.emucorec.ui.common.TitleWithHelp
 import com.sbro.emucorec.ui.common.rememberDebouncedClick
 import com.sbro.emucorec.ui.theme.ScreenHorizontalPadding
 import com.sbro.emucorec.ui.theme.neon.neonShape
@@ -537,13 +537,13 @@ fun SettingToggleRow(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
+                    TitleWithHelp(
                         text = title,
+                        helpText = description,
                         style = if (compact) MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium) else MaterialTheme.typography.bodyLarge,
                         color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                        modifier = Modifier.weight(1f, fill = false)
+                        modifier = Modifier.weight(1f)
                     )
-                    SettingHelpButton(title = title, description = description)
                 }
             }
             Switch(colors = appSwitchColors(),
@@ -584,13 +584,13 @@ fun SettingChoiceRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
+            TitleWithHelp(
                 text = title,
+                helpText = description,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f, fill = false)
+                modifier = Modifier.weight(1f)
             )
-            SettingHelpButton(title = title, description = description)
         }
         Row(
             modifier = Modifier
@@ -638,13 +638,13 @@ fun SettingSliderRow(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
+                    TitleWithHelp(
                         text = title,
+                        helpText = description,
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f, fill = false)
+                        modifier = Modifier.weight(1f)
                     )
-                    SettingHelpButton(title = title, description = description)
                 }
                 Text(
                     text = valueText,
