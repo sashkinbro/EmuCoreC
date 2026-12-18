@@ -219,7 +219,10 @@ fun EmuCoreCTheme(
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 content()
-                com.sbro.emucorec.ui.theme.style.ThemePatternOverlay(extras.pattern)
+                // Theme decor (pattern, scanlines) sits above the screens, so it stays off while a game runs.
+                if (enableCrtOverlay) {
+                    com.sbro.emucorec.ui.theme.style.ThemePatternOverlay(extras.pattern)
+                }
                 if (extras.scanlines && enableCrtOverlay) {
                     NeonCrtOverlay()
                 }
