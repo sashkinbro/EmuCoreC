@@ -518,6 +518,7 @@
     <string name="customization_font_imported">Tipo de letra importado</string>
     <string name="customization_font_failed">Não foi possível usar este ficheiro de tipo de letra</string>
     <string name="customization_text_size">Tamanho do texto</string>
+    <string name="customization_interface_scale">Escala da interface</string>
     <string name="customization_reset_section">Repor</string>
     <string name="customization_reset">Repor personalização</string>
     <string name="customization_reset_description">Restaurar fundo, tamanho das capas, tipo de letra e tamanho do texto predefinidos</string>
@@ -2086,6 +2087,7 @@ Esta configuração só é aplicada quando o Decodificador SPU está definido co
     <string name="customization_cover_size_help" formatted="false">Altere o tamanho das capas dos jogos na biblioteca. Capas maiores mostram menos jogos por linha.</string>
     <string name="customization_font_help" formatted="false">Escolha a fonte do aplicativo ou importe um arquivo TTF ou OTF. Sistema usa a fonte do dispositivo.</string>
     <string name="customization_text_size_help" formatted="false">Ajuste o tamanho do texto em todo o aplicativo. Textos maiores podem fazer alguns rótulos ocuparem mais linhas.</string>
+    <string name="customization_interface_scale_help" formatted="false">Aumenta ou diminui de uma só vez tudo o que há no aplicativo: textos, botões, cartões, menus e janelas. Os controles de toque do jogo e o painel de desempenho mantêm o próprio tamanho. 100% é a aparência habitual.</string>
     <string name="settings_customization_drawer_help" formatted="false">Escolha a aparência do painel de navegação. As prévias mostram cada estilo antes da seleção.</string>
     <string name="emulation_game_preparing">Preparando o jogo…</string>
     <string name="settings_group_display_scaling">Imagem e dimensionamento</string>

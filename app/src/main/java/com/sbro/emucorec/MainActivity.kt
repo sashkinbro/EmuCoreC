@@ -1,5 +1,9 @@
 package com.sbro.emucorec
 
+import android.content.Context
+import com.sbro.emucorec.core.InterfaceScale
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import com.sbro.emucorec.core.LocalTvUiEnvironment
@@ -46,9 +50,16 @@ open class MainActivity : AppCompatActivity() {
     /** Whether a TV launcher opened the app; see [TvActivity]. */
     protected open val launchedFromTv: Boolean = false
     private var tvUiEnabled = false
+    /** The window as Android describes it, without [InterfaceScale]. */
+    private var windowConfiguration = Configuration()
     private lateinit var customizationPreferences: CustomizationPreferences
     private lateinit var inAppReviewCoordinator: InAppReviewCoordinator
     private var reviewPromptJob: Job? = null
+
+    override fun attachBaseContext(newBase: Context) {
+        windowConfiguration = Configuration(newBase.resources.configuration)
+        super.attachBaseContext(InterfaceScale.wrap(newBase))
+    }
 
     @SuppressLint("UseKtx")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -65,6 +76,11 @@ open class MainActivity : AppCompatActivity() {
             client = GooglePlayInAppReviewClient(this)
         )
         enterImmersiveMode()
+        lifecycleScope.launch {
+            customizationPreferences.settings.map { it.interfaceScalePercent }.distinctUntilChanged().collect { percent ->
+                InterfaceScale.apply(this@MainActivity, windowConfiguration, percent / 100f)
+            }
+        }
         window.setBackgroundDrawable(ColorDrawable(resolveWindowBackground(preferences)))
         lifecycleScope.launch {
             preferences.keepScreenOnFlow.collect { keepOn ->
@@ -121,6 +137,12 @@ open class MainActivity : AppCompatActivity() {
             }
         }
         window.decorView.post(::enterImmersiveMode)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        windowConfiguration = Configuration(newConfig)
+        InterfaceScale.apply(this, windowConfiguration, InterfaceScale.current)
     }
 
     override fun onDestroy() {

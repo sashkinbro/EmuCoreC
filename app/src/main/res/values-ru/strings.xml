@@ -519,6 +519,7 @@
     <string name="customization_font_imported">Шрифт импортирован</string>
     <string name="customization_font_failed">Не удалось использовать этот файл шрифта</string>
     <string name="customization_text_size">Размер текста</string>
+    <string name="customization_interface_scale">Масштаб интерфейса</string>
     <string name="customization_reset_section">Сброс</string>
     <string name="customization_reset">Сбросить персонализацию</string>
     <string name="customization_reset_description">Вернуть стандартный фон, размер обложек, шрифт и размер текста</string>
@@ -2091,6 +2092,7 @@ Over-Under ближе к собственному стереовыходу, но
     <string name="customization_cover_size_help" formatted="false">Меняйте размер обложек игр в библиотеке. Чем крупнее обложки, тем меньше игр помещается в ряд.</string>
     <string name="customization_font_help" formatted="false">Выберите шрифт приложения или импортируйте файл TTF либо OTF. Системный вариант использует шрифт устройства.</string>
     <string name="customization_text_size_help" formatted="false">Масштабируйте текст во всём приложении. При увеличении текста некоторые надписи могут занимать больше строк.</string>
+    <string name="customization_interface_scale_help" formatted="false">Увеличивает или уменьшает всё в приложении сразу: тексты, кнопки, карточки, меню и окна. Сенсорные кнопки в игре и панель производительности имеют свои размеры и не меняются. 100% — обычный вид.</string>
     <string name="settings_customization_drawer_help" formatted="false">Выберите вид панели навигации. Предварительный просмотр показывает каждый стиль до выбора.</string>
     <string name="emulation_game_preparing">Подготовка игры…</string>
     <string name="settings_group_display_scaling">Изображение и масштабирование</string>

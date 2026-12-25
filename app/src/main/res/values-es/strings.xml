@@ -518,6 +518,7 @@
     <string name="customization_font_imported">Fuente importada</string>
     <string name="customization_font_failed">No se pudo usar este archivo de fuente</string>
     <string name="customization_text_size">Tamaño del texto</string>
+    <string name="customization_interface_scale">Escala de la interfaz</string>
     <string name="customization_reset_section">Restablecer</string>
     <string name="customization_reset">Restablecer personalización</string>
     <string name="customization_reset_description">Restaurar el fondo, tamaño de carátulas, fuente y tamaño de texto predeterminados</string>
@@ -2090,6 +2091,7 @@ Esta configuración solo se aplica cuando SPU Decoder está configurado en Diná
     <string name="customization_cover_size_help" formatted="false">Cambia el tamaño de las carátulas de la biblioteca. Las carátulas más grandes muestran menos juegos por fila.</string>
     <string name="customization_font_help" formatted="false">Elige la tipografía de la aplicación o importa un archivo TTF u OTF. Sistema usa la fuente del dispositivo.</string>
     <string name="customization_text_size_help" formatted="false">Ajusta el tamaño del texto en toda la aplicación. El texto más grande puede hacer que algunas etiquetas ocupen más líneas.</string>
+    <string name="customization_interface_scale_help" formatted="false">Agranda o reduce a la vez todo lo que hay en la aplicación: textos, botones, tarjetas, menús y ventanas. Los controles táctiles del juego y el panel de rendimiento conservan su propio tamaño. El 100 % es el aspecto habitual.</string>
     <string name="settings_customization_drawer_help" formatted="false">Elige el aspecto del panel de navegación. Las vistas previas muestran cada estilo antes de seleccionarlo.</string>
     <string name="emulation_game_preparing">Preparando el juego…</string>
     <string name="settings_group_display_scaling">Imagen y escalado</string>

@@ -518,6 +518,7 @@
     <string name="customization_font_imported">Police importée</string>
     <string name="customization_font_failed">Impossible d’utiliser ce fichier de police</string>
     <string name="customization_text_size">Taille du texte</string>
+    <string name="customization_interface_scale">Échelle de l’interface</string>
     <string name="customization_reset_section">Réinitialiser</string>
     <string name="customization_reset">Réinitialiser la personnalisation</string>
     <string name="customization_reset_description">Restaurer l’arrière-plan, la taille des jaquettes, la police et la taille du texte par défaut</string>
@@ -2090,6 +2091,7 @@ Ce paramètre n\'est appliqué que lorsque SPU Decoder est défini sur Dynamic o
     <string name="customization_cover_size_help" formatted="false">Modifiez la taille des jaquettes dans la bibliothèque. Les grandes jaquettes affichent moins de jeux par ligne.</string>
     <string name="customization_font_help" formatted="false">Choisissez la police de l’application ou importez un fichier TTF ou OTF. Système utilise la police de l’appareil.</string>
     <string name="customization_text_size_help" formatted="false">Ajustez la taille du texte dans toute l’application. Un texte plus grand peut répartir certaines étiquettes sur plusieurs lignes.</string>
+    <string name="customization_interface_scale_help" formatted="false">Agrandit ou réduit d’un coup tout ce qui se trouve dans l’application : textes, boutons, cartes, menus et fenêtres. Les commandes tactiles du jeu et l’affichage des performances gardent leur propre taille. 100 % correspond à l’aspect habituel.</string>
     <string name="settings_customization_drawer_help" formatted="false">Choisissez l’apparence du panneau de navigation. Les aperçus montrent chaque style avant sa sélection.</string>
     <string name="emulation_game_preparing">Préparation du jeu…</string>
     <string name="settings_group_display_scaling">Affichage et mise à l’échelle</string>

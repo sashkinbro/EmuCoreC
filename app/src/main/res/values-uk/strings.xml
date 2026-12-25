@@ -521,6 +521,7 @@
     <string name="customization_font_imported">Шрифт імпортовано</string>
     <string name="customization_font_failed">Не вдалося використати цей файл шрифту</string>
     <string name="customization_text_size">Розмір тексту</string>
+    <string name="customization_interface_scale">Масштаб інтерфейсу</string>
     <string name="customization_reset_section">Скидання</string>
     <string name="customization_reset">Скинути налаштування кастомізації</string>
     <string name="customization_reset_description">Відновити стандартний фон, розмір обкладинок, шрифт і розмір тексту</string>
@@ -2090,6 +2091,7 @@ Over-Under ближче до рідного стереовиходу, але п�
     <string name="customization_cover_size_help" formatted="false">Змінюйте розмір обкладинок ігор у бібліотеці. Більші обкладинки зменшують кількість ігор у рядку.</string>
     <string name="customization_font_help" formatted="false">Виберіть шрифт застосунку або імпортуйте файл TTF чи OTF. Системний варіант використовує шрифт пристрою.</string>
     <string name="customization_text_size_help" formatted="false">Змінюйте масштаб тексту в усьому застосунку. Більший текст може переносити деякі написи на кілька рядків.</string>
+    <string name="customization_interface_scale_help" formatted="false">Збільшує або зменшує все в додатку одразу: тексти, кнопки, картки, меню й вікна. Сенсорні кнопки в грі та панель продуктивності мають власні розміри й не змінюються. 100% — звичайний вигляд.</string>
     <string name="settings_customization_drawer_help" formatted="false">Виберіть вигляд панелі навігації. Попередній перегляд показує кожен стиль до вибору.</string>
     <string name="emulation_game_preparing">Підготовка гри…</string>
     <string name="settings_group_display_scaling">Зображення та масштабування</string>

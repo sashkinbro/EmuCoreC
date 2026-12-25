@@ -518,6 +518,7 @@
     <string name="customization_font_imported">Font diimpor</string>
     <string name="customization_font_failed">Tidak dapat menggunakan file font ini</string>
     <string name="customization_text_size">Ukuran teks</string>
+    <string name="customization_interface_scale">Skala antarmuka</string>
     <string name="customization_reset_section">Atur ulang</string>
     <string name="customization_reset">Atur ulang kustomisasi</string>
     <string name="customization_reset_description">Pulihkan latar, ukuran sampul, font, dan ukuran teks default</string>
@@ -1872,6 +1873,7 @@
     <string name="customization_cover_size_help" formatted="false">Ubah ukuran sampul game di pustaka. Sampul lebih besar menampilkan lebih sedikit game per baris.</string>
     <string name="customization_font_help" formatted="false">Pilih jenis huruf aplikasi atau impor berkas font TTF atau OTF. Sistem menggunakan font perangkat.</string>
     <string name="customization_text_size_help" formatted="false">Sesuaikan ukuran teks di seluruh aplikasi. Teks lebih besar dapat membuat beberapa label terbagi ke lebih banyak baris.</string>
+    <string name="customization_interface_scale_help" formatted="false">Memperbesar atau memperkecil semua yang ada di aplikasi sekaligus: teks, tombol, kartu, menu, dan jendela. Kontrol sentuh dalam game dan panel performa tetap memakai ukurannya sendiri. 100% adalah tampilan biasa.</string>
     <string name="settings_customization_drawer_help" formatted="false">Pilih tampilan panel navigasi. Pratinjau menampilkan setiap gaya sebelum dipilih.</string>
     <string name="emulation_game_preparing">Menyiapkan game…</string>
     <string name="settings_group_display_scaling">Tampilan dan penskalaan</string>

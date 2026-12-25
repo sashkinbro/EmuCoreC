@@ -517,6 +517,7 @@
     <string name="customization_font_imported">फ़ॉन्ट आयात हुआ</string>
     <string name="customization_font_failed">इस फ़ॉन्ट फ़ाइल का उपयोग नहीं हो सका</string>
     <string name="customization_text_size">टेक्स्ट का आकार</string>
+    <string name="customization_interface_scale">इंटरफ़ेस का आकार</string>
     <string name="customization_reset_section">रीसेट</string>
     <string name="customization_reset">मनपसंद सेटिंग रीसेट करें</string>
     <string name="customization_reset_description">डिफ़ॉल्ट पृष्ठभूमि, कवर आकार, फ़ॉन्ट और टेक्स्ट आकार वापस लाएँ</string>
@@ -2085,6 +2086,7 @@ OpenGL का उपयोग करते समय इसकी आवश्�
     <string name="customization_cover_size_help" formatted="false">लाइब्रेरी में गेम कवर का आकार बदलें। बड़े कवर होने पर हर पंक्ति में कम गेम दिखाई देते हैं।</string>
     <string name="customization_font_help" formatted="false">ऐप का फ़ॉन्ट चुनें या TTF या OTF फ़ॉन्ट फ़ाइल आयात करें। सिस्टम विकल्प डिवाइस का फ़ॉन्ट इस्तेमाल करता है।</string>
     <string name="customization_text_size_help" formatted="false">पूरे ऐप में टेक्स्ट का आकार बदलें। बड़े टेक्स्ट से कुछ लेबल अधिक पंक्तियों में जा सकते हैं।</string>
+    <string name="customization_interface_scale_help" formatted="false">ऐप की हर चीज़ को एक साथ बड़ा या छोटा करता है: टेक्स्ट, बटन, कार्ड, मेन्यू और विंडो। गेम के टच बटन और परफ़ॉर्मेंस पैनल अपना आकार बनाए रखते हैं। 100% सामान्य रूप है।</string>
     <string name="settings_customization_drawer_help" formatted="false">नेविगेशन ड्रॉअर का रूप चुनें। चुनने से पहले पूर्वावलोकन में हर शैली दिखाई देती है।</string>
     <string name="emulation_game_preparing">गेम तैयार हो रहा है…</string>
     <string name="settings_group_display_scaling">डिस्प्ले और स्केलिंग</string>

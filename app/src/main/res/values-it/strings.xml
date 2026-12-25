@@ -518,6 +518,7 @@
     <string name="customization_font_imported">Carattere importato</string>
     <string name="customization_font_failed">Impossibile usare questo file di carattere</string>
     <string name="customization_text_size">Dimensione del testo</string>
+    <string name="customization_interface_scale">Scala dell’interfaccia</string>
     <string name="customization_reset_section">Ripristino</string>
     <string name="customization_reset">Ripristina personalizzazione</string>
     <string name="customization_reset_description">Ripristina sfondo, dimensione delle copertine, carattere e testo predefiniti</string>
@@ -2086,6 +2087,7 @@ Questa impostazione viene applicata solo quando il decodificatore SPU è imposta
     <string name="customization_cover_size_help" formatted="false">Modifica la dimensione delle copertine nella libreria. Le copertine più grandi mostrano meno giochi per riga.</string>
     <string name="customization_font_help" formatted="false">Scegli il carattere dell’app o importa un file TTF o OTF. Sistema usa il carattere del dispositivo.</string>
     <string name="customization_text_size_help" formatted="false">Ridimensiona il testo in tutta l’app. Un testo più grande può disporre alcune etichette su più righe.</string>
+    <string name="customization_interface_scale_help" formatted="false">Ingrandisce o riduce insieme tutto ciò che c’è nell’app: testi, pulsanti, schede, menu e finestre. I comandi touch del gioco e il pannello delle prestazioni mantengono le proprie dimensioni. Il 100% è l’aspetto consueto.</string>
     <string name="settings_customization_drawer_help" formatted="false">Scegli l’aspetto del pannello di navigazione. Le anteprime mostrano ogni stile prima della selezione.</string>
     <string name="emulation_game_preparing">Preparazione del gioco…</string>
     <string name="settings_group_display_scaling">Immagine e ridimensionamento</string>

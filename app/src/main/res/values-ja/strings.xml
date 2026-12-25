@@ -518,6 +518,7 @@
     <string name="customization_font_imported">フォントをインポートしました</string>
     <string name="customization_font_failed">このフォントファイルを使用できませんでした</string>
     <string name="customization_text_size">テキストサイズ</string>
+    <string name="customization_interface_scale">インターフェースの倍率</string>
     <string name="customization_reset_section">初期化</string>
     <string name="customization_reset">カスタマイズを初期化</string>
     <string name="customization_reset_description">背景、カバーサイズ、フォント、テキストサイズをデフォルトに戻します</string>
@@ -1963,6 +1964,7 @@ OpenGL を使用する場合、これは必要ありません。</string>
     <string name="customization_cover_size_help" formatted="false">ライブラリのゲームカバーの大きさを変更します。カバーを大きくすると、1行に表示されるゲーム数が減ります。</string>
     <string name="customization_font_help" formatted="false">アプリの書体を選ぶか、TTF または OTF のフォントファイルを読み込みます。「システム」は端末のフォントを使います。</string>
     <string name="customization_text_size_help" formatted="false">アプリ全体の文字サイズを調整します。文字を大きくすると、一部のラベルの行数が増える場合があります。</string>
+    <string name="customization_interface_scale_help" formatted="false">文字、ボタン、カード、メニュー、ウィンドウなど、アプリ内のすべてをまとめて拡大・縮小します。ゲーム中のタッチ操作ボタンとパフォーマンス表示は、それぞれの大きさのまま変わりません。100%が通常の表示です。</string>
     <string name="settings_customization_drawer_help" formatted="false">ナビゲーションドロワーの外観を選びます。選択前に各スタイルをプレビューで確認できます。</string>
     <string name="emulation_game_preparing">ゲームを準備中…</string>
     <string name="settings_group_display_scaling">表示とスケーリング</string>

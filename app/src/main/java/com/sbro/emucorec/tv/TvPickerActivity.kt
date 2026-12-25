@@ -1,5 +1,6 @@
 package com.sbro.emucorec.tv
 
+import com.sbro.emucorec.core.InterfaceScale
 import android.app.Activity
 import android.content.ClipData
 import android.content.Context
@@ -30,6 +31,8 @@ import com.sbro.emucorec.ui.theme.style.Surface
  * the native library is shown here too.
  */
 class TvPickerActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(InterfaceScale.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ImmersiveMode.apply(window)

@@ -520,6 +520,7 @@
     <string name="customization_font_imported">Czcionka zaimportowana</string>
     <string name="customization_font_failed">Nie udało się użyć tego pliku czcionki</string>
     <string name="customization_text_size">Rozmiar tekstu</string>
+    <string name="customization_interface_scale">Skala interfejsu</string>
     <string name="customization_reset_section">Przywróć</string>
     <string name="customization_reset">Przywróć domyślną personalizację</string>
     <string name="customization_reset_description">Przywróć domyślne tło, rozmiar okładki, czcionkę i rozmiar tekstu</string>
@@ -1880,6 +1881,7 @@
     <string name="customization_cover_size_help" formatted="false">Zmień rozmiar okładek gier w bibliotece. Większe okładki oznaczają mniej gier w każdym rzędzie.</string>
     <string name="customization_font_help" formatted="false">Wybierz krój pisma aplikacji lub zaimportuj plik TTF albo OTF. System używa czcionki urządzenia.</string>
     <string name="customization_text_size_help" formatted="false">Skaluj tekst w całej aplikacji. Większy tekst może rozłożyć niektóre etykiety na więcej wierszy.</string>
+    <string name="customization_interface_scale_help" formatted="false">Powiększa lub pomniejsza jednocześnie wszystko w aplikacji: teksty, przyciski, karty, menu i okna. Przyciski dotykowe w grze i panel wydajności zachowują własne rozmiary. 100% to zwykły wygląd.</string>
     <string name="settings_customization_drawer_help" formatted="false">Wybierz wygląd panelu nawigacji. Podglądy pokazują każdy styl przed jego wybraniem.</string>
     <string name="emulation_game_preparing">Przygotowywanie gry…</string>
     <string name="settings_group_display_scaling">Obraz i skalowanie</string>

@@ -519,6 +519,7 @@
     <string name="customization_font_imported">Font imported</string>
     <string name="customization_font_failed">Could not use this font file</string>
     <string name="customization_text_size">Text size</string>
+    <string name="customization_interface_scale">Interface scale</string>
     <string name="customization_reset_section">Reset</string>
     <string name="customization_reset">Reset customization</string>
     <string name="customization_reset_description">Restore the default background, cover size, font, and text size</string>
@@ -2083,6 +2084,7 @@ This setting is only applied when SPU Decoder is set to Dynamic or LLVM.</string
     <string name="customization_cover_size_help" formatted="false">Change the size of game covers in the library. Larger covers show fewer games per row.</string>
     <string name="customization_font_help" formatted="false">Choose the app typeface or import a TTF or OTF font file. System uses the device font.</string>
     <string name="customization_text_size_help" formatted="false">Scale text throughout the app. Larger text can make some labels wrap onto more lines.</string>
+    <string name="customization_interface_scale_help" formatted="false">Makes everything in the app larger or smaller at once: text, buttons, cards, menus and windows. The on-screen touch controls and the performance overlay keep their own sizes. 100% is the usual look.</string>
     <string name="settings_customization_drawer_help" formatted="false">Choose the appearance of the navigation drawer. The previews show each style before you select it.</string>
     <string name="emulation_game_preparing">Preparing game…</string>
     <string name="settings_group_display_scaling">Display and scaling</string>

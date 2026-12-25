@@ -517,6 +517,7 @@
     <string name="customization_font_imported">Yazı tipi içe aktarıldı</string>
     <string name="customization_font_failed">Bu yazı tipi dosyası kullanılamadı</string>
     <string name="customization_text_size">Metin boyutu</string>
+    <string name="customization_interface_scale">Arayüz ölçeği</string>
     <string name="customization_reset_section">Sıfırla</string>
     <string name="customization_reset">Özelleştirmeyi sıfırla</string>
     <string name="customization_reset_description">Varsayılan arka planı, kapak boyutunu, yazı tipini ve metin boyutunu geri yükle</string>
@@ -2085,6 +2086,7 @@ Bu ayar yalnızca SPU Kod Çözücü Dinamik veya LLVM olarak ayarlandığında 
     <string name="customization_cover_size_help" formatted="false">Kitaplıktaki oyun kapaklarının boyutunu değiştirin. Büyük kapaklar her satırda daha az oyun gösterir.</string>
     <string name="customization_font_help" formatted="false">Uygulama yazı tipini seçin veya bir TTF ya da OTF dosyası içe aktarın. Sistem, cihaz yazı tipini kullanır.</string>
     <string name="customization_text_size_help" formatted="false">Uygulamadaki tüm metinleri ölçekleyin. Büyük metinler bazı etiketlerin daha fazla satıra yayılmasına neden olabilir.</string>
+    <string name="customization_interface_scale_help" formatted="false">Uygulamadaki her şeyi aynı anda büyütür veya küçültür: metinler, düğmeler, kartlar, menüler ve pencereler. Oyundaki dokunmatik kontroller ve performans göstergesi kendi boyutlarını korur. %100 alışılmış görünümdür.</string>
     <string name="settings_customization_drawer_help" formatted="false">Gezinme çekmecesinin görünümünü seçin. Önizlemeler, seçmeden önce her stili gösterir.</string>
     <string name="emulation_game_preparing">Oyun hazırlanıyor…</string>
     <string name="settings_group_display_scaling">Görüntü ve ölçekleme</string>

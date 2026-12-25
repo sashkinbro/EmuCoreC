@@ -521,6 +521,7 @@
     <string name="customization_font_imported">تم استيراد الخط</string>
     <string name="customization_font_failed">تعذر استخدام ملف الخط هذا</string>
     <string name="customization_text_size">حجم النص</string>
+    <string name="customization_interface_scale">حجم الواجهة</string>
     <string name="customization_reset_section">إعادة الضبط</string>
     <string name="customization_reset">إعادة ضبط التخصيص</string>
     <string name="customization_reset_description">استعادة الخلفية وحجم الأغلفة والخط وحجم النص الافتراضي</string>
@@ -2095,6 +2096,7 @@
     <string name="customization_cover_size_help" formatted="false">غيّر حجم أغلفة الألعاب في المكتبة. تعرض الأغلفة الأكبر عددًا أقل من الألعاب في كل صف.</string>
     <string name="customization_font_help" formatted="false">اختر خط التطبيق أو استورد ملف خط TTF أو OTF. يستخدم خيار النظام خط الجهاز.</string>
     <string name="customization_text_size_help" formatted="false">غيّر حجم النص في التطبيق كله. قد يجعل النص الأكبر بعض التسميات تمتد إلى أسطر أكثر.</string>
+    <string name="customization_interface_scale_help" formatted="false">يكبّر أو يصغّر كل ما في التطبيق دفعة واحدة: النصوص والأزرار والبطاقات والقوائم والنوافذ. تحتفظ أزرار اللمس داخل اللعبة ولوحة الأداء بأحجامها الخاصة. القيمة 100% هي المظهر المعتاد.</string>
     <string name="settings_customization_drawer_help" formatted="false">اختر مظهر درج التنقل. تُظهر المعاينات كل نمط قبل اختياره.</string>
     <string name="emulation_game_preparing">جارٍ تجهيز اللعبة…</string>
     <string name="settings_group_display_scaling">العرض والتحجيم</string>

@@ -1,5 +1,8 @@
 package com.sbro.emucorec.core.ps3
 
+import android.content.Context
+import android.content.res.Configuration
+import com.sbro.emucorec.core.InterfaceScale
 import com.sbro.emucorec.tv.TvSupport
 import com.sbro.emucorec.ui.common.ShoulderButtons
 import com.sbro.emucorec.ui.emulation.dispatchMenuKey
@@ -124,6 +127,20 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
     var hasPhysicalGamepad by mutableStateOf(false)
         private set
 
+    /** The window as Android describes it, without [InterfaceScale]. */
+    private var windowConfiguration = Configuration()
+
+    override fun attachBaseContext(newBase: Context) {
+        windowConfiguration = Configuration(newBase.resources.configuration)
+        super.attachBaseContext(InterfaceScale.wrap(newBase))
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        windowConfiguration = Configuration(newConfig)
+        InterfaceScale.apply(this, windowConfiguration, InterfaceScale.current)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         super.onCreate(savedInstanceState)
@@ -195,6 +212,7 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
 
     override fun onResume() {
         super.onResume()
+        InterfaceScale.refresh(this, windowConfiguration)
         DiscordIntegration.setPaused(false)
         lifecyclePaused = false
         if (!menuPaused) Ps3Runtime.resume()

@@ -2,6 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.sbro.emucorec.ui.emulation
 
+import android.util.DisplayMetrics
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import com.sbro.emucorec.core.InterfaceScale
 import com.sbro.emucorec.ui.common.helpAside
 import com.sbro.emucorec.ui.common.HelpAside
 import com.sbro.emucorec.ui.common.SyncedSlider
@@ -539,7 +544,7 @@ internal fun SecondDisplayHost(
                             setViewTreeLifecycleOwner(owner)
                             setViewTreeSavedStateRegistryOwner(anchor.findViewTreeSavedStateRegistryOwner())
                             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
-                            setContent { content() }
+                            setContent { ScaledForDisplay(display, content) }
                         }
                         presentation = window
                         companionView = view
@@ -560,6 +565,19 @@ internal fun SecondDisplayHost(
             onDispose { stop() }
         }
     }
+}
+
+/** The window of another display has resources of its own, which know nothing about [InterfaceScale]. */
+@Suppress("DEPRECATION")
+@Composable
+private fun ScaledForDisplay(display: Display, content: @Composable () -> Unit) {
+    val scale = InterfaceScale.current
+    val density = LocalDensity.current
+    val scaled = if (scale == InterfaceScale.NORMAL) density else {
+        val metrics = remember(display) { DisplayMetrics().also(display::getRealMetrics) }
+        Density(metrics.density * scale, density.fontScale)
+    }
+    CompositionLocalProvider(LocalDensity provides scaled, content = content)
 }
 
 private fun observeDisplayWindow(lifecycle: Lifecycle, show: () -> Unit, dismiss: () -> Unit): () -> Unit {

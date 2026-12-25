@@ -518,6 +518,7 @@
     <string name="customization_font_imported">فونت درون‌بری شد</string>
     <string name="customization_font_failed">استفاده از این فایل فونت ممکن نشد</string>
     <string name="customization_text_size">اندازه متن</string>
+    <string name="customization_interface_scale">مقیاس رابط کاربری</string>
     <string name="customization_reset_section">بازنشانی</string>
     <string name="customization_reset">بازنشانی شخصی‌سازی</string>
     <string name="customization_reset_description">بازگرداندن پس‌زمینه، اندازه کاور، فونت و اندازه متن پیش‌فرض</string>
@@ -1874,6 +1875,7 @@
     <string name="customization_cover_size_help" formatted="false">اندازهٔ جلد بازی‌ها در کتابخانه را تغییر دهید. جلدهای بزرگ‌تر تعداد کمتری بازی در هر ردیف نشان می‌دهند.</string>
     <string name="customization_font_help" formatted="false">قلم برنامه را انتخاب یا یک فایل قلم TTF یا OTF وارد کنید. گزینهٔ سیستم از قلم دستگاه استفاده می‌کند.</string>
     <string name="customization_text_size_help" formatted="false">اندازهٔ متن را در سراسر برنامه تغییر دهید. متن بزرگ‌تر ممکن است بعضی برچسب‌ها را در چند خط نمایش دهد.</string>
+    <string name="customization_interface_scale_help" formatted="false">همه‌چیز را در برنامه یک‌باره بزرگ‌تر یا کوچک‌تر می‌کند: متن‌ها، دکمه‌ها، کارت‌ها، منوها و پنجره‌ها. دکمه‌های لمسی داخل بازی و نمایشگر کارایی اندازهٔ خودشان را نگه می‌دارند. ۱۰۰٪ همان ظاهر همیشگی است.</string>
     <string name="settings_customization_drawer_help" formatted="false">ظاهر کشوی ناوبری را انتخاب کنید. پیش‌نمایش‌ها هر سبک را پیش از انتخاب نشان می‌دهند.</string>
     <string name="emulation_game_preparing">در حال آماده‌سازی بازی…</string>
     <string name="settings_group_display_scaling">تصویر و مقیاس‌بندی</string>

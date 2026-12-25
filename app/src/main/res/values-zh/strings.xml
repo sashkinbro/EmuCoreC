@@ -516,6 +516,7 @@
     <string name="customization_font_imported">字体已导入</string>
     <string name="customization_font_failed">无法使用此字体文件</string>
     <string name="customization_text_size">文字大小</string>
+    <string name="customization_interface_scale">界面缩放</string>
     <string name="customization_reset_section">重置</string>
     <string name="customization_reset">重置个性化设置</string>
     <string name="customization_reset_description">恢复默认背景、封面大小、字体和文字大小</string>
@@ -2084,6 +2085,7 @@ Over-Under 更接近原生立体声输出，但不太受支持。</string>
     <string name="customization_cover_size_help" formatted="false">调整游戏库中的封面大小。封面越大，每列显示的游戏越少。</string>
     <string name="customization_font_help" formatted="false">选择应用程序字体，或导入 TTF 或 OTF 字库。“系统”会使用设备字体。</string>
     <string name="customization_text_size_help" formatted="false">缩放整个应用程序的文本。较大的文本可能使部分标签换行。</string>
+    <string name="customization_interface_scale_help" formatted="false">一次性放大或缩小应用中的所有内容：文字、按钮、卡片、菜单和窗口。游戏中的触控按键和性能面板有各自的大小设置，不受影响。100% 为平常的外观。</string>
     <string name="settings_customization_drawer_help" formatted="false">选择导览抽屉的外观。预览会在选取前显示各种样式。</string>
     <string name="emulation_game_preparing">正在准备游戏…</string>
     <string name="settings_group_display_scaling">显示与缩放</string>

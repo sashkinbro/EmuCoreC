@@ -2,6 +2,9 @@
 
 package com.sbro.emucorec.ui.emulation
 
+import com.sbro.emucorec.core.InterfaceScale
+import com.sbro.emucorec.core.inOwnSize
+import com.sbro.emucorec.core.ownSizeDensity
 import com.sbro.emucorec.ui.settings.touchSettingsShown
 import com.sbro.emucorec.ui.common.steadyBarsPadding
 import androidx.compose.runtime.SideEffect
@@ -1132,7 +1135,9 @@ internal fun OnScreenControls(
     val editorLayoutDirection = LocalLayoutDirection.current
     // Controller positions and pointer coordinates use physical screen axes,
     // independently of the app language. Editor text keeps the app direction.
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+    // Their layout has its own scale and must not move when the interface gets larger or smaller.
+    val interfaceDensity = LocalDensity.current
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, LocalDensity provides ownSizeDensity()) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         if (editMode) {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.34f)))
@@ -1144,10 +1149,10 @@ internal fun OnScreenControls(
             touchLayoutSafeAreaPadding(
                 isLandscape = isLandscape,
                 density = density.density,
-                leftInsetPx = cutoutInsets.calculateLeftPadding(androidx.compose.ui.unit.LayoutDirection.Ltr).toPx(),
-                rightInsetPx = cutoutInsets.calculateRightPadding(androidx.compose.ui.unit.LayoutDirection.Ltr).toPx(),
-                topInsetPx = topInset.toPx(),
-                bottomInsetPx = bottomInset.toPx()
+                leftInsetPx = cutoutInsets.calculateLeftPadding(androidx.compose.ui.unit.LayoutDirection.Ltr).inOwnSize().toPx(),
+                rightInsetPx = cutoutInsets.calculateRightPadding(androidx.compose.ui.unit.LayoutDirection.Ltr).inOwnSize().toPx(),
+                topInsetPx = topInset.inOwnSize().toPx(),
+                bottomInsetPx = bottomInset.inOwnSize().toPx()
             )
         }
         val defaultLayout = remember(
@@ -1529,6 +1534,7 @@ internal fun OnScreenControls(
             }
         }
 
+        CompositionLocalProvider(LocalDensity provides interfaceDensity) {
         if (editMode && selected != null && selectedDescriptor != null) {
             val groupActive = selectedGroupIds != null
             key(editorProfileRevision) {
@@ -1598,7 +1604,7 @@ internal fun OnScreenControls(
                 onOpenLayouts = { layoutsDialogOpen = true },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .heightIn(max = maxHeight * 0.62f)
+                    .heightIn(max = maxHeight / InterfaceScale.current * 0.62f)
                 )
               }
             }
@@ -1645,6 +1651,7 @@ internal fun OnScreenControls(
                 }
             )
           }
+        }
         }
     }
     }

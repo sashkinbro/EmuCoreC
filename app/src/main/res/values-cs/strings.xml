@@ -518,6 +518,7 @@
     <string name="customization_font_imported">Písmo importováno</string>
     <string name="customization_font_failed">Tento soubor písma se nepodařilo použít</string>
     <string name="customization_text_size">Velikost textu</string>
+    <string name="customization_interface_scale">Měřítko rozhraní</string>
     <string name="customization_reset_section">Obnovit výchozí</string>
     <string name="customization_reset">Obnovit výchozí přizpůsobení</string>
     <string name="customization_reset_description">Obnoví výchozí pozadí, velikost obalu, písmo a velikost textu</string>
@@ -1968,6 +1969,7 @@ Toto nikdy nepoužívejte.</string>
     <string name="customization_cover_size_help" formatted="false">Změňte velikost obalů her v knihovně. Větší obaly zobrazí méně her v řádku.</string>
     <string name="customization_font_help" formatted="false">Vyberte písmo aplikace nebo importujte soubor TTF či OTF. Systém použije písmo zařízení.</string>
     <string name="customization_text_size_help" formatted="false">Změňte velikost textu v celé aplikaci. Větší text může některé popisky rozdělit do více řádků.</string>
+    <string name="customization_interface_scale_help" formatted="false">Zvětší nebo zmenší najednou všechno v aplikaci: texty, tlačítka, karty, nabídky i okna. Dotykové ovládání ve hře a panel výkonu mají vlastní velikost a nemění se. 100 % je obvyklý vzhled.</string>
     <string name="settings_customization_drawer_help" formatted="false">Vyberte vzhled navigačního panelu. Náhledy ukazují každý styl před výběrem.</string>
     <string name="emulation_game_preparing">Příprava hry…</string>
     <string name="settings_group_display_scaling">Obraz a škálování</string>
