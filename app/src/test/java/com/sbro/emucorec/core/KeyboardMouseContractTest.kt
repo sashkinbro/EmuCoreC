@@ -64,7 +64,7 @@ class KeyboardMouseContractTest {
         assertTrue("In-game settings dialog must be reachable", "KeyboardMouseSettingsDialog(" in overlay)
         assertTrue("In-game menu must expose the entry", "onOpenKeyboardMouseSettings" in menu)
         assertTrue("Quick save/load shortcuts must be consumed", "KeyboardMouseManager.quickActions" in overlay)
-        assertTrue("Menu must pause live mouse capture", "setPointerCaptureSuppressed(menuOpen || controlsEditMode)" in overlay)
+        assertTrue("Menu must pause live mouse capture", "setPointerCaptureSuppressed(menuOpen || controlsEditMode || guide.isOpen)" in overlay)
     }
 
     private fun javaSource(relative: String): String = appModule()

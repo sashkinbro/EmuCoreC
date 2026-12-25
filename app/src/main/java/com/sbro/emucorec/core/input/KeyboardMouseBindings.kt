@@ -48,10 +48,11 @@ object KeyboardMouseBindings {
 
     const val ACTION_QUICK_SAVE = "quick_save"
     const val ACTION_QUICK_LOAD = "quick_load"
+    const val ACTION_OPEN_GUIDE = "open_guide"
 
     private const val MOUSE_BASE_SCALE = 0.045f
 
-    val shortcutActionIds: Set<String> = setOf(ACTION_QUICK_SAVE, ACTION_QUICK_LOAD)
+    val shortcutActionIds: Set<String> = setOf(ACTION_QUICK_SAVE, ACTION_QUICK_LOAD, ACTION_OPEN_GUIDE)
 
     val analogActionIds: Set<String> = setOf(
         "left_stick_up",
@@ -91,7 +92,8 @@ object KeyboardMouseBindings {
         "right_stick_left",
         "right_stick_right",
         ACTION_QUICK_SAVE,
-        ACTION_QUICK_LOAD
+        ACTION_QUICK_LOAD,
+        ACTION_OPEN_GUIDE
     )
 
     val keyboardDefaults: Map<String, Int> = mapOf(

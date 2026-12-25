@@ -927,6 +927,7 @@ private fun keyboardMouseActionLabel(actionId: String): String = when (actionId)
     "right_stick_right" -> stringResource(R.string.settings_gamepad_action_right_stick_right)
     KeyboardMouseBindings.ACTION_QUICK_SAVE -> stringResource(R.string.emulation_quickbar_quick_save)
     KeyboardMouseBindings.ACTION_QUICK_LOAD -> stringResource(R.string.emulation_quickbar_quick_load)
+    KeyboardMouseBindings.ACTION_OPEN_GUIDE -> stringResource(R.string.guide_open)
     else -> actionId
 }
 

@@ -2,6 +2,7 @@
 
 package com.sbro.emucorec.ui.emulation
 
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import com.sbro.emucorec.ui.common.helpAside
 import com.sbro.emucorec.ui.common.HelpAside
 import com.sbro.emucorec.core.LocalTvUiEnvironment
@@ -349,6 +350,12 @@ fun EmulationGameMenu(
         MenuHeader(gameTitle, gameId, gameIconPath, gameCoverUrl, sessionElapsedMs)
         if (selectedTab == EmulationMenuTab.Game) {
             MenuTopActions(paused = paused, callbacks = callbacks)
+            GameMenuButton(
+                icon = Icons.AutoMirrored.Rounded.MenuBook,
+                text = stringResource(R.string.guide_open),
+                onClick = callbacks.onOpenGuide,
+                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.34f)
+            )
         }
         CompositionLocalProvider(LocalMenuScrollInset provides 18.dp) {
             MenuSelectedContent(
@@ -1423,6 +1430,7 @@ data class EmulationMenuCallbacks(
     val onGamepadInvertRightX: (Boolean) -> Unit,
     val onGamepadInvertRightY: (Boolean) -> Unit,
     val onOpenKeyboardMouseSettings: () -> Unit = {},
+    val onOpenGuide: () -> Unit = {},
     /** Per-stick negative dead zone, anti-dead zone and curve of the running game's controls. */
     val onStickTuning: (GamepadStickTuning) -> Unit = {},
     val onSaveStateSlotSelected: (Int) -> Unit = {},

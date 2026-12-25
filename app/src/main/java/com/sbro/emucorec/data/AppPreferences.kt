@@ -756,13 +756,15 @@ class AppPreferences(context: Context) {
         const val HOTKEY_QUICK_LOAD = "quick_load"
         const val HOTKEY_PAUSE = "pause"
         const val HOTKEY_OPEN_MENU = "open_menu"
-        val HOTKEY_ACTIONS = listOf(HOTKEY_QUICK_SAVE, HOTKEY_QUICK_LOAD, HOTKEY_PAUSE, HOTKEY_OPEN_MENU)
+        const val HOTKEY_OPEN_GUIDE = "open_guide"
+        val HOTKEY_ACTIONS = listOf(HOTKEY_QUICK_SAVE, HOTKEY_QUICK_LOAD, HOTKEY_PAUSE, HOTKEY_OPEN_MENU, HOTKEY_OPEN_GUIDE)
         /** Select + partner defaults. */
         val DEFAULT_HOTKEYS: Map<String, String> = mapOf(
             HOTKEY_QUICK_SAVE to PadRemapKeys.R1,
             HOTKEY_QUICK_LOAD to PadRemapKeys.L1,
             HOTKEY_PAUSE to PadRemapKeys.SQUARE,
             HOTKEY_OPEN_MENU to PadRemapKeys.START,
+            HOTKEY_OPEN_GUIDE to PadRemapKeys.TRIANGLE,
         )
 
         /** "action:key,action:key"; null = defaults. Unknown actions and keys are dropped. */

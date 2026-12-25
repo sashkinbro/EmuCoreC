@@ -202,6 +202,7 @@ fun EmulationOverlayHost(
     var launchingSaveState by remember(activity) { mutableStateOf(activity.isSaveStateLaunch()) }
     var selectedSaveSlot by remember(gameId) { mutableIntStateOf(0) }
     var showKeyboardMouseSettings by remember { mutableStateOf(false) }
+    val guide = remember { GameGuide() }
     var keyboardMouseOverride by remember(activity, gameId) {
         mutableStateOf(
             repository.loadProfile(gameId).keyboardMouse
@@ -253,7 +254,7 @@ fun EmulationOverlayHost(
                         overlayBridge.effectiveOverlayMask != 0
                 )
             )
-    val effectivePaused = userPaused || menuOpen || controlsEditMode
+    val effectivePaused = userPaused || menuOpen || controlsEditMode || guide.isOpen
     val lifecycleOwner = LocalLifecycleOwner.current
     val gyroController = remember(activity, overlayBridge) {
         AndroidGyroscopeInput(activity) { emittedMode, x, y ->
@@ -308,8 +309,8 @@ fun EmulationOverlayHost(
         KeyboardMouseManager.setPerGameOverride(keyboardMouseOverride)
     }
 
-    LaunchedEffect(menuOpen, controlsEditMode) {
-        KeyboardMouseManager.setPointerCaptureSuppressed(menuOpen || controlsEditMode)
+    LaunchedEffect(menuOpen, controlsEditMode, guide.isOpen) {
+        KeyboardMouseManager.setPointerCaptureSuppressed(menuOpen || controlsEditMode || guide.isOpen)
     }
 
     DisposableEffect(activity) {
@@ -460,6 +461,7 @@ fun EmulationOverlayHost(
         when (actionId) {
             KeyboardMouseBindings.ACTION_QUICK_SAVE ->
                 requestSaveAction(SaveAction.Save, SaveStateRepository.QUICK_SLOT)
+            KeyboardMouseBindings.ACTION_OPEN_GUIDE -> guide.open()
             KeyboardMouseBindings.ACTION_QUICK_LOAD ->
                 requestSaveAction(SaveAction.Load, SaveStateRepository.QUICK_SLOT)
         }
@@ -476,6 +478,7 @@ fun EmulationOverlayHost(
         when (action) {
             AppPreferences.HOTKEY_QUICK_SAVE -> requestSaveAction(SaveAction.Save, SaveStateRepository.QUICK_SLOT)
             AppPreferences.HOTKEY_QUICK_LOAD -> requestSaveAction(SaveAction.Load, SaveStateRepository.QUICK_SLOT)
+            AppPreferences.HOTKEY_OPEN_GUIDE -> if (!controlsEditMode && !activity.preparingGame) guide.open()
             AppPreferences.HOTKEY_PAUSE -> if (!menuOpen && !controlsEditMode) userPaused = !userPaused
             AppPreferences.HOTKEY_OPEN_MENU -> if (!controlsEditMode) {
                 menuOpen = !menuOpen
@@ -747,7 +750,8 @@ fun EmulationOverlayHost(
             onGamepadInvertRightX = { enabled -> persistConfig { it.copy(gamepadInvertRightX = enabled) } },
             onGamepadInvertRightY = { enabled -> persistConfig { it.copy(gamepadInvertRightY = enabled) } },
             onStickTuning = { tuning -> persistConfig { it.copy(stickTuning = tuning) } },
-            onOpenKeyboardMouseSettings = { showKeyboardMouseSettings = true }
+            onOpenKeyboardMouseSettings = { showKeyboardMouseSettings = true },
+            onOpenGuide = guide::open
         )
 
         val currentSaveSlots by rememberUpdatedState(saveSlots)
@@ -958,6 +962,7 @@ fun EmulationOverlayHost(
                         QuickDockActionId.PAUSE -> menuCallbacks.onPauseToggle()
                         QuickDockActionId.CONTROLS -> menuCallbacks.onControlsVisibility()
                         QuickDockActionId.MENU -> handleOpen(HandleTarget.MENU)
+                        QuickDockActionId.GUIDE -> { quickDockOpen = false; guide.open() }
                         QuickDockActionId.SWAP_SCREENS -> {
                             quickDockOpen = false
                             swapScreens?.invoke()
@@ -1051,6 +1056,8 @@ fun EmulationOverlayHost(
             indeterminate = true,
             messageRes = R.string.emulation_game_preparing,
         )
+
+        GameGuideHost(guide, gameId, gameTitle)
 
         if (showKeyboardMouseSettings) {
             KeyboardMouseSettingsDialog(
