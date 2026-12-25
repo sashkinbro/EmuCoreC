@@ -1,5 +1,10 @@
 package com.sbro.emucorec.ui.settings
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import com.sbro.emucorec.core.LocalTvUiEnvironment
+import com.sbro.emucorec.tv.TvPageStart
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -84,7 +89,16 @@ fun AppLanguageScreen(
     val options = remember { AppLanguageOptions }
     val backClick = rememberDebouncedClick(onClick = onBackClick)
 
+    // A TV starts at the chosen language.
+    val chosen = options.indexOfFirst { it.language == uiState.appLanguage }
+    val listState = rememberLazyListState(
+        initialFirstVisibleItemIndex = if (LocalTvUiEnvironment.current.enabled) (chosen - 1).coerceAtLeast(0) else 0
+    )
+    val chosenFocus = remember { FocusRequester() }
+    TvPageStart { chosenFocus.requestFocus() }
+
     FadingLazyColumn(
+        state = listState,
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
@@ -106,7 +120,8 @@ fun AppLanguageScreen(
                 selected = option.language == uiState.appLanguage,
                 onClick = {
                     viewModel.updateAppLanguage(option.language)
-                }
+                },
+                modifier = if (option.language == uiState.appLanguage) Modifier.focusRequester(chosenFocus) else Modifier
             )
         }
     }
@@ -125,7 +140,8 @@ private fun AppLanguageHeader(onBackClick: () -> Unit) {
 private fun AppLanguageOptionRow(
     option: AppLanguageOption,
     selected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val containerColor = if (selected) {
         MaterialTheme.colorScheme.primaryContainer
@@ -145,7 +161,7 @@ private fun AppLanguageOptionRow(
     val subtitle = option.nativeLabel
 
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = neonShape(22.dp),
         color = containerColor,
         border = BorderStroke(

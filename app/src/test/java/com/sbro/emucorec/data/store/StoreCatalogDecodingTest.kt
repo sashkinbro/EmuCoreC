@@ -65,13 +65,13 @@ class StoreCatalogDecodingTest {
         assertEquals("latin", storeScriptForLanguage("de"))
 
         val result = filterStoreItems(
-            catalog.items, StoreKind.FONT, StoreAccessFilter.LANGUAGE, null, "", StoreSort.NAME,
+            catalog.items, setOf(StoreKind.FONT), StoreAccessFilter.LANGUAGE, null, "", StoreSort.NAME,
             emptySet(), "uk", storeScriptForLanguage("uk")
         )
         assertEquals(listOf("cyr-font"), result.map { it.id })
         assertTrue(
             filterStoreItems(
-                catalog.items, StoreKind.FONT, StoreAccessFilter.LANGUAGE, null, "", StoreSort.NAME,
+                catalog.items, setOf(StoreKind.FONT), StoreAccessFilter.LANGUAGE, null, "", StoreSort.NAME,
                 emptySet(), "en", null
             ).isEmpty()
         )

@@ -1,5 +1,12 @@
 package com.sbro.emucorec.ui.hub
 
+import androidx.compose.runtime.mutableStateOf
+import com.sbro.emucorec.data.hub.HubItem
+import com.sbro.emucorec.ui.common.tvFocusFrame
+import androidx.compose.runtime.setValue
+import com.sbro.emucorec.ui.common.focusFrame
+import com.sbro.emucorec.ui.common.tvChosen
+import com.sbro.emucorec.ui.common.tvFocusGroup
 import com.sbro.emucorec.ui.common.fadingHorizontalScroll
 import android.provider.Settings
 import androidx.compose.animation.animateColorAsState
@@ -66,6 +73,20 @@ internal class HubMotionState(val enabled: Boolean, val direction: Int, val show
 
 internal val LocalHubMotion = staticCompositionLocalOf { HubMotionState(false, 1, HashSet()) }
 
+/** The card whose article was opened last: on a TV the focus goes back to it when the article closes. */
+internal class HubOpenedCard {
+    var id by mutableStateOf<String?>(null)
+    val focus = FocusRequester()
+}
+
+internal val LocalHubOpenedCard = staticCompositionLocalOf { HubOpenedCard() }
+
+@Composable
+internal fun Modifier.focusedOnReturn(item: HubItem): Modifier {
+    val opened = LocalHubOpenedCard.current
+    return if (opened.id == item.id) focusRequester(opened.focus) else this
+}
+
 /** Fade + short rise (and a sideways slide in the navigation direction) the first time [key] appears. */
 @Composable
 internal fun Modifier.enterRise(key: String, index: Int = 0): Modifier {
@@ -127,7 +148,7 @@ internal fun SegmentedSwitch(
     val panelTrack = style != com.sbro.emucorec.data.theme.UiStyle.STANDARD && style != com.sbro.emucorec.data.theme.UiStyle.NEON
     val idleContent = if (panelTrack) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onBackground
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().tvFocusGroup(),
         shape = neonShape(22.dp),
         color = if (panelTrack) MaterialTheme.colorScheme.surface else Color.Transparent,
         border = if (panelTrack) null
@@ -186,6 +207,9 @@ internal fun SegmentedSwitch(
                             .width(segmentWidth)
                             .height(segmentHeight)
                             .then(if (selected && selectedFocusRequester != null) Modifier.focusRequester(selectedFocusRequester) else Modifier)
+                            .tvChosen(selected)
+                            .focusFrame(shape, outlined = selected)
+                            .tvFocusFrame(shape, outlined = selected)
                             .gamepadFocusableCard(shape = shape, interactionSource = interactionSource, addFocusTarget = false, showIdleBorder = false)
                             .clip(shape)
                             .clickable(interactionSource = interactionSource, indication = androidx.compose.material3.ripple(), role = androidx.compose.ui.semantics.Role.Tab, onClick = { onSelected(index) }),

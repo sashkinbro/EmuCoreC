@@ -1,5 +1,9 @@
 package com.sbro.emucorec.ui.settings
 
+import com.sbro.emucorec.ui.common.focusFrame
+import com.sbro.emucorec.ui.common.tvChosen
+import com.sbro.emucorec.core.LocalTvUiEnvironment
+import com.sbro.emucorec.ui.common.tvFocusGroup
 import com.sbro.emucorec.ui.common.FadingLazyRow
 import com.sbro.emucorec.ui.common.EmptyStateCard
 import android.net.Uri
@@ -51,7 +55,7 @@ import androidx.compose.material.icons.rounded.Search
 import com.sbro.emucorec.ui.theme.style.Button
 import com.sbro.emucorec.ui.theme.style.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sbro.emucorec.ui.theme.style.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.sbro.emucorec.ui.theme.style.OutlinedButton
@@ -477,12 +481,12 @@ private fun FilterChipRow(
     }
     FadingLazyRow(
         state = listState,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().tvFocusGroup(),
         contentPadding = PaddingValues(horizontal = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(filters) { filter ->
-            FilterChip(colors = appFilterChipColors(), shape = neonChipShape(),
+            FilterChip(modifier = Modifier.tvChosen(selected == filter), colors = appFilterChipColors(), shape = neonChipShape(),
                 selected = selected == filter,
                 onClick = { onSelected(filter) },
                 label = {
@@ -601,14 +605,14 @@ private fun ActiveDriverCard(
                     FilterChip(colors = appFilterChipColors(), shape = neonChipShape(),
                         selected = gameDriverOverride == null,
                         onClick = onUseGlobal,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.tvChosen(gameDriverOverride == null).fillMaxWidth(),
                         label = { Text(stringResource(R.string.settings_gpu_driver_global)) }
                     )
                 }
                 FilterChip(colors = appFilterChipColors(), shape = neonChipShape(),
                     selected = if (isGameScoped) gameDriverOverride != null && gameDriverOverride.isBlank() else selectedDriver == null,
                     onClick = onUseSystem,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.tvChosen(if (isGameScoped) gameDriverOverride != null && gameDriverOverride.isBlank() else selectedDriver == null).fillMaxWidth(),
                     label = { Text(stringResource(R.string.settings_gpu_driver_system)) }
                 )
                 Button(shape = neonButtonShape(),
@@ -733,6 +737,7 @@ private fun RemoteDriverRow(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .focusFrame(shape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -883,7 +888,10 @@ private fun DeviceCompatibilityCard(profile: SnapdragonGpuProfile, gpuName: Stri
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
             Text(
-                text = stringResource(R.string.settings_gpu_driver_device_hint),
+                text = stringResource(
+                    if (LocalTvUiEnvironment.current.enabled) R.string.settings_gpu_driver_device_hint_tv
+                    else R.string.settings_gpu_driver_device_hint
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f)
             )

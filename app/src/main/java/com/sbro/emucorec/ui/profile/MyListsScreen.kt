@@ -1,5 +1,8 @@
 package com.sbro.emucorec.ui.profile
 
+import com.sbro.emucorec.core.LocalTvUiEnvironment
+import com.sbro.emucorec.ui.common.tvPassedBy
+import com.sbro.emucorec.ui.common.tvHoldOk
 import com.sbro.emucorec.ui.common.EmptyStateCard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -54,7 +57,7 @@ import com.sbro.emucorec.ui.theme.style.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sbro.emucorec.ui.theme.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.sbro.emucorec.ui.theme.style.OutlinedButton
 import com.sbro.emucorec.ui.theme.style.Surface
@@ -521,7 +524,7 @@ private fun MyListsEmptyState() {
     EmptyStateCard(
         icon = Icons.Rounded.Person,
         title = stringResource(R.string.my_lists_empty_title),
-        body = stringResource(R.string.my_lists_empty_body),
+        body = stringResource(if (LocalTvUiEnvironment.current.enabled) R.string.my_lists_empty_body_tv else R.string.my_lists_empty_body),
     )
 }
 
@@ -719,7 +722,7 @@ private fun ProfileGridGameCard(
     val openClick = rememberDebouncedClick(onClick = onClick)
     var showProfileMenu by remember { mutableStateOf(false) }
     Surface(
-        modifier = modifier,
+        modifier = modifier.tvHoldOk { showProfileMenu = true },
         shape = neonShape(18.dp),
         color = MaterialTheme.colorScheme.surface,
         onClick = openClick
@@ -742,6 +745,7 @@ private fun ProfileGridGameCard(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(4.dp)
+                        .tvPassedBy()
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.MoreVert,
@@ -796,7 +800,7 @@ private fun ProfileListGameCard(
     val openClick = rememberDebouncedClick(onClick = onClick)
     var showProfileMenu by remember { mutableStateOf(false) }
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().tvHoldOk { showProfileMenu = true },
         shape = neonShape(18.dp),
         color = MaterialTheme.colorScheme.surface,
         onClick = openClick
@@ -823,7 +827,7 @@ private fun ProfileListGameCard(
                 compact = false,
                 modifier = Modifier.weight(1f)
             )
-            IconButton(onClick = { showProfileMenu = true }) {
+            IconButton(onClick = { showProfileMenu = true }, modifier = Modifier.tvPassedBy()) {
                 Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.catalog_profile_menu))
             }
         }

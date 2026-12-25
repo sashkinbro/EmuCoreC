@@ -2,6 +2,11 @@
 
 package com.sbro.emucorec.ui.onboarding
 
+import com.sbro.emucorec.ui.common.tvChosen
+import com.sbro.emucorec.tv.LocalTvFilePicker
+import com.sbro.emucorec.tv.TvFilePurpose
+import com.sbro.emucorec.core.TvUiMetrics
+import com.sbro.emucorec.core.LocalTvUiEnvironment
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -147,14 +152,20 @@ fun OnboardingScreen(
             InstallStateBus.notifyCompleted()
         }
     }
+    val television = LocalTvUiEnvironment.current.enabled
+    val tvFiles = LocalTvFilePicker.current
+    val pickGamesFolder: () -> Unit = {
+        tvFiles?.expect(TvFilePurpose.GAMES)
+        gamesFolderPicker.safeLaunch(null) { context.showNoDocumentPickerMessage() }
+    }
 
     LaunchedEffect(uiState.currentPage) {
-        if (pagerState.currentPage != uiState.currentPage) {
+        if (!television && pagerState.currentPage != uiState.currentPage) {
             pagerState.animateScrollToPage(uiState.currentPage)
         }
     }
     LaunchedEffect(pagerState.currentPage) {
-        if (pagerState.currentPage != uiState.currentPage) {
+        if (!television && pagerState.currentPage != uiState.currentPage) {
             viewModel.setCurrentPage(pagerState.currentPage)
         }
     }
@@ -262,7 +273,7 @@ fun OnboardingScreen(
                 startFirmwareDownload = firmwareDownloadViewModel::start,
                 cancelFirmwareDownload = firmwareDownloadViewModel::cancel,
                 selectedGamesFolder = selectedGamesFolder,
-                onPickGamesFolder = { gamesFolderPicker.safeLaunch(null) { context.showNoDocumentPickerMessage() } }
+                onPickGamesFolder = pickGamesFolder
             )
         }
     }
@@ -372,7 +383,35 @@ fun OnboardingScreen(
                     translationY = contentOffset
                 }
         ) {
-            if (phoneLandscape) {
+            if (television) {
+                TvOnboarding(
+                    uiState = TvOnboardingState(
+                        page = uiState.currentPage,
+                        totalPages = uiState.totalPages,
+                        canComplete = canComplete && !isCompleting,
+                        storageLocations = uiState.storageLocations,
+                        storageChanging = uiState.storageChangeInProgress,
+                        firmwareInstalled = firmwareInstalled,
+                        download = downloadState,
+                        gamesFolder = selectedGamesFolder?.takeIf(String::isNotBlank)?.let {
+                            com.sbro.emucorec.core.DocumentPathResolver.getDisplayName(context, it)
+                        }
+                    ),
+                    actions = TvOnboardingActions(
+                        onPage = viewModel::setCurrentPage,
+                        onFinish = completeClick,
+                        onChooseFirmware = installFirmwareClick,
+                        onDownload = { firmwareDownloadViewModel.start(FirmwareKind.Base) },
+                        onCancelDownload = firmwareDownloadViewModel::cancel,
+                        onStorage = viewModel::selectStorageLocation,
+                        onGamesFolder = pickGamesFolder
+                    ),
+                    modifier = Modifier.fillMaxSize().padding(
+                        horizontal = TvUiMetrics.safeHorizontalDp(configuration.screenWidthDp).dp,
+                        vertical = TvUiMetrics.safeVerticalDp(configuration.screenHeightDp).dp
+                    )
+                )
+            } else if (phoneLandscape) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -837,7 +876,7 @@ private fun OnboardingStorageChip(
     enabled: Boolean = true,
     onSelected: () -> Unit
 ) {
-    FilterChip(shape = neonChipShape(), 
+    FilterChip(modifier = Modifier.tvChosen(location.selected), shape = neonChipShape(), 
         selected = location.selected,
         enabled = enabled,
         onClick = onSelected,
@@ -852,7 +891,7 @@ private fun OnboardingStorageChip(
 }
 
 @Composable
-private fun OnboardingStorageDialog(
+internal fun OnboardingStorageDialog(
     visible: Boolean,
     storageLocations: List<Ps3StorageLocation>,
     enabled: Boolean,
@@ -949,14 +988,14 @@ private fun OnboardingStorageDialog(
 }
 
 @Composable
-private fun storageLocationLabel(location: Ps3StorageLocation, index: Int): String = when {
+internal fun storageLocationLabel(location: Ps3StorageLocation, index: Int): String = when {
     location.removable -> stringResource(R.string.settings_storage_location_sd)
     index == 0 -> stringResource(R.string.settings_storage_location_internal)
     else -> stringResource(R.string.settings_storage_location_external)
 }
 
 @Composable
-private fun firmwareDownloadStatusText(
+internal fun firmwareDownloadStatusText(
     kind: FirmwareKind,
     state: FirmwareDownloadState
 ): String? {

@@ -2,13 +2,14 @@
 
 package com.sbro.emucorec.ui.emulation
 
+import com.sbro.emucorec.ui.settings.touchSettingsShown
+import com.sbro.emucorec.ui.common.steadyBarsPadding
 import androidx.compose.runtime.SideEffect
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.key
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.testTag
-
 import android.annotation.SuppressLint
 import android.view.MotionEvent
 import android.widget.Toast
@@ -240,7 +241,8 @@ fun EmulationOverlayHost(
             secondDisplaySession.requestedDisplayId = display.displayId
         }
     }
-    val showTouchControls = !menuOpen && !companionGamepadTakesOver &&
+    val touchSettings = touchSettingsShown()
+    val showTouchControls = touchSettings && !menuOpen && !companionGamepadTakesOver &&
         (
             controlsEditMode ||
                 (
@@ -503,6 +505,11 @@ fun EmulationOverlayHost(
         if (menuOpen || controlsEditMode) {
             menuButtonVisible = true
         }
+    }
+
+    DisposableEffect(activity, menuOpen) {
+        activity.setOverlayMenuOpen(menuOpen)
+        onDispose { activity.setOverlayMenuOpen(false) }
     }
 
     LaunchedEffect(activity, menuOpen) {
@@ -865,7 +872,7 @@ fun EmulationOverlayHost(
         }
 
         AnimatedVisibility(
-            visible = showQuickBar && !controlsEditMode && menuButtonVisible,
+            visible = showQuickBar && !controlsEditMode && menuButtonVisible && touchSettings,
             enter = fadeIn(tween(180)),
             exit = fadeOut(tween(140)),
             modifier = Modifier.align(Alignment.TopCenter)
@@ -957,7 +964,7 @@ fun EmulationOverlayHost(
             )
         }
         AnimatedVisibility(
-            visible = gameMenuEdgeHandle && !menuOpen && !controlsEditMode && !activity.preparingGame,
+            visible = gameMenuEdgeHandle && touchSettings && !menuOpen && !controlsEditMode && !activity.preparingGame,
             enter = fadeIn(tween(220)),
             exit = fadeOut(tween(140)),
             modifier = Modifier.fillMaxSize()
@@ -1114,7 +1121,7 @@ internal fun OnScreenControls(
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
     val cutoutInsets = WindowInsets.displayCutout.asPaddingValues()
-    val navInsets = WindowInsets.navigationBars.asPaddingValues()
+    val navInsets = steadyBarsPadding(WindowInsets.navigationBars)
     val topInset = maxOf(
         cutoutInsets.calculateTopPadding(),
         WindowInsets.statusBarsIgnoringVisibility.asPaddingValues().calculateTopPadding(),

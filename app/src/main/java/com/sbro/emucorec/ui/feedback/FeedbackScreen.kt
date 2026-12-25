@@ -1,5 +1,6 @@
 package com.sbro.emucorec.ui.feedback
 
+import com.sbro.emucorec.ui.common.tvChosen
 import com.sbro.emucorec.ui.common.fadingHorizontalScroll
 import com.sbro.emucorec.ui.common.EmptyStateCard
 import com.sbro.emucorec.ui.common.horizontalBleed
@@ -40,7 +41,7 @@ import com.sbro.emucorec.ui.theme.style.Button
 import androidx.compose.material3.CircularProgressIndicator
 import com.sbro.emucorec.ui.theme.style.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sbro.emucorec.ui.theme.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.sbro.emucorec.ui.theme.style.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -244,7 +245,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     categories.forEach { item ->
-                        FilterChip(colors = appFilterChipColors(), shape = neonChipShape(),
+                        FilterChip(modifier = Modifier.tvChosen(category == item.id), colors = appFilterChipColors(), shape = neonChipShape(),
                             selected = category == item.id,
                             onClick = { category = item.id },
                             label = { Text(item.label) }
@@ -301,7 +302,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         games.take(16).forEach { game ->
-                            FilterChip(colors = appFilterChipColors(), shape = neonChipShape(),
+                            FilterChip(modifier = Modifier.tvChosen(selectedGameId == game.titleId), colors = appFilterChipColors(), shape = neonChipShape(),
                                 selected = selectedGameId == game.titleId,
                                 onClick = {
                                     selectedGameId = if (selectedGameId == game.titleId) null else game.titleId

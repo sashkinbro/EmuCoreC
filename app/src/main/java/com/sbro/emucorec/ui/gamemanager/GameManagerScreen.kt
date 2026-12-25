@@ -1,5 +1,14 @@
 package com.sbro.emucorec.ui.gamemanager
 
+import com.sbro.emucorec.ui.settings.gyroSettingsShown
+import com.sbro.emucorec.ui.settings.touchSettingsShown
+import com.sbro.emucorec.ui.common.tvChosen
+import com.sbro.emucorec.core.LocalTvUiEnvironment
+import com.sbro.emucorec.ui.common.sliderHelp
+import com.sbro.emucorec.ui.common.sliderGroup
+import com.sbro.emucorec.ui.common.SliderFocus
+import com.sbro.emucorec.ui.common.tvFocusGroup
+import com.sbro.emucorec.ui.common.NameAndChoices
 import com.sbro.emucorec.ui.common.FadingLazyRow
 import com.sbro.emucorec.ui.common.SyncedSlider
 import androidx.compose.foundation.BorderStroke
@@ -33,7 +42,7 @@ import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.SportsEsports
 import com.sbro.emucorec.ui.theme.style.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sbro.emucorec.ui.theme.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.sbro.emucorec.ui.theme.style.OutlinedButton
 import com.sbro.emucorec.ui.theme.style.Surface
@@ -278,19 +287,21 @@ private fun GameManagerTabs(
     selectedTab: GameManagerTab,
     onSelected: (GameManagerTab) -> Unit
 ) {
-    val tabs = remember { GameManagerTab.entries.toList() }
+    val touch = touchSettingsShown()
+    val tabs = remember(touch) { GameManagerTab.entries.filter { touch || it != GameManagerTab.Controls } }
     val listState = rememberLazyListState()
     LaunchedEffect(selectedTab) {
         val selectedIndex = tabs.indexOf(selectedTab).coerceAtLeast(0)
         listState.animateScrollToCenterItem(selectedIndex)
     }
     FadingLazyRow(
+        modifier = Modifier.tvFocusGroup(),
         state = listState,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = ScreenHorizontalPadding)
     ) {
         items(tabs, key = { it.name }) { tab ->
-            FilterChip(shape = neonChipShape(),
+            FilterChip(modifier = Modifier.tvChosen(selectedTab == tab), shape = neonChipShape(),
                 selected = selectedTab == tab,
                 onClick = { onSelected(tab) },
                 colors = appFilterChipColors(),
@@ -333,7 +344,7 @@ private fun GamePicker(
     onReset: () -> Unit,
     onSelect: (String) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    NameAndChoices(10.dp) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -373,6 +384,7 @@ private fun GamePicker(
             }
         }
         FadingLazyRow(
+            modifier = Modifier.tvFocusGroup(),
             state = listState,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = ScreenHorizontalPadding)
@@ -380,6 +392,7 @@ private fun GamePicker(
             items(games, key = { it.titleId }) { game ->
                 val selected = game.titleId == selectedTitleId
                 Surface(
+                    modifier = Modifier.tvChosen(selected),
                     onClick = { onSelect(game.titleId) },
                     shape = neonShape(18.dp),
                     color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else MaterialTheme.colorScheme.surface,
@@ -517,7 +530,7 @@ private fun GamepadProfileSection(
     onUpdate: ((Ps3CoreConfig) -> Ps3CoreConfig) -> Unit,
     onOpenTouchControlsEditor: () -> Unit
 ) {
-    SectionCard(title = stringResource(R.string.settings_touch_controls_section)) {
+    if (touchSettingsShown()) SectionCard(title = stringResource(R.string.settings_touch_controls_section)) {
         TouchControlsEditRow(onOpenTouchControlsEditor)
         ToggleRow(
             stringResource(R.string.settings_core_gamepad_overlay),
@@ -610,6 +623,10 @@ private fun GamepadProfileSection(
             onReset = { onUpdate { it.copy(gamepadTriggerThreshold = defaults.gamepadTriggerThreshold) } },
             onChange = { value -> onUpdate { it.copy(gamepadTriggerThreshold = value) } }
         )
+        // On a TV there is no touch section that has the buttons' remapping.
+        if (!touchSettingsShown()) {
+            RemapAndTouchFeelRows(config = config, defaults = defaults, onUpdate = onUpdate, rows = GameManagerControlRows)
+        }
         ChoiceRow(
             title = stringResource(R.string.settings_gamepad_button_profile),
             description = stringResource(R.string.settings_help_gamepad_button_profile),
@@ -642,7 +659,7 @@ private fun GamepadProfileSection(
         ToggleRow(stringResource(R.string.settings_gamepad_invert_right_y), config.gamepadInvertRightY, stringResource(R.string.settings_help_gamepad_invert_y), { onUpdate { it.copy(gamepadInvertRightY = defaults.gamepadInvertRightY) } }) { onUpdate { cfg -> cfg.copy(gamepadInvertRightY = it) } }
         GamepadStickTuningRows(config = config, defaults = defaults, onUpdate = onUpdate, rows = GameManagerControlRows)
     }
-    SectionCard(title = stringResource(R.string.settings_gyro_mode)) {
+    if (gyroSettingsShown()) SectionCard(title = stringResource(R.string.settings_gyro_mode)) {
         IntChoiceRow(
             title = stringResource(R.string.settings_gyro_mode),
             description = stringResource(R.string.settings_help_gyro_mode),
@@ -695,9 +712,9 @@ private fun ChoiceRow(
     onSelected: (String) -> Unit
 ) {
     SettingContainer(title = title, description = description, onReset = onReset) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(modifier = Modifier.tvFocusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             options.forEach { (value, label) ->
-                FilterChip(shape = neonChipShape(),
+                FilterChip(modifier = Modifier.tvChosen(selected == value), shape = neonChipShape(),
                     selected = selected == value,
                     onClick = { onSelected(value) },
                     colors = appFilterChipColors(),
@@ -725,12 +742,12 @@ private fun IntChoiceRow(
         onReset = onReset,
         enabled = enabled
     ) {
-        FlowRow(
+        FlowRow(modifier = Modifier.tvFocusGroup(), 
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             options.forEach { (value, label) ->
-                FilterChip(shape = neonChipShape(),
+                FilterChip(modifier = Modifier.tvChosen(selected == value), shape = neonChipShape(),
                     selected = selected == value,
                     enabled = enabled,
                     onClick = { onSelected(value) },
@@ -877,7 +894,8 @@ private fun SliderRow(
     onReset: () -> Unit,
     onChange: (Float) -> Unit
 ) {
-    SettingContainer(title = title, description = description, onReset = onReset, enabled = enabled) {
+    val slider = remember { SliderFocus() }
+    SettingContainer(title = title, description = description, onReset = onReset, enabled = enabled, slider = slider) {
         Text(
             text = valueText,
             style = MaterialTheme.typography.bodySmall,
@@ -899,14 +917,23 @@ private fun SettingContainer(
     description: String,
     onReset: (() -> Unit)? = null,
     enabled: Boolean = true,
+    slider: SliderFocus? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val tv = LocalTvUiEnvironment.current.enabled
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .combinedClickable(
-                onClick = {},
-                onLongClick = { onReset?.invoke() }
+            .then(
+                if (tv) {
+                    // Only what is in the card is a stop for a remote; its help resets it.
+                    if (slider != null) Modifier.sliderGroup(slider) else Modifier
+                } else {
+                    Modifier.combinedClickable(
+                        onClick = {},
+                        onLongClick = { onReset?.invoke() }
+                    )
+                }
             ),
         shape = neonShape(18.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -925,9 +952,10 @@ private fun SettingContainer(
                 TitleWithHelp(
                     text = title,
                     helpText = description,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).then(if (slider != null) Modifier.sliderHelp(slider, enabled) else Modifier),
                     style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                    color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                    color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                    onResetToDefault = onReset.takeIf { tv && enabled }
                 )
             }
             content()

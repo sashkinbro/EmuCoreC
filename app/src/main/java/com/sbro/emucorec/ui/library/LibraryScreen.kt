@@ -1,5 +1,14 @@
 package com.sbro.emucorec.ui.library
 
+import androidx.core.content.pm.ShortcutManagerCompat
+import com.sbro.emucorec.ui.common.focusFrame
+import com.sbro.emucorec.ui.theme.style.FilledTonalButton
+import androidx.compose.material.icons.rounded.Archive
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import com.sbro.emucorec.tv.TvPageStart
+import com.sbro.emucorec.core.LocalTvUiEnvironment
+import androidx.compose.ui.layout.layout
 import com.sbro.emucorec.ui.common.DestructiveConfirmDialog
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
@@ -42,7 +51,7 @@ import com.sbro.emucorec.ui.theme.style.Button
 import com.sbro.emucorec.ui.theme.style.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sbro.emucorec.ui.theme.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -111,9 +120,13 @@ fun LibraryScreen(
     onOpenAchievements: (String) -> Unit,
     onOpenCatalogEntry: (Long) -> Unit,
     onMenuClick: (() -> Unit)? = null,
+    onInstallGame: (() -> Unit)? = null,
     viewModel: LibraryViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val tv = LocalTvUiEnvironment.current.enabled
+    val startFocus = remember { FocusRequester() }
+    TvPageStart(loading = !uiState.hasLoadedOnce) { startFocus.requestFocus() }
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val catalogRepository = remember(context) { Ps3CatalogRepository(context.applicationContext) }
@@ -169,6 +182,9 @@ fun LibraryScreen(
     val openCatalogLabel = stringResource(R.string.catalog_open_for_game)
     val catalogSerialNotFound = stringResource(R.string.catalog_serial_not_found)
     val addShortcutLabel = stringResource(R.string.library_add_shortcut)
+    // The home screen of a TV may have no place for shortcuts.
+    val shortcuts = !LocalTvUiEnvironment.current.enabled ||
+        remember(context) { ShortcutManagerCompat.isRequestPinShortcutSupported(context) }
     val shortcutRequestedMessage = stringResource(R.string.library_shortcut_requested)
     val shortcutUnsupportedMessage = stringResource(R.string.library_shortcut_unsupported)
     val shortcutFailedMessage = stringResource(R.string.library_shortcut_failed)
@@ -199,6 +215,8 @@ fun LibraryScreen(
             })
         })
     }
+    // On a TV the page starts on its first game.
+    val startGame = displayedItems.firstOrNull()
     val coverDecodeEdge = if (layoutMode == LibraryLayoutMode.LIST) 256 else 640
     val prefetchLoad: suspend (String) -> Unit = remember(context, coverRequests, coverDecodeEdge) {
         { key ->
@@ -320,7 +338,11 @@ fun LibraryScreen(
                                 color = MaterialTheme.colorScheme.onBackground
                             )
                             Text(
-                                text = gameCountSubtitle,
+                                text = if (tv && displayedItems.isNotEmpty()) {
+                                    "$gameCountSubtitle  ·  ${stringResource(R.string.tv_hold_ok_options)}"
+                                } else {
+                                    gameCountSubtitle
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -388,7 +410,23 @@ fun LibraryScreen(
                     body = stringResource(if (uiState.query.isBlank()) R.string.library_empty_body else R.string.home_empty_search_subtitle),
                     action = {
                         if (uiState.query.isBlank()) {
-                            Button(shape = neonButtonShape(), onClick = refreshClick) {
+                            if (tv && onInstallGame != null) {
+                                Button(
+                                    shape = neonButtonShape(),
+                                    onClick = onInstallGame,
+                                    modifier = Modifier.focusRequester(startFocus)
+                                ) {
+                                    Icon(Icons.Rounded.Archive, contentDescription = null)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(stringResource(R.string.shell_install_content))
+                                }
+                                Spacer(Modifier.height(10.dp))
+                                FilledTonalButton(shape = neonButtonShape(), onClick = refreshClick) {
+                                    Icon(Icons.Rounded.Refresh, contentDescription = null)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(stringResource(R.string.library_refresh))
+                                }
+                            } else Button(shape = neonButtonShape(), onClick = refreshClick) {
                                 Icon(Icons.Rounded.Refresh, contentDescription = null)
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(stringResource(R.string.library_refresh))
@@ -405,11 +443,14 @@ fun LibraryScreen(
             items(displayedItems, key = { it.titleId }) { game ->
                 val selectGameClick = rememberDebouncedClick { onLaunchGame(game.titleId, game.installPath) }
                 val shape = neonShape(24.dp)
+                val start = game == startGame
                 var menuExpanded by remember(game.titleId) { mutableStateOf(false) }
                 Box {
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .then(if (start) Modifier.focusRequester(startFocus) else Modifier)
+                            .focusFrame(shape)
                             .clip(shape)
                             .combinedClickable(
                                 onClick = selectGameClick,
@@ -459,7 +500,7 @@ fun LibraryScreen(
                         expanded = menuExpanded,
                         onDismissRequest = { menuExpanded = false }
                     ) {
-                        DropdownMenuItem(
+                        if (shortcuts) DropdownMenuItem(
                             text = { Text(addShortcutLabel) },
                             onClick = {
                                 val message = when (GameShortcutInstaller.requestPinnedShortcut(context, game.titleId, game.title, game.iconPath)) {
@@ -594,6 +635,8 @@ fun LibraryScreen(
                                 title = game.title,
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .then(if (game == startGame) Modifier.focusRequester(startFocus) else Modifier)
+                                    .focusFrame(shape)
                                     .clip(shape)
                                     .combinedClickable(
                                         onClick = selectGameClick,
@@ -607,7 +650,7 @@ fun LibraryScreen(
                                 expanded = menuExpanded,
                                 onDismissRequest = { menuExpanded = false }
                             ) {
-                                DropdownMenuItem(
+                                if (shortcuts) DropdownMenuItem(
                                     text = { Text(addShortcutLabel) },
                                     onClick = {
                                         val message = when (GameShortcutInstaller.requestPinnedShortcut(context, game.titleId, game.title, game.iconPath)) {

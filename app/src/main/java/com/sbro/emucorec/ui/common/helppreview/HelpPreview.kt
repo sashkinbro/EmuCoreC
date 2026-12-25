@@ -1,5 +1,7 @@
 package com.sbro.emucorec.ui.common.helppreview
 
+import com.sbro.emucorec.core.LocalTvUiEnvironment
+import kotlin.math.sin
 import android.content.Context
 import android.graphics.Canvas
 import androidx.compose.foundation.BorderStroke
@@ -229,6 +231,7 @@ fun HelpPreviewPanel(spec: HelpPreviewSpec, modifier: Modifier = Modifier) {
     val screenHeight = LocalConfiguration.current.screenHeightDp
     val landscape = LocalConfiguration.current.screenWidthDp > screenHeight
     val maxPictureWidth = (screenHeight * (if (landscape) 0.66f else 0.3f) * 16f / 9f).dp
+    val tv = LocalTvUiEnvironment.current.enabled
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -239,7 +242,8 @@ fun HelpPreviewPanel(spec: HelpPreviewSpec, modifier: Modifier = Modifier) {
             PreviewLayout.Split -> {
                 var split by remember(kind) { mutableFloatStateOf(0.5f) }
                 Surface(
-                    modifier = Modifier.widthIn(max = maxPictureWidth),
+                    // On a TV the whole dialog fits the screen: a remote would have to scroll it.
+                    modifier = Modifier.widthIn(max = if (tv) (screenHeight * 0.36f * 16f / 9f).dp else maxPictureWidth),
                     shape = shape,
                     color = panelColor,
                     border = BorderStroke(1.dp, outline)
@@ -261,7 +265,9 @@ fun HelpPreviewPanel(spec: HelpPreviewSpec, modifier: Modifier = Modifier) {
                             renderer.setStyle(style)
                             drawIntoCanvas { canvas ->
                                 PreviewTone.light = lightTone
-                                renderer.drawSplit(canvas.nativeCanvas, size.width, size.height, t, split, density)
+                                // Without a finger to drag it the divider moves to and fro by itself.
+                                val divider = if (tv) 0.5f + 0.36f * sin(t * 0.8f) else split
+                                renderer.drawSplit(canvas.nativeCanvas, size.width, size.height, t, divider, density)
                                 PreviewTone.light = false
                             }
                         }
@@ -272,7 +278,7 @@ fun HelpPreviewPanel(spec: HelpPreviewSpec, modifier: Modifier = Modifier) {
                 if (spec.usesScene) {
                     SceneSwitch(style) { picked -> scope.launch { preferences.setHelpPreviewScene(picked.key) } }
                 }
-                Text(
+                if (!tv) Text(
                     text = stringResource(R.string.help_preview_drag_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

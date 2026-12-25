@@ -1,5 +1,10 @@
 package com.sbro.emucorec.ui.catalog
 
+import androidx.compose.foundation.focusGroup
+import com.sbro.emucorec.core.LocalTvUiEnvironment
+import com.sbro.emucorec.tv.tvBackToTop
+import com.sbro.emucorec.ui.common.tvPassedBy
+import com.sbro.emucorec.ui.common.tvHoldOk
 import com.sbro.emucorec.ui.common.EmptyStateCard
 import android.annotation.SuppressLint
 import androidx.compose.foundation.BorderStroke
@@ -54,7 +59,7 @@ import com.sbro.emucorec.ui.theme.style.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sbro.emucorec.ui.theme.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.sbro.emucorec.ui.theme.style.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -189,7 +194,8 @@ fun CatalogScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
- Column {
+                    // One group: down from the buttons at the right comes to the filters, not to a game past them.
+                    Column(if (LocalTvUiEnvironment.current.enabled) Modifier.focusGroup() else Modifier) {
 
                         ScreenTopBar(
                             title = stringResource(R.string.catalog_title),
@@ -568,7 +574,7 @@ private fun CatalogGameCard(
     val openClick = rememberDebouncedClick(onClick = onClick)
     var showProfileMenu by remember { mutableStateOf(false) }
     Surface(
-        modifier = modifier,
+        modifier = modifier.tvHoldOk { showProfileMenu = true },
         shape = neonShape(18.dp),
         color = MaterialTheme.colorScheme.surface,
         onClick = openClick
@@ -639,7 +645,7 @@ private fun CatalogGameCard(
                 ) {
                     IconButton(
                         onClick = { showProfileMenu = true },
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(36.dp).tvPassedBy()
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.MoreVert,
@@ -892,6 +898,7 @@ private fun ScrollToTopButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    if (tvBackToTop(visible, onClick)) return
     val guardedClick = rememberDebouncedClick(onClick = onClick)
     AnimatedVisibility(
         visible = visible,

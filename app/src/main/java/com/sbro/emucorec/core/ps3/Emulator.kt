@@ -1,5 +1,12 @@
 package com.sbro.emucorec.core.ps3
 
+import com.sbro.emucorec.tv.TvSupport
+import com.sbro.emucorec.ui.common.ShoulderButtons
+import com.sbro.emucorec.ui.emulation.dispatchMenuKey
+import android.annotation.SuppressLint
+import com.sbro.emucorec.core.TvEntry
+import com.sbro.emucorec.core.TvUiPolicy
+import com.sbro.emucorec.core.LocalTvUiEnvironment
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
@@ -94,6 +101,9 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
     private var menuPaused = false
     private var lifecyclePaused = false
 
+    /** In the TV interface the keys of a remote and of a gamepad lead through the open menu. */
+    private var tvUiEnabled = false
+    private var overlayMenuOpen = false
     private var overlayBackHandler: (() -> Boolean)? = null
     private var overlayMenuButtonRevealHandler: (() -> Unit)? = null
     private var overlayPauseMenuOpenHandler: (() -> Unit)? = null
@@ -302,7 +312,7 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
             }
             decorView.isFocusable = false
             decorView.isFocusableInTouchMode = false
-            decorView.clearFocus()
+            if (!tvUiEnabled || decorView.isFocused) decorView.clearFocus()
         }
     }
 
@@ -413,10 +423,15 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
                 themePackage = themePackage,
                 enableCrtOverlay = false
             ) {
+                val tvMode by preferences.tvInterfaceModeFlow.collectAsState(initial = preferences.tvInterfaceMode)
+                val tvUi = remember(tvMode) { TvUiPolicy.resolve(applicationContext, tvMode, TvEntry.of(this@Emulator)) }
+                androidx.compose.runtime.SideEffect { tvUiEnabled = tvUi.enabled }
                 androidx.compose.runtime.CompositionLocalProvider(
+                    LocalTvUiEnvironment provides tvUi,
                     com.sbro.emucorec.ui.common.LocalControlSkin provides com.sbro.emucorec.ui.common.rememberAppliedControlSkin()
                 ) {
-                    EmulationOverlayHost(activity = this@Emulator)
+                    // The toy portal picks its figures over the game.
+                    TvSupport { EmulationOverlayHost(activity = this@Emulator) }
                 }
             }
         }
@@ -445,6 +460,8 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
 
     fun setOverlayBackHandler(handler: (() -> Boolean)?) { overlayBackHandler = handler }
     fun setOverlayMenuButtonRevealHandler(handler: (() -> Unit)?) { overlayMenuButtonRevealHandler = handler }
+    fun setOverlayMenuOpen(open: Boolean) { overlayMenuOpen = open }
+
     fun setOverlayPauseMenuOpenHandler(handler: (() -> Unit)?) { overlayPauseMenuOpenHandler = handler }
     fun setOverlayHotkeyHandler(handler: ((String) -> Unit)?) { overlayHotkeyHandler = handler }
 
@@ -507,6 +524,16 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (KeyboardMouseManager.handleKeyBindingCapture(event)) return true
+        if (tvUiEnabled) {
+            if (overlayMenuOpen) {
+                if (ShoulderButtons.handle(event)) return true
+                val toMenu: (KeyEvent) -> Boolean = { super.dispatchKeyEvent(it) }
+                if (dispatchMenuKey(event, toMenu) { overlayBackHandler?.invoke() == true }) return true
+            } else if (event.source and GAMEPAD_SOURCES != 0 && event.repeatCount == 0 && keyCodeToControl(event.keyCode) != null) {
+                // Past the overlay: what is on it over a running game is not for the directions of a gamepad.
+                return if (event.action == KeyEvent.ACTION_DOWN) onKeyDown(event.keyCode, event) else onKeyUp(event.keyCode, event)
+            }
+        }
         if (KeyboardMouseManager.handleKeyEvent(event)) return true
         if (event.keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
             if (overlayBackHandler?.invoke() == true) return true
@@ -601,10 +628,25 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
         return true
     }
 
+    private fun releaseSticks() {
+        for (axis in listOf(
+            InputOverlay.ControlId.axis_left_x, InputOverlay.ControlId.axis_left_y,
+            InputOverlay.ControlId.axis_right_x, InputOverlay.ControlId.axis_right_y
+        )) inputOverlay.setPhysicalAxis(axis, 0)
+        for (button in listOf(
+            InputOverlay.ControlId.dleft, InputOverlay.ControlId.dright, InputOverlay.ControlId.dup, InputOverlay.ControlId.ddown
+        )) inputOverlay.setPhysicalButton(button, false)
+    }
+
     override fun onGenericMotionEvent(event: MotionEvent): Boolean {
         if (event.source and InputDevice.SOURCE_JOYSTICK != InputDevice.SOURCE_JOYSTICK ||
             event.action != MotionEvent.ACTION_MOVE
         ) return super.onGenericMotionEvent(event)
+        if (tvUiEnabled && overlayMenuOpen) {
+            releaseSticks()
+            // Unhandled, a stick and the directions become the keys of a remote.
+            return super.onGenericMotionEvent(event)
+        }
 
         inputOverlay.setPhysicalAxis(InputOverlay.ControlId.axis_left_x, event.axisAsShort(MotionEvent.AXIS_X))
         inputOverlay.setPhysicalAxis(InputOverlay.ControlId.axis_left_y, event.axisAsShort(MotionEvent.AXIS_Y))

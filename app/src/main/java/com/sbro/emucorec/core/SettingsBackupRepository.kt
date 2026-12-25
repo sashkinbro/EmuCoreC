@@ -26,6 +26,7 @@ class SettingsBackupRepository(
                     .putNullable("ps3StorageRootPath", preferences.ps3StorageRootPath)
                     .put("onboardingCompleted", preferences.onboardingCompleted)
                     .put("themeMode", preferences.themeMode.name)
+                    .put("tvInterfaceMode", preferences.tvInterfaceMode.name)
                     .put("appLanguage", preferences.appLanguage.name)
                     .putNullable("skippedUpdateTag", preferences.skippedUpdateTag)
                     .put("interface", preferences.exportInterfaceJson()),
@@ -70,6 +71,7 @@ class SettingsBackupRepository(
         if (applyApp) {
             root.optJSONObject("app")?.let { app ->
                 preferences.themeMode = app.optEnum("themeMode", preferences.themeMode)
+                preferences.tvInterfaceMode = app.optEnum("tvInterfaceMode", preferences.tvInterfaceMode)
                 preferences.appLanguage = app.optEnum("appLanguage", preferences.appLanguage)
                 preferences.applyAppLanguage()
                 app.optJSONObject("interface")?.let(preferences::restoreInterfaceJson)

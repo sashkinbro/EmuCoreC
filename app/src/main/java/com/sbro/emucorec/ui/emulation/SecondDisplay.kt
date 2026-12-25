@@ -2,6 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.sbro.emucorec.ui.emulation
 
+import com.sbro.emucorec.ui.common.helpAside
+import com.sbro.emucorec.ui.common.HelpAside
+import com.sbro.emucorec.ui.common.SyncedSlider
+import com.sbro.emucorec.core.LocalTvUiEnvironment
+import com.sbro.emucorec.ui.common.tvChosen
+import com.sbro.emucorec.ui.common.tvFocusFrame
+import com.sbro.emucorec.ui.common.focusFrame
 import android.app.Activity
 import android.app.Presentation
 import android.content.Context
@@ -235,7 +242,7 @@ internal fun SecondaryDisplaySettingsRows(
                     shape = neonShape(16.dp),
                     color = if (selected) scheme.primaryContainer else scheme.surfaceVariant.copy(alpha = 0.6f),
                     border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) scheme.primary else scheme.outline.copy(alpha = 0.3f)),
-                    modifier = Modifier.widthIn(min = 132.dp).selectable(
+                    modifier = Modifier.widthIn(min = 132.dp).focusFrame(neonShape(16.dp), outlined = selected).selectable(
                         selected = selected,
                         role = Role.RadioButton,
                         onClick = { scope.launch { preferences.setCompanionDisplayMode(option) } }
@@ -282,17 +289,21 @@ internal fun SecondaryDisplaySettingsRows(
             stringResource(R.string.help_dual_touchpad_sensitivity)
         )
         var sensitivity by remember(settings.touchpadSensitivity) { mutableFloatStateOf(settings.touchpadSensitivity.toFloat()) }
-        Slider(
-            value = sensitivity,
-            onValueChange = { sensitivity = it },
-            onValueChangeFinished = { scope.launch { preferences.setCompanionTouchpadSensitivity(sensitivity.roundToInt()) } },
-            valueRange = CompanionDisplaySettings.TOUCHPAD_MIN.toFloat()..CompanionDisplaySettings.TOUCHPAD_MAX.toFloat(),
-            steps = (CompanionDisplaySettings.TOUCHPAD_MAX - CompanionDisplaySettings.TOUCHPAD_MIN) / 25 - 1
-        )
+        val changeSensitivity: (Float) -> Unit = { sensitivity = it }
+        val saveSensitivity: () -> Unit = { scope.launch { preferences.setCompanionTouchpadSensitivity(sensitivity.roundToInt()) } }
+        val range = CompanionDisplaySettings.TOUCHPAD_MIN.toFloat()..CompanionDisplaySettings.TOUCHPAD_MAX.toFloat()
+        val steps = (CompanionDisplaySettings.TOUCHPAD_MAX - CompanionDisplaySettings.TOUCHPAD_MIN) / 25 - 1
+        // Material's slider takes Up and Down as well, so a remote could not get past it.
+        if (LocalTvUiEnvironment.current.enabled) {
+            SyncedSlider(sensitivity, changeSensitivity, valueRange = range, steps = steps, onValueChangeFinished = saveSensitivity)
+        } else {
+            Slider(sensitivity, changeSensitivity, valueRange = range, steps = steps, onValueChangeFinished = saveSensitivity)
+        }
         SettingTitle(stringResource(R.string.dual_dim_after), stringResource(R.string.help_dual_dim_after))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             for (seconds in CompanionDisplaySettings.DIM_CHOICES) {
                 FilterChip(
+                    modifier = Modifier.tvChosen(settings.dimAfterSeconds == seconds),
                     shape = com.sbro.emucorec.ui.theme.neon.neonChipShape(),
                     colors = com.sbro.emucorec.ui.common.appFilterChipColors(),
                     selected = settings.dimAfterSeconds == seconds,
@@ -322,15 +333,19 @@ private fun SettingTitle(title: String, help: String) {
 
 @Composable
 private fun DisplayToggle(title: String, help: String?, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    val aside = remember { HelpAside() }
     Row(
         Modifier.fillMaxWidth()
+            .helpAside(aside, help != null)
+            .focusFrame(neonShape(12.dp))
+            .tvFocusFrame(neonShape(12.dp))
             .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
             .padding(vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TitleWithHelp(title, help, modifier = Modifier.weight(1f))
+            TitleWithHelp(title, help, focusRequester = aside.button, returnFocusRequester = aside.row, modifier = Modifier.weight(1f))
         }
         Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }

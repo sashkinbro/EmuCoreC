@@ -1,5 +1,7 @@
 package com.sbro.emucorec.ui.settings
 
+import com.sbro.emucorec.ui.common.tvFocusGroup
+import com.sbro.emucorec.ui.common.tvChosen
 import com.sbro.emucorec.ui.common.FadingLazyRow
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -58,12 +60,12 @@ internal fun TouchControlStyleSection(
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
         )
         FadingLazyRow(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().tvFocusGroup(),
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(TouchControlVisualStyle.entries, key = { it.name }) { style ->
-                FilterChip(colors = appFilterChipColors(), shape = neonChipShape(),
+                FilterChip(modifier = Modifier.tvChosen(settings.touchControlVisualStyle == style), colors = appFilterChipColors(), shape = neonChipShape(),
                     selected = settings.touchControlVisualStyle == style,
                     onClick = { onStyleSelected(style) },
                     label = { Text(touchStyleLabel(style)) }
@@ -76,12 +78,12 @@ internal fun TouchControlStyleSection(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
         )
         FadingLazyRow(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().tvFocusGroup(),
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(TouchControlPressEffect.entries, key = { it.name }) { effect ->
-                FilterChip(colors = appFilterChipColors(), shape = neonChipShape(),
+                FilterChip(modifier = Modifier.tvChosen(settings.touchControlPressEffect == effect), colors = appFilterChipColors(), shape = neonChipShape(),
                     selected = settings.touchControlPressEffect == effect,
                     onClick = { onPressEffectSelected(effect) },
                     label = { Text(touchPressEffectLabel(effect)) }
@@ -125,7 +127,7 @@ internal fun DrawerStyleSection(
         )
         FadingLazyRow(
             modifier = Modifier
-                .fillMaxWidth(),
+                .fillMaxWidth().tvFocusGroup(),
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -153,7 +155,8 @@ internal fun StylePreviewCard(
         onClick = onClick,
         modifier = Modifier
             .width(176.dp)
-            .height(132.dp),
+            .height(132.dp)
+            .tvChosen(selected),
         shape = neonShape(20.dp),
         color = if (selected) {
             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.58f)

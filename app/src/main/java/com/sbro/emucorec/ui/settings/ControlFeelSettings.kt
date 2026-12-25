@@ -2,6 +2,12 @@
 
 package com.sbro.emucorec.ui.settings
 
+import com.sbro.emucorec.ui.common.tvFocusGroup
+import com.sbro.emucorec.ui.common.tvChosen
+import com.sbro.emucorec.ui.common.SliderFocus
+import com.sbro.emucorec.ui.common.sliderGroup
+import com.sbro.emucorec.ui.common.sliderHelp
+import com.sbro.emucorec.core.LocalTvUiEnvironment
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -146,6 +152,7 @@ internal object SettingsControlRows : ControlSettingRows {
     ) = SettingChoiceRow(title = title, description = description, onResetDefault = onReset) {
         options.forEach { (value, label) ->
             FilterChip(
+                modifier = Modifier.tvChosen(value == selected),
                 shape = neonChipShape(),
                 selected = value == selected,
                 enabled = enabled,
@@ -178,7 +185,7 @@ internal fun RemapAndTouchFeelRows(
         description = stringResource(R.string.controls_remap_desc),
         onClick = { showRemap = true }
     )
-    rows.Toggle(
+    if (touchSettingsShown()) rows.Toggle(
         title = stringResource(R.string.settings_gamepad_hide_overlay),
         description = stringResource(R.string.settings_help_hide_overlay_on_gamepad),
         checked = config.hideOverlayOnGamepad,
@@ -186,7 +193,7 @@ internal fun RemapAndTouchFeelRows(
         onReset = { onUpdate { it.copy(hideOverlayOnGamepad = defaults.hideOverlayOnGamepad) } },
         onChange = { enabled -> onUpdate { it.copy(hideOverlayOnGamepad = enabled) } }
     )
-    TouchFeelRows(config.touchFeel, defaults.touchFeel, { transform -> onUpdate { it.copy(touchFeel = transform(it.touchFeel)) } }, rows)
+    if (touchSettingsShown()) TouchFeelRows(config.touchFeel, defaults.touchFeel, { transform -> onUpdate { it.copy(touchFeel = transform(it.touchFeel)) } }, rows)
     if (showRemap) {
         PadRemapDialog(
             profile = config.remap,
@@ -416,11 +423,14 @@ private fun RemapProfileEditor(profile: PadRemapProfile, onChange: (PadRemapProf
 
         RemapGroupTitle(stringResource(R.string.controls_remap_buttons))
         Text(
-            stringResource(R.string.controls_remap_buttons_desc),
+            stringResource(
+                if (LocalTvUiEnvironment.current.enabled) R.string.controls_remap_buttons_desc_tv
+                else R.string.controls_remap_buttons_desc
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(Modifier.tvFocusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             PadRemapKeys.BUTTONS.forEach { source ->
                 RemapRow(
                     source = source,
@@ -516,9 +526,10 @@ private fun RemapSlider(
     onChange: (Float) -> Unit,
     help: String? = null
 ) {
-    Column {
+    val sliderFocus = remember { SliderFocus() }
+    Column(Modifier.sliderGroup(sliderFocus)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TitleWithHelp(title, help, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            TitleWithHelp(title, help, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).sliderHelp(sliderFocus))
             Text(valueText, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
         SyncedSlider(colors = appSliderColors(), value = value, onValueChange = onChange, valueRange = range, steps = steps)
@@ -527,7 +538,7 @@ private fun RemapSlider(
 
 @Composable
 private fun KeyChips(selected: Set<String>, onToggle: (String) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    FlowRow(Modifier.tvFocusGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         PadRemapKeys.BUTTONS.filter { it in PadRemapKeys.TURBO_CAPABLE }.forEach { key ->
             FilterChip(
                 selected = key in selected,

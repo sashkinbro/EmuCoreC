@@ -1,5 +1,8 @@
 package com.sbro.emucorec.ui.profile
 
+import com.sbro.emucorec.ui.common.tvChosen
+import com.sbro.emucorec.core.LocalTvUiEnvironment
+import com.sbro.emucorec.ui.common.tvDialogContent
 import com.sbro.emucorec.ui.common.FadingLazyRow
 import com.sbro.emucorec.ui.common.EmptyStateCard
 import android.app.Activity
@@ -90,7 +93,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import com.sbro.emucorec.ui.theme.style.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sbro.emucorec.ui.theme.style.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.sbro.emucorec.ui.theme.style.OutlinedButton
@@ -1178,7 +1181,7 @@ private fun TrophyFilterRow(selected: String, onSelect: (String) -> Unit) {
                 selected = selected == key,
                 onClick = { onSelect(key) },
                 label = { Text(stringResource(label), maxLines = 1) },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.tvChosen(selected == key).weight(1f)
             )
         }
     }
@@ -1598,13 +1601,13 @@ internal fun CloudProfilesDialog(
     ProfileFeatureDialog(title = stringResource(R.string.profile_cloud_title), onDismiss = onDismiss) {
         if (firebaseAvailable) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(colors = appFilterChipColors(),
+                FilterChip(modifier = Modifier.tvChosen(cloudTab == 0), colors = appFilterChipColors(),
                     shape = neonChipShape(),
                     selected = cloudTab == 0,
                     onClick = { cloudTab = 0 },
                     label = { Text(stringResource(R.string.drive_settings_tab)) }
                 )
-                FilterChip(colors = appFilterChipColors(),
+                FilterChip(modifier = Modifier.tvChosen(cloudTab == 1), colors = appFilterChipColors(),
                     shape = neonChipShape(),
                     selected = cloudTab == 1,
                     onClick = { cloudTab = 1 },
@@ -1752,6 +1755,7 @@ private fun ProfileFeatureDialog(
         ) {
             Column(
                 modifier = Modifier
+                    .tvDialogContent()
                     .fadingVerticalScroll(rememberScrollState())
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -1939,7 +1943,8 @@ private fun ProfileOverview(
                     }
                 }
                 FavoriteGamesShowcase(profile = profile)
-                OutlinedButton(
+                // A TV has nobody to share with: no messengers, and the list of apps would be empty.
+                if (!LocalTvUiEnvironment.current.enabled) OutlinedButton(
                     shape = neonButtonShape(),
                     enabled = profile != null,
                     onClick = onShareCard,

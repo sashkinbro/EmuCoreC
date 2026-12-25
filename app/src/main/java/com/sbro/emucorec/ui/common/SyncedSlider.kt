@@ -1,5 +1,12 @@
 package com.sbro.emucorec.ui.common
 
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import com.sbro.emucorec.core.LocalTvUiEnvironment
 import androidx.annotation.IntRange
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -47,7 +54,9 @@ fun SyncedSlider(
     colors: SliderColors = SliderDefaults.colors(),
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() }
 ) {
-    if (LocalThemeExtras.current.shapeStyle == ThemeShapeStyle.ROUNDED) {
+    val rounded = LocalThemeExtras.current.shapeStyle == ThemeShapeStyle.ROUNDED
+    val television = LocalTvUiEnvironment.current.enabled
+    if (rounded && !television) {
         Slider(
             value = value,
             onValueChange = onValueChange,
@@ -66,10 +75,50 @@ fun SyncedSlider(
     val inactive = scheme.onSurface.copy(alpha = if (enabled) 0.22f else 0.12f)
     val edge = scheme.onSurface.copy(alpha = 0.45f)
     val thumbShape = neonShape(3.dp)
+    val focus = rememberControlFocus()
+    val rightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val step by rememberUpdatedState { right: Boolean ->
+        if (enabled) {
+            val size = (valueRange.endInclusive - valueRange.start) / if (steps > 0) steps + 1 else REMOTE_STEPS
+            onValueChange((value + if (right != rightToLeft) size else -size).coerceIn(valueRange))
+            onValueChangeFinished?.invoke()
+        }
+    }
+    val frame = focus.border(own = null, container = Color.Unspecified, content = Color.Unspecified)
+    val stops = if (television) modifier.then(focus.watch).tvChosen(true).remoteSteps { step(it) } else modifier
+    if (rounded) {
+        Slider(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = stops,
+            enabled = enabled,
+            valueRange = valueRange,
+            steps = steps,
+            onValueChangeFinished = onValueChangeFinished,
+            colors = colors,
+            interactionSource = interactionSource,
+            thumb = {
+                SliderDefaults.Thumb(
+                    interactionSource = interactionSource,
+                    colors = if (frame == null) colors else colors.copy(thumbColor = scheme.onSurface),
+                    enabled = enabled
+                )
+            },
+            track = { sliderState ->
+                SliderDefaults.Track(
+                    sliderState = sliderState,
+                    modifier = if (frame == null) Modifier else Modifier.border(frame, CircleShape),
+                    colors = colors,
+                    enabled = enabled
+                )
+            }
+        )
+        return
+    }
     Slider(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier,
+        modifier = stops,
         enabled = enabled,
         valueRange = valueRange,
         steps = steps,
@@ -91,6 +140,7 @@ fun SyncedSlider(
                 Modifier
                     .fillMaxWidth()
                     .height(8.dp)
+                    .then(if (frame == null) Modifier else Modifier.border(frame, thumbShape))
                     .drawBehind {
                         drawRect(inactive)
                         drawRect(active, size = Size(size.width * fraction, size.height))
@@ -100,3 +150,6 @@ fun SyncedSlider(
         }
     )
 }
+
+/** Presses that take a slider without steps of its own from one end to the other. */
+private const val REMOTE_STEPS = 50

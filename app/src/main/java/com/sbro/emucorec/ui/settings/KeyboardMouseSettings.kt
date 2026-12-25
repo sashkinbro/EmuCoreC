@@ -1,10 +1,13 @@
 package com.sbro.emucorec.ui.settings
 
+import com.sbro.emucorec.core.LocalTvUiEnvironment
+import com.sbro.emucorec.ui.common.focusFrame
+import com.sbro.emucorec.ui.common.tvChosen
+import com.sbro.emucorec.ui.common.NameAndChoices
+import com.sbro.emucorec.ui.common.tvFocusGroup
 import com.sbro.emucorec.ui.common.SyncedSlider
 import com.sbro.emucorec.ui.common.appSwitchColors
-
 import android.view.KeyEvent
-
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -449,13 +452,13 @@ private fun KeyboardMouseMappingDialog(
                 .padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            FilterChip(colors = appFilterChipColors(),
+            FilterChip(modifier = Modifier.tvChosen(mappingSource == KeyboardMouseMappingSource.KEYBOARD), colors = appFilterChipColors(),
                 shape = neonChipShape(),
                 selected = mappingSource == KeyboardMouseMappingSource.KEYBOARD,
                 onClick = { source = KeyboardMouseMappingSource.KEYBOARD.ordinal },
                 label = { Text(stringResource(R.string.settings_keyboard_mouse_source_keyboard)) }
             )
-            FilterChip(colors = appFilterChipColors(),
+            FilterChip(modifier = Modifier.tvChosen(mappingSource == KeyboardMouseMappingSource.MOUSE), colors = appFilterChipColors(),
                 shape = neonChipShape(),
                 selected = mappingSource == KeyboardMouseMappingSource.MOUSE,
                 onClick = { source = KeyboardMouseMappingSource.MOUSE.ordinal },
@@ -630,6 +633,7 @@ private fun KeyboardMouseToggleRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = horizontalPadding)
+            .focusFrame(neonShape(18.dp))
             .clip(neonShape(18.dp))
             .clickable { onCheckedChange(!checked) },
         shape = neonShape(18.dp),
@@ -659,7 +663,12 @@ private fun KeyboardMouseToggleRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Switch(colors = appSwitchColors(), checked = checked, onCheckedChange = onCheckedChange)
+            Switch(
+                colors = appSwitchColors(),
+                checked = checked,
+                // The row itself is the one stop of a remote.
+                onCheckedChange = if (LocalTvUiEnvironment.current.enabled) null else onCheckedChange
+            )
         }
     }
 }
@@ -715,7 +724,7 @@ private fun KeyboardMouseChoiceSection(
     helpText: String? = null,
     onSelect: (Int) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    NameAndChoices(8.dp) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -734,12 +743,14 @@ private fun KeyboardMouseChoiceSection(
         FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
+                .tvFocusGroup()
                 .padding(horizontal = horizontalPadding),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             options.forEach { (value, label) ->
                 FilterChip(
+                    modifier = Modifier.tvChosen(selectedValue == value),
                     shape = neonChipShape(),
                     selected = selectedValue == value,
                     onClick = { onSelect(value) },

@@ -1,5 +1,6 @@
 package com.sbro.emucorec.ui.settings
 
+import com.sbro.emucorec.ui.common.tvChosen
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +19,7 @@ import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sbro.emucorec.ui.theme.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -222,6 +223,7 @@ private fun HandleChoiceRow(
 ) = SettingChoiceRow(title = title, description = description, onResetDefault = onReset) {
     options.forEach { (value, label) ->
         FilterChip(
+            modifier = Modifier.tvChosen(value == selected),
             shape = neonChipShape(),
             selected = value == selected,
             onClick = { onSelect(value) },

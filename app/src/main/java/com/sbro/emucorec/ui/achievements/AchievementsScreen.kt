@@ -1,5 +1,8 @@
 package com.sbro.emucorec.ui.achievements
 
+import com.sbro.emucorec.ui.common.focusFrame
+import com.sbro.emucorec.ui.common.tvChosen
+import com.sbro.emucorec.ui.common.tvFocusGroup
 import com.sbro.emucorec.ui.common.FadingLazyRow
 import com.sbro.emucorec.ui.common.EmptyStateCard
 import com.sbro.emucorec.ui.common.appFilterChipColors
@@ -45,7 +48,7 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Refresh
 import com.sbro.emucorec.ui.theme.style.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sbro.emucorec.ui.theme.style.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.sbro.emucorec.ui.theme.style.Surface
@@ -235,6 +238,7 @@ private fun TrophySetSelector(
             modifier = Modifier.padding(horizontal = ScreenHorizontalPadding)
         )
         FadingLazyRow(
+            modifier = Modifier.tvFocusGroup(),
             state = listState,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             contentPadding = PaddingValues(horizontal = ScreenHorizontalPadding)
@@ -250,7 +254,7 @@ private fun TrophySetSelector(
                             text = set.gameTitle,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.widthIn(max = 180.dp)
+                            modifier = Modifier.tvChosen(selected).widthIn(max = 180.dp)
                         )
                     },
                     leadingIcon = {
@@ -571,6 +575,7 @@ private fun TranslateIconButton(
         modifier = Modifier
             .size(30.dp)
             .scale(if (loading) pulse else 1f)
+            .focusFrame(CircleShape, outlined = true)
             .clip(CircleShape)
             .clickable(enabled = !loading, onClick = onClick),
         shape = CircleShape,
@@ -605,6 +610,7 @@ private fun AssistActionChip(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
         modifier = Modifier
+            .focusFrame(neonPillShape())
             .clip(neonPillShape())
             .clickable(enabled = !loading, onClick = onClick)
     ) {

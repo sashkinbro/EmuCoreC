@@ -1,5 +1,11 @@
 package com.sbro.emucorec.ui.hub.detail
 
+import com.sbro.emucorec.ui.common.controllerFocus
+import androidx.compose.foundation.focusable
+import com.sbro.emucorec.core.LocalTvUiEnvironment
+import com.sbro.emucorec.ui.common.focusFrame
+import com.sbro.emucorec.ui.common.focusText
+import androidx.compose.ui.graphics.Shape
 import com.sbro.emucorec.ui.common.FadingLazyRow
 import android.app.Application
 import androidx.compose.foundation.BorderStroke
@@ -46,7 +52,7 @@ import com.sbro.emucorec.ui.theme.style.Button
 import com.sbro.emucorec.ui.theme.style.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sbro.emucorec.ui.theme.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.sbro.emucorec.ui.theme.style.Surface
 import androidx.compose.material3.Text
@@ -245,6 +251,7 @@ private fun HubArticleContent(
                             .widthIn(max = 760.dp)
                             .fillMaxWidth()
                             .aspectRatio(16f / 9f)
+                            .focusFrame(neonShape(26.dp))
                             .clip(neonShape(26.dp))
                             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                             .clickable {
@@ -393,7 +400,8 @@ private fun HubArticleContent(
         }
         }
 
-        HubScrollToTopButton(
+        // With a remote Back closes the article at once.
+        if (!LocalTvUiEnvironment.current.enabled) HubScrollToTopButton(
             visible = showScrollToTop,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
@@ -474,6 +482,15 @@ private fun HubRelatedMaterialCard(
     }
 }
 
+/** Text is a stop for the gamepad too: moving down is how it scrolls through the article. */
+@Composable
+private fun Modifier.readingStop(): Modifier =
+    if (LocalTvUiEnvironment.current.enabled) focusText().focusable() else controllerFocus(neonShape(18.dp)).focusable()
+
+@Composable
+private fun Modifier.cardStop(shape: Shape): Modifier =
+    if (LocalTvUiEnvironment.current.enabled) focusFrame(shape).focusable() else controllerFocus(shape).focusable()
+
 @Composable
 private fun HubArticleBlock(
     block: JsonObject,
@@ -497,7 +514,7 @@ private fun HubArticleBlock(
             modifier = Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 7.dp)
         )
         "quote" -> Surface(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp).cardStop(neonShape(18.dp)),
             shape = neonShape(18.dp),
             color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer
@@ -523,7 +540,7 @@ private fun HubArticleBlock(
         "callout" -> {
             val warning = block.string("style") == "warning"
             Surface(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp).cardStop(neonShape(18.dp)),
                 shape = neonShape(18.dp),
                 color = if (warning) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
                 contentColor = if (warning) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer
@@ -543,6 +560,7 @@ private fun HubArticleBlock(
                         modifier = Modifier
                             .fillMaxWidth()
                             .aspectRatio(16f / 9f)
+                            .focusFrame(neonShape(20.dp))
                             .clickable { onOpenImage(assetId) },
                         shape = neonShape(20.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -572,6 +590,7 @@ private fun HubArticleBlock(
                                 modifier = Modifier
                                     .width(300.dp)
                                     .aspectRatio(16f / 9f)
+                                    .focusFrame(neonShape(20.dp))
                                     .clickable { onOpenImage(assetId) },
                                 shape = neonShape(20.dp),
                                 color = MaterialTheme.colorScheme.surfaceContainerHigh

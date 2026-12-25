@@ -1,12 +1,30 @@
 package com.sbro.emucorec.ui.settings
 
+import com.sbro.emucorec.ui.common.helpAside
+import com.sbro.emucorec.ui.common.HelpAside
+import com.sbro.emucorec.tv.LocalTvFilePicker
+import com.sbro.emucorec.tv.TvFilePurpose
+import com.sbro.emucorec.core.LocalTvUiEnvironment
+import com.sbro.emucorec.ui.common.focusFrame
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import com.sbro.emucorec.ui.common.tvFocusGroup
+import com.sbro.emucorec.ui.common.tvChosen
+import com.sbro.emucorec.ui.common.tvBackToTabs
+import com.sbro.emucorec.ui.common.sliderHelp
+import com.sbro.emucorec.ui.common.sliderCardFocus
+import com.sbro.emucorec.ui.common.nameFocus
+import com.sbro.emucorec.ui.common.followSelected
+import com.sbro.emucorec.ui.common.SliderFocus
+import com.sbro.emucorec.ui.common.ProvideGamepadShoulderActions
+import com.sbro.emucorec.tv.TvPageStart
+import com.sbro.emucorec.ui.common.NameAndChoices
 import com.sbro.emucorec.ui.common.DestructiveConfirmDialog
 import com.sbro.emucorec.ui.common.FadingLazyRow
 import com.sbro.emucorec.ui.common.fadingHorizontalScroll
 import com.sbro.emucorec.ui.emulation.rememberSecondaryDisplay
 import androidx.compose.material.icons.rounded.OndemandVideo
 import com.sbro.emucorec.ui.common.appSwitchColors
-
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -64,7 +82,7 @@ import com.sbro.emucorec.ui.theme.style.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import com.sbro.emucorec.ui.theme.style.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sbro.emucorec.ui.theme.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.sbro.emucorec.ui.theme.style.Surface
 import com.sbro.emucorec.ui.theme.style.Switch
@@ -147,9 +165,19 @@ fun SettingsScreen(
     LaunchedEffect(secondaryDisplay != null, selectedTab) {
         if (secondaryDisplay == null && selectedTab == SettingsTab.DualScreen) selectedTab = SettingsTab.General
     }
+    val tabs = remember(secondaryDisplay != null) {
+        SettingsTab.entries.filter { it != SettingsTab.DualScreen || secondaryDisplay != null }
+    }
+    val tabFocus = remember { FocusRequester() }
+    TvPageStart { tabFocus.requestFocus() }
+    fun step(by: Int) {
+        selectedTab = tabs[(tabs.indexOf(selectedTab).coerceAtLeast(0) + by + tabs.size) % tabs.size]
+    }
+    ProvideGamepadShoulderActions(onPrevious = { step(-1) }, onNext = { step(1) })
     val topInset = WindowInsets.statusBarsIgnoringVisibility.asPaddingValues().calculateTopPadding()
     val backupCreatedMessage = stringResource(R.string.settings_backup_created)
 
+    val tvFiles = LocalTvFilePicker.current
     val gameFolderLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocumentTree()
     ) { uri ->
@@ -163,7 +191,7 @@ fun SettingsScreen(
                 )
             }
             InstallStateBus.notifyCompleted()
-            Toast.makeText(context, R.string.direct_boot_added_success, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, R.string.settings_library_folder_added, Toast.LENGTH_SHORT).show()
         }
     }
     val backupFailedMessage = stringResource(R.string.settings_backup_failed)
@@ -233,7 +261,7 @@ fun SettingsScreen(
             }
             stickyHeader(key = "settings-tabs") {
                 StickyTabHeader(showDivider = tabsPinned, modifier = Modifier.testTag("settings-tabs")) {
-                    SettingsTabRow(selectedTab = selectedTab, hasSecondaryDisplay = secondaryDisplay != null, onSelected = { selectedTab = it })
+                    SettingsTabRow(tabs = tabs, selectedTab = selectedTab, selectedTabFocusRequester = tabFocus, onSelected = { selectedTab = it })
                 }
             }
             item(key = "settings-content-$selectedTab") {
@@ -250,7 +278,10 @@ fun SettingsScreen(
                         onOpenLanguageSettings = onOpenLanguageSettings,
                         onOpenGpuDriverSettings = onOpenGpuDriverSettings,
                         onOpenTouchControlsEditor = onOpenTouchControlsEditor,
-                        onAddGameFolder = { gameFolderLauncher.safeLaunch(null) { context.showNoDocumentPickerMessage() } },
+                        onAddGameFolder = {
+                            tvFiles?.expect(TvFilePurpose.GAMES)
+                            gameFolderLauncher.safeLaunch(null) { context.showNoDocumentPickerMessage() }
+                        },
                         createBackupClick = createBackupClick,
                         restoreBackupClick = { showRestoreBackupDialog = true }
                     )
@@ -398,13 +429,11 @@ private fun SettingsHeaderIconButton(
 
 @Composable
 private fun SettingsTabRow(
-    hasSecondaryDisplay: Boolean,
+    tabs: List<SettingsTab>,
     selectedTab: SettingsTab,
+    selectedTabFocusRequester: FocusRequester,
     onSelected: (SettingsTab) -> Unit
 ) {
-    val tabs = remember(hasSecondaryDisplay) {
-        SettingsTab.entries.filter { it != SettingsTab.DualScreen || hasSecondaryDisplay }
-    }
     val listState = rememberLazyListState()
     LaunchedEffect(selectedTab) {
         val selectedIndex = tabs.indexOf(selectedTab).coerceAtLeast(0)
@@ -434,12 +463,15 @@ private fun SettingsTabRow(
         state = listState,
         modifier = Modifier
             .fillMaxWidth()
+            .tvFocusGroup()
+            .followSelected(selectedTab, selectedTabFocusRequester)
+            .tvBackToTabs(selectedTabFocusRequester)
             .padding(vertical = 6.dp),
         contentPadding = PaddingValues(horizontal = ScreenHorizontalPadding),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(items = tabs, key = { it.name }) { tab ->
-            FilterChip(shape = neonChipShape(),
+            FilterChip(modifier = if (selectedTab == tab) Modifier.tvChosen(true).focusRequester(selectedTabFocusRequester) else Modifier, shape = neonChipShape(),
                 selected = selectedTab == tab,
                 onClick = { onSelected(tab) },
                 colors = appFilterChipColors(),
@@ -484,6 +516,7 @@ fun SettingToggleRow(
     // X's settings-screen toggle rows lead with an icon tile; the compact in-game rows do not.
     icon: ImageVector? = null
 ) {
+    val aside = remember { HelpAside() }
     val context = LocalContext.current
     val resetToastMessage = stringResource(R.string.settings_reset_toast, title)
     val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
@@ -491,6 +524,8 @@ fun SettingToggleRow(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .helpAside(aside, true)
+            .focusFrame(neonShape(if (compact) 16.dp else 18.dp))
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -541,6 +576,9 @@ fun SettingToggleRow(
                     TitleWithHelp(
                         text = title,
                         helpText = description,
+                        focusRequester = aside.button,
+                        returnFocusRequester = aside.row,
+                        onResetToDefault = onResetDefault,
                         style = if (compact) MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium) else MaterialTheme.typography.bodyLarge,
                         color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                         modifier = Modifier.weight(1f)
@@ -549,7 +587,7 @@ fun SettingToggleRow(
             }
             Switch(colors = appSwitchColors(),
                 checked = checked,
-                onCheckedChange = if (compact) null else onCheckedChange,
+                onCheckedChange = if (compact || LocalTvUiEnvironment.current.enabled) null else onCheckedChange,
                 enabled = enabled,
                 modifier = Modifier.padding(start = 4.dp).then(if (compact) Modifier.scale(0.85f) else Modifier)
             )
@@ -569,10 +607,11 @@ fun SettingChoiceRow(
     val resetToastMessage = stringResource(R.string.settings_reset_toast, title)
     val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    NameAndChoices(8.dp) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .nameFocus(description)
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -588,6 +627,7 @@ fun SettingChoiceRow(
             TitleWithHelp(
                 text = title,
                 helpText = description,
+                onResetToDefault = onResetDefault,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
@@ -596,6 +636,7 @@ fun SettingChoiceRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .tvFocusGroup()
                 .horizontalBleed(14.dp)
                 .fadingHorizontalScroll(rememberScrollState())
                 .padding(horizontal = 14.dp),
@@ -618,11 +659,13 @@ fun SettingSliderRow(
     val context = LocalContext.current
     val resetToastMessage = stringResource(R.string.settings_reset_toast, title)
     val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val sliderFocus = remember { SliderFocus() }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp)
+            .sliderCardFocus(sliderFocus)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -642,9 +685,10 @@ fun SettingSliderRow(
                     TitleWithHelp(
                         text = title,
                         helpText = description,
+                        onResetToDefault = onResetDefault,
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f).sliderHelp(sliderFocus)
                     )
                 }
                 Text(

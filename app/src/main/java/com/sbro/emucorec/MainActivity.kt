@@ -1,5 +1,11 @@
 package com.sbro.emucorec
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import com.sbro.emucorec.core.LocalTvUiEnvironment
+import com.sbro.emucorec.core.TvUiPolicy
+import com.sbro.emucorec.tv.TvSupport
+import com.sbro.emucorec.ui.common.ShoulderButtons
 import android.annotation.SuppressLint
 import android.content.res.Configuration
 import android.graphics.drawable.ColorDrawable
@@ -36,7 +42,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
-class MainActivity : AppCompatActivity() {
+open class MainActivity : AppCompatActivity() {
+    /** Whether a TV launcher opened the app; see [TvActivity]. */
+    protected open val launchedFromTv: Boolean = false
+    private var tvUiEnabled = false
     private lateinit var customizationPreferences: CustomizationPreferences
     private lateinit var inAppReviewCoordinator: InAppReviewCoordinator
     private var reviewPromptJob: Job? = null
@@ -84,6 +93,12 @@ class MainActivity : AppCompatActivity() {
             }
             val themePackage = tryOnPackage ?: savedThemePackage
             val effectiveThemeMode = if (tryOnPackage != null) ThemeMode.PACKAGE else themeMode
+            val tvInterfaceMode by preferences.tvInterfaceModeFlow.collectAsState(initial = preferences.tvInterfaceMode)
+            val tvUiEnvironment = remember(tvInterfaceMode) {
+                TvUiPolicy.resolve(applicationContext, tvInterfaceMode, launchedFromTv)
+            }
+            SideEffect { tvUiEnabled = tvUiEnvironment.enabled }
+            CompositionLocalProvider(LocalTvUiEnvironment provides tvUiEnvironment) {
             EmuCoreCTheme(
                 themeMode = effectiveThemeMode,
                 customization = customization,
@@ -98,10 +113,11 @@ class MainActivity : AppCompatActivity() {
                     ) {
                         // System back runs through the same path as the in-app back buttons.
                         com.sbro.emucorec.navigation.UniformInAppBack(this@MainActivity) {
-                            AppNavigation()
+                            TvSupport { AppNavigation() }
                         }
                     }
                 }
+            }
             }
         }
         window.decorView.post(::enterImmersiveMode)
@@ -143,7 +159,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (KeyboardMouseManager.handleKeyBindingCapture(event)) return true
-        return super.dispatchKeyEvent(event)
+        return tvUiEnabled && ShoulderButtons.handle(event) || super.dispatchKeyEvent(event)
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {

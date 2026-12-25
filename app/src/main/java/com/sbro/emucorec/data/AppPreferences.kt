@@ -1,5 +1,6 @@
 package com.sbro.emucorec.data
 
+import com.sbro.emucorec.core.TvInterfaceMode
 import android.app.LocaleManager
 import android.content.Context
 import android.content.Intent
@@ -183,6 +184,20 @@ class AppPreferences(context: Context) {
                 )
             }
         }
+
+    var tvInterfaceMode: TvInterfaceMode
+        get() = TvInterfaceMode.fromPreference(prefs.getInt(KEY_TV_INTERFACE_MODE, 0))
+        set(value) = prefs.edit { putInt(KEY_TV_INTERFACE_MODE, value.preferenceValue) }
+
+    val tvInterfaceModeFlow: Flow<TvInterfaceMode>
+        get() = callbackFlow {
+            trySend(tvInterfaceMode)
+            val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == KEY_TV_INTERFACE_MODE || key == null) trySend(tvInterfaceMode)
+            }
+            prefs.registerOnSharedPreferenceChangeListener(listener)
+            awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+        }.distinctUntilChanged()
 
     val themeModeFlow: Flow<ThemeMode>
         get() = callbackFlow {
@@ -820,6 +835,7 @@ class AppPreferences(context: Context) {
         private const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
         private const val KEY_LAST_CORE_BINARY_FINGERPRINT = "last_core_binary_fingerprint"
         private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_TV_INTERFACE_MODE = "tv_interface_mode"
         private const val KEY_THEME_PACKAGE_ID = "theme_package_id"
         private const val KEY_TOUCH_CONTROL_SKIN_PACK = "touch_control_skin_pack"
         private const val KEY_APP_LANGUAGE = "app_language"

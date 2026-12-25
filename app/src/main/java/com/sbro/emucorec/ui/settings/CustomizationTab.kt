@@ -1,9 +1,12 @@
 package com.sbro.emucorec.ui.settings
 
+import com.sbro.emucorec.ui.common.sliderHelp
+import com.sbro.emucorec.ui.common.tvChosen
+import com.sbro.emucorec.ui.common.sliderGroup
+import com.sbro.emucorec.ui.common.SliderFocus
 import com.sbro.emucorec.ui.common.DestructiveConfirmDialog
 import com.sbro.emucorec.ui.common.SyncedSlider
 import com.sbro.emucorec.ui.common.appSliderColors
-
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -205,12 +208,14 @@ fun CustomizationTab(
             )
         }
 
-        TouchControlStyleSection(
-            settings = settings,
-            onStyleSelected = viewModel::updateTouchControlVisualStyle,
-            onPressEffectSelected = viewModel::updateTouchControlPressEffect
-        )
-        StoreEntryButton(tab = "controls")
+        if (touchSettingsShown()) {
+            TouchControlStyleSection(
+                settings = settings,
+                onStyleSelected = viewModel::updateTouchControlVisualStyle,
+                onPressEffectSelected = viewModel::updateTouchControlPressEffect
+            )
+            StoreEntryButton(tab = "controls")
+        }
 
         DrawerStyleSection(
             selected = settings.drawerVisualStyle,
@@ -325,7 +330,7 @@ private fun ThemeChip(
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
-    FilterChip(colors = appFilterChipColors(), shape = neonChipShape(),
+    FilterChip(modifier = Modifier.tvChosen(selected), colors = appFilterChipColors(), shape = neonChipShape(),
         selected = selected,
         onClick = onClick,
         enabled = enabled,
@@ -437,7 +442,8 @@ private fun CustomizationSlider(
     range: IntRange,
     onValueChange: (Int) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    val sliderFocus = remember { SliderFocus() }
+    Column(modifier = Modifier.sliderGroup(sliderFocus), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 imageVector = Icons.Rounded.TextFields,
@@ -449,6 +455,7 @@ private fun CustomizationSlider(
                 TitleWithHelp(
                     text = title,
                     helpText = help,
+                    modifier = Modifier.sliderHelp(sliderFocus),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
                 )
                 Text(valueLabel, color = MaterialTheme.colorScheme.primary)
@@ -472,7 +479,7 @@ private fun FontChip(
     label: String,
     onClick: () -> Unit
 ) {
-    FilterChip(colors = appFilterChipColors(), shape = neonChipShape(),
+    FilterChip(modifier = Modifier.tvChosen(selected), colors = appFilterChipColors(), shape = neonChipShape(),
         selected = selected,
         onClick = onClick,
         label = { Text(label) }

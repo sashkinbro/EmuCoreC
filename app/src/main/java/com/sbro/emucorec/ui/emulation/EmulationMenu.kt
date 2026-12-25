@@ -2,12 +2,24 @@
 
 package com.sbro.emucorec.ui.emulation
 
+import com.sbro.emucorec.ui.common.helpAside
+import com.sbro.emucorec.ui.common.HelpAside
+import com.sbro.emucorec.core.LocalTvUiEnvironment
+import com.sbro.emucorec.ui.common.steadyBarsPadding
+import com.sbro.emucorec.ui.common.focusFrame
+import com.sbro.emucorec.ui.common.SliderFocus
+import com.sbro.emucorec.ui.common.sliderGroup
+import com.sbro.emucorec.ui.common.sliderHelp
+import com.sbro.emucorec.ui.settings.gyroSettingsShown
+import com.sbro.emucorec.ui.settings.touchSettingsShown
+import com.sbro.emucorec.ui.common.ProvideGamepadShoulderActions
+import com.sbro.emucorec.ui.common.NameAndChoices
+import com.sbro.emucorec.ui.common.tvChosen
+import com.sbro.emucorec.ui.common.tvFocusGroup
 import com.sbro.emucorec.ui.common.fadingHorizontalScroll
 import com.sbro.emucorec.ui.common.SyncedSlider
 import com.sbro.emucorec.ui.common.appSliderColors
-
 import com.sbro.emucorec.ui.common.appSwitchColors
-
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -16,7 +28,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material3.IconButton
+import com.sbro.emucorec.ui.theme.style.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.CompositionLocalProvider
@@ -300,8 +312,9 @@ fun EmulationGameMenu(
     scrollState: ScrollState = rememberScrollState(),
     modifier: Modifier = Modifier
 ) {
+    ProvideGamepadShoulderActions(onPrevious = { onSelectedTab(selectedTab.step(-1)) }, onNext = { onSelectedTab(selectedTab.step(1)) })
     val railFocusRequesters = remember { EmulationMenuTab.entries.associateWith { androidx.compose.ui.focus.FocusRequester() } }
-    val navPadding = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues()
+    val navPadding = steadyBarsPadding(androidx.compose.foundation.layout.WindowInsets.navigationBars)
     val rightInset by androidx.compose.animation.core.animateDpAsState(
         targetValue = navPadding.calculateRightPadding(androidx.compose.ui.unit.LayoutDirection.Ltr),
         animationSpec = androidx.compose.animation.core.tween(durationMillis = 220),
@@ -312,6 +325,14 @@ fun EmulationGameMenu(
         animationSpec = androidx.compose.animation.core.tween(durationMillis = 220),
         label = "emulation_menu_bottom_inset"
     )
+    val tv = LocalTvUiEnvironment.current.enabled
+    LaunchedEffect(tv) {
+        if (!tv) return@LaunchedEffect
+        repeat(FOCUS_TRIES) {
+            withFrameNanos { }
+            if (runCatching { railFocusRequesters.getValue(selectedTab).requestFocus() }.getOrDefault(false)) return@LaunchedEffect
+        }
+    }
     GameMenuLayoutHost(
         style = layoutStyle,
         modifier = modifier.fillMaxSize(),
@@ -385,6 +406,13 @@ private fun MenuSelectedContent(
         Spacer(modifier = Modifier.height(2.dp))
     }
 }
+
+/** Frames in which the opening menu may take the focus. */
+private const val FOCUS_TRIES = 30
+
+/** The tab beside this one, for the shoulder buttons of a gamepad. */
+private fun EmulationMenuTab.step(by: Int): EmulationMenuTab =
+    EmulationMenuTab.entries.let { it[(ordinal + by + it.size) % it.size] }
 
 /**
  * Overlay and Advanced stay in Settings and the game manager only: inside the game they are noise,
@@ -476,7 +504,7 @@ private fun ControlsTab(config: Ps3CoreConfig, callbacks: EmulationMenuCallbacks
         subtitle = stringResource(R.string.settings_keyboard_mapping_desc),
         onClick = callbacks.onOpenKeyboardMouseSettings
     )
-    MenuSection(
+    if (touchSettingsShown()) MenuSection(
         title = stringResource(R.string.emulation_menu_section_touch),
         description = stringResource(R.string.emulation_menu_section_touch_desc)
     ) {
@@ -520,7 +548,7 @@ private fun ControlsTab(config: Ps3CoreConfig, callbacks: EmulationMenuCallbacks
             onValueChange = { callbacks.onOverlayOpacity(it.roundToInt()) }
         )
     }
-    MenuSection(
+    if (touchSettingsShown()) MenuSection(
         title = stringResource(R.string.settings_touch_haptics),
         description = stringResource(R.string.settings_help_touch_haptics)
     ) {
@@ -554,7 +582,7 @@ private fun ControlsTab(config: Ps3CoreConfig, callbacks: EmulationMenuCallbacks
             onValueChange = { callbacks.onTouchHapticsStrength(it.roundToInt().coerceIn(10, 100)) }
         )
     }
-    MenuSection(
+    if (gyroSettingsShown()) MenuSection(
         title = stringResource(R.string.settings_gyro_mode),
         description = stringResource(R.string.settings_help_gyro_mode)
     ) {
@@ -661,7 +689,7 @@ private fun SaveStatesTab(saveStates: SaveStateMenuState, callbacks: EmulationMe
             )
             }
         }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(modifier = Modifier.fillMaxWidth().tvFocusGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SaveStateActionButton(
                     icon = Icons.Rounded.Save,
                     contentDescription = stringResource(R.string.emulation_savestate_save_action),
@@ -696,7 +724,7 @@ private fun SaveStateSlotSwitcher(
     onPrevious: () -> Unit,
     onNext: () -> Unit
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier = Modifier.tvFocusGroup(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(
             onClick = onPrevious,
             enabled = canGoPrevious,
@@ -743,6 +771,7 @@ private fun SaveStateActionButton(
     Surface(
         modifier = modifier
             .fillMaxWidth()
+            .focusFrame(shape)
             .clip(shape)
             .clickable(enabled = enabled, onClick = onClick),
         shape = shape,
@@ -756,12 +785,25 @@ private fun SaveStateActionButton(
         Box(modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
             if (showProgress) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp,
                 color = MaterialTheme.colorScheme.primary)
-            else Icon(
-                imageVector = icon,
-                contentDescription = contentDescription,
-                tint = if (enabled) MaterialTheme.colorScheme.primary else palette.textSecondary.copy(alpha = 0.42f),
-                modifier = Modifier.size(22.dp)
-            )
+            else Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = contentDescription,
+                    tint = if (enabled) MaterialTheme.colorScheme.primary else palette.textSecondary.copy(alpha = 0.42f),
+                    modifier = Modifier.size(22.dp)
+                )
+                // From a sofa an icon alone does not tell what a button does.
+                if (LocalTvUiEnvironment.current.enabled) Text(
+                    text = contentDescription,
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    color = if (enabled) palette.textPrimary else palette.textSecondary.copy(alpha = 0.42f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }
@@ -773,6 +815,7 @@ private fun SaveStateDeleteButton(enabled: Boolean, onClick: () -> Unit) {
     Surface(
         modifier = Modifier
             .size(52.dp)
+            .focusFrame(shape)
             .clip(shape)
             .clickable(enabled = enabled, onClick = onClick),
         shape = shape,
@@ -1269,7 +1312,7 @@ private fun MenuEmptyAchievements() {
 
 @Composable
 private fun MenuTopActions(paused: Boolean, callbacks: EmulationMenuCallbacks) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(modifier = Modifier.fillMaxWidth().tvFocusGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.weight(1f)) {
             GameMenuButton(
                 icon = if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
@@ -1533,11 +1576,14 @@ private fun MenuSettingLabel(
     // X sets choice/slider captions in labelLarge Bold but keeps toggle captions in
     // bodyMedium Medium, so the same label helper has to offer both.
     strong: Boolean = false,
+    aside: HelpAside? = null,
 ) {
     val palette = emulationMenuPalette()
     TitleWithHelp(
         text = label,
         helpText = description?.takeIf(String::isNotBlank),
+        focusRequester = aside?.button,
+        returnFocusRequester = aside?.row,
         style = if (strong) {
             MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
         } else {
@@ -1557,10 +1603,13 @@ private fun MenuToggleRow(
     subtitle: String? = null,
     onCheckedChange: (Boolean) -> Unit
 ) {
+    val aside = remember { HelpAside() }
     val palette = emulationMenuPalette()
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .helpAside(aside, !subtitle.isNullOrBlank())
+            .focusFrame(neonShape(16.dp))
             .clip(neonShape(16.dp))
             .clickable(enabled = enabled) { onCheckedChange(!checked) }
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
@@ -1568,7 +1617,7 @@ private fun MenuToggleRow(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        MenuSettingLabel(label, subtitle, Modifier.weight(1f), enabled)
+        MenuSettingLabel(label, subtitle, Modifier.weight(1f), enabled, aside = aside)
         Switch(colors = appSwitchColors(), checked = checked, enabled = enabled,
             onCheckedChange = null, modifier = Modifier.scale(0.85f))
     }
@@ -1588,8 +1637,9 @@ private fun MenuSliderRow(
     val palette = emulationMenuPalette()
     var pendingValue by remember(label) { mutableFloatStateOf(value) }
     LaunchedEffect(value) { pendingValue = value }
+    val sliderFocus = remember { SliderFocus() }
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 9.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 9.dp).sliderGroup(sliderFocus),
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         Row(
@@ -1597,7 +1647,7 @@ private fun MenuSliderRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            MenuSettingLabel(label, description, Modifier.weight(1f), enabled, strong = true)
+            MenuSettingLabel(label, description, Modifier.weight(1f).sliderHelp(sliderFocus, enabled), enabled, strong = true)
             Text(
                 text = valueText,
                 style = MaterialTheme.typography.labelMedium,
@@ -1627,15 +1677,16 @@ internal fun MenuChipRow(
     showLabel: Boolean = true,
     onSelected: (Int) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    NameAndChoices(6.dp) {
         if (showLabel) MenuSettingLabel(label, description, Modifier.fillMaxWidth(), enabled, strong = true)
         Row(
-            modifier = Modifier.fillMaxWidth().horizontalBleed(LocalMenuScrollInset.current)
+            modifier = Modifier.fillMaxWidth().tvFocusGroup().horizontalBleed(LocalMenuScrollInset.current)
                 .fadingHorizontalScroll(rememberScrollState()).padding(horizontal = LocalMenuScrollInset.current),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             options.forEach { (value, text) ->
                 FilterChip(
+                    modifier = Modifier.tvChosen(selected == value),
                     shape = neonChipShape(),
                     selected = selected == value,
                     onClick = { onSelected(value) },
@@ -1665,6 +1716,7 @@ private fun MenuActionRow(
     destructive: Boolean = false,
     enabled: Boolean = true
 ) {
+    val aside = remember { HelpAside() }
     val palette = emulationMenuPalette()
     val shape = neonShape(16.dp)
     val containerColor = if (destructive) {
@@ -1680,6 +1732,8 @@ private fun MenuActionRow(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .helpAside(aside, subtitle.isNotBlank())
+            .focusFrame(shape)
             .clip(shape)
             .clickable(enabled = enabled, onClick = onClick),
         shape = shape,
@@ -1696,6 +1750,8 @@ private fun MenuActionRow(
             TitleWithHelp(
                 text = title,
                 helpText = subtitle.takeIf(String::isNotBlank),
+                focusRequester = aside.button,
+                returnFocusRequester = aside.row,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold),
                 color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)

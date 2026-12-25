@@ -1,5 +1,8 @@
 package com.sbro.emucorec.ui.hub
 
+import com.sbro.emucorec.ui.common.tvFocusFrame
+import com.sbro.emucorec.ui.common.focusFrame
+import com.sbro.emucorec.ui.common.followSelected
 import com.sbro.emucorec.ui.common.FadingLazyRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -125,7 +128,9 @@ internal fun HubModeSwitch(
         selectedIndex = mode.ordinal,
         onSelected = { onSelected(HubMode.entries[it]) },
         segmentHeight = 40.dp,
-        modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 8.dp),
+        modifier = Modifier
+            .followSelected(mode, selectedFocusRequester)
+            .padding(horizontal = horizontalPadding, vertical = 8.dp),
         selectedFocusRequester = selectedFocusRequester
     ) { index, selected ->
         val entry = HubMode.entries[index]
@@ -293,6 +298,8 @@ internal fun ShelfHeader(
             modifier = Modifier
                 .clip(neonShape(999.dp))
                 .background(tint.copy(alpha = 0.14f))
+                .focusFrame(neonShape(999.dp))
+                .tvFocusFrame(neonShape(999.dp))
                 .clickable(onClick = onSeeAll)
                 .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -321,6 +328,7 @@ private fun DiscoverHeroCard(item: HubItem, compact: Boolean, onOpen: () -> Unit
     val open = rememberDebouncedClick(onClick = onOpen)
     Surface(
         modifier = Modifier
+            .focusedOnReturn(item)
             .fillMaxWidth()
             .widthIn(max = 720.dp)
             .pressScale(interactionSource)
@@ -401,6 +409,7 @@ private fun ArticleShelfCard(item: HubItem, onOpen: () -> Unit) {
     val open = rememberDebouncedClick(onClick = onOpen)
     Surface(
         modifier = Modifier
+            .focusedOnReturn(item)
             .width(200.dp)
             .pressScale(interactionSource)
             .gamepadFocusableCard(shape = shape, interactionSource = interactionSource, addFocusTarget = false),
@@ -443,6 +452,7 @@ private fun VideoShelfCard(item: HubItem, onOpen: () -> Unit) {
     val open = rememberDebouncedClick(onClick = onOpen)
     Surface(
         modifier = Modifier
+            .focusedOnReturn(item)
             .width(240.dp)
             .pressScale(interactionSource)
             .gamepadFocusableCard(shape = shape, interactionSource = interactionSource, addFocusTarget = false),

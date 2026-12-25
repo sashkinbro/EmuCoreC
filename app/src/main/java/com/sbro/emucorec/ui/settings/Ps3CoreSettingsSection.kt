@@ -1,5 +1,6 @@
 package com.sbro.emucorec.ui.settings
 
+import com.sbro.emucorec.ui.common.tvChosen
 import com.sbro.emucorec.ui.common.SyncedSlider
 import com.sbro.emucorec.ui.common.appSliderColors
 
@@ -662,6 +663,7 @@ private fun MicrophoneDeviceRows(setting: Ps3CoreSetting, title: String, descrip
                 val label = if (name == "Default") localizedCoreLabel("Automatic") else if (name.isEmpty()) localizedCoreLabel("None") else name
                 val selected = slots[index] == name || (index == 0 && slots[index].isEmpty() && name == "Default")
                 FilterChip(
+                    modifier = Modifier.tvChosen(selected),
                     shape = neonChipShape(), selected = selected,
                     onClick = {
                         val updated = slots.toMutableList()
@@ -697,7 +699,7 @@ private fun CoreEnumRow(
         visibleVariants.forEach { value ->
             val label = localizedCoreLabel(value)
             val isSelected = setting.value == value
-            FilterChip(shape = neonChipShape(),
+            FilterChip(modifier = Modifier.tvChosen(isSelected), shape = neonChipShape(),
                 selected = isSelected,
                 onClick = { onWrite(value) },
                 colors = appFilterChipColors(),
@@ -747,7 +749,7 @@ private fun CoreTextRow(
         description = description,
         onResetDefault = onReset,
     ) {
-        FilterChip(shape = neonChipShape(),
+        FilterChip(modifier = Modifier.tvChosen(true), shape = neonChipShape(),
             selected = true,
             onClick = { dialogVisible = true },
             colors = appFilterChipColors(),

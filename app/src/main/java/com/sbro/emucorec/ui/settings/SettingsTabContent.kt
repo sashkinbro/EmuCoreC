@@ -1,13 +1,20 @@
 package com.sbro.emucorec.ui.settings
 
+import com.sbro.emucorec.core.LocalTvUiEnvironment
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import com.sbro.emucorec.ui.common.helpAside
+import com.sbro.emucorec.ui.common.HelpAside
+import androidx.compose.runtime.collectAsState
+import com.sbro.emucorec.ui.common.tvChosen
+import com.sbro.emucorec.data.AppPreferences
+import com.sbro.emucorec.core.TvInterfaceMode
 import android.view.Display
 import com.sbro.emucorec.ui.emulation.SecondaryDisplaySettingsRows
 import com.sbro.emucorec.ui.common.TitleWithHelp
 import com.sbro.emucorec.ui.common.SyncedSlider
 import com.sbro.emucorec.ui.common.appSliderColors
-
 import com.sbro.emucorec.ui.common.appSwitchColors
-
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -42,7 +49,7 @@ import com.sbro.emucorec.ui.theme.style.Button
 import com.sbro.emucorec.ui.common.AppAlertDialog as AlertDialog
 import com.sbro.emucorec.ui.theme.style.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.sbro.emucorec.ui.theme.style.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.sbro.emucorec.ui.theme.style.Surface
@@ -178,7 +185,9 @@ private fun GeneralTab(
             keepScreenOn = uiState.keepScreenOn,
             onCheckedChange = viewModel::updateKeepScreenOn
         )
-        Toggle(
+        TvInterfaceRow()
+        // Two taps on the game screen show it.
+        if (touchSettingsShown()) Toggle(
             icon = Icons.Rounded.Bolt,
             title = stringResource(R.string.settings_show_quick_bar),
             description = stringResource(R.string.settings_help_show_quick_bar),
@@ -187,8 +196,34 @@ private fun GeneralTab(
             onResetDefault = { viewModel.updateShowEmulationQuickBar(false) }
         )
     }
-    GameMenuEdgeHandleSection()
+    if (touchSettingsShown()) GameMenuEdgeHandleSection()
+}
 
+@Composable
+private fun TvInterfaceRow() {
+    val context = LocalContext.current
+    val preferences = remember(context) { AppPreferences(context) }
+    val mode by preferences.tvInterfaceModeFlow.collectAsState(initial = preferences.tvInterfaceMode)
+    SettingChoiceRow(
+        title = stringResource(R.string.settings_tv_interface),
+        description = stringResource(R.string.settings_help_tv_interface),
+        onResetDefault = { preferences.tvInterfaceMode = TvInterfaceMode.AUTO }
+    ) {
+        listOf(
+            TvInterfaceMode.AUTO to R.string.settings_tv_interface_auto,
+            TvInterfaceMode.STANDARD to R.string.settings_tv_interface_standard,
+            TvInterfaceMode.TV to R.string.settings_tv_interface_tv
+        ).forEach { (option, label) ->
+            FilterChip(
+                modifier = Modifier.tvChosen(mode == option),
+                colors = com.sbro.emucorec.ui.common.appFilterChipColors(),
+                shape = neonChipShape(),
+                selected = mode == option,
+                onClick = { preferences.tvInterfaceMode = option },
+                label = { Text(stringResource(label)) }
+            )
+        }
+    }
 }
 
 @Composable
@@ -284,7 +319,7 @@ private fun ControlsTab(
             InputDeviceClassifier.isPhysicalGameController(id)
         }
     }
-    SectionCard(title = stringResource(R.string.settings_touch_controls_section), contentPadding = androidx.compose.foundation.layout.PaddingValues(SettingsSectionContentPadding)) {
+    if (touchSettingsShown()) SectionCard(title = stringResource(R.string.settings_touch_controls_section), contentPadding = androidx.compose.foundation.layout.PaddingValues(SettingsSectionContentPadding)) {
         ActionRow(
             title = stringResource(R.string.settings_edit_touch_controls),
             description = stringResource(R.string.settings_help_edit_touch_controls),
@@ -372,6 +407,13 @@ private fun ControlsTab(
         Toggle(stringResource(R.string.settings_gamepad_swap_sticks), stringResource(R.string.settings_help_gamepad_swap_sticks), uiState.coreConfig.gamepadSwapSticks, { enabled -> if (gamepadConnected) viewModel.updateCoreSettings { it.copy(gamepadSwapSticks = enabled) } }, { viewModel.updateCoreSettings { it.copy(gamepadSwapSticks = defaults.gamepadSwapSticks) } })
         Toggle(stringResource(R.string.settings_gamepad_invert_left_y), stringResource(R.string.settings_help_gamepad_invert_y), uiState.coreConfig.gamepadInvertLeftY, { enabled -> if (gamepadConnected) viewModel.updateCoreSettings { it.copy(gamepadInvertLeftY = enabled) } }, { viewModel.updateCoreSettings { it.copy(gamepadInvertLeftY = defaults.gamepadInvertLeftY) } })
         Toggle(stringResource(R.string.settings_gamepad_invert_right_y), stringResource(R.string.settings_help_gamepad_invert_y), uiState.coreConfig.gamepadInvertRightY, { enabled -> if (gamepadConnected) viewModel.updateCoreSettings { it.copy(gamepadInvertRightY = enabled) } }, { viewModel.updateCoreSettings { it.copy(gamepadInvertRightY = defaults.gamepadInvertRightY) } })
+        // On a TV there is no touch section that has the buttons' remapping.
+        if (!touchSettingsShown()) RemapAndTouchFeelRows(
+            config = uiState.coreConfig,
+            defaults = defaults,
+            onUpdate = viewModel::updateCoreSettings,
+            rows = SettingsControlRows
+        )
         GamepadStickTuningRows(
             config = uiState.coreConfig,
             defaults = defaults,
@@ -419,7 +461,7 @@ private fun ControlsTab(
             { viewModel.updateCoreSettings { it.copy(deviceVibrationFallback = defaults.deviceVibrationFallback) } }
         )
     }
-    SectionCard(title = stringResource(R.string.settings_gyro_mode), contentPadding = androidx.compose.foundation.layout.PaddingValues(SettingsSectionContentPadding)) {
+    if (gyroSettingsShown()) SectionCard(title = stringResource(R.string.settings_gyro_mode), contentPadding = androidx.compose.foundation.layout.PaddingValues(SettingsSectionContentPadding)) {
         Chips(
             stringResource(R.string.settings_gyro_mode),
             stringResource(R.string.settings_help_gyro_mode),
@@ -478,6 +520,34 @@ private fun StorageTab(
     val context = LocalContext.current
     val preferences = remember(context) { com.sbro.emucorec.data.AppPreferences(context) }
     var gameFolders by remember { mutableStateOf(preferences.gameDirectories.toList()) }
+    LaunchedEffect(preferences) {
+        // A folder is added by the screen around this tab.
+        com.sbro.emucorec.core.InstallStateBus.events.collect { gameFolders = preferences.gameDirectories.toList() }
+    }
+    val tv = LocalTvUiEnvironment.current.enabled
+    var folderToRemove by remember { mutableStateOf<String?>(null) }
+    val addFolderFocus = remember { FocusRequester() }
+    fun removeFolder(uri: String) {
+        preferences.removeGameDirectory(uri)
+        gameFolders = preferences.gameDirectories.toList()
+        com.sbro.emucorec.core.InstallStateBus.notifyCompleted()
+        Toast.makeText(context, R.string.settings_library_folder_removed, Toast.LENGTH_SHORT).show()
+    }
+    folderToRemove?.let { uri ->
+        AlertDialog(
+            onDismissRequest = { folderToRemove = null },
+            title = { Text(stringResource(R.string.settings_library_remove_folder)) },
+            text = { Text(com.sbro.emucorec.core.DocumentPathResolver.getDisplayName(context, uri)) },
+            confirmButton = {
+                Button(shape = neonButtonShape(), onClick = {
+                    addFolderFocus.requestFocus()
+                    folderToRemove = null
+                    removeFolder(uri)
+                }) { Text(stringResource(R.string.settings_library_remove_folder)) }
+            },
+            dismissButton = { TextButton(onClick = { folderToRemove = null }) { Text(stringResource(R.string.common_cancel)) } }
+        )
+    }
 
     var storagePickerVisible by rememberSaveable { mutableStateOf(false) }
     var pendingStorageRootPath by rememberSaveable { mutableStateOf<String?>(null) }
@@ -544,12 +614,8 @@ private fun StorageTab(
                                 }
                             }
                             androidx.compose.material3.IconButton(
-                                onClick = {
-                                    preferences.removeGameDirectory(folderUri)
-                                    gameFolders = preferences.gameDirectories.toList()
-                                    com.sbro.emucorec.core.InstallStateBus.notifyCompleted()
-                                    Toast.makeText(context, R.string.settings_library_folder_removed, Toast.LENGTH_SHORT).show()
-                                }
+                                // A remote stops at this button first, so there it asks.
+                                onClick = { if (tv) folderToRemove = folderUri else removeFolder(folderUri) }
                             ) {
                                 Icon(
                                     imageVector = androidx.compose.material.icons.Icons.Rounded.Delete,
@@ -564,7 +630,7 @@ private fun StorageTab(
 
             Button(shape = neonButtonShape(),
                 onClick = onAddGameFolder,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().focusRequester(addFolderFocus)
             ) {
                 Icon(androidx.compose.material.icons.Icons.Rounded.FolderOpen, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
@@ -1231,9 +1297,11 @@ private fun AppLanguageSettingRow(
     selectedLanguage: AppLanguage,
     onClick: () -> Unit
 ) {
+    val aside = remember { HelpAside() }
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .helpAside(aside, true)
             .padding(horizontal = SettingsSectionRowPadding),
         shape = neonShape(18.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f),
@@ -1266,6 +1334,8 @@ private fun AppLanguageSettingRow(
                     TitleWithHelp(
                         text = stringResource(R.string.settings_app_language),
                         helpText = stringResource(R.string.help_app_language),
+                        focusRequester = aside.button,
+                        returnFocusRequester = aside.row,
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
@@ -1454,7 +1524,7 @@ private fun IntChip(
     enabled: Boolean = true,
     transform: (Ps3CoreConfig, Int) -> Ps3CoreConfig
 ) {
-    FilterChip(shape = neonChipShape(),
+    FilterChip(modifier = Modifier.tvChosen(current == value), shape = neonChipShape(),
         selected = current == value,
         enabled = enabled,
         onClick = { viewModel.updateCoreSettings { config -> transform(config, value) } },
@@ -1486,7 +1556,7 @@ private fun TextChip(
     enabled: Boolean = true,
     transform: (Ps3CoreConfig, String) -> Ps3CoreConfig
 ) {
-    FilterChip(shape = neonChipShape(),
+    FilterChip(modifier = Modifier.tvChosen(current == value), shape = neonChipShape(),
         selected = current == value,
         onClick = { viewModel.updateCoreSettings { config -> transform(config, value) } },
         enabled = enabled,

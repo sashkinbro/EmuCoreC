@@ -194,9 +194,8 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
             publishState()
             InstallStateBus.notifyCompleted()
 
-            val displayName = com.sbro.emucorec.core.DocumentPathResolver.getDisplayName(context, uri.toString())
             withContext(Dispatchers.Main) {
-                onResult(true, context.getString(R.string.direct_boot_added_success, displayName))
+                onResult(true, context.getString(R.string.settings_library_folder_added))
             }
         }
     }

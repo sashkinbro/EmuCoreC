@@ -43,6 +43,7 @@ object Ps3LaunchBridge {
         return runCatching {
             val file = SaveStateRepository(context).stateFile(titleId, slot) ?: return LaunchResult.Failure
             context.startActivity(Intent(context, Emulator::class.java).apply {
+                TvEntry.pass(context, this)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 putExtra(Emulator.EXTRA_TITLE_ID, titleId)
                 putExtra(Emulator.EXTRA_GAME_PATH, file.absolutePath)
@@ -69,6 +70,7 @@ object Ps3LaunchBridge {
         return runCatching {
             context.startActivity(
                 Intent(context, Emulator::class.java).apply {
+                    TvEntry.pass(context, this)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     putExtra(Emulator.EXTRA_TITLE_ID, titleId)
                     putExtra(Emulator.EXTRA_GAME_PATH, resolvedPath)
@@ -84,6 +86,7 @@ object Ps3LaunchBridge {
         return runCatching {
             context.startActivity(
                 Intent(context, Emulator::class.java).apply {
+                    TvEntry.pass(context, this)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     putExtra(Emulator.EXTRA_GAME_PATH, vsh.absolutePath)
                     action = ACTION_LAUNCH_SYSTEM_MENU

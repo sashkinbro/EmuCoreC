@@ -1,5 +1,6 @@
 package com.sbro.emucorec.ui.setup
 
+import com.sbro.emucorec.ui.common.tvFocusHere
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -155,7 +156,7 @@ fun SetupInstallDialog(
                         )
                         Button(shape = neonButtonShape(), 
                             onClick = onDismiss,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth().tvFocusHere()
                         ) {
                             Text(stringResource(R.string.install_dialog_close))
                         }
