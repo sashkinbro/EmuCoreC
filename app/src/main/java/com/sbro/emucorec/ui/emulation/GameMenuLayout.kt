@@ -138,7 +138,7 @@ internal fun GameMenuLayoutHost(
                         .fillMaxHeight()
                         .themePattern(neonShape(24.dp)),
                     shape = neonShape(24.dp),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
+                    color = MaterialTheme.colorScheme.surface,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
                     shadowElevation = 12.dp
@@ -182,7 +182,7 @@ internal fun GameMenuLayoutHost(
                         .fillMaxHeight()
                         .themePattern(neonShapeCorners(topStart = 30.dp, topEnd = 30.dp, bottomStart = 18.dp, bottomEnd = 18.dp)),
                     shape = neonShapeCorners(topStart = 30.dp, topEnd = 30.dp, bottomStart = 18.dp, bottomEnd = 18.dp),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
+                    color = MaterialTheme.colorScheme.surface,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.50f)),
                     shadowElevation = 14.dp
@@ -224,7 +224,7 @@ internal fun GameMenuLayoutHost(
                         .widthIn(min = 300.dp, max = 352.dp)
                         .themePattern(neonShape(18.dp)),
                     shape = neonShape(18.dp),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
+                    color = MaterialTheme.colorScheme.surface,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
                     shadowElevation = 10.dp
@@ -269,7 +269,7 @@ private fun GameMenuContentSurface(
     Surface(
         modifier = modifier.themePattern(shape),
         shape = shape,
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+        color = MaterialTheme.colorScheme.surface,
         // A translucent surface no longer matches a scheme colour, so Surface cannot derive
         // the content colour and would inherit the framework default black: text without an
         // explicit colour (captions, hints) rendered dark-on-dark inside the game menu.
@@ -329,7 +329,7 @@ private fun GameMenuVerticalNavigation(
         color = if (inPanel) {
             MaterialTheme.colorScheme.surfaceContainerLow
         } else {
-            MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
+            MaterialTheme.colorScheme.surface
         },
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f))
     ) {
