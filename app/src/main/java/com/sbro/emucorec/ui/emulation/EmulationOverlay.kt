@@ -686,7 +686,7 @@ fun EmulationOverlayHost(
         val useSidePanel = configuration.screenWidthDp > configuration.screenHeightDp
 
         val menuCallbacks = EmulationMenuCallbacks(
-            onSaveStateSlotSelected = { selectedSaveSlot = it },
+            onSaveStateSlotSelected = { if (!saveStateBusy && !saveRequesting) selectedSaveSlot = it },
             onSaveStateSave = { requestSaveAction(SaveAction.Save, it) },
             onSaveStateLoad = { requestSaveAction(SaveAction.Load, it) },
             onSaveStateDelete = { requestSaveAction(SaveAction.Delete, it) },
@@ -755,7 +755,7 @@ fun EmulationOverlayHost(
         )
 
         val currentSaveSlots by rememberUpdatedState(saveSlots)
-        val companionSaveReady = saveSlotsLoaded && !saveStateBusy && !saveRequesting && !launchingSaveState &&
+        val companionSaveReady = saveSlotsLoaded && !launchingSaveState &&
             Ps3Core.initialized && Ps3Core.instance.saveStatesSupported()
         SecondDisplayHost(
             session = secondDisplaySession,
@@ -886,7 +886,7 @@ fun EmulationOverlayHost(
         ) {
             EmulationQuickBar(
                 paused = effectivePaused,
-                quickActionsEnabled = saveSlotsLoaded && !saveStateBusy && !saveRequesting && !launchingSaveState,
+                quickActionsEnabled = saveSlotsLoaded && !launchingSaveState,
                 onPauseToggle = menuCallbacks.onPauseToggle,
                 onQuickSave = { requestSaveAction(SaveAction.Save, SaveStateRepository.QUICK_SLOT) },
                 onQuickLoad = { requestSaveAction(SaveAction.Load, SaveStateRepository.QUICK_SLOT) },
@@ -898,7 +898,8 @@ fun EmulationOverlayHost(
             )
         }
 
-        val quickActionsReady = saveSlotsLoaded && !saveStateBusy && !saveRequesting && !launchingSaveState
+        // Not greyed while a state is saved or loaded: requestSaveAction takes one action at a time.
+        val quickActionsReady = saveSlotsLoaded && !launchingSaveState
         val screenshotSaved = stringResource(R.string.game_screenshot_saved)
         val screenshotFailed = stringResource(R.string.game_screenshot_failed)
         val handleOpen: (HandleTarget) -> Unit = { target ->
