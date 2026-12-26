@@ -396,7 +396,7 @@ std::string FragmentProgramDecompiler::ClampValue(const std::string& code, u32 p
 	case RSX_FP_PRECISION_FIXED9:
 		return "precision_clamp(" + code + ", -1., 1.)";
 	case RSX_FP_PRECISION_SATURATE:
-		return "precision_clamp(" + code + ", 0., 1.)";
+		return (device_props.shader_precision == gpu_preset_level::low ? "precision_saturate(" + code + ")" : "precision_clamp(" + code + ", 0., 1.)");
 	case RSX_FP_PRECISION_UNKNOWN:
 		// Doesn't seem to do anything to the input from hw tests, same as 0
 		break;
@@ -1009,6 +1009,19 @@ std::string FragmentProgramDecompiler::BuildCode()
 			"	const $half4 v = _select(x, $half4(0.), flush);\n"            // Flush NaNs and -0 to +0
 			"	return clamp(v, $half_t(_min), $half_t(_max));\n"
 			"}\n\n";
+		}
+
+		if (device_props.shader_precision == gpu_preset_level::low)
+		{
+			// A plain 0 to 1 clamp is an output modifier on the GPU, which costs nothing and turns NaN into 0
+			precision_func += "$float4 precision_saturate(const in $float4 x) { return clamp(x, 0., 1.); }\n";
+
+			if (device_props.has_native_half_support)
+			{
+				precision_func += "$half4 precision_saturate(const in $half4 x) { return clamp(x, $half_t(0.), $half_t(1.)); }\n";
+			}
+
+			precision_func += "\n";
 		}
 
 		OS << Format(precision_func);

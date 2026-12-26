@@ -10,12 +10,29 @@
 #include "vkutils/descriptors.h"
 #include "vkutils/ex.h"
 
+#include <atomic>
 #include <string>
 #include <vector>
 #include <variant>
 
 namespace vk
 {
+	// ECC: game pipelines the driver failed to create this session, whose draws were skipped
+	// (glsl::program::try_link), and whether one failed on Qualcomm's own driver since the app last
+	// asked (_ecc_takeDriverHint)
+	extern std::atomic<u32> g_skipped_pipelines;
+	extern std::atomic<bool> g_driver_hint_pending;
+
+	// Set on the compiling thread when a game pipeline is not created; read and cleared by the
+	// completion callback that runs next on the same thread (VKTraits::build_pipeline)
+	void note_pipeline_failure();
+	bool take_pipeline_failure();
+
+	// The vertex and fragment program pairs whose pipeline failed, so a draw skipped for that
+	// reason does not show the shader compilation hint as if it were still compiling
+	void note_failed_programs(u32 vp_id, u32 fp_id);
+	bool programs_failed(u32 vp_id, u32 fp_id);
+
 	namespace glsl
 	{
 		enum program_input_type : u32
@@ -134,6 +151,11 @@ namespace vk
 
 			VkShaderModule compile();
 
+			// ECC: compile() for a game's vertex and fragment programs. A shader glslang rejects
+			// is logged and gives VK_NULL_HANDLE instead of stopping the game; the draws that need it
+			// are skipped (pipe_compiler::int_compile_graphics_pipe).
+			VkShaderModule try_compile();
+
 			void destroy();
 
 			const std::string& get_source() const;
@@ -167,6 +189,14 @@ namespace vk
 			std::vector<descriptor_slot_t> m_descriptor_slots;
 			std::vector<bool> m_descriptors_dirty;
 			bool m_any_descriptors_dirty = false;
+
+			// ECC: a game's draw programs on Android allocate from a pool shared by every draw
+			// program whose sets hold the same descriptors (see allocate_descriptor_set), not from
+			// one of their own. m_descriptor_set_generation is that pool's generation when the set
+			// was allocated; commit() opens a new set once the pool has moved on.
+			bool m_use_shared_pool = false;
+			vk::descriptor_pool* m_shared_pool = nullptr;
+			u64 m_descriptor_set_generation = 0;
 
 			void init(VkDevice dev);
 			void destroy();
@@ -228,7 +258,15 @@ namespace vk
 			~program();
 
 			program& link(VkPipelineCache pipeline_cache, bool separate_stages);
+
+			// ECC: link() for a game's draw programs. A pipeline the driver fails to create is
+			// logged and returns false instead of stopping the game (a lost device still stops it).
+			bool try_link(VkPipelineCache pipeline_cache, bool separate_stages);
 			program& bind(const vk::command_buffer& cmd, VkPipelineBindPoint bind_point);
+
+			// ECC: allocate this program's descriptor sets from the shared pools (Android). Only
+			// for programs that only the RSX thread binds: a game's draws.
+			void use_shared_descriptor_pools();
 
 			bool has_uniform(program_input_type type, std::string_view uniform_name);
 			std::pair<u32, u32> get_uniform_location(::glsl::program_domain domain, program_input_type type, std::string_view uniform_name);
@@ -242,5 +280,8 @@ namespace vk
 			inline VkPipelineLayout layout() const { return m_pipeline_layout; }
 			inline VkPipeline value() const { return m_pipeline; }
 		};
+
+		// ECC: destroys the shared descriptor pools. With the renderer, after its programs.
+		void destroy_shared_descriptor_pools();
 	}
 }

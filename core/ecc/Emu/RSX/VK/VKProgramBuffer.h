@@ -63,6 +63,18 @@ namespace vk
 				compiler_flags |= vk::pipe_compiler::USE_LAST_PROVOKING_VERTEX;
 			}
 
+			// ECC: a pipeline that could not be created is remembered, so its skipped draws do not
+			// show the shader compilation hint forever (VKGSRender::load_program)
+			callback = [callback = std::move(callback), vp_id = vertexProgramData.id, fp_id = fragmentProgramData.id](pipeline_storage_type& pipeline)
+			{
+				if (!pipeline && vk::take_pipeline_failure())
+				{
+					vk::note_failed_programs(vp_id, fp_id);
+				}
+
+				return callback(pipeline);
+			};
+
 			if (vertexProgramData.vspec_inputs)
 			{
 				// ECC: vertex fetch specialization (vk_vspec.h). The vertex shader declares the vertex

@@ -6,6 +6,7 @@
 
 #include <util/types.hpp>
 #include "algorithm.hpp"
+#include "swizzle_tiles.hpp"
 
 extern "C"
 {
@@ -76,6 +77,14 @@ namespace rsx
 	template <typename T, bool input_is_swizzled>
 	void convert_linear_swizzle(const void* input_pixels, void* output_pixels, u16 width, u16 height, u32 pitch)
 	{
+		if constexpr (sizeof(T) <= 4)
+		{
+			if (swizzle_tiles::convert<sizeof(T), input_is_swizzled>(input_pixels, output_pixels, width, height, pitch / sizeof(T) * sizeof(T)))
+			{
+				return;
+			}
+		}
+
 		const u32 log2width = ceil_log2(width);
 		const u32 log2height = ceil_log2(height);
 

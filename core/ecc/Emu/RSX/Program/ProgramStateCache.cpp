@@ -754,6 +754,7 @@ usz fragment_program_storage_hash::operator()(const RSXFragmentProgram& program)
 		program.texture_state.shadow_textures,
 		program.texture_state.redirected_textures,
 		program.texture_state.multisampled_textures,
+		program.texture_state.plain_coord_textures,
 		program.texcoord_control_mask,
 		program.mrt_buffers_count
 	};

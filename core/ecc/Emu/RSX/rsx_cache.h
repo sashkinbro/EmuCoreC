@@ -68,7 +68,7 @@ namespace rsx
 			u16 fp_multisampled_textures;
 			u8  fp_mrt_count;
 			u8  fp_reserved0;
-			u16 fp_reserved1;
+			u16 fp_plain_coord_textures;
 			u32 fp_reserved2;
 
 			pipeline_storage_type pipeline_properties;
@@ -425,6 +425,7 @@ namespace rsx
 				data.fp_redirected_textures,
 				data.vp_multisampled_textures,
 				data.fp_multisampled_textures,
+				data.fp_plain_coord_textures,
 				data.fp_mrt_count,
 			};
 			const usz state_hash = ecc::hash_array(state_params);
@@ -519,6 +520,7 @@ namespace rsx
 			fp.texture_state.shadow_textures = data.fp_shadow_textures;
 			fp.texture_state.redirected_textures = data.fp_redirected_textures;
 			fp.texture_state.multisampled_textures = data.fp_multisampled_textures;
+			fp.texture_state.plain_coord_textures = data.fp_plain_coord_textures;
 			fp.texcoord_control_mask = data.fp_texcoord_control;
 			fp.two_sided_lighting = !!(data.fp_lighting_flags & 0x1);
 			fp.mrt_buffers_count = data.fp_mrt_count;
@@ -568,6 +570,7 @@ namespace rsx
 			data_block.fp_shadow_textures = fp.texture_state.shadow_textures;
 			data_block.fp_redirected_textures = fp.texture_state.redirected_textures;
 			data_block.fp_multisampled_textures = fp.texture_state.multisampled_textures;
+			data_block.fp_plain_coord_textures = fp.texture_state.plain_coord_textures;
 			data_block.fp_mrt_count = fp.mrt_buffers_count;
 
 			return data_block;

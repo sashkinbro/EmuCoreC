@@ -244,6 +244,36 @@ struct copy_unmodified_block_swizzled
 			return;
 		}
 
+		if (depth == 1 && !border)
+		{
+			// Straight to the destination, changing the byte order on the way
+			constexpr u32 swap = std::is_same_v<T, U> ? 0 : sizeof(T);
+			const u32 block_size = words_per_block * sizeof(T);
+			const usz dst_pitch = usz{dst_pitch_in_block} * block_size;
+			bool done = false;
+
+			if constexpr (sizeof(T) == 1)
+			{
+				done = block_size == 1 && rsx::swizzle_tiles::convert<1, true>(src.data(), dst.data(), width_in_block, row_count, dst_pitch);
+			}
+			else if constexpr (sizeof(T) == 2)
+			{
+				done = block_size == 2 && rsx::swizzle_tiles::convert<2, true, swap>(src.data(), dst.data(), width_in_block, row_count, dst_pitch);
+			}
+
+			if constexpr (sizeof(T) <= 4)
+			{
+				// Wider blocks are stored as multiple texels
+				done = done || ((block_size == 4 || block_size == 8 || block_size == 16) &&
+					rsx::swizzle_tiles::convert<4, true, swap>(src.data(), dst.data(), width_in_block * (block_size / 4), row_count, dst_pitch));
+			}
+
+			if (done)
+			{
+				return;
+			}
+		}
+
 		u32 padded_width, padded_height;
 		if (border)
 		{

@@ -31,8 +31,22 @@ namespace vk
 	// NOTE: These are not thread safe by design.
 	void begin_renderpass(VkDevice dev, const vk::command_buffer& cmd, u64 renderpass_key, VkFramebuffer target, const coordu& framebuffer_region);
 	void begin_renderpass(const vk::command_buffer& cmd, VkRenderPass pass, VkFramebuffer target, const coordu& framebuffer_region);
+
+	// Begins renderpass_key's pass with the given attachments cleared on load instead of loaded,
+	// recorded as `pass` so the draws that follow carry on inside it. Returns false, and does
+	// nothing, when that pass is already open on target: then the clear has to be done in place.
+	// clear_values and attachments are indexed by attachment, colour attachments first and depth/stencil last.
+	bool begin_renderpass_cleared(VkDevice dev, const vk::command_buffer& cmd, u64 renderpass_key, VkRenderPass pass, VkFramebuffer target,
+		const coordu& framebuffer_region, u32 color_clear_mask, VkImageAspectFlags ds_clear_aspects, u32 clear_value_count, const VkClearValue* clear_values,
+		const std::vector<vk::image*>& attachments);
 	void end_renderpass(const vk::command_buffer& cmd);
 	bool is_renderpass_open(const vk::command_buffer& cmd);
+
+	// The serial of the pass instance open on cmd (0 if none); began_cleared says whether it started by
+	// clearing attachments.
+	u64 get_open_renderpass_serial(const vk::command_buffer& cmd, bool& began_cleared);
+	// The serial the next pass instance to begin will get
+	u64 get_next_renderpass_serial();
 
 	using renderpass_op_callback_t = std::function<void(const vk::command_buffer&, VkRenderPass, VkFramebuffer)>;
 	void renderpass_op(const vk::command_buffer& cmd, const renderpass_op_callback_t& op);

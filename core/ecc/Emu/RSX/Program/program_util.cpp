@@ -62,6 +62,7 @@ namespace rsx
 		redirected_textures &= clear_mask;
 		shadow_textures &= clear_mask;
 		multisampled_textures &= clear_mask;
+		plain_coord_textures &= clear_mask;
 	}
 
 	void fragment_program_texture_state::import(const fragment_program_texture_state& other, u16 mask)
@@ -69,6 +70,7 @@ namespace rsx
 		redirected_textures = other.redirected_textures & mask;
 		shadow_textures = other.shadow_textures & mask;
 		multisampled_textures = other.multisampled_textures & mask;
+		plain_coord_textures = other.plain_coord_textures & mask;
 		texture_dimensions = other.texture_dimensions & duplicate_and_extend(mask);
 	}
 
@@ -85,6 +87,7 @@ namespace rsx
 		return texture_dimensions == other.texture_dimensions &&
 			redirected_textures == other.redirected_textures &&
 			shadow_textures == other.shadow_textures &&
+			plain_coord_textures == other.plain_coord_textures &&
 			multisampled_textures == other.multisampled_textures;
 	}
 

@@ -704,6 +704,8 @@ VKGSRender::VKGSRender(rsx::context* ctx, rsx::display_output* output) noexcept 
 	// it would build pipelines with culling off and the depth test disabled -- silently, since
 	// nothing in the entry says which convention wrote it.
 	//
+	// v1.97: fp_plain_coord_textures is part of the key; older entries could never match.
+	//
 	// "-nofbl" is a WEAKER argument than "-eds", and deliberately narrower. pipeline_props
 	// carries renderpass_key, which encodes each attachment's VkImageLayout -- including
 	// VK_IMAGE_LAYOUT_ATTACHMENT_FEEDBACK_LOOP_OPTIMAL_EXT, which is not a legal VkImageLayout
@@ -723,9 +725,9 @@ VKGSRender::VKGSRender(rsx::context* ctx, rsx::display_output* output) noexcept 
 	// live mid-gameplay rebuild of the whole pipeline cache.
 #ifdef __APPLE__
 	// The leading-literal skip changes fragment program hashes, so pipelines cached before it must not be replayed
-	std::string shader_cache_version = m_device->get_extended_dynamic_state_support() ? "v1.96.1-eds" : "v1.96.1";
+	std::string shader_cache_version = m_device->get_extended_dynamic_state_support() ? "v1.97.1-eds" : "v1.97.1";
 #else
-	std::string shader_cache_version = m_device->get_extended_dynamic_state_support() ? "v1.96-eds" : "v1.96";
+	std::string shader_cache_version = m_device->get_extended_dynamic_state_support() ? "v1.97-eds" : "v1.97";
 #endif
 #ifdef __ANDROID__
 	if (!m_device->get_framebuffer_loops_support())
@@ -1040,6 +1042,7 @@ VKGSRender::~VKGSRender()
 	vk::destroy_pipe_compiler();        // Ensure no pending shaders being compiled
 	spirv::finalize_compiler_context(); // Shut down the glslang compiler
 	m_prog_buffer->clear();             // Delete shader objects
+	vk::glsl::destroy_shared_descriptor_pools(); // ECC: the draw programs' pools, after them
 	vk::vspec::deactivate();            // The next boot decides again
 	m_shader_interpreter.destroy();
 
@@ -2073,11 +2076,113 @@ void VKGSRender::clear()
 		res()->surface_cache.on_write({ update_color, update_color, update_color, update_color }, update_z);
 	}
 
-	if (!clear_descriptors.empty())
+	if (update_color)
+	{
+		// A clear inside an open pass writes the targets like a draw (render_target::texture_barrier)
+		for (auto& rtt : res()->surface_cache.m_bound_render_targets)
+		{
+			if (auto surface = std::get<1>(rtt))
+			{
+				surface->selfread_written = 0xF;
+			}
+		}
+	}
+
+	if (!clear_descriptors.empty() && !clear_on_load(clear_descriptors, full_frame))
 	{
 		begin_render_pass();
 		vkCmdClearAttachments(*m_current_command_buffer, ::size32(clear_descriptors), clear_descriptors.data(), 1, &region);
 	}
+}
+
+// Starts the pass with LOAD_OP_CLEAR instead of loading what was there and clearing over it.
+//
+// On a tiled GPU the load is the expensive half: the whole attachment is read into tile memory at
+// the start of the pass, only to be overwritten. On Turnip it also costs LRZ, Adreno's early depth
+// rejection. A depth clear by vkCmdClearAttachments turns LRZ off for that depth buffer until the
+// buffer is next cleared on load (tu_lrz.cc: "LRZ is DISABLED until depth attachment is cleared
+// when: ... Clearing depth with vkCmdClearAttachments"), and this backend had no other way to
+// clear depth, so LRZ never got to run.
+//
+// Only for whole attachments, at the start of a pass. The clear has to cover the framebuffer,
+// which is the render area every pass here begins with, and the pass must not be open yet: once
+// it is, its loads are behind it and the clear is done in place as before. That also covers a
+// colour clear under a write mask, which draws through attachment_clear_pass and so opens the
+// pass first. A partial stencil clear ends in its own pass, so the depth clear after it still
+// starts this one. ECC_CLEAR_ON_LOAD=0 turns it off.
+bool VKGSRender::clear_on_load(const std::vector<VkClearAttachment>& clears, bool full_frame)
+{
+	static const bool enabled = []
+	{
+		const char* value = std::getenv("ECC_CLEAR_ON_LOAD");
+		return !(value && value[0] == '0');
+	}();
+
+	bool done = false;
+	bool depth = false;
+
+	if (enabled && full_frame && !vk::renderpass_has_no_attachments(m_current_renderpass_key))
+	{
+		// Colour attachment i is m_draw_buffers[i] and the depth/stencil surface comes last
+		// (prepare_rtts), which is also how the clear descriptors number them.
+		const u32 color_count = ::size32(m_draw_buffers);
+		const bool has_ds = m_fbo_images.size() > color_count;
+		const u32 attachment_count = color_count + (has_ds ? 1u : 0u);
+
+		std::array<VkClearValue, rsx::limits::color_buffers_count + 1> values{};
+		u32 color_mask = 0;
+		VkImageAspectFlags ds_aspects = 0;
+		bool usable = color_count <= rsx::limits::color_buffers_count && m_fbo_images.size() == attachment_count;
+
+		for (auto clear = clears.begin(); usable && clear != clears.end(); ++clear)
+		{
+			if (clear->aspectMask & VK_IMAGE_ASPECT_COLOR_BIT)
+			{
+				if ((usable = clear->colorAttachment < color_count))
+				{
+					color_mask |= 1u << clear->colorAttachment;
+					values[clear->colorAttachment] = clear->clearValue;
+				}
+			}
+			else if ((usable = has_ds))
+			{
+				ds_aspects |= clear->aspectMask;
+				values[color_count] = clear->clearValue;
+			}
+		}
+
+		if (usable)
+		{
+			done = vk::begin_renderpass_cleared(*m_device, *m_current_command_buffer, m_current_renderpass_key, get_render_pass(),
+				m_draw_fbo->value, { positionu{0u, 0u}, sizeu{m_draw_fbo->width(), m_draw_fbo->height()} },
+				color_mask, ds_aspects, attachment_count, values.data(), m_fbo_images);
+			depth = done && (ds_aspects & VK_IMAGE_ASPECT_DEPTH_BIT);
+		}
+	}
+
+	auto& stats = m_clear_stats;
+	(done ? stats.on_load : full_frame ? stats.in_place : stats.partial)++;
+	stats.depth_on_load += depth ? 1 : 0;
+
+	if ((++stats.calls & 63) == 0)
+	{
+		const u64 now = get_system_time();
+
+		if (!stats.window_start)
+		{
+			stats.window_start = now;
+		}
+		else if (now - stats.window_start >= 30'000'000)
+		{
+			rsx_log.notice("Clears in the last %.0f s: %u cleared on load (%u of them depth), %u in place, %u on part of the frame. Clear on load %s.",
+				(now - stats.window_start) / 1e6, stats.on_load, stats.depth_on_load, stats.in_place, stats.partial, enabled ? "on" : "off");
+
+			stats = {};
+			stats.window_start = now;
+		}
+	}
+
+	return done;
 }
 
 void VKGSRender::retire_completed_work()
@@ -2552,7 +2657,9 @@ bool VKGSRender::load_program()
 
 		vk::leave_uninterruptible();
 
-		if (m_prog_buffer->check_cache_missed())
+		// ECC: not for a pipeline that failed, whose draws are skipped for good
+		if (m_prog_buffer->check_cache_missed() &&
+			!(!m_program && m_vertex_prog && m_fragment_prog && vk::programs_failed(m_vertex_prog->id, m_fragment_prog->id)))
 		{
 			// Notify the user with HUD notification
 			if (g_cfg.misc.show_shader_compilation_hint)
@@ -2636,7 +2743,9 @@ void VKGSRender::load_program_env()
 	const bool update_fragment_constants = m_stale_constants.test(rsx::draw_state_t::group::fragment_constants);
 	const bool update_vertex_env = m_ctx->draw_state.dirty.test(rsx::draw_state_t::group::vertex_env);
 	const bool update_fragment_env = m_ctx->draw_state.dirty.test(rsx::draw_state_t::group::fragment_env);
-	const bool update_fragment_texture_env = m_ctx->draw_state.dirty.test(rsx::draw_state_t::group::fragment_texture_env);
+	// The self-read flags are per draw (load_texture_env), so a change in them needs a fresh upload too
+	const bool update_fragment_texture_env = m_ctx->draw_state.dirty.test(rsx::draw_state_t::group::fragment_texture_env) ||
+		m_selfread_tex_mask != m_selfread_uploaded_mask;
 	const bool update_instruction_buffers = (m_interpreter_state.test(rsx::draw_state_t::group::programs) && is_interpreter);
 	const bool update_raster_env = (m_ctx->draw_state.stipple.enabled && m_ctx->draw_state.dirty.test(rsx::draw_state_t::group::stipple));
 	const bool update_instancing_data = REGS(m_ctx)->current_draw_clause.is_trivial_instanced_draw;
@@ -2740,6 +2849,18 @@ void VKGSRender::load_program_env()
 	{
 		m_texture_parameters_dynamic_offset = m_fragment_texture_params_ring_info.static_alloc<256, 768>();
 		auto buf = m_fragment_texture_params_ring_info.map(m_texture_parameters_dynamic_offset, 768);
+
+		if (vk::selfread_mode() == vk::selfread_mode_t::check)
+		{
+			// Applied here, at the upload, because the control words are rebuilt elsewhere whenever texture state changes
+			for (u32 refs = m_ctx->program.fp_metadata.referenced_textures_mask, i = 0; refs; refs >>= 1, ++i)
+			{
+				if (!(refs & 1)) continue;
+				auto& control = m_ctx->program.fragment_program.texture_params[i].control;
+				control = (m_selfread_tex_mask & (1u << i)) ? (control | (1u << vk::selfread_control_bit)) : (control & ~(1u << vk::selfread_control_bit));
+			}
+			m_selfread_uploaded_mask = m_selfread_tex_mask;
+		}
 
 		m_ctx->program.fragment_program.texture_params.write_to(buf, m_ctx->program.fp_metadata.referenced_textures_mask);
 		m_fragment_texture_params_ring_info.unmap();

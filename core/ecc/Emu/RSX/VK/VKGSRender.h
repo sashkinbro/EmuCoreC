@@ -335,6 +335,19 @@ private:
 	VkRenderPass m_cached_renderpass = VK_NULL_HANDLE;
 	std::vector<vk::image*> m_fbo_images;
 
+	// How clears were done, for a log line every 30 s. RSX thread only.
+	struct
+	{
+		u64 on_load = 0;       // Began their pass with LOAD_OP_CLEAR
+		u64 depth_on_load = 0; // ...and cleared depth that way
+		u64 in_place = 0;      // vkCmdClearAttachments, mostly inside a pass that was already open
+		u64 partial = 0;       // Covered part of the framebuffer, so in place too
+		u64 calls = 0;
+		u64 window_start = 0;
+	} m_clear_stats;
+
+	bool clear_on_load(const std::vector<VkClearAttachment>& clears, bool full_frame);
+
 	std::unique_ptr<vk::image> m_overlay_recording_img;
 
 	// Pre-rotation (swapchain_WSI::init): with a turned swapchain, flip() assembles the frame in
@@ -483,6 +496,10 @@ private:
 	void upload_transform_constants(const rsx::io_buffer& buffer);
 
 	rsx::flags32_t load_texture_env();
+	u16 m_selfread_tex_mask = 0;      // fragment textures flagged as same-pixel self-reads this draw
+	u16 m_selfread_uploaded_mask = 0; // the flags in the texture parameters last uploaded
+	bool is_selfread_candidate(u32 index) const;
+	u8 get_draw_color_write_channels() const;
 	bool bind_texture_env();
 	bool bind_interpreter_texture_env();
 

@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "Utilities/mutex.h"
 #include "VKProgramPipeline.h"
 #include "VKResourceManager.h"
 #include "vkutils/descriptors.h"
@@ -12,11 +13,119 @@
 
 #include "../Program/SPIRVCommon.h"
 
+#include <atomic>
+#include <cstdlib>
+#include <map>
+#include <unordered_set>
+#include <utility>
+#include <mutex>
+
 namespace vk
 {
+	// ECC: game pipelines the driver failed to create, whose draws were skipped (try_link)
+	std::atomic<u32> g_skipped_pipelines = 0;
+
+	// Set when that happens on Qualcomm's own driver, for the app's notice suggesting Turnip
+	// (_ecc_takeDriverHint)
+	std::atomic<bool> g_driver_hint_pending = false;
+
+	static thread_local bool s_pipeline_failed = false;
+
+	void note_pipeline_failure()
+	{
+		s_pipeline_failed = true;
+	}
+
+	bool take_pipeline_failure()
+	{
+		return std::exchange(s_pipeline_failed, false);
+	}
+
+	static shared_mutex s_failed_programs_mutex;
+	static std::unordered_set<u64> s_failed_programs;
+
+	void note_failed_programs(u32 vp_id, u32 fp_id)
+	{
+		std::lock_guard lock(s_failed_programs_mutex);
+		s_failed_programs.insert((u64{vp_id} << 32) | fp_id);
+	}
+
+	bool programs_failed(u32 vp_id, u32 fp_id)
+	{
+		reader_lock lock(s_failed_programs_mutex);
+		return s_failed_programs.contains((u64{vp_id} << 32) | fp_id);
+	}
+
+	// Set while link() runs try_link() for a pipeline that must not fail (overlays, compute), which
+	// the test switch below leaves alone
+	static thread_local bool s_link_must_succeed = false;
+
+	// The last failure of program::try_link on this thread, for link() to stop with
+	static thread_local VkResult s_last_link_result = VK_SUCCESS;
+
 	namespace glsl
 	{
 		using namespace ::glsl;
+
+#ifdef __ANDROID__
+		namespace
+		{
+			// ECC: descriptor pools shared by a game's draw programs, one for each set of per-set
+			// descriptor counts.
+			//
+			// Each program used to get a pool of its own on its first draw, growing by subpools. On
+			// Turnip every VkDescriptorPool is a buffer object of its own, mapped into the process,
+			// and Android lets a process hold about 65,000 mappings (vm.max_map_count). A tester far
+			// into The Last of Us loaded 14,800 programs from the shader cache; minutes later the
+			// texture cache's mprotect failed with ENOMEM while 4.5 GB was free, and the game died.
+			// Shared, there are as many pools as distinct descriptor counts, a few dozen.
+			//
+			// Only programs that only the RSX thread binds share them (use_shared_descriptor_pools,
+			// set for the draws the pipeline compiler builds from pipeline_props): a pool is not
+			// thread safe, and overlay and compute passes also run on threads that flush the texture
+			// cache. The map is locked because programs are made on the compiler threads.
+			std::mutex g_shared_pools_mutex;
+			std::map<std::vector<std::pair<u32, u32>>, std::unique_ptr<vk::descriptor_pool>> g_shared_pools;
+
+			vk::descriptor_pool* get_shared_descriptor_pool(const rsx::simple_array<VkDescriptorPoolSize>& sizes)
+			{
+				std::vector<std::pair<u32, u32>> key;
+				key.reserve(sizes.size());
+
+				for (const auto& size : sizes)
+				{
+					key.emplace_back(static_cast<u32>(size.type), size.descriptorCount);
+				}
+
+				std::lock_guard lock(g_shared_pools_mutex);
+				auto& pool = g_shared_pools[key];
+
+				if (!pool)
+				{
+					// Larger first subpools than a program's own (16 sets): many programs fill them,
+					// and every move to another subpool makes each program open a new set.
+					pool = std::make_unique<vk::descriptor_pool>();
+					pool->create(*vk::g_render_device, sizes, 256u, 4096u);
+				}
+
+				return pool.get();
+			}
+		}
+#endif
+
+		void destroy_shared_descriptor_pools()
+		{
+#ifdef __ANDROID__
+			std::lock_guard lock(g_shared_pools_mutex);
+
+			for (auto& [key, pool] : g_shared_pools)
+			{
+				pool->destroy();
+			}
+
+			g_shared_pools.clear();
+#endif
+		}
 
 		bool operator == (const descriptor_slot_t& a, const VkDescriptorImageInfoEx& b)
 		{
@@ -118,12 +227,33 @@ namespace vk
 
 		VkShaderModule shader::compile()
 		{
+			if (!try_compile())
+			{
+				fmt::throw_exception("Failed to compile %s shader", to_string(type));
+			}
+
+			return m_handle;
+		}
+
+		VkShaderModule shader::try_compile()
+		{
 			ensure(m_handle == VK_NULL_HANDLE);
 
-			if (!spirv::compile_glsl_to_spv(m_compiled, m_source, type, ::glsl::glsl_rules_vulkan))
+			// ECC_TEST_SKIP_SHADERS=N: every Nth game shader fails as glslang failing would, to test
+			// the skipped-draw path (driver_env.txt)
+			static const u32 test_skip_every = []() -> u32
 			{
-				rsx_log.notice("%s", m_source);
-				fmt::throw_exception("Failed to compile %s shader", to_string(type));
+				const char* env = std::getenv("ECC_TEST_SKIP_SHADERS");
+				return env ? static_cast<u32>(std::strtoul(env, nullptr, 10)) : 0u;
+			}();
+			static std::atomic<u32> test_count = 0;
+			const bool test_fail = test_skip_every && (test_count.fetch_add(1, std::memory_order_relaxed) + 1) % test_skip_every == 0;
+
+			if (test_fail || !spirv::compile_glsl_to_spv(m_compiled, m_source, type, ::glsl::glsl_rules_vulkan))
+			{
+				rsx_log.error("Failed to compile %s shader%s; the draws that use it are skipped. Its source:", to_string(type), test_fail ? " (ECC_TEST_SKIP_SHADERS)" : "");
+				rsx_log.error("%s", m_source);
+				return VK_NULL_HANDLE;
 			}
 
 			if (!m_hash_tag.empty())
@@ -139,6 +269,18 @@ namespace vk
 			vs_info.flags    = 0;
 
 			vkCreateShaderModule(*g_render_device, &vs_info, nullptr, &m_handle);
+
+#ifdef __ANDROID__
+			// ECC: nothing reads the GLSL or the SPIR-V once the module exists (get_source is for
+			// the shader log, before compile; get_compiled has no caller), so free them now rather
+			// than with the program. Kept, they were two allocations per shader for its whole life,
+			// and on Android every allocation over 64 KB is a mapping of its own (Scudo's secondary,
+			// plus a guard): The Last of Us far in loads 14,800 programs, and perf_monitor counted
+			// ~24,000 of those blocks and as many unnamed mappings when the process reached the
+			// kernel's 65,530 and the texture cache's mprotect failed.
+			std::string().swap(m_source);
+			std::vector<u32>().swap(m_compiled);
+#endif
 
 			return m_handle;
 		}
@@ -224,6 +366,20 @@ namespace vk
 
 		program& program::link(VkPipelineCache pipeline_cache, bool separate_objects)
 		{
+			s_link_must_succeed = true;
+			const bool linked = try_link(pipeline_cache, separate_objects);
+			s_link_must_succeed = false;
+
+			if (!linked)
+			{
+				die_with_error(s_last_link_result);
+			}
+
+			return *this;
+		}
+
+		bool program::try_link(VkPipelineCache pipeline_cache, bool separate_objects)
+		{
 			auto p_graphics_info = std::get_if<VkGraphicsPipelineCreateInfo>(&m_info);
 			auto p_compute_info = !p_graphics_info ? std::get_if<VkComputePipelineCreateInfo>(&m_info) : nullptr;
 			const bool is_graphics_pipe = p_graphics_info != nullptr;
@@ -296,21 +452,66 @@ namespace vk
 					? g_render_device->get_pipeline_cache()
 					: VK_NULL_HANDLE;
 
+			VkResult result;
+			bool test_failure = false;
 			if (is_graphics_pipe)
 			{
 				VkGraphicsPipelineCreateInfo create_info = *p_graphics_info;
 				create_info.layout = m_pipeline_layout;
-				CHECK_RESULT(vkCreateGraphicsPipelines(m_device, cache, 1, &create_info, nullptr, &m_pipeline));
+				result = vkCreateGraphicsPipelines(m_device, cache, 1, &create_info, nullptr, &m_pipeline);
+
+				// ECC_TEST_SKIP_PIPELINES=N: every Nth graphics pipeline fails as the Qualcomm
+				// driver's do, to test the skipped-draw path and the app's driver notice (driver_env.txt)
+				static const u32 test_skip_every = []() -> u32
+				{
+					const char* env = std::getenv("ECC_TEST_SKIP_PIPELINES");
+					return env ? static_cast<u32>(std::strtoul(env, nullptr, 10)) : 0u;
+				}();
+				static std::atomic<u32> test_count = 0;
+				if (result == VK_SUCCESS && test_skip_every && !s_link_must_succeed &&
+					(test_count.fetch_add(1, std::memory_order_relaxed) + 1) % test_skip_every == 0)
+				{
+					vkDestroyPipeline(m_device, m_pipeline, nullptr);
+					m_pipeline = VK_NULL_HANDLE;
+					result = VK_ERROR_UNKNOWN;
+					test_failure = true;
+				}
 			}
 			else
 			{
 				VkComputePipelineCreateInfo create_info = *p_compute_info;
 				create_info.layout = m_pipeline_layout;
-				CHECK_RESULT(vkCreateComputePipelines(m_device, cache, 1, &create_info, nullptr, &m_pipeline));
+				result = vkCreateComputePipelines(m_device, cache, 1, &create_info, nullptr, &m_pipeline);
+			}
+
+			if (result != VK_SUCCESS)
+			{
+				s_last_link_result = result;
+				m_pipeline = VK_NULL_HANDLE;
+
+				// Nothing more can draw on a lost device
+				if (result == VK_ERROR_DEVICE_LOST)
+				{
+					die_with_error(result);
+				}
+
+				const u32 count = g_skipped_pipelines.fetch_add(1, std::memory_order_relaxed) + 1;
+				rsx_log.error("VK: the driver could not create a %s pipeline (VkResult %d, %u so far this session)%s",
+					is_graphics_pipe ? "graphics" : "compute", static_cast<s32>(result), count, test_failure ? " (ECC_TEST_SKIP_PIPELINES)" : "");
+
+				// Turnip creates the pipelines Qualcomm's driver fails on (LittleBigPlanet Karting on
+				// an Adreno 735 with driver 512.762)
+				if (is_graphics_pipe && (test_failure ||
+					(g_render_device && g_render_device->gpu().get_driver_vendor() == driver_vendor::ADRENO)))
+				{
+					g_driver_hint_pending.store(true, std::memory_order_relaxed);
+				}
+
+				return false;
 			}
 
 			m_linked = true;
-			return *this;
+			return true;
 		}
 
 		bool program::has_uniform(program_input_type type, std::string_view uniform_name)
@@ -427,6 +628,18 @@ namespace vk
 			CHECK_RESULT(vkCreatePipelineLayout(m_device, &create_info, nullptr, &m_pipeline_layout));
 		}
 
+		void program::use_shared_descriptor_pools()
+		{
+#ifdef __ANDROID__
+			for (auto& set : m_sets)
+			{
+				// Before the first draw: nothing has been allocated from a pool of its own yet
+				ensure(!set.m_descriptor_pool);
+				set.m_use_shared_pool = true;
+			}
+#endif
+		}
+
 		program& program::bind(const vk::command_buffer& cmd, VkPipelineBindPoint bind_point)
 		{
 			VkDescriptorSet bind_sets[binding_set_index_max_enum];
@@ -492,6 +705,23 @@ namespace vk
 
 		VkDescriptorSet descriptor_table_t::allocate_descriptor_set()
 		{
+#ifdef __ANDROID__
+			if (m_use_shared_pool)
+			{
+				if (!m_shared_pool)
+				{
+					m_shared_pool = get_shared_descriptor_pool(m_descriptor_pool_sizes);
+				}
+
+				// One set at a time: the pool's set cache holds a single layout's sets, and every
+				// program here brings a layout of its own. The generation is read after allocate(),
+				// which may itself have moved the pool to another subpool.
+				const VkDescriptorSet set = m_shared_pool->allocate(m_descriptor_set_layout, VK_FALSE);
+				m_descriptor_set_generation = m_shared_pool->generation();
+				return set;
+			}
+#endif
+
 			if (!m_descriptor_pool)
 			{
 				create_descriptor_pool();
@@ -625,6 +855,15 @@ namespace vk
 				m_any_descriptors_dirty = true;
 				std::fill(m_descriptors_dirty.begin(), m_descriptors_dirty.end(), false);
 			}
+#ifdef __ANDROID__
+			else if (m_shared_pool && m_shared_pool->generation() != m_descriptor_set_generation)
+			{
+				// ECC: another program moved the shared pool on, and the subpool this set lives in
+				// is reset once the GPU is past it. Open a new set: the template update below writes
+				// every descriptor into it, as for any new set.
+				m_any_descriptors_dirty = true;
+			}
+#endif
 
 			// Check if we need to actually open a new set
 			if (!m_any_descriptors_dirty)

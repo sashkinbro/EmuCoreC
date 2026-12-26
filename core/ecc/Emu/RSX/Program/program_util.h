@@ -44,6 +44,7 @@ namespace rsx
 		u16 redirected_textures = 0;
 		u16 shadow_textures = 0;
 		u16 multisampled_textures = 0;
+		u16 plain_coord_textures = 0; // Sampled with the coordinates as they are: no scale, bias or clamp
 
 		void clear(u32 index);
 		void import(const fragment_program_texture_state& other, u16 mask);

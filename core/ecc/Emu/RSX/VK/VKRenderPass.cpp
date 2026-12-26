@@ -9,6 +9,7 @@
 #include "VKRenderPass.h"
 #include "VKHelpers.h"
 #include "vkutils/image.h"
+#include "vkutils/barriers.h"
 #include "vkutils/gpu_timer.h"
 
 #include "Emu/RSX/Common/unordered_map.hpp"
@@ -19,11 +20,16 @@ namespace vk
 	{
 		VkRenderPass pass = VK_NULL_HANDLE;
 		VkFramebuffer fbo = VK_NULL_HANDLE;
+		u64 serial = 0;        // which pass instance this is (g_renderpass_serial)
+		bool cleared = false;  // it began by clearing attachments
 	};
 
 	atomic_t<u64> g_cached_renderpass_key = 0;
 	VkRenderPass  g_cached_renderpass = VK_NULL_HANDLE;
 	rsx::unordered_map<VkCommandBuffer, active_renderpass_info_t>  g_current_renderpass;
+
+	// Counts pass instances begun on any command buffer, so state can be tied to the one instance it holds for
+	u64 g_renderpass_serial = 0;
 
 	shared_mutex g_renderpass_cache_mutex;
 	rsx::unordered_map<u64, VkRenderPass> g_renderpass_cache;
@@ -34,9 +40,18 @@ namespace vk
 	// 16-21 sample_counts
 	// 22-36 current layouts
 	// 37-41 input attachments
-	// 42-59 reserved
+	// 42-46 colour attachments cleared on load
+	// 47 depth cleared on load
+	// 48 stencil cleared on load
+	// 49-59 reserved
 	// 60-63 flags. Allocated from bit 63 downwards.
 	// NOTE: Keys are persisted in the pipeline cache. Existing fields must not move.
+	//
+	// The cleared-on-load bits are only ever set by begin_renderpass_cleared, for the pass it
+	// begins. No pipeline or framebuffer is keyed on them: a pass that differs only in load ops is
+	// compatible with the one that loads (Vulkan spec, render pass compatibility), so everything
+	// built for the loading pass works inside it, and keys read back from the pipeline cache have
+	// them clear.
 	union renderpass_key_blob
 	{
 	private:
@@ -114,7 +129,10 @@ namespace vk
 			u64 sample_count  : 6;
 			u64 layout_blob   : 15;
 			u64 input_attachments_mask : 5;
-			u64 reserved      : 18;
+			u64 color_clear_mask : 5;
+			u64 depth_clear   : 1;
+			u64 stencil_clear : 1;
+			u64 reserved      : 11;
 			u64 flags         : 4;
 		};
 
@@ -372,10 +390,12 @@ namespace vk
 		u32 attachment_count = 0;
 		for (const auto &layout : rtv_layouts)
 		{
+			const bool clear_on_load = !!(key.color_clear_mask & (1u << attachment_count));
+
 			VkAttachmentDescription color_attachment_description = {};
 			color_attachment_description.format = color_format;
 			color_attachment_description.samples = samples;
-			color_attachment_description.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
+			color_attachment_description.loadOp = clear_on_load ? VK_ATTACHMENT_LOAD_OP_CLEAR : VK_ATTACHMENT_LOAD_OP_LOAD;
 			color_attachment_description.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
 			color_attachment_description.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
 			color_attachment_description.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
@@ -391,9 +411,9 @@ namespace vk
 			VkAttachmentDescription depth_attachment_description = {};
 			depth_attachment_description.format = depth_format;
 			depth_attachment_description.samples = samples;
-			depth_attachment_description.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
+			depth_attachment_description.loadOp = key.depth_clear ? VK_ATTACHMENT_LOAD_OP_CLEAR : VK_ATTACHMENT_LOAD_OP_LOAD;
 			depth_attachment_description.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
-			depth_attachment_description.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
+			depth_attachment_description.stencilLoadOp = key.stencil_clear ? VK_ATTACHMENT_LOAD_OP_CLEAR : VK_ATTACHMENT_LOAD_OP_LOAD;
 			depth_attachment_description.stencilStoreOp = VK_ATTACHMENT_STORE_OP_STORE;
 			depth_attachment_description.initialLayout = dsv_layout;
 			depth_attachment_description.finalLayout = dsv_layout;
@@ -518,26 +538,27 @@ namespace vk
 		g_renderpass_cache.clear();
 	}
 
-	void begin_renderpass(const vk::command_buffer& cmd, VkRenderPass pass, VkFramebuffer target, const coordu& framebuffer_region)
+	// Begins begin_pass and records it as `pass`, which is the same pass or one it is compatible
+	// with, so the callers that compare against the open pass see the one they bound.
+	static void begin_renderpass_instance(const vk::command_buffer& cmd, active_renderpass_info_t& renderpass_info,
+		VkRenderPass pass, VkRenderPass begin_pass, VkFramebuffer target, const coordu& framebuffer_region,
+		u32 clear_value_count, const VkClearValue* clear_values)
 	{
-		auto& renderpass_info = g_current_renderpass[cmd];
-		if (renderpass_info.pass == pass && renderpass_info.fbo == target)
-		{
-			return;
-		}
-		else if (renderpass_info.pass != VK_NULL_HANDLE)
+		if (renderpass_info.pass != VK_NULL_HANDLE)
 		{
 			end_renderpass(cmd);
 		}
 
 		VkRenderPassBeginInfo rp_begin = {};
 		rp_begin.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
-		rp_begin.renderPass = pass;
+		rp_begin.renderPass = begin_pass;
 		rp_begin.framebuffer = target;
 		rp_begin.renderArea.offset.x = static_cast<s32>(framebuffer_region.x);
 		rp_begin.renderArea.offset.y = static_cast<s32>(framebuffer_region.y);
 		rp_begin.renderArea.extent.width = framebuffer_region.width;
 		rp_begin.renderArea.extent.height = framebuffer_region.height;
+		rp_begin.clearValueCount = clear_value_count;
+		rp_begin.pClearValues = clear_values;
 
 		// Counted here, at the only place a pass actually starts. Counting calls to the
 		// wrapper instead gave about 1900 per frame, because it early-outs when the same
@@ -564,7 +585,72 @@ namespace vk
 		vk::get_gpu_timer().begin(cmd, vk::gpu_timer::region::draw);
 
 		vkCmdBeginRenderPass(cmd, &rp_begin, VK_SUBPASS_CONTENTS_INLINE);
-		renderpass_info = { pass, target };
+		renderpass_info = { pass, target, ++g_renderpass_serial, clear_value_count != 0 };
+	}
+
+	void begin_renderpass(const vk::command_buffer& cmd, VkRenderPass pass, VkFramebuffer target, const coordu& framebuffer_region)
+	{
+		auto& renderpass_info = g_current_renderpass[cmd];
+		if (renderpass_info.pass == pass && renderpass_info.fbo == target)
+		{
+			return;
+		}
+
+		begin_renderpass_instance(cmd, renderpass_info, pass, pass, target, framebuffer_region, 0, nullptr);
+	}
+
+	bool begin_renderpass_cleared(VkDevice dev, const vk::command_buffer& cmd, u64 renderpass_key, VkRenderPass pass, VkFramebuffer target,
+		const coordu& framebuffer_region, u32 color_clear_mask, VkImageAspectFlags ds_clear_aspects, u32 clear_value_count, const VkClearValue* clear_values,
+		const std::vector<vk::image*>& attachments)
+	{
+		auto& renderpass_info = g_current_renderpass[cmd];
+		if (renderpass_info.pass == pass && renderpass_info.fbo == target)
+		{
+			// Already inside this pass: its loads happened at its start, so the clear has to be done in place.
+			return false;
+		}
+
+		// The clear is a write at the start of the pass, and these passes declare no dependency on the
+		// ones before them, so nothing orders it after an earlier pass's store to the same image. On
+		// Turnip that store can land after the clear: Batman: Arkham City draws its sky probe into the
+		// corner of the depth buffer, clears the whole buffer on load two passes later, and the probe's
+		// depth came back, leaving a dark unfogged block on screen. Clearing in place loads first, which
+		// kept the order by luck. Write after write, so stages only, for the attachments cleared.
+		if (renderpass_info.pass != VK_NULL_HANDLE)
+		{
+			end_renderpass(cmd);
+		}
+
+		for (u32 i = 0; i < attachments.size(); ++i)
+		{
+			auto* image = attachments[i];
+			const bool is_ds = !!(image->aspect() & (VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT));
+			if (is_ds ? !ds_clear_aspects : !(color_clear_mask & (1u << i)))
+			{
+				continue;
+			}
+
+			const VkPipelineStageFlags stages = is_ds
+				? (VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT)
+				: VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+			const VkAccessFlags access = is_ds
+				? VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT
+				: VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+
+			vk::insert_image_memory_barrier(cmd, image->value, image->current_layout, image->current_layout,
+				stages | VK_PIPELINE_STAGE_TRANSFER_BIT, stages, access | VK_ACCESS_TRANSFER_WRITE_BIT, access,
+				{ image->aspect(), 0, 1, 0, 1 });
+		}
+
+		renderpass_key_blob key(renderpass_key);
+		ensure(!key.has_no_attachments());
+		key.color_clear_mask = color_clear_mask;
+		key.depth_clear = (ds_clear_aspects & VK_IMAGE_ASPECT_DEPTH_BIT) ? 1 : 0;
+		key.stencil_clear = (ds_clear_aspects & VK_IMAGE_ASPECT_STENCIL_BIT) ? 1 : 0;
+
+		const VkRenderPass clear_pass = get_renderpass(dev, key.encoded);
+		begin_renderpass_instance(cmd, renderpass_info, pass, clear_pass, target, framebuffer_region, clear_value_count, clear_values);
+		return true;
 	}
 
 	void begin_renderpass(VkDevice dev, const vk::command_buffer& cmd, u64 renderpass_key, VkFramebuffer target, const coordu& framebuffer_region)
@@ -606,6 +692,18 @@ namespace vk
 		vk::get_gpu_timer().end(cmd, vk::gpu_timer::region::draw);
 
 		g_current_renderpass[cmd] = {};
+	}
+
+	u64 get_open_renderpass_serial(const vk::command_buffer& cmd, bool& began_cleared)
+	{
+		const auto& active = g_current_renderpass[cmd];
+		began_cleared = active.cleared;
+		return active.pass != VK_NULL_HANDLE ? active.serial : 0;
+	}
+
+	u64 get_next_renderpass_serial()
+	{
+		return g_renderpass_serial + 1;
 	}
 
 	bool is_renderpass_open(const vk::command_buffer& cmd)

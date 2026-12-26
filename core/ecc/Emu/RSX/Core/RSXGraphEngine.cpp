@@ -1332,6 +1332,16 @@ namespace rsx
 				}
 			}
 
+			if (const auto& params = m_ctx->program.fragment_program.texture_params[i];
+				!sampler_descriptors[i]->texcoord_xform.clamp && sampler_descriptors[i]->samples <= 1 &&
+				params.scale[0] == 1.f && params.scale[1] == 1.f && params.scale[2] == 1.f &&
+				params.bias[0] == 0.f && params.bias[1] == 0.f && params.bias[2] == 0.f)
+			{
+				// Nearly every texture. The shader then leaves the transform out, and with it the parameter
+				// reads and a dependency that keeps the GPU from fetching the texture ahead.
+				m_ctx->program.fp_texture_state.plain_coord_textures |= (1 << i);
+			}
+
 			if (RSX(m_ctx)->get_backend_config().supports_hw_msaa && sampler_descriptors[i]->samples > 1)
 			{
 				m_ctx->program.fp_texture_state.multisampled_textures |= (1 << i);

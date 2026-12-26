@@ -12,6 +12,7 @@
 #include "vk_vspec.h"
 #include "vkutils/gpu_timer.h"
 #include "Emu/RSX/rsx_profiler.h"
+#include "Emu/RSX/RSXReplay.h"
 #include "vkutils/buffer_object.h"
 #include "vkutils/chip_class.h"
 #include <vulkan/vulkan_core.h>
@@ -177,6 +178,59 @@ void VKGSRender::invalidate_render_pass()
 	}
 }
 
+namespace
+{
+	// ECC (RSXReplay.h): the per-draw dynamic state the draw path last recorded, and the command
+	// buffer state epoch it was recorded under. While the epoch is unchanged no other graphics
+	// pipeline has been bound and the buffer has not restarted, so the buffer still holds these
+	// values and recording them again changes nothing. RSX thread only.
+	struct draw_dynamic_state_shadow
+	{
+		// Render pass changes reset this to 0, which no command buffer epoch takes
+		u64 epoch = 0;
+
+		bool eds_valid = false;
+		VkPrimitiveTopology topology{};
+		VkCullModeFlags cull_mode{};
+		VkFrontFace front_face{};
+		VkBool32 depth_test = VK_FALSE;
+		VkBool32 depth_write = VK_FALSE;
+		VkCompareOp depth_compare = VK_COMPARE_OP_NEVER;
+
+		bool line_width_valid = false;
+		u32 line_width_bits = 0;
+
+		bool blend_constants_valid = false;
+		std::array<u32, 4> blend_constants_bits{};
+
+		// Per face: write mask, compare mask, reference
+		bool stencil_valid = false;
+		std::array<u32, 3> stencil_front{};
+		std::array<u32, 3> stencil_back{};
+
+		// True if the state recorded under the previous epoch can be relied on; otherwise forgets it
+		bool sync(u64 cb_epoch)
+		{
+			if (epoch == cb_epoch && cb_epoch)
+			{
+				return true;
+			}
+
+			*this = {};
+			epoch = cb_epoch;
+			return false;
+		}
+	};
+
+	draw_dynamic_state_shadow s_dyn_shadow;
+
+	bool draw_state_replay_enabled()
+	{
+		static const bool s_on = rsx::replay::read_switch();
+		return s_on;
+	}
+}
+
 void VKGSRender::set_extended_dynamic_state()
 {
 	// Deliberately NOT folded into update_draw_state(). That runs once per draw clause and only
@@ -188,29 +242,56 @@ void VKGSRender::set_extended_dynamic_state()
 	// blits and the present path bind pipelines that declare these states statically, and doing
 	// so discards the dynamic values. The redundant-bind cache in command_buffer::bind_pipeline
 	// then means the game's own bind is elided on the way back and never restores them.
-	_vkCmdSetPrimitiveTopologyEXT(*m_current_command_buffer, m_current_primitive_topology);
+	const VkCullModeFlags cull_mode = REGS(m_ctx)->cull_face_enabled()
+		? vk::get_cull_face(REGS(m_ctx)->cull_face_mode())
+		: VK_CULL_MODE_NONE;
 
-	_vkCmdSetCullModeEXT(*m_current_command_buffer,
-		REGS(m_ctx)->cull_face_enabled()
-			? vk::get_cull_face(REGS(m_ctx)->cull_face_mode())
-			: VK_CULL_MODE_NONE);
-
-	_vkCmdSetFrontFaceEXT(*m_current_command_buffer,
-		vk::get_front_face(REGS(m_ctx)->front_face_mode()));
+	const VkFrontFace front_face = vk::get_front_face(REGS(m_ctx)->front_face_mode());
 
 	// Depth write and compare op are meaningless with the test off, and decode_rsx_state left
 	// both at zero in that case rather than at whatever the RSX registers happened to hold.
 	// Reproduce that exactly: a driver that reads the compare op regardless of the test must see
 	// the value it saw before this change.
 	const bool depth_test_enabled = REGS(m_ctx)->depth_test_enabled();
+	const VkBool32 depth_test = depth_test_enabled ? VK_TRUE : VK_FALSE;
+	const VkBool32 depth_write = (depth_test_enabled && REGS(m_ctx)->depth_write_enabled()) ? VK_TRUE : VK_FALSE;
+	const VkCompareOp depth_compare = depth_test_enabled ? vk::get_compare_func(REGS(m_ctx)->depth_func()) : VK_COMPARE_OP_NEVER;
 
-	_vkCmdSetDepthTestEnableEXT(*m_current_command_buffer, depth_test_enabled ? VK_TRUE : VK_FALSE);
+	if (draw_state_replay_enabled())
+	{
+		// RSXReplay.h: all six or none, so a recorded set is always the one the normal path records.
+		// Keyed on the command buffer's state epoch, which every actual pipeline bind renews (the
+		// overlay and blit binds above included), not on the pipeline handle.
+		auto& shadow = s_dyn_shadow;
+		if (shadow.sync(m_current_command_buffer->graphics_state_epoch()) &&
+			shadow.eds_valid &&
+			shadow.topology == m_current_primitive_topology &&
+			shadow.cull_mode == cull_mode &&
+			shadow.front_face == front_face &&
+			shadow.depth_test == depth_test &&
+			shadow.depth_write == depth_write &&
+			shadow.depth_compare == depth_compare)
+		{
+			rsx::replay::g_counters.dyn_skips += 6;
+			return;
+		}
 
-	_vkCmdSetDepthWriteEnableEXT(*m_current_command_buffer,
-		(depth_test_enabled && REGS(m_ctx)->depth_write_enabled()) ? VK_TRUE : VK_FALSE);
+		shadow.eds_valid = true;
+		shadow.topology = m_current_primitive_topology;
+		shadow.cull_mode = cull_mode;
+		shadow.front_face = front_face;
+		shadow.depth_test = depth_test;
+		shadow.depth_write = depth_write;
+		shadow.depth_compare = depth_compare;
+		rsx::replay::g_counters.dyn_calls += 6;
+	}
 
-	_vkCmdSetDepthCompareOpEXT(*m_current_command_buffer,
-		depth_test_enabled ? vk::get_compare_func(REGS(m_ctx)->depth_func()) : VK_COMPARE_OP_NEVER);
+	_vkCmdSetPrimitiveTopologyEXT(*m_current_command_buffer, m_current_primitive_topology);
+	_vkCmdSetCullModeEXT(*m_current_command_buffer, cull_mode);
+	_vkCmdSetFrontFaceEXT(*m_current_command_buffer, front_face);
+	_vkCmdSetDepthTestEnableEXT(*m_current_command_buffer, depth_test);
+	_vkCmdSetDepthWriteEnableEXT(*m_current_command_buffer, depth_write);
+	_vkCmdSetDepthCompareOpEXT(*m_current_command_buffer, depth_compare);
 }
 
 void VKGSRender::update_draw_state()
@@ -221,19 +302,56 @@ void VKGSRender::update_draw_state()
 	const auto& depth_stencil = m_ctx->draw_state.depth_stencil;
 	const auto& blend = m_ctx->draw_state.blend;
 
+	// RSXReplay.h: a call is left out only when the command buffer already holds its exact value.
+	// Compared as bits, so a NaN or a signed zero is never taken for a match it is not.
+	const bool replay = draw_state_replay_enabled();
+	auto& shadow = s_dyn_shadow;
+	const bool shadow_valid = replay && shadow.sync(m_current_command_buffer->graphics_state_epoch());
+
 	// Update conditional dynamic state
 	if (REGS(m_ctx)->current_draw_clause.primitive >= rsx::primitive_type::points &&   // AMD/AMDVLK driver does not like it if you render points without setting line width for some reason
 		REGS(m_ctx)->current_draw_clause.primitive <= rsx::primitive_type::line_strip)
 	{
 		const float actual_line_width =
 			m_device->get_wide_lines_support() ? raster.line_width * RSX(m_ctx)->resolution_scaling_config.scale_factor() : 1.f;
-		vkCmdSetLineWidth(*m_current_command_buffer, actual_line_width);
+
+		if (shadow_valid && shadow.line_width_valid && shadow.line_width_bits == std::bit_cast<u32>(actual_line_width))
+		{
+			rsx::replay::g_counters.dyn_skips++;
+		}
+		else
+		{
+			if (replay)
+			{
+				shadow.line_width_valid = true;
+				shadow.line_width_bits = std::bit_cast<u32>(actual_line_width);
+				rsx::replay::g_counters.dyn_calls++;
+			}
+
+			vkCmdSetLineWidth(*m_current_command_buffer, actual_line_width);
+		}
 	}
 
 	if (blend.enable_mask)
 	{
 		// Update blend constants
-		vkCmdSetBlendConstants(*m_current_command_buffer, blend.constant_color.data());
+		const std::array<u32, 4> constants_bits = std::bit_cast<std::array<u32, 4>>(blend.constant_color);
+
+		if (shadow_valid && shadow.blend_constants_valid && shadow.blend_constants_bits == constants_bits)
+		{
+			rsx::replay::g_counters.dyn_skips++;
+		}
+		else
+		{
+			if (replay)
+			{
+				shadow.blend_constants_valid = true;
+				shadow.blend_constants_bits = constants_bits;
+				rsx::replay::g_counters.dyn_calls++;
+			}
+
+			vkCmdSetBlendConstants(*m_current_command_buffer, blend.constant_color.data());
+		}
 	}
 
 	if (depth_stencil.stencil_test_enabled)
@@ -241,15 +359,37 @@ void VKGSRender::update_draw_state()
 		const bool two_sided_stencil = depth_stencil.two_sided_stencil_test_enabled;
 		VkStencilFaceFlags face_flag = (two_sided_stencil) ? VK_STENCIL_FACE_FRONT_BIT : VK_STENCIL_FRONT_AND_BACK;
 
-		vkCmdSetStencilWriteMask(*m_current_command_buffer, face_flag, depth_stencil.front.write_mask);
-		vkCmdSetStencilCompareMask(*m_current_command_buffer, face_flag, depth_stencil.front.func_mask);
-		vkCmdSetStencilReference(*m_current_command_buffer, face_flag, depth_stencil.front.func_ref);
+		// What each face holds once the calls below are made: one-sided stencil sets both faces from the front values
+		const std::array<u32, 3> front = { depth_stencil.front.write_mask, depth_stencil.front.func_mask, depth_stencil.front.func_ref };
+		const std::array<u32, 3> back = two_sided_stencil
+			? std::array<u32, 3>{ depth_stencil.back.write_mask, depth_stencil.back.func_mask, depth_stencil.back.func_ref }
+			: front;
+		const u32 stencil_calls = two_sided_stencil ? 6 : 3;
 
-		if (two_sided_stencil)
+		if (shadow_valid && shadow.stencil_valid && shadow.stencil_front == front && shadow.stencil_back == back)
 		{
-			vkCmdSetStencilWriteMask(*m_current_command_buffer, VK_STENCIL_FACE_BACK_BIT, depth_stencil.back.write_mask);
-			vkCmdSetStencilCompareMask(*m_current_command_buffer, VK_STENCIL_FACE_BACK_BIT, depth_stencil.back.func_mask);
-			vkCmdSetStencilReference(*m_current_command_buffer, VK_STENCIL_FACE_BACK_BIT, depth_stencil.back.func_ref);
+			rsx::replay::g_counters.dyn_skips += stencil_calls;
+		}
+		else
+		{
+			if (replay)
+			{
+				shadow.stencil_valid = true;
+				shadow.stencil_front = front;
+				shadow.stencil_back = back;
+				rsx::replay::g_counters.dyn_calls += stencil_calls;
+			}
+
+			vkCmdSetStencilWriteMask(*m_current_command_buffer, face_flag, depth_stencil.front.write_mask);
+			vkCmdSetStencilCompareMask(*m_current_command_buffer, face_flag, depth_stencil.front.func_mask);
+			vkCmdSetStencilReference(*m_current_command_buffer, face_flag, depth_stencil.front.func_ref);
+
+			if (two_sided_stencil)
+			{
+				vkCmdSetStencilWriteMask(*m_current_command_buffer, VK_STENCIL_FACE_BACK_BIT, depth_stencil.back.write_mask);
+				vkCmdSetStencilCompareMask(*m_current_command_buffer, VK_STENCIL_FACE_BACK_BIT, depth_stencil.back.func_mask);
+				vkCmdSetStencilReference(*m_current_command_buffer, VK_STENCIL_FACE_BACK_BIT, depth_stencil.back.func_ref);
+			}
 		}
 	}
 
@@ -327,6 +467,116 @@ void VKGSRender::update_draw_state()
 	m_ctx->stats.setup_time += m_profiler.duration();
 }
 
+namespace vk
+{
+	selfread_mode_t selfread_mode()
+	{
+		// On by default on Adreno, with either driver. ECC_SELFREAD=off|elide|check in driver_env.txt overrides it.
+		// Decided per device, not per process: the next game can boot on another driver without a restart.
+		static const int s_override = []
+		{
+			if (const char* v = std::getenv("ECC_SELFREAD"))
+			{
+				const std::string_view s = v;
+				if (s == "off") return static_cast<int>(selfread_mode_t::off);
+				if (s == "elide") return static_cast<int>(selfread_mode_t::elide);
+				if (s == "check") return static_cast<int>(selfread_mode_t::check);
+			}
+			return -1;
+		}();
+
+		const auto vendor = vk::get_driver_vendor();
+		const bool default_on = vendor == vk::driver_vendor::ADRENO || vendor == vk::driver_vendor::TURNIP;
+		const selfread_mode_t mode = s_override >= 0 ? static_cast<selfread_mode_t>(s_override) :
+			default_on ? selfread_mode_t::elide : selfread_mode_t::off;
+
+		static selfread_mode_t s_logged = static_cast<selfread_mode_t>(0xff);
+		if (mode != s_logged)
+		{
+			s_logged = mode;
+			constexpr const char* names[] = { "off", "elide", "check" };
+			rsx_log.notice("Self-reads of the bound colour target: %s", names[static_cast<int>(mode)]);
+		}
+		return mode;
+	}
+
+}
+
+// A fragment texture that samples the colour target this draw renders to, in a way where a read at the
+// shaded pixel is the same texel: one sample per pixel, nearest filtering, normalized coordinates, the
+// whole surface at 1:1 with no clip or offset. Whether the shader's coordinate actually lands on the
+// shaded pixel is decided per pixel in the shader (_selfread_texel).
+bool VKGSRender::is_selfread_candidate(u32 index) const
+{
+	const auto* desc = static_cast<const vk::texture_cache::sampled_image_descriptor*>(m_fs_sampler_descriptors[index].get());
+	if (!desc || !desc->is_cyclic_reference || !desc->image_handle || desc->samples != 1 ||
+		desc->image_type != rsx::texture_dimension_extended::texture_dimension_2d)
+	{
+		return false;
+	}
+
+	const auto& x = desc->texcoord_xform;
+	if (x.clamp || x.scale[0] != 1.f || x.scale[1] != 1.f || x.bias[0] != 0.f || x.bias[1] != 0.f)
+	{
+		return false;
+	}
+
+	const auto& tex = REGS(m_ctx)->fragment_textures[index];
+	const auto min = tex.min_filter();
+	if ((tex.format() & CELL_GCM_TEXTURE_UN) || tex.mag_filter() != rsx::texture_magnify_filter::nearest ||
+		(min != rsx::texture_minify_filter::nearest && min != rsx::texture_minify_filter::nearest_nearest && min != rsx::texture_minify_filter::nearest_linear))
+	{
+		return false;
+	}
+
+	auto* image = desc->image_handle->image();
+	if (!image || image->aspect() != VK_IMAGE_ASPECT_COLOR_BIT || image->samples() != 1)
+	{
+		return false;
+	}
+
+	const auto* rtt = vk::try_as_rtt(image);
+	return rtt && rtt->matches_dimensions(static_cast<u16>(tex.width()), static_cast<u16>(tex.height()));
+}
+
+// Colour channels (VK_COLOR_COMPONENT_*) the current draw can change, over all its colour targets. A
+// channel is left alone when its write mask is off, or when hardware blending keeps it (result =
+// src * 0 + dst * 1, exact on every format). The single-channel formats remap the mask
+// (RSXCoreRenderer), so they count as changing everything, as does programmable blending.
+u8 VKGSRender::get_draw_color_write_channels() const
+{
+	const auto& regs = *REGS(m_ctx);
+	const auto format = regs.surface_color();
+	if (format == rsx::surface_color_format::b8 || format == rsx::surface_color_format::g8b8 ||
+		(m_ctx->program.fragment_program.ctrl & RSX_SHADER_CONTROL_PROGRAMMABLE_BLENDING))
+	{
+		return 0xF;
+	}
+
+	const auto keeps_dst = [](rsx::blend_equation eq, rsx::blend_factor src, rsx::blend_factor dst)
+	{
+		return src == rsx::blend_factor::zero && dst == rsx::blend_factor::one &&
+			(eq == rsx::blend_equation::add || eq == rsx::blend_equation::reverse_subtract);
+	};
+
+	const bool blending = !regs.logic_op_enabled();
+	const bool keeps_rgb = blending && keeps_dst(regs.blend_equation_rgb(), regs.blend_func_sfactor_rgb(), regs.blend_func_dfactor_rgb());
+	const bool keeps_a = blending && keeps_dst(regs.blend_equation_a(), regs.blend_func_sfactor_a(), regs.blend_func_dfactor_a());
+	const u32 blend_mask = regs.blend_enabled_mask();
+
+	u8 channels = 0;
+	for (int i = 0, count = static_cast<int>(std::max<usz>(m_draw_buffers.size(), 1)); i < count; ++i)
+	{
+		const bool blended = !!(blend_mask & (1u << i));
+		channels |= (regs.color_mask_r(i) && !(blended && keeps_rgb) ? VK_COLOR_COMPONENT_R_BIT : 0) |
+			(regs.color_mask_g(i) && !(blended && keeps_rgb) ? VK_COLOR_COMPONENT_G_BIT : 0) |
+			(regs.color_mask_b(i) && !(blended && keeps_rgb) ? VK_COLOR_COMPONENT_B_BIT : 0) |
+			(regs.color_mask_a(i) && !(blended && keeps_a) ? VK_COLOR_COMPONENT_A_BIT : 0);
+	}
+
+	return channels;
+}
+
 rsx::flags32_t VKGSRender::load_texture_env()
 {
 	// Per-draw texture cache search, surface-cache expiry tests and sampler lookup.
@@ -357,11 +607,41 @@ rsx::flags32_t VKGSRender::load_texture_env()
 
 	std::lock_guard lock(m_sampler_mutex);
 
+	// For render_target::texture_barrier: which unit of this draw's program is looking its texture up
+	const bool elide_selfreads = vk::selfread_mode() == vk::selfread_mode_t::elide;
+	const u8 draw_write_channels = elide_selfreads ? get_draw_color_write_channels() : 0xF;
+	vk::selfread_hint_t selfread_hint{};
+
 	for (u32 textures_ref = m_ctx->program.fp_metadata.referenced_textures_mask, i = 0; textures_ref; textures_ref >>= 1, ++i)
 	{
+		vk::g_selfread_hint = nullptr;
+
 		if (!(textures_ref & 1))
 		{
 			continue;
+		}
+
+		if (elide_selfreads)
+		{
+			const auto& ftex = REGS(m_ctx)->fragment_textures[i];
+			const auto min = ftex.min_filter();
+			if (ftex.enabled() && !(ftex.format() & CELL_GCM_TEXTURE_UN) &&
+				ftex.get_extended_texture_dimension() == rsx::texture_dimension_extended::texture_dimension_2d &&
+				ftex.mag_filter() == rsx::texture_magnify_filter::nearest &&
+				(min == rsx::texture_minify_filter::nearest || min == rsx::texture_minify_filter::nearest_nearest || min == rsx::texture_minify_filter::nearest_linear))
+			{
+				selfread_hint =
+				{
+					.program = &m_ctx->program.fragment_program,
+					.unit = i,
+					.remap = ftex.decoded_remap(),
+					.width = static_cast<u16>(ftex.width()),
+					.height = static_cast<u16>(ftex.height()),
+					.draw_write = draw_write_channels,
+					.alpha_kill = ftex.alpha_kill_enabled()
+				};
+				vk::g_selfread_hint = &selfread_hint;
+			}
 		}
 
 		if (!m_fs_sampler_descriptors[i])
@@ -589,6 +869,8 @@ rsx::flags32_t VKGSRender::load_texture_env()
 			border_color, compare_enabled, depth_compare_mode);
 	}
 
+	vk::g_selfread_hint = nullptr;
+
 	for (u32 textures_ref = m_ctx->program.vp_metadata.referenced_textures_mask, i = 0; textures_ref; textures_ref >>= 1, ++i)
 	{
 		if (!(textures_ref & 1))
@@ -673,7 +955,21 @@ rsx::flags32_t VKGSRender::load_texture_env()
 			VK_FILTER_NEAREST, VK_FILTER_NEAREST, VK_SAMPLER_MIPMAP_MODE_NEAREST, border_color);
 	}
 
+	vk::g_selfread_hint = nullptr;
 	m_samplers_dirty.store(false);
+
+	// Recomputed every draw: the loop above skips samplers that did not change, but what is bound can.
+	m_selfread_tex_mask = 0;
+	if (vk::selfread_mode() == vk::selfread_mode_t::check)
+	{
+		for (u32 refs = m_ctx->program.fp_metadata.referenced_textures_mask, i = 0; refs; refs >>= 1, ++i)
+		{
+			if ((refs & 1) && is_selfread_candidate(i))
+			{
+				m_selfread_tex_mask |= (1u << i);
+			}
+		}
+	}
 
 	if (m_ctx->program.fragment_program.ctrl & RSX_SHADER_CONTROL_EMULATE_DEPTH_COMPARE)
 	{
@@ -1198,6 +1494,9 @@ void VKGSRender::emit_geometry(u32 sub_index)
 		// Starting a new renderpass should clobber dynamic state
 		m_current_command_buffer->flags |= vk::command_buffer::cb_reload_dynamic_state;
 
+		// The draw state shadow treats it the same way (RSXReplay.h)
+		s_dyn_shadow.epoch = 0;
+
 		reload_state = true;
 	});
 
@@ -1597,6 +1896,19 @@ bool VKGSRender::end_draw()
 		// work in the same class as the write barriers rather than bookkeeping.
 		RSX_PROF_SCOPE(rtt_write);
 		res()->surface_cache.on_write(m_ctx->fb.layout.color_write_enabled, m_ctx->fb.layout.zeta_write_enabled);
+	}
+
+	if (vk::selfread_mode() == vk::selfread_mode_t::elide)
+	{
+		// Every draw's writes count against self-read barrier elision (render_target::texture_barrier)
+		const u8 channels = get_draw_color_write_channels();
+		for (auto& rtt : res()->surface_cache.m_bound_render_targets)
+		{
+			if (auto surface = std::get<1>(rtt))
+			{
+				surface->selfread_written |= channels;
+			}
+		}
 	}
 
 	return true;

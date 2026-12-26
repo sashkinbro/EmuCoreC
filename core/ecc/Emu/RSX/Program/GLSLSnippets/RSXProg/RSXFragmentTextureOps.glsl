@@ -78,9 +78,16 @@ vec4 _decode_depth_texel(const in vec4 texel, const in uint flags, const in uint
 #define _DEPTH_DECODE(index, texel) texel
 #endif
 
+#ifdef PLAIN_COORD_MASK
+// Textures whose coordinates need no transform. The condition is a constant, so only one side is compiled.
+#define COORD_SCALE1(index, coord1) (((PLAIN_COORD_MASK >> index) & 1) != 0 ? float(coord1) : _texcoord_xform(coord1, TEX_PARAM(index)))
+#define COORD_SCALE2(index, coord2) (((PLAIN_COORD_MASK >> index) & 1) != 0 ? vec2(coord2) : _texcoord_xform(coord2, TEX_PARAM(index)))
+#define COORD_SCALE3(index, coord3) (((PLAIN_COORD_MASK >> index) & 1) != 0 ? vec3(coord3) : _texcoord_xform(coord3, TEX_PARAM(index)))
+#else
 #define COORD_SCALE1(index, coord1) _texcoord_xform(coord1, TEX_PARAM(index))
 #define COORD_SCALE2(index, coord2) _texcoord_xform(coord2, TEX_PARAM(index))
 #define COORD_SCALE3(index, coord3) _texcoord_xform(coord3, TEX_PARAM(index))
+#endif
 #define COORD_PROJ1(index, coord2) COORD_SCALE1(index, coord2.x / coord2.y)
 #define COORD_PROJ2(index, coord3) COORD_SCALE2(index, coord3.xy / coord3.z)
 #define COORD_PROJ3(index, coord4) COORD_SCALE3(index, coord4.xyz / coord4.w)
@@ -94,11 +101,34 @@ vec4 _decode_depth_texel(const in vec4 texel, const in uint flags, const in uint
 #endif
 
 #ifdef _ENABLE_TEX2D
-#define TEX2D(index, coord2) _process_texel(_DEPTH_DECODE(index, texture(TEX_NAME(index), COORD_SCALE2(index, coord2))), TEX_FLAGS(index))
-#define TEX2D_BIAS(index, coord2, bias) _process_texel(_DEPTH_DECODE(index, texture(TEX_NAME(index), COORD_SCALE2(index, coord2), bias)), TEX_FLAGS(index))
-#define TEX2D_LOD(index, coord2, lod) _process_texel(_DEPTH_DECODE(index, textureLod(TEX_NAME(index), COORD_SCALE2(index, coord2), lod)), TEX_FLAGS(index))
-#define TEX2D_GRAD(index, coord2, dpdx, dpdy) _process_texel(_DEPTH_DECODE(index, textureGrad(TEX_NAME(index), COORD_SCALE2(index, coord2), dpdx, dpdy)), TEX_FLAGS(index))
-#define TEX2D_PROJ(index, coord4) _process_texel(_DEPTH_DECODE(index, texture(TEX_NAME(index), COORD_PROJ2(index, coord4.xyw))), TEX_FLAGS(index))
+#ifdef _ENABLE_SELFREAD
+// A read of the colour target this draw renders to, flagged per draw by the renderer with SELFREAD_BIT.
+// When the coordinate lands on the pixel being shaded, that pixel is read directly; any other
+// coordinate keeps the ordinary sample.
+#ifdef _ENABLE_SELFREAD_CHECK
+bool _selfread_miss = false;
+#endif
+vec4 _selfread_texel(const in sampler2D tex, const in vec2 uv, const in vec4 sampled)
+{
+	const ivec2 px = ivec2(gl_FragCoord.xy);
+	if (ivec2(floor(uv * vec2(textureSize(tex, 0)))) == px)
+	{
+		return texelFetch(tex, px, 0);
+	}
+#ifdef _ENABLE_SELFREAD_CHECK
+	_selfread_miss = true;
+#endif
+	return sampled;
+}
+#define _SELFREAD(index, uv, sampled) (_test_bit(TEX_PARAM(index).flags, SELFREAD_BIT) ? _selfread_texel(TEX_NAME(index), uv, sampled) : (sampled))
+#else
+#define _SELFREAD(index, uv, sampled) (sampled)
+#endif
+#define TEX2D(index, coord2) _process_texel(_DEPTH_DECODE(index, _SELFREAD(index, COORD_SCALE2(index, coord2), texture(TEX_NAME(index), COORD_SCALE2(index, coord2)))), TEX_FLAGS(index))
+#define TEX2D_BIAS(index, coord2, bias) _process_texel(_DEPTH_DECODE(index, _SELFREAD(index, COORD_SCALE2(index, coord2), texture(TEX_NAME(index), COORD_SCALE2(index, coord2), bias))), TEX_FLAGS(index))
+#define TEX2D_LOD(index, coord2, lod) _process_texel(_DEPTH_DECODE(index, _SELFREAD(index, COORD_SCALE2(index, coord2), textureLod(TEX_NAME(index), COORD_SCALE2(index, coord2), lod))), TEX_FLAGS(index))
+#define TEX2D_GRAD(index, coord2, dpdx, dpdy) _process_texel(_DEPTH_DECODE(index, _SELFREAD(index, COORD_SCALE2(index, coord2), textureGrad(TEX_NAME(index), COORD_SCALE2(index, coord2), dpdx, dpdy))), TEX_FLAGS(index))
+#define TEX2D_PROJ(index, coord4) _process_texel(_DEPTH_DECODE(index, _SELFREAD(index, COORD_PROJ2(index, coord4.xyw), texture(TEX_NAME(index), COORD_PROJ2(index, coord4.xyw)))), TEX_FLAGS(index))
 #endif
 
 #ifdef _ENABLE_SHADOW
