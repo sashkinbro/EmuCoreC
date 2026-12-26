@@ -6,6 +6,7 @@
 #include "AudioBackend.h"
 #include "Emu/IdManager.h"
 #include "Emu//Cell/Modules/cellAudioOut.h"
+#include "util/simd.hpp"
 #include <cstring>
 #include <cmath>
 
@@ -53,7 +54,19 @@ bool AudioBackend::get_convert_to_s16() const
 
 void AudioBackend::convert_to_s16(u32 cnt, const f32* src, void* dst)
 {
-	for (u32 i = 0; i < cnt; i++)
+	u32 i = 0;
+
+#ifdef ARCH_ARM64
+	for (; i + 8 <= cnt; i += 8)
+	{
+		// src and dst may be the same buffer: read both halves first. The conversions saturate.
+		const int32x4_t lo = vcvtq_s32_f32(vmulq_n_f32(vld1q_f32(src + i + 0), 32768.5f));
+		const int32x4_t hi = vcvtq_s32_f32(vmulq_n_f32(vld1q_f32(src + i + 4), 32768.5f));
+		vst1q_s16(static_cast<s16*>(dst) + i, vqmovn_high_s32(vqmovn_s32(lo), hi));
+	}
+#endif
+
+	for (; i < cnt; i++)
 	{
 		static_cast<s16*>(dst)[i] = static_cast<s16>(std::clamp(src[i] * 32768.5f, -32768.0f, 32767.0f));
 	}
@@ -139,37 +152,42 @@ void AudioBackend::apply_volume_static(f32 vol, u32 sample_cnt, const f32* src, 
 
 void AudioBackend::normalize(u32 sample_cnt, const f32* src, f32* dst)
 {
-	// Improved normalization with soft clipping and better dynamic range handling
-	constexpr f32 soft_clip_threshold = 0.95f;
-	constexpr f32 hard_clip_limit = 1.0f;
+	// Samples up to the knee pass unchanged. Above it the curve bends towards 1 without a step in value or
+	// slope: with x = (|s| - knee) / (1 - knee), the output is knee + (1 - knee) * x / (1 + x).
+	constexpr f32 knee = 0.95f;
+	constexpr f32 room = 1.0f - knee;
 
-	for (u32 i = 0; i < sample_cnt; i++)
+	u32 i = 0;
+
+#ifdef ARCH_ARM64
+	const float32x4_t v_knee = vdupq_n_f32(knee);
+	const float32x4_t v_room = vdupq_n_f32(room);
+
+	for (; i + 4 <= sample_cnt; i += 4)
 	{
-		f32 sample = src[i];
-		f32 abs_sample = std::abs(sample);
+		const float32x4_t sample = vld1q_f32(src + i);
+		const uint32x4_t over = vcagtq_f32(sample, v_knee);
 
-		if (abs_sample > soft_clip_threshold)
+		if (!vmaxvq_u32(over)) [[likely]]
 		{
-			// Apply soft clipping for smoother distortion
-			f32 sign = std::copysign(1.0f, sample);
-			if (abs_sample > hard_clip_limit)
-			{
-				// Hard limit to prevent overflow
-				dst[i] = sign * hard_clip_limit;
-			}
-			else
-			{
-				// Soft clipping using tanh-like curve
-				f32 excess = (abs_sample - soft_clip_threshold) / (hard_clip_limit - soft_clip_threshold);
-				f32 soft_factor = soft_clip_threshold + (hard_clip_limit - soft_clip_threshold) * std::tanh(excess);
-				dst[i] = sign * soft_factor;
-			}
+			vst1q_f32(dst + i, sample);
+			continue;
 		}
-		else
-		{
-			// No clipping needed
-			dst[i] = sample;
-		}
+
+		// (1 - knee) * x / (1 + x) = room * e / (room + e), e = |s| - knee
+		const float32x4_t excess = vsubq_f32(vabsq_f32(sample), v_knee);
+		const float32x4_t bent = vaddq_f32(v_knee, vdivq_f32(vmulq_f32(v_room, excess), vaddq_f32(v_room, excess)));
+		const float32x4_t with_sign = vbslq_f32(vdupq_n_u32(0x8000'0000u), sample, bent);
+		vst1q_f32(dst + i, vbslq_f32(over, with_sign, sample));
+	}
+#endif
+
+	for (; i < sample_cnt; i++)
+	{
+		const f32 sample = src[i];
+		const f32 excess = std::abs(sample) - knee;
+
+		dst[i] = excess > 0.0f ? std::copysign(knee + room * excess / (room + excess), sample) : sample;
 	}
 }
 

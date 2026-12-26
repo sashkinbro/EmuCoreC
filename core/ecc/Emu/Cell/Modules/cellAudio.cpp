@@ -17,6 +17,7 @@
 #include "Emu/Memory/vm_var.h"
 #include "Emu/savestate_utils.hpp"
 #include "util/asm.hpp"
+#include "util/simd.hpp"
 #include "util/vm.hpp"
 #include "sysPrxForUser.h"
 #include "cellAudio.h"
@@ -1506,6 +1507,73 @@ void cell_audio_thread::unmap_shared(ppu_thread& ppu, u32 address)
 	}
 }
 
+#ifdef ARCH_ARM64
+// Add one port's buffer (big endian; mono, stereo or 7.1) to a stereo buffer, two frames at a time.
+// The same sums as the generic code in mix(). False if the channel count is none of these.
+static bool mix_stereo_neon(float* out, const be_t<f32>* in, u32 in_channels, float gain)
+{
+	const auto load = [](const be_t<f32>* ptr)
+	{
+		return vreinterpretq_f32_u8(vrev32q_u8(vld1q_u8(reinterpret_cast<const u8*>(ptr))));
+	};
+
+	static_assert(AUDIO_BUFFER_SAMPLES % 4 == 0);
+
+	switch (in_channels)
+	{
+	case 0:
+	{
+		for (u32 i = 0; i < AUDIO_BUFFER_SAMPLES; i += 4, out += 8, in += 4)
+		{
+			const float32x4_t mono = load(in);
+			vst1q_f32(out + 0, vfmaq_n_f32(vld1q_f32(out + 0), vzip1q_f32(mono, mono), gain));
+			vst1q_f32(out + 4, vfmaq_n_f32(vld1q_f32(out + 4), vzip2q_f32(mono, mono), gain));
+		}
+
+		return true;
+	}
+	case 2:
+	{
+		for (u32 i = 0; i < AUDIO_BUFFER_SAMPLES; i += 4, out += 8, in += 8)
+		{
+			vst1q_f32(out + 0, vfmaq_n_f32(vld1q_f32(out + 0), load(in + 0), gain));
+			vst1q_f32(out + 4, vfmaq_n_f32(vld1q_f32(out + 4), load(in + 4), gain));
+		}
+
+		return true;
+	}
+	case 8:
+	{
+		const float front_gain = gain * 0.707f;
+		const float other_gain = gain * 0.5f;
+
+		for (u32 i = 0; i < AUDIO_BUFFER_SAMPLES; i += 2, out += 4, in += 16)
+		{
+			// L R C LFE, then side L R, rear L R
+			const float64x2_t front0 = vreinterpretq_f64_f32(load(in + 0));
+			const float64x2_t back0  = vreinterpretq_f64_f32(load(in + 4));
+			const float64x2_t front1 = vreinterpretq_f64_f32(load(in + 8));
+			const float64x2_t back1  = vreinterpretq_f64_f32(load(in + 12));
+
+			const float32x4_t left_right = vreinterpretq_f32_f64(vzip1q_f64(front0, front1));
+			const float32x4_t center_lfe = vreinterpretq_f32_f64(vzip2q_f64(front0, front1));
+			const float32x4_t side = vreinterpretq_f32_f64(vzip1q_f64(back0, back1));
+			const float32x4_t rear = vreinterpretq_f32_f64(vzip2q_f64(back0, back1));
+			const float32x4_t other = vaddq_f32(vaddq_f32(side, rear), vtrn1q_f32(center_lfe, center_lfe));
+
+			vst1q_f32(out, vfmaq_n_f32(vfmaq_n_f32(vld1q_f32(out), left_right, front_gain), other, other_gain));
+		}
+
+		return true;
+	}
+	default:
+	{
+		return false;
+	}
+	}
+}
+#endif
+
 template <AudioChannelCnt channels, AudioChannelCnt downmix>
 void cell_audio_thread::mix(float* out_buffer, s32 offset)
 {
@@ -1551,6 +1619,17 @@ void cell_audio_thread::mix(float* out_buffer, s32 offset)
 
 			m = port.level * master_volume;
 		};
+
+#ifdef ARCH_ARM64
+		// No volume ramp in progress: one gain for the whole buffer
+		if constexpr (out_channels == 2 && downmix == AudioChannelCnt::STEREO)
+		{
+			if (port.level_set.observe().inc == 0.0f && mix_stereo_neon(out_buffer, buf, port.num_channels, port.level * master_volume))
+			{
+				continue;
+			}
+		}
+#endif
 
 		if (port.num_channels == 2)
 		{
