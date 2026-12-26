@@ -2262,6 +2262,10 @@ extern "C" bool emucorec_initialize(std::string_view rootDir,
 
   g_initialized = true;
 
+  // busy_wait() counts in timer ticks. ARMv9 parts tick at 1 GHz instead of 19-26 MHz, which without
+  // this makes every spin some thirty times too short.
+  utils::init_arm_timer_scale();
+
   if (int r = libusb_set_option(nullptr, LIBUSB_OPTION_NO_DEVICE_DISCOVERY,
                                 nullptr);
       r != 0) {
@@ -2442,13 +2446,6 @@ extern "C" bool emucorec_initialize(std::string_view rootDir,
   // asymmetry across big.LITTLE is not a hazard here: the kernel requires every
   // core in an SoC to expose the same ISA, so the difference is scheduling, not
   // legality.
-  // Thread affinity is gated on this being anything other than `os`, and the
-  // affinity path itself was compiled out on Android until now (Thread.cpp), so
-  // the setting has never done anything here. With a big.LITTLE mask available
-  // it is worth having: six SPU threads scattered across prime and A510 cores
-  // run at the speed of the slowest one they land on.
-  g_cfg.core.thread_scheduler.set(thread_scheduler_mode::alt);
-
   g_cfg.core.llvm_cpu.from_string("");
 
     emucorec_android.notice("LLVM JIT target: '%s'",

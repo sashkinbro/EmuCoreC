@@ -782,7 +782,6 @@ bool iso_file_decryption::decrypt(u64 offset, const std::span<u8> buffer, const 
 	{
 		constexpr u64 range_start = 0xF70ULL;
 		constexpr u64 range_end = 0x1070ULL;
-		constexpr u64 range = range_end - range_start;
 
 		const u64 buffer_size = buffer.size();
 
@@ -793,7 +792,7 @@ bool iso_file_decryption::decrypt(u64 offset, const std::span<u8> buffer, const 
 		{
 			// Zero out the 0xF70 - 0x1070 overlap
 			const u64 buf_overlap_start = offset < range_start ? range_start - offset : 0;
-			const u64 buf_overlap_end = buffer_end < range_end ? buffer_size : range;
+			const u64 buf_overlap_end = std::min(buffer_end, range_end) - offset;
 
 			std::memset(&buffer[buf_overlap_start], 0x00, buf_overlap_end - buf_overlap_start);
 		}

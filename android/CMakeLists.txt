@@ -151,7 +151,12 @@ if(EMUCOREC_LINK_OPTIMIZE)
     target_link_options(emucorec-core PRIVATE
         "$<$<CONFIG:Release>:-Wl,--gc-sections>"
         "$<$<CONFIG:Release>:-Wl,--icf=safe>"
-        "$<$<CONFIG:Release>:-Wl,-O2>")
+        "$<$<CONFIG:Release>:-Wl,-O2>"
+        # Calls between our own functions go straight to them. Without this every exported function,
+        # and all of the core is exported, is called through a PLT stub so that another library could
+        # replace it: 601,798 of 845,653 direct calls in 0.2. The exports stay, since the JIT looks up
+        # some helpers by name.
+        "$<$<CONFIG:Release>:-Wl,-Bsymbolic-functions>")
     message(STATUS "EmuCoreC: release link optimisations ON (gc-sections, ICF, -O2)")
 endif()
 

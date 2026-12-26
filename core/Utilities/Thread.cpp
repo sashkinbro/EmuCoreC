@@ -4307,6 +4307,10 @@ void thread_base::initialize(void (*error_cb)())
 #elif defined(ANDROID)
 	const u64 new_tid = pthread_self();
 	m_native_tid = static_cast<u32>(gettid());
+
+	// The default slack of 50 us turns a 30 us guest sleep into 50-160 us. Android's Java threads start
+	// ours, so each one asks for itself instead of inheriting it from main() as on desktop.
+	::prctl(PR_SET_TIMERSLACK, 1, 0, 0, 0);
 #else
 	const u64 new_tid = reinterpret_cast<u64>(pthread_self());
 #endif

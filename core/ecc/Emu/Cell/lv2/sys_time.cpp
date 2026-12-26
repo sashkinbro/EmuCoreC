@@ -260,7 +260,7 @@ u64 get_guest_system_time(u64 time)
 	return result - systemtime_offset;
 }
 
-#ifdef __APPLE__
+#if defined(__APPLE__) || defined(__ANDROID__)
 // Moves both guest clocks back by a pause's length on resume, so watchdogs see no time pass
 void amend_guest_time_for_pause(u64 paused_us)
 {

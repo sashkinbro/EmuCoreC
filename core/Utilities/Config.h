@@ -183,6 +183,7 @@ namespace cfg
 
 	class _bool final : public _base
 	{
+		// Options are read all over the hot paths and never publish other data: observe() costs no barrier
 		atomic_t<bool> m_value;
 		bool original_def;
 
@@ -199,12 +200,12 @@ namespace cfg
 
 		explicit operator bool() const
 		{
-			return m_value;
+			return m_value.observe();
 		}
 
 		bool get() const
 		{
-			return m_value;
+			return m_value.observe();
 		}
 
 		void from_default() override
@@ -255,12 +256,12 @@ namespace cfg
 
 		operator T() const
 		{
-			return m_value;
+			return m_value.observe();
 		}
 
 		T get() const
 		{
-			return m_value;
+			return m_value.observe();
 		}
 
 		T get_default() const
@@ -356,12 +357,12 @@ namespace cfg
 
 		operator int_type() const
 		{
-			return m_value;
+			return m_value.observe();
 		}
 
 		int_type get() const
 		{
-			return m_value;
+			return m_value.observe();
 		}
 
 		void from_default() override
@@ -440,12 +441,12 @@ namespace cfg
 
 		operator float_type() const
 		{
-			return m_value;
+			return m_value.observe();
 		}
 
 		float_type get() const
 		{
-			return m_value;
+			return m_value.observe();
 		}
 
 		void from_default() override
@@ -544,12 +545,12 @@ namespace cfg
 
 		operator int_type() const
 		{
-			return m_value;
+			return m_value.observe();
 		}
 
 		int_type get() const
 		{
-			return m_value;
+			return m_value.observe();
 		}
 
 		void from_default() override

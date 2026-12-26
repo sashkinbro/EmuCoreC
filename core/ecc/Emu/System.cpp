@@ -135,7 +135,7 @@ extern f64 get_cpu_program_usage_percent(u64 hash);
 [[noreturn]] void report_fatal_error(std::string_view text, bool is_html = false, bool include_help_text = true);
 
 void initialize_timebased_time(u64 timebased_init, bool reset = false);
-#ifdef __APPLE__
+#if defined(__APPLE__) || defined(__ANDROID__)
 void amend_guest_time_for_pause(u64 paused_us);
 #endif
 
@@ -3789,7 +3789,7 @@ void Emulator::Resume()
 	// Try to increment summary pause time
 	if (time)
 	{
-#ifdef __APPLE__
+#if defined(__APPLE__) || defined(__ANDROID__)
 		const u64 paused_us = get_system_time() - time;
 		m_pause_amend_time += paused_us;
 
@@ -5718,6 +5718,12 @@ static std::string settings_file_path(const std::string& title_id)
 bool Emulator::SaveSettingsFile(std::string_view settings, const std::string& title_id)
 {
 	const std::string config_name = settings_file_path(title_id);
+
+	// Every boot sets a dozen options to what they already are. Each write waits for the storage.
+	if (const fs::file current{config_name}; current && current.size() == settings.size() && current.to_string() == settings)
+	{
+		return true;
+	}
 
 	// Save config atomically
 	fs::pending_file temp(config_name);

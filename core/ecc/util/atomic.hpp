@@ -329,7 +329,14 @@ struct atomic_storage
 		atomic_fence_acquire();
 #ifdef __clang__
 		type result;
+#ifdef ARCH_ARM64
+		// The fence above keeps earlier loads before everything that follows, LDAR keeps this one:
+		// together they order as much as a second fence would, for one barrier less.
+		__atomic_load(reinterpret_cast<const type*>(&dest), MAYBE_CAST(&result), __ATOMIC_SEQ_CST);
+		return std::bit_cast<T>(result);
+#else
 		__atomic_load(reinterpret_cast<const type*>(&dest), MAYBE_CAST(&result), __ATOMIC_RELAXED);
+#endif
 #else
 		alignas(sizeof(T)) T result;
 		__atomic_load(&dest, &result, __ATOMIC_RELAXED);
@@ -1062,25 +1069,37 @@ struct atomic_storage<T, 16> : atomic_storage<T, 0>
 	static inline T load(const T& dest)
 	{
 		atomic_fence_acquire();
+		const T result = observe(dest);
+		atomic_fence_acquire();
+		return result;
+	}
+
+	static inline T observe(const T& dest)
+	{
+		u64 data[2];
 
 		if (utils::g_atomic_lse2) [[likely]]
 		{
-			u64 data[2];
-			__asm__ volatile("1:\n"
-				"ldp %x[data0], %x[data1], %[dest]\n"
-				"dmb ish\n"
+			// A single-copy atomic load; the line stays shared
+			__asm__ volatile("ldp %x[data0], %x[data1], %[dest]\n"
 				: [data0] "=r"(data[0]), [data1] "=r"(data[1])
 				: [dest] "Q"(dest)
 				: "memory");
-			T result;
-			std::memcpy(&result, data, 16);
-			atomic_fence_acquire();
-			return result;
 		}
 		else
 		{
+#if defined(__ARM_FEATURE_ATOMICS)
+			// Compare with zero and swap in zero: one instruction that never changes the value. The former
+			// LDAXP/STLXP loop broke the exclusive pairs of the cores updating the line, which then retried.
+			register u64 value0 __asm__("x4") = 0;
+			register u64 value1 __asm__("x5") = 0;
+			__asm__ volatile("caspal %x[value0], %x[value1], %x[value0], %x[value1], %[dest]"
+				: [value0] "+&r" (value0), [value1] "+&r" (value1), [dest] "+Q" (const_cast<T&>(dest))
+				:: "memory");
+			data[0] = value0;
+			data[1] = value1;
+#else
 			u32 tmp;
-			u64 data[2];
 			__asm__ volatile("1:\n"
 				"ldaxp %x[data0], %x[data1], %[dest]\n"
 				"stlxp %w[tmp], %x[data0], %x[data1], %[dest]\n"
@@ -1089,17 +1108,12 @@ struct atomic_storage<T, 16> : atomic_storage<T, 0>
 				: [dest] "Q" (dest)
 				: "memory"
 			);
-			T result;
-			std::memcpy(&result, data, 16);
-			atomic_fence_acquire();
-			return result;
+#endif
 		}
-	}
 
-	static inline T observe(const T& dest)
-	{
-		// TODO
-		return load(dest);
+		T result;
+		std::memcpy(&result, data, 16);
+		return result;
 	}
 
 	static inline bool compare_exchange(T& dest, T& comp, T exch)

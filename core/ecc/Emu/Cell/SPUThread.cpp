@@ -573,7 +573,6 @@ extern void mov_rdata(spu_rdata_t& _dst, const spu_rdata_t& _src)
 #endif
 }
 
-#ifdef __APPLE__
 // ARM can show a 128-byte line's later stores first; barriers between the pairs give x86's order
 extern void mov_rdata_ordered(spu_rdata_t& _dst, const spu_rdata_t& _src)
 {
@@ -604,7 +603,7 @@ extern void mov_rdata_ordered(spu_rdata_t& _dst, const spu_rdata_t& _src)
 	mov_rdata(_dst, _src);
 #endif
 }
-#endif
+
 #ifdef _MSC_VER
 __forceinline
 #endif
@@ -3064,152 +3063,6 @@ void spu_thread::do_dma_transfer(spu_thread* _this, const spu_mfc_cmd& args, u8*
 		}
 	}
 
-	// Code-sized transfers, which is how a SPURS workload would arrive.
-	//
-	// The previous version of this filtered on lsa >= 0x30000 and capped at 64 lines -- and the cap
-	// filled inside one second on top-of-LS polling noise (0x3f600/0x3f700 descriptors, 0x3f800
-	// save area), leaving no visibility afterwards. That is a blind spot, not evidence: Borderlands
-	// 2's wake-up lives at pc 0x32038 and NO block is ever built at or above 0x30000 across five
-	// captures, so the code never RUNS, but whether it is ever FETCHED was never actually observed.
-	//
-	// Filter by size instead. A workload image is kilobytes; the polling descriptors are 0x80. This
-	// keeps the budget for transfers that could plausibly be code, wherever they land.
-	// The two SPURS control-block bytes that differ from x86, tracked over time.
-	//
-	// Captured at the same instant x86 issues the overlay GET, its control block differs from ours
-	// at exactly two of 128 bytes: +0x73 (the idle bitmap, which merely says WHICH kernel is
-	// running -- 0x17 here vs 0x1d there, both four-idle-one-running, so not a cause) and +0x04,
-	// where we hold 0x01 and x86 holds 0x00. +0x24 is 0x01 on both, so these read as parallel
-	// per-slot fields and we have an extra one set.
-	//
-	// The two snapshots came from different lifecycle moments, so a single comparison cannot say
-	// whether our 0x01 is a stuck flag or a normal transient. Logging it on CHANGE answers that
-	// without another round trip: a value that is set once and never clears while the kernels spin
-	// for minutes is a stuck flag, and a stuck per-workload flag would explain why selection never
-	// picks the workload whose overlay contains the wake-up.
-	if (_this && _this->spurs_addr && _this->spurs_addr < 0xfffffff0 && vm::check_addr(_this->spurs_addr, vm::page_readable, 0x80)) [[unlikely]]
-	{
-		// Key on (control block, +0x04) and log each combination once.
-		//
-		// The first attempt packed +0x04 together with +0x73 and shared one last-value across every
-		// SPU. Both were wrong: +0x73 is the idle bitmap and churns constantly as kernels rotate, so
-		// it ate the whole budget while +0x04 never moved; and the two SPURS groups have DIFFERENT
-		// control blocks (PhysWISE 0x1866b80, CompPatch 0x1867b80), so sampling each thread's own
-		// spurs_addr against one shared previous value made unrelated blocks look like transitions.
-		// Keying on the address and the byte of interest survives both.
-		static atomic_t<u32> s_ctl_n{0};
-		static shared_mutex s_ctl_mtx;
-		static std::array<u64, 32> s_ctl_seen{};
-
-		const u8* const ctl = static_cast<const u8*>(vm::base(_this->spurs_addr));
-		const u64 key = (u64{_this->spurs_addr} << 8) | ctl[0x04];
-
-		bool fresh = false;
-		{
-			std::lock_guard lock(s_ctl_mtx);
-
-			const u32 n = s_ctl_n.load();
-
-			if (n < 32 && std::find(s_ctl_seen.begin(), s_ctl_seen.begin() + n, key) == s_ctl_seen.begin() + n)
-			{
-				s_ctl_seen[n] = key;
-				s_ctl_n.store(n + 1);
-				fresh = true;
-			}
-		}
-
-		if (fresh)
-		{
-			spu_log.warning("SPURS ctl: block=0x%08x +0x04=0x%02x (+0x73=0x%02x) thread='%s'",
-				_this->spurs_addr, ctl[0x04], ctl[0x73], *_this->spu_tname.load());
-		}
-	}
-
-	// Registers at the last DMA both hosts issue in common.
-	//
-	// The overlay loader at pc=0x0451c pulls a job in as ten chunks, byte-identical on both hosts,
-	// ending with lsa=0x30c00 eal=0x01381680 size=0x820. x86 then issues an ELEVENTH DMA
-	// (lsa=0x31800 eal=0x0133ab80 size=0x890) whose code signals the wake-up; we issue nothing and
-	// the game deadlocks. Both hosts execute pc=0x0451c constantly, the polled descriptors are
-	// byte-identical, and the SPURS control block matches -- so whatever decides the eleventh
-	// transfer is loop state held in REGISTERS at this instant, not in memory we have compared.
-	// Dump them here and diff against the same moment on x86: the differing register is the
-	// segment count, index, or table pointer that terminates the loop early.
-	if (_this && is_get && lsa == 0x30c00 && args.size == 0x820) [[unlikely]]
-	{
-		static atomic_t<u32> s_regs_done{0};
-
-		if (s_regs_done.fetch_add(1) < 2)
-		{
-			std::string regs;
-
-			for (u32 i = 0; i < 128; i++)
-			{
-				const auto& r = _this->gpr[i];
-
-				// Preformatted four words per register, 4 per line.
-				fmt::append(regs, "%s r%-3u = %08x %08x %08x %08x", (i % 4 == 0 ? "\n    " : "   "),
-					i, r._u32[3], r._u32[2], r._u32[1], r._u32[0]);
-			}
-
-			spu_log.warning("SPU regs at chunk-10 GET (lsa=0x30c00 eal=0x%08x size=0x%x) pc=0x%05x thread='%s':%s",
-				eal, args.size, _this->pc, *_this->spu_tname.load(), regs);
-		}
-	}
-
-	// GETs only, and one line per DISTINCT (lsa, size) shape.
-	//
-	// Third time a budget here has been eaten by a single repeating pattern: first the 0x80
-	// descriptor polls, then 96 identical PUTs of 0x2800 from lsa 0x2ef80/0x31780 out to the
-	// mapped 0x60000000 region, all inside 100ms. Volume is not the signal. Code ARRIVES, so only
-	// GETs can be a workload load, and what matters is the VARIETY of destinations -- ARM executes
-	// nothing above 0x29b48 while x86 runs the port-20 job at 0x32038, so the question is purely
-	// which local-store addresses ever receive a code-sized fetch.
-	// Any size once the destination is high, because the interesting transfer is the SHORT one.
-	//
-	// PhysWISE loads its workload as nine contiguous 0x4000 chunks, LS 0x0cc00 <- EA 0x0135d680
-	// ending at LS 0x30c00. The next chunk in that sequence is issued as
-	// `GETF 0x30c00:0x01381680 0x820` -- 0x820, not 0x4000 -- so the image stops at LS 0x31420,
-	// and x86 throws the port-20 wake-up from 0x32038, which is 0xC18 bytes further in. A
-	// `size >= 0x1000` filter cannot see that final short chunk, which is exactly the transfer
-	// that matters. Log every GET landing at or past the tail of the image instead.
-	if (_this && is_get && (args.size >= 0x1000 || lsa >= 0x2c000)) [[unlikely]]
-	{
-		static atomic_t<u32> s_shapes{0};
-		static shared_mutex s_shape_mtx;
-		static std::array<u64, 64> s_shape{};
-
-		// Key on the destination alone, not (lsa, size).
-		//
-		// Keying on both let CompPatch's variable-size streaming into lsa=0x0c480 produce ~50
-		// distinct shapes and eat the budget -- the fourth time a cap here has been consumed by one
-		// repeating pattern. The question is only WHICH local-store addresses ever receive code, so
-		// one line per destination is exactly the right resolution: ARM loads its PhysWISE workload
-		// to 0x0b000..0x1c9d0 and its CompPatch workload to 0x03000..0x0c350, while x86 runs the
-		// port-20 job at 0x32038, which is in neither range.
-		const u64 shape = lsa;
-
-		bool fresh = false;
-		{
-			std::lock_guard lock(s_shape_mtx);
-
-			const u32 n = s_shapes.load();
-
-			if (n < 64 && std::find(s_shape.begin(), s_shape.begin() + n, shape) == s_shape.begin() + n)
-			{
-				s_shape[n] = shape;
-				s_shapes.store(n + 1);
-				fresh = true;
-			}
-		}
-
-		if (fresh)
-		{
-			spu_log.warning("SPU code-sized GET: lsa=0x%05x eal=0x%08x size=0x%x tag=%u thread='%s'",
-				lsa, eal, args.size, +args.tag, *_this->spu_tname.load());
-		}
-	}
-
 	// Keep src point to const
 	u8* dst = nullptr;
 	const u8* src = nullptr;
@@ -4074,7 +3927,7 @@ plain_access:
 	}
 	}
 
-#if defined(__APPLE__) && defined(ARCH_ARM64)
+#ifdef ARCH_ARM64
 	// ARM lets later loads pass this GET's plain loads, which x86 never allows
 	if (is_get)
 	{
@@ -4187,6 +4040,22 @@ bool spu_thread::do_list_transfer(spu_mfc_cmd& args)
 		optimization_compatible = 0;
 	}
 
+#ifdef ARCH_ARM64
+	// The inlined list GETs below need the same load barrier as do_dma_transfer, once per list
+	struct list_get_fence
+	{
+		const bool is_get;
+
+		~list_get_fence()
+		{
+			if (is_get)
+			{
+				atomic_fence_acquire();
+			}
+		}
+	} get_fence{optimization_compatible == MFC_GET_CMD};
+
+#endif
 	rsx::reservation_lock<false, 1> rsx_lock(0, 128, optimization_compatible == MFC_PUT_CMD && (g_cfg.video.strict_rendering_mode || (g_cfg.core.rsx_fifo_accuracy && !g_cfg.core.spu_accurate_dma)));
 
 	constexpr u32 ts_mask = 0x7fff;
@@ -4900,11 +4769,7 @@ bool spu_thread::do_putllc(const spu_mfc_cmd& args)
 		{
 			if (addr - spurs_addr <= 0x80)
 			{
-#ifdef __APPLE__
 				mov_rdata_ordered(*vm::_ptr<spu_rdata_t>(addr), to_write);
-#else
-				mov_rdata(*vm::_ptr<spu_rdata_t>(addr), to_write);
-#endif
 				res += 64;
 				return true;
 			}
@@ -5037,11 +4902,7 @@ bool spu_thread::do_putllc(const spu_mfc_cmd& args)
 				}
 				else
 				{
-#ifdef __APPLE__
 					mov_rdata_ordered(super_data, to_write);
-#else
-					mov_rdata(super_data, to_write);
-#endif
 					return true;
 				}
 			}
@@ -5264,11 +5125,7 @@ void do_cell_atomic_128_store(u32 addr, const void* to_write, bool lock_rsx)
 
 		if (!g_cfg.core.spu_accurate_reservations)
 		{
-#ifdef __APPLE__
 			mov_rdata_ordered(sdata, *static_cast<const spu_rdata_t*>(to_write));
-#else
-			mov_rdata(sdata, *static_cast<const spu_rdata_t*>(to_write));
-#endif
 			vm::reservation_acquire(addr) += 32;
 		}
 		else if (cpu->state & cpu_flag::pause)
@@ -5290,11 +5147,7 @@ void do_cell_atomic_128_store(u32 addr, const void* to_write, bool lock_rsx)
 			}
 
 			vm::writer_lock lock(addr, spu ? spu->range_lock : nullptr);
-#ifdef __APPLE__
 			mov_rdata_ordered(sdata, *static_cast<const spu_rdata_t*>(to_write));
-#else
-			mov_rdata(sdata, *static_cast<const spu_rdata_t*>(to_write));
-#endif
 			vm::reservation_acquire(addr) += 32;
 		}
 
@@ -5302,11 +5155,7 @@ void do_cell_atomic_128_store(u32 addr, const void* to_write, bool lock_rsx)
 		{
 			cpu_thread::suspend_all<+2>(cpu, {}, [&]
 			{
-#ifdef __APPLE__
 				mov_rdata_ordered(sdata, *static_cast<const spu_rdata_t*>(to_write));
-#else
-				mov_rdata(sdata, *static_cast<const spu_rdata_t*>(to_write));
-#endif
 			});
 
 			vm::reservation_acquire(addr) += 32;
