@@ -1,0 +1,24 @@
+# Local PS3 firmware binaries, extracted reference packs, and build outputs.
+# Never commit Sony-derived data or captured screenshots.
+firmware/
+resources/
+reference/
+out/
+build/
+.cxx/
+*.pup
+*.PUP
+*.rco
+*.qrc
+*.gim
+*.vag
+*.ac3
+*.at3
+*.p3t
+*.self
+*.sprx
+*.bin
+*.tar
+*.tar.*
+__pycache__/
+*.pyc
