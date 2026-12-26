@@ -129,6 +129,7 @@ private:
     void exec_back();
     void notify_game_focus();
 
+    void apply_viewport();
     void load_textures();
     const Texture& get_icon_tex(const std::string& name);
     const Texture& get_ext_tex(const std::string& path);
@@ -171,8 +172,10 @@ private:
 
     // Layout & canvas
     int surf_w_ = 1920, surf_h_ = 1080;
+    int vp_x_ = 0, vp_y_ = 0, vp_w_ = 1920, vp_h_ = 1080;
     float logical_w_ = 1920.0f, logical_h_ = 1080.0f;
     float safe_l_ = 0.f, safe_t_ = 0.f, safe_r_ = 0.f, safe_b_ = 0.f;
+    bool vp_dirty_ = true;
 
     // Navigation state
     int cur_cat_ = 5;  // Game (default focused category like PS3!)
@@ -247,10 +250,12 @@ private:
     std::string storage_info_;
     bool touch_mode_ = true;
 
-    // Hit testing
+    // Hit testing & auto-dim power save
     std::vector<HitRect> hits_;
     float last_time_ = -1.0f;
     float cur_time_ = 0.0f;
+    float idle_sec_ = 0.0f;
+    float dim_alpha_ = 0.0f;
     bool initialized_ = false;
     mutable std::mutex mutex_;
 };

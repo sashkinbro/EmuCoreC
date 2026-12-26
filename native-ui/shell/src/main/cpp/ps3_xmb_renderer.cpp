@@ -230,14 +230,46 @@ const Texture& Ps3XmbRenderer::get_ext_tex(const std::string& path) {
     return ext_tex_.emplace(path, tex).first->second;
 }
 
+void Ps3XmbRenderer::apply_viewport() {
+    float surf_aspect = static_cast<float>(surf_w_) / static_cast<float>(std::max(1, surf_h_));
+    if (settings_.aspect_mode == 1) {
+        // 16:9
+        float target = 16.0f / 9.0f;
+        if (surf_aspect > target) {
+            vp_h_ = surf_h_;
+            vp_w_ = static_cast<int>(std::lround(surf_h_ * target));
+        } else {
+            vp_w_ = surf_w_;
+            vp_h_ = static_cast<int>(std::lround(surf_w_ / target));
+        }
+    } else if (settings_.aspect_mode == 2) {
+        // 4:3
+        float target = 4.0f / 3.0f;
+        if (surf_aspect > target) {
+            vp_h_ = surf_h_;
+            vp_w_ = static_cast<int>(std::lround(surf_h_ * target));
+        } else {
+            vp_w_ = surf_w_;
+            vp_h_ = static_cast<int>(std::lround(surf_w_ / target));
+        }
+    } else {
+        vp_w_ = surf_w_;
+        vp_h_ = surf_h_;
+    }
+    vp_x_ = (surf_w_ - vp_w_) / 2;
+    vp_y_ = (surf_h_ - vp_h_) / 2;
+    float aspect = static_cast<float>(vp_w_) / static_cast<float>(std::max(1, vp_h_));
+    logical_h_ = kVirtualH;
+    logical_w_ = std::clamp(kVirtualH * aspect, 1440.0f, 2600.0f);
+    vp_dirty_ = false;
+}
+
 void Ps3XmbRenderer::resize(int width, int height) {
     std::lock_guard<std::mutex> lock(mutex_);
     surf_w_ = std::max(1, width);
     surf_h_ = std::max(1, height);
-    float aspect = static_cast<float>(surf_w_) / static_cast<float>(surf_h_);
-    logical_h_ = kVirtualH;
-    logical_w_ = std::clamp(kVirtualH * aspect, 1440.0f, 2600.0f);
-    glViewport(0, 0, surf_w_, surf_h_);
+    apply_viewport();
+    glViewport(vp_x_, vp_y_, vp_w_, vp_h_);
 }
 
 void Ps3XmbRenderer::set_safe_area(float left_px, float top_px, float right_px, float bottom_px) {
@@ -439,8 +471,8 @@ void Ps3XmbRenderer::apply_setting_value(int id, int v) {
         case SET_DATE_FMT:     settings_.date_format = std::clamp(v, 0, 2); break;
         case SET_TIME_24H:     settings_.time_24h = (v != 0); break;
         case SET_CONFIRM_BTN:  settings_.swap_confirm = (v != 0); break;
-        case SET_POWER_DIM:    settings_.power_save_dim = std::clamp(v, 0, 3); break;
-        case SET_ASPECT:       settings_.aspect_mode = std::clamp(v, 0, 2); break;
+        case SET_POWER_DIM:    settings_.power_save_dim = std::clamp(v, 0, 3); idle_sec_ = 0.0f; break;
+        case SET_ASPECT:       settings_.aspect_mode = std::clamp(v, 0, 2); vp_dirty_ = true; break;
         case SET_TOUCH_CTRL:   settings_.touch_controls = (v != 0); break;
         case SET_LANGUAGE:     settings_.language_index = std::clamp(v, 0, 18); break;
         case SET_SAFE_AREA:    settings_.safe_area_pct = 90 + std::clamp(v, 0, 5) * 2; break;
@@ -784,6 +816,7 @@ void Ps3XmbRenderer::exec_back() {
 
 void Ps3XmbRenderer::key_pressed(KeyCode key) {
     std::lock_guard<std::mutex> lock(mutex_);
+    idle_sec_ = 0.0f;
     if (loading_mode_) return;
     // Skip coldboot on any button
     if (trans_kind_ == 0) {
@@ -907,6 +940,7 @@ void Ps3XmbRenderer::key_pressed(KeyCode key) {
 
 void Ps3XmbRenderer::touch_tap(float norm_x, float norm_y) {
     std::lock_guard<std::mutex> lock(mutex_);
+    idle_sec_ = 0.0f;
     if (loading_mode_) return;
     if (trans_kind_ == 0) {
         trans_kind_ = -1;
@@ -915,8 +949,13 @@ void Ps3XmbRenderer::touch_tap(float norm_x, float norm_y) {
     }
     if (trans_kind_ == 2) return;
 
-    float tx = norm_x * logical_w_;
-    float ty = norm_y * logical_h_;
+    // Map full-surface normalized touch coords into the active aspect-ratio viewport
+    float px = norm_x * static_cast<float>(surf_w_);
+    float py = norm_y * static_cast<float>(surf_h_);
+    float vx = static_cast<float>(vp_x_);
+    float vy = static_cast<float>(vp_y_);
+    float tx = (vp_w_ > 0) ? ((px - vx) / static_cast<float>(vp_w_)) * logical_w_ : norm_x * logical_w_;
+    float ty = (vp_h_ > 0) ? ((py - vy) / static_cast<float>(vp_h_)) * logical_h_ : norm_y * logical_h_;
 
     // Check recorded hit rects in reverse draw order (top-most first)
     for (int i = static_cast<int>(hits_.size()) - 1; i >= 0; --i) {
@@ -1092,6 +1131,14 @@ void Ps3XmbRenderer::draw(float time_sec) {
     cur_time_ = time_sec;
     hits_.clear();
 
+    if (vp_dirty_) apply_viewport();
+    if (vp_w_ < surf_w_ || vp_h_ < surf_h_) {
+        glViewport(0, 0, surf_w_, surf_h_);
+        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+    }
+    glViewport(vp_x_, vp_y_, vp_w_, vp_h_);
+
     if (loading_mode_) {
         draw_loading_screen(time_sec);
         return;
@@ -1223,6 +1270,18 @@ void Ps3XmbRenderer::draw(float time_sec) {
             if (launch_game_idx_ >= 0) host_game_selected(launch_game_idx_);
             else if (launch_state_idx_ >= 0) host_save_state_selected(launch_state_idx_);
         }
+    }
+
+    // 10. Auto-dim power save overlay (0=Off, 1=2m, 2=5m, 3=10m)
+    float dim_timeout = (settings_.power_save_dim == 1) ? 120.0f
+                      : (settings_.power_save_dim == 2) ? 300.0f
+                      : (settings_.power_save_dim == 3) ? 600.0f : 0.0f;
+    if (dim_timeout > 0.0f) idle_sec_ += dt;
+    else idle_sec_ = 0.0f;
+    float dim_target = (dim_timeout > 0.0f && idle_sec_ >= dim_timeout) ? 1.0f : 0.0f;
+    dim_alpha_ = ease_exp(dim_alpha_, dim_target, dt, 0.45f);
+    if (dim_alpha_ > 0.005f) {
+        batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0, 0, 0, 0.62f * dim_alpha_));
     }
 
     batch_.flush();
@@ -1834,7 +1893,15 @@ void Ps3XmbRenderer::set_strings(const std::unordered_map<std::string, std::stri
     std::lock_guard<std::mutex> lock(mutex_);
     strings_ = strings;
     text_.clear_shaped_cache();
-    if (initialized_) rebuild_categories();
+    if (initialized_) {
+        int saved_sub_idx = sub_idx_;
+        rebuild_categories();
+        if (screen_ == Screen::SettingsSub) {
+            build_settings_sub(sub_group_);
+            sub_idx_ = std::clamp(saved_sub_idx, 0, std::max(0, static_cast<int>(sub_rows_.size()) - 1));
+            anim_sub_ = static_cast<float>(sub_idx_);
+        }
+    }
 }
 
 void Ps3XmbRenderer::set_games(const std::vector<GameEntry>& games) {
@@ -1866,6 +1933,7 @@ void Ps3XmbRenderer::set_save_states(const std::vector<SaveStateEntry>& states) 
 void Ps3XmbRenderer::set_settings(const XmbSettings& settings) {
     std::lock_guard<std::mutex> lock(mutex_);
     settings_ = settings;
+    vp_dirty_ = true;
     if (screen_ == Screen::SettingsSub) build_settings_sub(sub_group_);
 }
 

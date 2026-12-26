@@ -30,8 +30,14 @@ jmethodID g_mid_settings = nullptr;
 jmethodID g_mid_exit = nullptr;
 jmethodID g_mid_raster = nullptr;
 
-std::unique_ptr<ps3xmb::Ps3XmbRenderer> g_renderer;
+std::mutex g_renderer_mtx;
+std::shared_ptr<ps3xmb::Ps3XmbRenderer> g_renderer;
 std::chrono::steady_clock::time_point g_start_time = std::chrono::steady_clock::now();
+
+std::shared_ptr<ps3xmb::Ps3XmbRenderer> get_renderer() {
+    std::lock_guard<std::mutex> lock(g_renderer_mtx);
+    return g_renderer;
+}
 
 JNIEnv* get_env(bool& attached) {
     attached = false;
@@ -240,54 +246,61 @@ JNIEXPORT jint JNI_OnLoad(JavaVM* vm, void*) {
 JNIEXPORT jboolean JNICALL
 Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeInit(JNIEnv* env, jclass, jstring resourceRoot) {
     g_start_time = std::chrono::steady_clock::now();
-    g_renderer = std::make_unique<ps3xmb::Ps3XmbRenderer>();
-    return g_renderer->init(j2s(env, resourceRoot)) ? JNI_TRUE : JNI_FALSE;
+    auto r = std::make_shared<ps3xmb::Ps3XmbRenderer>();
+    if (!r->init(j2s(env, resourceRoot))) return JNI_FALSE;
+    std::lock_guard<std::mutex> lock(g_renderer_mtx);
+    g_renderer = std::move(r);
+    return JNI_TRUE;
 }
 
 JNIEXPORT void JNICALL
 Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeResize(JNIEnv*, jclass, jint w, jint h) {
-    if (g_renderer) g_renderer->resize(w, h);
+    if (auto r = get_renderer()) r->resize(w, h);
 }
 
 JNIEXPORT void JNICALL
-Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeSetSafeArea(JNIEnv*, jclass, jfloat l, jfloat t, jfloat r, jfloat b) {
-    if (g_renderer) g_renderer->set_safe_area(l, t, r, b);
+Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeSetSafeArea(JNIEnv*, jclass, jfloat l, jfloat t, jfloat r_, jfloat b) {
+    if (auto r = get_renderer()) r->set_safe_area(l, t, r_, b);
 }
 
 JNIEXPORT void JNICALL
 Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeDraw(JNIEnv*, jclass) {
-    if (!g_renderer) return;
+    auto r = get_renderer();
+    if (!r) return;
     float elapsed = std::chrono::duration<float>(std::chrono::steady_clock::now() - g_start_time).count();
-    g_renderer->draw(elapsed);
+    r->draw(elapsed);
 }
 
 JNIEXPORT void JNICALL
 Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeShutdown(JNIEnv*, jclass) {
-    if (g_renderer) {
-        g_renderer->shutdown();
-        g_renderer.reset();
+    std::shared_ptr<ps3xmb::Ps3XmbRenderer> old;
+    {
+        std::lock_guard<std::mutex> lock(g_renderer_mtx);
+        old = std::move(g_renderer);
     }
+    if (old) old->shutdown();
 }
 
 JNIEXPORT void JNICALL
 Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeKey(JNIEnv*, jclass, jint code) {
-    if (g_renderer) g_renderer->key_pressed(static_cast<ps3xmb::KeyCode>(code));
+    if (auto r = get_renderer()) r->key_pressed(static_cast<ps3xmb::KeyCode>(code));
 }
 
 JNIEXPORT void JNICALL
 Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeTouchTap(JNIEnv*, jclass, jfloat nx, jfloat ny) {
-    if (g_renderer) g_renderer->touch_tap(nx, ny);
+    if (auto r = get_renderer()) r->touch_tap(nx, ny);
 }
 
 JNIEXPORT void JNICALL
 Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeTouchSwipe(JNIEnv*, jclass, jint dir) {
-    if (g_renderer) g_renderer->touch_swipe(dir);
+    if (auto r = get_renderer()) r->touch_swipe(dir);
 }
 
 JNIEXPORT void JNICALL
 Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeSetStrings(
     JNIEnv* env, jclass, jobjectArray keys, jobjectArray values) {
-    if (!g_renderer || !keys || !values) return;
+    auto r = get_renderer();
+    if (!r || !keys || !values) return;
     jsize n = env->GetArrayLength(keys);
     std::unordered_map<std::string, std::string> map;
     map.reserve(n);
@@ -298,7 +311,7 @@ Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeSetStrings(
         env->DeleteLocalRef(jk);
         env->DeleteLocalRef(jv);
     }
-    g_renderer->set_strings(map);
+    r->set_strings(map);
 }
 
 JNIEXPORT void JNICALL
@@ -307,7 +320,8 @@ Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeSetGames(
     jobjectArray titleIds, jobjectArray titles, jobjectArray versions,
     jobjectArray subtitles, jobjectArray iconPaths, jobjectArray pic0Paths,
     jobjectArray pic1Paths, jobjectArray sizeStrs, jobjectArray updatedStrs) {
-    if (!g_renderer || !titleIds) return;
+    auto r = get_renderer();
+    if (!r || !titleIds) return;
     jsize n = env->GetArrayLength(titleIds);
     std::vector<ps3xmb::GameEntry> list;
     list.reserve(n);
@@ -331,7 +345,7 @@ Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeSetGames(
         g.updated_str = get_s(updatedStrs, i);
         list.push_back(std::move(g));
     }
-    g_renderer->set_games(list);
+    r->set_games(list);
 }
 
 JNIEXPORT void JNICALL
@@ -339,7 +353,8 @@ Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeSetTrophies(
     JNIEnv* env, jclass,
     jobjectArray commIds, jobjectArray titles, jobjectArray iconPaths,
     jintArray counts, jobjectArray packedItems) {
-    if (!g_renderer || !commIds) return;
+    auto r = get_renderer();
+    if (!r || !commIds) return;
     jsize n = env->GetArrayLength(commIds);
     std::vector<ps3xmb::TrophyGameEntry> list;
     list.reserve(n);
@@ -395,7 +410,7 @@ Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeSetTrophies(
         }
         list.push_back(std::move(tg));
     }
-    g_renderer->set_trophies(list);
+    r->set_trophies(list);
 }
 
 JNIEXPORT void JNICALL
@@ -403,7 +418,8 @@ Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeSetSaveData(
     JNIEnv* env, jclass,
     jobjectArray ids, jobjectArray titles, jobjectArray iconPaths,
     jobjectArray sizes, jobjectArray dates) {
-    if (!g_renderer || !ids) return;
+    auto r = get_renderer();
+    if (!r || !ids) return;
     jsize n = env->GetArrayLength(ids);
     auto get_s = [&](jobjectArray arr, jsize i) -> std::string {
         if (!arr) return {};
@@ -417,7 +433,7 @@ Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeSetSaveData(
     for (jsize i = 0; i < n; ++i) {
         list.push_back({get_s(ids, i), get_s(titles, i), get_s(iconPaths, i), get_s(sizes, i), get_s(dates, i)});
     }
-    g_renderer->set_save_data(list);
+    r->set_save_data(list);
 }
 
 JNIEXPORT void JNICALL
@@ -425,7 +441,8 @@ Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeSetSaveStates(
     JNIEnv* env, jclass,
     jobjectArray titleIds, jobjectArray titles, jobjectArray slotLabels,
     jobjectArray thumbPaths, jobjectArray sizes, jobjectArray dates, jintArray slots) {
-    if (!g_renderer || !titleIds) return;
+    auto r = get_renderer();
+    if (!r || !titleIds) return;
     jsize n = env->GetArrayLength(titleIds);
     auto get_s = [&](jobjectArray arr, jsize i) -> std::string {
         if (!arr) return {};
@@ -442,12 +459,13 @@ Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeSetSaveStates(
         list.push_back({get_s(titleIds, i), get_s(titles, i), get_s(slotLabels, i),
                         get_s(thumbPaths, i), get_s(sizes, i), get_s(dates, i), sbuf[i]});
     }
-    g_renderer->set_save_states(list);
+    r->set_save_states(list);
 }
 
 JNIEXPORT void JNICALL
 Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeSetSettings(JNIEnv* env, jclass, jintArray arr) {
-    if (!g_renderer || !arr || env->GetArrayLength(arr) < 16) return;
+    auto r = get_renderer();
+    if (!r || !arr || env->GetArrayLength(arr) < 16) return;
     jint v[16];
     env->GetIntArrayRegion(arr, 0, 16, v);
     ps3xmb::XmbSettings s;
@@ -467,53 +485,53 @@ Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeSetSettings(JNIEnv* env, jcla
     s.touch_controls = v[13] != 0;
     s.language_index = v[14];
     s.safe_area_pct = v[15];
-    g_renderer->set_settings(s);
+    r->set_settings(s);
 }
 
 JNIEXPORT void JNICALL
 Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeSetStatus(
     JNIEnv* env, jclass, jint bat, jboolean chg, jboolean wifi, jboolean bt, jboolean muted,
     jstring user, jstring freeSpace) {
-    if (g_renderer) g_renderer->set_status(bat, chg, wifi, bt, muted, j2s(env, user), j2s(env, freeSpace));
+    if (auto r = get_renderer()) r->set_status(bat, chg, wifi, bt, muted, j2s(env, user), j2s(env, freeSpace));
 }
 
 JNIEXPORT void JNICALL
 Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeSetSystemInfo(
     JNIEnv* env, jclass, jstring appVer, jstring fwVer, jstring devInfo, jstring storageInfo) {
-    if (g_renderer) g_renderer->set_system_info(j2s(env, appVer), j2s(env, fwVer), j2s(env, devInfo), j2s(env, storageInfo));
+    if (auto r = get_renderer()) r->set_system_info(j2s(env, appVer), j2s(env, fwVer), j2s(env, devInfo), j2s(env, storageInfo));
 }
 
 JNIEXPORT void JNICALL
 Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeSetTouchMode(JNIEnv*, jclass, jboolean active, jboolean tutorial) {
-    if (g_renderer) g_renderer->set_touch_mode(active, tutorial);
+    if (auto r = get_renderer()) r->set_touch_mode(active, tutorial);
 }
 
 JNIEXPORT void JNICALL
 Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeSetLoading(JNIEnv* env, jclass, jboolean loading, jfloat progress, jstring label) {
-    if (g_renderer) g_renderer->set_loading_mode(loading, progress, j2s(env, label));
+    if (auto r = get_renderer()) r->set_loading_mode(loading, progress, j2s(env, label));
 }
 
 JNIEXPORT void JNICALL
 Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeTriggerTransition(JNIEnv*, jclass, jint kind) {
-    if (g_renderer) g_renderer->trigger_transition(kind);
+    if (auto r = get_renderer()) r->trigger_transition(kind);
 }
 
 JNIEXPORT void JNICALL
 Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeShowToast(JNIEnv* env, jclass, jstring msg) {
-    if (g_renderer) g_renderer->show_toast(j2s(env, msg));
+    if (auto r = get_renderer()) r->show_toast(j2s(env, msg));
 }
 
 JNIEXPORT void JNICALL
 Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeSetState(JNIEnv*, jclass, jint cat, jint item) {
-    if (g_renderer) g_renderer->set_state(cat, item);
+    if (auto r = get_renderer()) r->set_state(cat, item);
 }
 
 JNIEXPORT jintArray JNICALL
 Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeGetState(JNIEnv* env, jclass) {
     jintArray out = env->NewIntArray(2);
     jint pair[2] = {5, 0};
-    if (g_renderer) {
-        auto st = g_renderer->get_state();
+    if (auto r = get_renderer()) {
+        auto st = r->get_state();
         pair[0] = st.first;
         pair[1] = st.second;
     }

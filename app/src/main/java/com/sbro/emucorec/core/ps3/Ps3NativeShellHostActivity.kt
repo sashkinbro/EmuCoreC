@@ -236,8 +236,9 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         if (glReady) {
+            val lang = resolveCurrentAppLanguage(AppPreferences(this))
             glView.queueEvent {
-                pushLocalizedStrings()
+                pushLocalizedStrings(localizedContextFor(lang))
                 pushSettings()
             }
         }
@@ -613,9 +614,16 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
                     .apply()
                 applyAudioAndConfirm(arr)
                 if (arr[14] != prevLang) {
-                    appPrefs.appLanguage = AppLanguage.fromStorageValue(arr[14])
-                    appPrefs.applyAppLanguage()
-                    runOnUiThread { recreate() }
+                    val newLang = AppLanguage.fromStorageValue(arr[14])
+                    appPrefs.appLanguage = newLang
+                    runOnUiThread {
+                        appPrefs.applyAppLanguage()
+                        if (::glView.isInitialized && glReady) {
+                            glView.queueEvent {
+                                if (glReady) pushLocalizedStrings(localizedContextFor(newLang))
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -671,7 +679,17 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
         Ps3XmbNative.nativeSetSettings(arr)
     }
 
-    private fun pushLocalizedStrings() {
+    private fun localizedContextFor(lang: AppLanguage): Context {
+        val locale = if (lang == AppLanguage.SYSTEM) {
+            android.content.res.Resources.getSystem().configuration.locales.get(0) ?: Locale.getDefault()
+        } else {
+            Locale.forLanguageTag(lang.languageTag)
+        }
+        val cfg = Configuration(resources.configuration).apply { setLocale(locale) }
+        return createConfigurationContext(cfg)
+    }
+
+    private fun pushLocalizedStrings(ctx: Context = this) {
         val bindings = listOf(
             "cat_users" to R.string.ps3_xmb_cat_users,
             "cat_settings" to R.string.ps3_xmb_cat_settings,
@@ -788,7 +806,7 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
             "touch_guide_body" to R.string.ps3_xmb_touch_guide_body,
         )
         val keys = Array(bindings.size) { bindings[it].first }
-        val vals = Array(bindings.size) { getString(bindings[it].second) }
+        val vals = Array(bindings.size) { ctx.getString(bindings[it].second) }
         Ps3XmbNative.nativeSetStrings(keys, vals)
     }
 
