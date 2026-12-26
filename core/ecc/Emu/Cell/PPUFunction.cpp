@@ -1935,7 +1935,12 @@ auto gen_ghc_cpp_trampoline(ppu_intrp_func_t fn_target)
 
 		Label jmp_target = c.newLabel();
 		c.ldr(a64::x22, arm::Mem(jmp_target));
-		c.br(a64::x22);
+		c.blr(a64::x22);
+
+		// Compiled code hands over with BR, so x30 was not a return address on entry: return to the gateway
+		// (x20 is preserved by the call)
+		c.ldr(a64::x30, arm::Mem(a64::x20, ::offset32(&ppu_thread::hv_ctx, &ecc::hypervisor_context_t::regs)));
+		c.ret(a64::x30);
 
 		c.bind(base_addr);
 		c.embedUInt64(reinterpret_cast<u64>(&vm::g_base_addr));

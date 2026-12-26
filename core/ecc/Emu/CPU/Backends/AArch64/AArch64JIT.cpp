@@ -418,14 +418,27 @@ namespace aarch64
         ensure(llvm::isa<llvm::ReturnInst>(where));
         irb->SetInsertPoint(llvm::dyn_cast<llvm::Instruction>(where));
 
+        // ECC: guest blocks (__0x on PPU, __spu- on SPU) also leave through pointers taken from the PPU function table,
+        // the SPU dispatchers and SPU patchpoints. Whatever these reach, block or trampoline, ends in the gateway and
+        // never comes back here, so every guest function return is a plain BR instead of BLR, reload and RET.
+        // The generated SPU interpreter does return and is left alone.
+        if (instruction_info.callee_is_GHC &&
+            ((instruction_info.is_indirect && (this_name.starts_with("__0x") || this_name.starts_with("__spu-"))) ||
+             (this_name.starts_with("__spu-") && instruction_info.callee_name.find("-pp-") != umax)))
+        {
+            return where;
+        }
+
         if (instruction_info.callee_is_GHC &&                    // Calls to C++ ABI will always return
             !instruction_info.is_indirect &&                     // We don't know enough when calling indirectly to know if we'll return or not
             !is_faux_function(instruction_info.callee_name))     // Ignore branch patch-points and imposter functions. Their behavior is unreliable.
         {
             // We're making a one-way call. This branch shouldn't even bother linking as it will never return here.
-            ASMBlock c;
-            c.brk(0x99);
-            c.insert(irb, f.getContext());
+            // ECC: nothing goes between the call and the ret any more. The trap that sat there kept the
+            // call out of tail position, so LLVM emitted BL and every block hand-off pushed the return-address
+            // stack (see the GHC case in AArch64ISelLowering.cpp mayTailCallThisCC). Left adjacent, the call
+            // becomes a plain B. If LLVM ever declines the tail call it is still a BL that never comes back
+            // here: every GHC ret reloads x30 from the hypervisor context first.
             return where;
         }
 

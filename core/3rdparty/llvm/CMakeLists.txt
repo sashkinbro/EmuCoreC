@@ -6,9 +6,17 @@ if(WITH_LLVM)
 		message(STATUS "LLVM will be built from the submodule.")
 		if(ANDROID AND COMPILER_ARM)
 			include("${CMAKE_SOURCE_DIR}/buildfiles/cmake/ApplyArm64GhcPatch.cmake")
-			emucorec_apply_arm64_ghc_patch(
+			emucorec_apply_llvm_patch(
 				"${CMAKE_CURRENT_SOURCE_DIR}/llvm"
 				"${CMAKE_CURRENT_SOURCE_DIR}/ecc-aarch64-ghc-emergency-spill.patch"
+				"llvm/lib/Target/AArch64/AArch64FrameLowering.cpp"
+				"GHCMFI[.]CreateSpillStackObject"
+			)
+			emucorec_apply_llvm_patch(
+				"${CMAKE_CURRENT_SOURCE_DIR}/llvm"
+				"${CMAKE_CURRENT_SOURCE_DIR}/ecc-aarch64-ghc-tail-calls.patch"
+				"llvm/lib/Target/AArch64/AArch64ISelLowering.cpp"
+				"ECC: GHC too"
 			)
 		endif()
 

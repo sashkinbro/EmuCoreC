@@ -68,6 +68,8 @@ set(EMUCOREC_INPUT_SOURCES
 add_library(emucorec-core SHARED
     src/emucorec-android.cpp
     src/save_states.cpp
+    # operator new/delete with a per-thread cache of small blocks
+    src/block_cache.cpp
     # Capture runs through non-blocking native frame/audio queues.
     src/remote_play.cpp
     ${CMAKE_SOURCE_DIR}/ecc/dev/iso.cpp

@@ -810,7 +810,13 @@ namespace fs
 				}
 
 				if (!r) break; // EOF
-				ensure(r > 0); // "file::read"
+				if (r < 0)
+				{
+					// A removed card, a bad sector or a full disk: the caller gets what was done so far
+					g_tls_error = to_error(errno);
+					break;
+				}
+
 				count -= r;
 				result += r;
 				buffer = static_cast<u8*>(buffer) + r;
@@ -837,7 +843,13 @@ namespace fs
 				}
 
 				if (!r) break; // EOF
-				ensure(r > 0); // "file::read_at"
+				if (r < 0)
+				{
+					// A removed card, a bad sector or a full disk: the caller gets what was done so far
+					g_tls_error = to_error(errno);
+					break;
+				}
+
 				count -= r;
 				offset += r;
 				result += r;
@@ -865,7 +877,13 @@ namespace fs
 				}
 
 				if (!r) break;
-				ensure(r > 0); // "file::write"
+				if (r < 0)
+				{
+					// A removed card, a bad sector or a full disk: the caller gets what was done so far
+					g_tls_error = to_error(errno);
+					break;
+				}
+
 				count -= r;
 				result += r;
 				buffer = static_cast<const u8*>(buffer) + r;

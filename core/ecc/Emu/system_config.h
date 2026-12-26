@@ -29,10 +29,7 @@ struct cfg_root : cfg::node
 		// this value on boot so existing config files with 0 are upgraded.
 		cfg::_int<0, 1024> llvm_threads{ this, "Max LLVM Compile Threads", 2 };
 		cfg::_bool llvm_precompilation{ this, "LLVM Precompilation", true };
-#ifdef __APPLE__
-		// Part of the PPU object name, so not dynamic.
 		cfg::_bool ppu_llvm_early_cse{ this, "PPU LLVM EarlyCSE", false };
-#endif
 		cfg::_enum<thread_scheduler_mode> thread_scheduler{this, "Thread Scheduler Mode", thread_scheduler_mode::os};
 		cfg::_bool set_daz_and_ftz{ this, "Set DAZ and FTZ", false };
 		cfg::_enum<spu_decoder_type> spu_decoder{ this, "SPU Decoder", spu_decoder_type::llvm };
@@ -427,7 +424,7 @@ struct cfg_root : cfg::node
 		cfg::_enum<ghltar_handler> ghltar{this, "GHLtar emulated controller", ghltar_handler::null};
 		cfg::_enum<pad_handler_mode> pad_mode{this, "Pad handler mode", pad_handler_mode::single_threaded, true};
 		cfg::_bool keep_pads_connected{this, "Keep pads connected", false, true};
-		cfg::uint<0, 100'000> pad_sleep{this, "Pad handler sleep (microseconds)", 1'000, true};
+		cfg::uint<0, 100'000> pad_sleep{this, "Pad handler sleep (microseconds)", 2'000, true};
 		cfg::_bool background_input_enabled{this, "Background input enabled", true, true};
 		cfg::_bool show_move_cursor{this, "Show move cursor", false, true};
 		cfg::_bool paint_move_spheres{this, "Paint move spheres", false, true};

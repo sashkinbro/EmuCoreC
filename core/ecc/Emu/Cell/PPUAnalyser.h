@@ -150,6 +150,9 @@ struct ppu_module : public Type
 	std::unordered_map<u32, void*> imports; // Imports information for release upon unload (TODO: OVL implementation!) 
 	std::map<u32, std::vector<std::pair<ppua_reg_mask_t, u64>>> stub_addr_to_constant_state_of_registers; // Tells possible constant states of registers of functions
 	std::vector<u32> excluded_funcs; // Function code not be overwritten
+	std::vector<u32> entry_points; // Starts of functions and targets of jump tables (sorted)
+	std::vector<u32> inner_funcs; // For compilation: blocks compiled only as part of the code around them (sorted)
+	std::vector<u32> jit_inner_funcs; // The same for everything the symbol resolver installs (sorted)
 	bool is_relocatable = false; // Is code relocatable(?)
 
 	template <typename T>

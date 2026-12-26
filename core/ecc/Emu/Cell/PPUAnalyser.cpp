@@ -2185,6 +2185,7 @@ bool ppu_module<lv2_obj>::analyse(u32 lib_toc, u32 entry, const u32 sec_end, con
 								}
 
 								add_block(addr, j);
+								entry_points.push_back(addr);
 							}
 						};
 
@@ -2832,6 +2833,11 @@ bool ppu_module<lv2_obj>::analyse(u32 lib_toc, u32 entry, const u32 sec_end, con
 
 	u32 per_instruction_bytes = 0;
 
+	for (const auto& [addr, func] : fmap)
+	{
+		entry_points.push_back(addr);
+	}
+
 	// Iterate by address (fmap may grow)
 	for (u32 addr_next = start; addr_next != umax;)
 	{
@@ -2863,6 +2869,7 @@ bool ppu_module<lv2_obj>::analyse(u32 lib_toc, u32 entry, const u32 sec_end, con
 				block.size = 4;
 				block.toc  = func.toc;
 				block.attr = ppu_attr::no_size;
+				entry_points.push_back(addr);
 			}
 
 			per_instruction_bytes += utils::sub_saturate<u32>(lim, func.addr);
@@ -2875,6 +2882,12 @@ bool ppu_module<lv2_obj>::analyse(u32 lib_toc, u32 entry, const u32 sec_end, con
 			if (!size)
 			{
 				continue;
+			}
+
+			if (func.attr & ppu_attr::no_size)
+			{
+				// Has a jump table that was not found
+				entry_points.push_back(addr);
 			}
 
 			auto& block = fmap[addr];
@@ -3261,6 +3274,12 @@ bool ppu_module<lv2_obj>::analyse(u32 lib_toc, u32 entry, const u32 sec_end, con
 
 					if (!block.addr)
 					{
+						if (it == 0)
+						{
+							// Nothing known leads here
+							entry_points.push_back(block_begin);
+						}
+
 						block.addr = block_begin;
 						block.size = block_end - block_begin;
 						ppu_log.trace("Block __0x%x added (size=0x%x)", block.addr, block.size);
@@ -3332,6 +3351,7 @@ bool ppu_module<lv2_obj>::analyse(u32 lib_toc, u32 entry, const u32 sec_end, con
 				i.addr = addr;
 				i.size = 4;
 				i.toc  = block.toc;
+				entry_points.push_back(addr);
 			}
 
 			per_instruction_bytes += block.size;
@@ -3347,6 +3367,9 @@ bool ppu_module<lv2_obj>::analyse(u32 lib_toc, u32 entry, const u32 sec_end, con
 		(error ? ppu_log.error : ppu_log.notice)("%d instructions will be compiled on per-instruction basis in total", per_instruction_bytes / 4);
 	}
 
-	ppu_log.notice("Block analysis: %zu blocks (%zu enqueued)", funcs.size(), block_queue.size());
+	std::ranges::sort(entry_points);
+	entry_points.erase(std::unique(entry_points.begin(), entry_points.end()), entry_points.end());
+
+	ppu_log.notice("Block analysis: %zu blocks (%zu enqueued, %zu entry points)", funcs.size(), block_queue.size(), entry_points.size());
 	return true;
 }

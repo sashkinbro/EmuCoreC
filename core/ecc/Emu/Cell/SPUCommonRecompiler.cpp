@@ -621,7 +621,13 @@ static void ghc_cpp_trampoline(u64 fn_target, native_asm& c, auto& args)
 	c.mov(args[3], a64::x22);
 
 	c.mov(a64::x15, Imm(fn_target));
-	c.br(a64::x15);
+	c.blr(a64::x15);
+
+	// Blocks hand over with B, so x30 is not a return address here. If the function returns, leave
+	// through the gateway (x19 is preserved), as every return from compiled code does.
+	c.mov(a64::x15, Imm(::offset32(&spu_thread::hv_ctx, &ecc::hypervisor_context_t::regs)));
+	c.ldr(a64::x30, arm::Mem(a64::x19, a64::x15));
+	c.ret(a64::x30);
 }
 #endif
 
@@ -2007,6 +2013,41 @@ static std::string spu_obj_cache_parent(const std::string& game_cache)
 }
 
 #endif
+// Part of the names of everything compiled for SPU. Raise it with every change to the generated ARM64 code.
+// 1: indirect branches and patchpoints are tail calls.
+// 2: a thread waiting for events can be saved.
+constexpr u64 spu_arm64_codegen_version = 2;
+
+// Code generation switches for ARM64, on unless the variable is 0 in driver_env.txt
+static bool spu_arm64_switch([[maybe_unused]] const char* name)
+{
+#ifdef ARCH_ARM64
+	const char* v = std::getenv(name);
+	return !(v && v[0] == '0');
+#else
+	return false;
+#endif
+}
+
+bool spu_insert_select_enabled()
+{
+	static const bool s_on = spu_arm64_switch("ECC_SPU_INSERT_SELECT");
+	return s_on;
+}
+
+bool spu_no_store_sink_enabled()
+{
+	static const bool s_on = spu_arm64_switch("ECC_SPU_NO_STORE_SINK");
+	return s_on;
+}
+
+bool spu_spill_size_enabled()
+{
+	// The switch itself is in Utilities/JITLLVM.cpp
+	static const bool s_on = spu_arm64_switch("ECC_LLVM_SPILL_SIZE");
+	return s_on;
+}
+
 #if defined(__ANDROID__) || (defined(__APPLE__) && defined(ARCH_ARM64))
 // The g_cfg values folded into the object cache key, packed bit for bit. The key is made once at
 // boot, but a setting can still change during play (Accurate RSX reservation access is dynamic),
@@ -2029,7 +2070,11 @@ static u64 spu_obj_cache_settings()
 		static_cast<u64>(g_cfg.core.spu_loop_detection.get()) << 32 |
 		static_cast<u64>(g_cfg.core.mfc_debug.get()) << 33 |
 		static_cast<u64>(g_cfg.core.rsx_accurate_res_access.get()) << 34 |
-		static_cast<u64>(g_cfg.savestate.compatible_mode.get()) << 35;
+		static_cast<u64>(g_cfg.savestate.compatible_mode.get()) << 35 |
+		static_cast<u64>(spu_insert_select_enabled()) << 36 |
+		static_cast<u64>(spu_no_store_sink_enabled()) << 37 |
+		static_cast<u64>(spu_spill_size_enabled()) << 38 |
+		spu_arm64_codegen_version << 39;
 }
 
 const std::string& spu_runtime::get_obj_cache_path() const
@@ -2192,7 +2237,11 @@ spu_runtime::spu_runtime()
 			(static_cast<u32>(g_cfg.core.spu_loop_detection.get())        << 6) |
 			(static_cast<u32>(g_cfg.core.mfc_debug.get())                 << 7) |
 			(static_cast<u32>(g_cfg.core.rsx_accurate_res_access.get())   << 8) |
-			(static_cast<u32>(g_cfg.savestate.compatible_mode.get())      << 9);
+			(static_cast<u32>(g_cfg.savestate.compatible_mode.get())      << 9) |
+			(static_cast<u32>(spu_insert_select_enabled())                << 10) |
+			(static_cast<u32>(spu_no_store_sink_enabled())                << 11) |
+			(static_cast<u32>(spu_spill_size_enabled())                   << 12) |
+			(static_cast<u32>(spu_arm64_codegen_version)                  << 13);
 		fold(flags);
 
 #ifdef __APPLE__
@@ -3512,6 +3561,28 @@ static bool spu_async_dispatch(spu_thread& spu, std::unique_ptr<spu_recompiler_b
 }
 
 #endif
+#if defined(ARCH_ARM64) && defined(__ANDROID__)
+// Direct-branch slot of a branch patchpoint: pp+4, the first of the three nops, 12 bytes before rip.
+// adr x21 at pp+0 has already set x21 = rip when it runs, so a `b target` there reaches the target
+// stub exactly as the ldr/br below it does, without the literal load and the indirect branch. NOP and
+// B are both on the ARMv8 list of instructions that may be swapped while other cores run them.
+static void spu_patchpoint_set_direct(u8* rip, u64 target)
+{
+	u8* const slot = rip - 12;
+	const s64 off = static_cast<s64>(target) - reinterpret_cast<s64>(slot);
+	u32 insn = 0xD503201F; // nop
+	static const bool s_on = spu_arm64_switch("ECC_SPU_DIRECT_PATCH");
+
+	if (s_on && target && !(off & 3) && off >= -(s64{1} << 27) && off < (s64{1} << 27))
+	{
+		insn = 0x14000000 | (static_cast<u32>(off >> 2) & 0x3ffffff);
+	}
+
+	atomic_storage<u32>::release(*reinterpret_cast<u32*>(slot), insn);
+	asmjit::VirtMem::flushInstructionCache(slot, 4);
+}
+#endif
+
 void spu_recompiler_base::dispatch(spu_thread& spu, void*, u8* rip)
 {
 	// If code verification failed from a patched patchpoint, clear it with a dispatcher jump
@@ -3554,6 +3625,10 @@ void spu_recompiler_base::dispatch(spu_thread& spu, void*, u8* rip)
 
 		const u64 target = reinterpret_cast<u64>(spu_runtime::tr_all);
 		std::memcpy(bytes + 8, &target, 8);
+#if defined(__ANDROID__)
+		// The direct slot still points at the stub that just failed: back to the literal path first
+		spu_patchpoint_set_direct(rip, 0);
+#endif
 #if defined(__APPLE__) && !TARGET_OS_IPHONE && !defined(ARCH_ARM64)
 		pthread_jit_write_protect_np(false);
 #endif
@@ -3777,6 +3852,9 @@ void spu_recompiler_base::branch(spu_thread& spu, void*, u8* rip)
 	// See the matching site above: real icache maintenance for the rewritten
 	// 16-byte branch site.
 	asmjit::VirtMem::flushInstructionCache(rip, 16);
+#if defined(__ANDROID__)
+	spu_patchpoint_set_direct(rip, reinterpret_cast<u64>(func));
+#endif
 #else
 #error "Unimplemented"
 #endif

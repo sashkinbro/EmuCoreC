@@ -30,6 +30,7 @@ struct emu_callbacks
 	std::function<void(std::shared_ptr<atomic_t<bool>>, int)> on_emulation_stop_no_response;
 	std::function<void(std::shared_ptr<atomic_t<bool>>, stx::shared_ptr<utils::serial>, stx::atomic_ptr<std::string>*, std::shared_ptr<void>)> on_save_state_progress;
 	// A failed preparation leaves the VM alive; a file write completes after teardown begins.
+	// The path holds what a failed preparation was refused for instead: "spu", "video" or "savedata".
 	std::function<void(bool success, bool game_stopped, const std::string& path)> on_save_state_completed = [](bool, bool, const std::string&) {};
 	std::function<void(bool enabled)> enable_disc_eject;
 	std::function<void(bool enabled)> enable_disc_insert;

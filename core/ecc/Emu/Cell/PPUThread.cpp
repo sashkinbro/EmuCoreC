@@ -191,6 +191,7 @@ extern void ppu_execute_syscall(ppu_thread& ppu, u64 code);
 
 // Defined in PPUTranslator.cpp: emit the allocator-friendly form of VMADDFP for this translation.
 extern thread_local bool g_ppu_avoid_strict_fma;
+u32 ppu_region_level();
 
 // Set by a compile worker when LLVM could not get memory, read once after the workers join so
 // the user is told rather than left watching a progress bar that quietly produced an
@@ -227,6 +228,15 @@ extern bool jit_run_recoverable(const std::function<void()>& func, std::string& 
 static void ppu_break(ppu_thread&, ppu_opcode_t, be_t<u32>*, ppu_intrp_func*);
 
 extern void do_cell_atomic_128_store(u32 addr, const void* to_write, bool lock_rsx = true);
+
+#ifdef ARCH_ARM64
+// Entry of the function table (vm::g_exec_addr). The upper 16 bits hold the segment base (>> 13) of the
+// code the entry points to, so an indirect branch needs one load. The compiled code gets the whole entry
+// as its segment argument and takes the base out of it only where it uses it (PPUTranslator).
+constexpr u64 ppu_entry_ptr_mask = 0xffff'ffff'ffff;
+#else
+constexpr u64 ppu_entry_ptr_mask = umax;
+#endif
 
 const auto ppu_gateway = build_function_asm<void(*)(ppu_thread*)>("ppu_gateway", [](native_asm& c, auto& args)
 {
@@ -393,13 +403,10 @@ const auto ppu_gateway = build_function_asm<void(*)(ppu_thread*)>("ppu_gateway",
 
 	// Load call target
 	const arm::GpX call_target = a64::x13;
-	c.ldr(call_target, arm::Mem(a64::x19, pc));
-	// Compute REG_Hp
 	const arm::GpX reg_hp = a64::x21;
-	c.mov(reg_hp, Imm(vm::g_exec_addr_seg_offset));
-	c.add(reg_hp, reg_hp, pc, arm::Shift(arm::ShiftOp::kLSR, 2));
-	c.ldrh(reg_hp.w(), arm::Mem(a64::x19, reg_hp));
-	c.lsl(reg_hp.w(), reg_hp.w(), 13);
+	c.ldr(reg_hp, arm::Mem(a64::x19, pc));
+	// REG_Hp is the whole entry (function and segment)
+	c.and_(call_target, reg_hp, Imm(ppu_entry_ptr_mask));
 
 	// Load registers
 	c.mov(a64::x22, Imm(reinterpret_cast<u64>(&vm::g_base_addr)));
@@ -520,14 +527,23 @@ static inline u8* ppu_ptr(u32 addr)
 	return vm::g_exec_addr + u64{addr} * 2;
 }
 
+#ifndef ARCH_ARM64
 static inline u8* ppu_seg_ptr(u32 addr)
 {
 	return vm::g_exec_addr + vm::g_exec_addr_seg_offset + (addr >> 1);
 }
+#endif
 
 static inline ppu_intrp_func_t ppu_read(u32 addr)
 {
-	return read_from_ptr_unsafe<ppu_intrp_func_t>(ppu_ptr(addr));
+	return reinterpret_cast<ppu_intrp_func_t>(read_from_ptr_unsafe<u64>(ppu_ptr(addr)) & ppu_entry_ptr_mask);
+}
+
+// Replace the function, keep the segment
+static inline void ppu_write(u32 addr, ppu_intrp_func_t func)
+{
+	const u64 raw = (read_from_ptr_unsafe<u64>(ppu_ptr(addr)) & ~ppu_entry_ptr_mask) | reinterpret_cast<u64>(func);
+	write_to_ptr_unsafe<u64>(ppu_ptr(addr), raw);
 }
 
 // Get interpreter cache value
@@ -552,7 +568,7 @@ static void ppu_fallback(ppu_thread& ppu, ppu_opcode_t op, be_t<u32>* this_op, p
 {
 	const auto _pc = vm::get_addr(this_op);
 	const auto _fn = ppu_cache(_pc);
-	write_to_ptr_unsafe<ppu_intrp_func_t>(ppu_ptr(_pc), _fn);
+	ppu_write(_pc, _fn);
 	return _fn(ppu, op, this_op, next_fn);
 }
 
@@ -1199,8 +1215,10 @@ extern void ppu_register_range(u32 addr, u32 size)
 	utils::memory_commit(ppu_ptr(addr), u64{size} * 2, utils::protection::rw);
 	ensure(vm::page_protect(addr, size, 0, vm::page_executable));
 
+#ifndef ARCH_ARM64
 	// Segment data
 	utils::memory_commit(ppu_seg_ptr(addr), size >> 1, utils::protection::rw);
+#endif
 
 	if (g_cfg.core.ppu_debug)
 	{
@@ -1214,13 +1232,19 @@ extern void ppu_register_range(u32 addr, u32 size)
 		if (g_cfg.core.ppu_decoder == ppu_decoder_type::llvm)
 		{
 			// Assume addr is the start of first segment of PRX
+#ifdef ARCH_ARM64
+			write_to_ptr_unsafe<u64>(ppu_ptr(addr), std::bit_cast<uptr>(ppu_recompiler_fallback_ghc) | (u64{static_cast<u16>(seg_base >> 13)} << 48));
+#else
 			write_to_ptr_unsafe<uptr>(ppu_ptr(addr), std::bit_cast<uptr>(ppu_recompiler_fallback_ghc));
 			write_to_ptr_unsafe<u16>(ppu_seg_ptr(addr), static_cast<u16>(seg_base >> 13));
+#endif
 		}
 		else
 		{
-			write_to_ptr_unsafe<ppu_intrp_func_t>(ppu_ptr(addr), ppu_fallback);
+			write_to_ptr_unsafe<u64>(ppu_ptr(addr), reinterpret_cast<u64>(&ppu_fallback));
+#ifndef ARCH_ARM64
 			write_to_ptr_unsafe<u16>(ppu_seg_ptr(addr), 0);
+#endif
 		}
 
 		addr += 4;
@@ -1235,7 +1259,7 @@ extern void ppu_register_function_at(u32 addr, u32 size, ppu_intrp_func_t ptr = 
 	// Initialize specific function
 	if (ptr)
 	{
-		write_to_ptr_unsafe<uptr>(ppu_ptr(addr), std::bit_cast<uptr>(ptr));
+		ppu_write(addr, ptr);
 		return;
 	}
 
@@ -1262,7 +1286,7 @@ extern void ppu_register_function_at(u32 addr, u32 size, ppu_intrp_func_t ptr = 
 	{
 		if (auto old = ppu_read(addr); old != ppu_break && old != ppu_far_jump)
 		{
-			write_to_ptr_unsafe<ppu_intrp_func_t>(ppu_ptr(addr), ppu_cache(addr));
+			ppu_write(addr, ppu_cache(addr));
 		}
 
 		addr += 4;
@@ -1726,7 +1750,7 @@ extern bool ppu_breakpoint(u32 addr, bool is_adding)
 			return false;
 		}
 
-		write_to_ptr_unsafe<ppu_intrp_func_t>(ppu_ptr(addr), breakpoint);
+		ppu_write(addr, breakpoint);
 		return true;
 	}
 
@@ -1735,7 +1759,7 @@ extern bool ppu_breakpoint(u32 addr, bool is_adding)
 		return false;
 	}
 
-	write_to_ptr_unsafe<ppu_intrp_func_t>(ppu_ptr(addr), func_original);
+	ppu_write(addr, func_original);
 	return true;
 }
 
@@ -1772,7 +1796,7 @@ extern bool ppu_patch(u32 addr, u32 value)
 	{
 		if (auto old = ppu_read(addr); old != ppu_break && old != ppu_fallback)
 		{
-			write_to_ptr_unsafe<ppu_intrp_func_t>(ppu_ptr(addr), ppu_cache(addr));
+			ppu_write(addr, ppu_cache(addr));
 		}
 	}
 
@@ -4135,6 +4159,28 @@ static void ppu_check(ppu_thread& ppu, u64 addr)
 	}
 }
 
+#ifdef ARCH_ARM64
+// Tail-called by compiled code (GHC: x20 = thread, x21 = address) instead of its own call and return sequence
+const auto ppu_check_exit = build_function_asm<void(*)()>("ppu_check_exit", [](native_asm& c, auto&)
+{
+	using namespace asmjit;
+
+	Label check_fn = c.newLabel();
+
+	c.mov(a64::x0, a64::x20);
+	c.mov(a64::x1, a64::x21);
+	c.ldr(a64::x13, arm::ptr(check_fn));
+	c.blr(a64::x13);
+
+	// Return to the gateway
+	c.ldr(a64::x30, arm::Mem(a64::x20, ::offset32(&ppu_thread::hv_ctx, &ecc::hypervisor_context_t::regs)));
+	c.ret(a64::x30);
+
+	c.bind(check_fn);
+	c.embedUInt64(reinterpret_cast<u64>(ppu_check));
+});
+#endif
+
 static void ppu_trace(u64 addr)
 {
 	ppu_log.notice("Trace: 0x%llx", addr);
@@ -4795,6 +4841,43 @@ struct jit_core_allocator
 		return (128ull << 20) + code_bytes * 512 + resolver_functions * 5120;
 	}
 
+	// The system allows a process 65,530 memory mappings, and the allocator takes one for nearly every small
+	// piece LLVM asks for: eight workers on large modules reach that with gigabytes still free, and the app
+	// is closed. Past this many, modules compile one at a time.
+	static constexpr u32 many_mappings = 28'000;
+
+	u32 mapping_count = 0;
+	u64 mapping_count_time = 0;
+
+	// Under compile_memory_mutex. Read at most once a second: the file is long exactly when it matters.
+	bool too_many_mappings()
+	{
+		if (const u64 now = get_system_time(); !mapping_count_time || now - mapping_count_time > 1'000'000)
+		{
+			u32 count = 0;
+
+			if (const fs::file maps{"/proc/self/maps"})
+			{
+				std::array<char, 16384> buf;
+
+				while (const u64 size = maps.read(buf.data(), buf.size()))
+				{
+					count += static_cast<u32>(std::count(buf.data(), buf.data() + size, '\n'));
+				}
+			}
+
+			if (count > many_mappings && mapping_count <= many_mappings)
+			{
+				ppu_log.warning("LLVM: %u memory mappings, compiling one module at a time", count);
+			}
+
+			mapping_count = count;
+			mapping_count_time = get_system_time();
+		}
+
+		return mapping_count > many_mappings;
+	}
+
 	bool take_memory(u64 bytes)
 	{
 		while (!Emu.IsStopped())
@@ -4806,7 +4889,7 @@ struct jit_core_allocator
 				// without allocating an LLVM context. Pending reservations prevent
 				// several workers admitting themselves against the same free RAM.
 				if (!compile_memory_reserved || (!out_of_memory_seen && available >
-					(768ull << 20) + compile_memory_reserved + bytes))
+					(768ull << 20) + compile_memory_reserved + bytes && !too_many_mappings()))
 				{
 					compile_memory_reserved += bytes;
 					return true;
@@ -6190,7 +6273,7 @@ bool ppu_initialize(const ppu_module<lv2_obj>& info, bool check_only, u64 file_s
 			if (g_cfg.core.ppu_debug && func.size && func.toc != umax && !ppu_get_far_jump(func.addr))
 			{
 				ppu_toc[func.addr] = func.toc;
-				write_to_ptr_unsafe<ppu_intrp_func_t>(ppu_ptr(func.addr), &ppu_check_toc);
+				ppu_write(func.addr, &ppu_check_toc);
 			}
 		}
 
@@ -6206,6 +6289,9 @@ bool ppu_initialize(const ppu_module<lv2_obj>& info, bool check_only, u64 file_s
 			{ "__trap", reinterpret_cast<u64>(&ppu_trap) },
 			{ "__error", reinterpret_cast<u64>(&ppu_error) },
 			{ "__check", reinterpret_cast<u64>(&ppu_check) },
+#ifdef ARCH_ARM64
+			{ "__check_exit", reinterpret_cast<u64>(ppu_check_exit) },
+#endif
 			{ "__kz3_desc_clear", reinterpret_cast<u64>(&ppu_kz3_desc_clear) },
 			{ "__nb_stream_lock", reinterpret_cast<u64>(&ppu_nb_stream_lock) },
 			{ "__nb_stream_lock_swap", reinterpret_cast<u64>(&ppu_nb_stream_lock_swap) },
@@ -6569,14 +6655,11 @@ bool ppu_initialize(const ppu_module<lv2_obj>& info, bool check_only, u64 file_s
 
 			// Load call target
 			const arm::GpX call_target = a64::x13;
-			c.ldr(call_target, arm::Mem(exec_addr, pc));
-
-			// Compute REG_Hp
 			const arm::GpX reg_hp = a64::x21;
-			c.mov(reg_hp, Imm(vm::g_exec_addr_seg_offset));
-			c.add(reg_hp, reg_hp, pc, arm::Shift(arm::ShiftOp::kLSR, 2));
-			c.ldrh(reg_hp.w(), arm::Mem(exec_addr, reg_hp));
-			c.lsl(reg_hp.w(), reg_hp.w(), 13);
+			c.ldr(reg_hp, arm::Mem(exec_addr, pc));
+
+			// REG_Hp is the whole entry (function and segment)
+			c.and_(call_target, reg_hp, Imm(ppu_entry_ptr_mask));
 
 			// Execute LLE call
 			c.br(call_target);
@@ -6603,6 +6686,8 @@ bool ppu_initialize(const ppu_module<lv2_obj>& info, bool check_only, u64 file_s
 	}
 
 	const auto all_funcs = info.get_funcs();
+	const auto code_edges = PPUTranslator::FindEdges(info);
+	std::vector<u32> jit_inner_funcs;
 
 	while (!jit_mod.init && fpos < all_funcs.size())
 	{
@@ -6684,6 +6769,9 @@ bool ppu_initialize(const ppu_module<lv2_obj>& info, bool check_only, u64 file_s
 			ppu_log.warning("ECC_PPU_INTERP: %u functions in 0x%x..0x%x left to the interpreter", interp_funcs, part.local_bounds.first, part.local_bounds.second);
 		}
 
+		part.inner_funcs = PPUTranslator::FindInnerBlocks(part, code_edges);
+		jit_inner_funcs.insert(jit_inner_funcs.end(), part.inner_funcs.begin(), part.inner_funcs.end());
+
 		// Compute module hash to generate (hopefully) unique object name
 		std::string obj_name;
 		{
@@ -6706,7 +6794,7 @@ bool ppu_initialize(const ppu_module<lv2_obj>& info, bool check_only, u64 file_s
 				}
 
 				const be_t<u32> addr = func.addr - reloc;
-				const be_t<u32> size = func.size;
+				const be_t<u32> size = func.size | (std::ranges::binary_search(part.inner_funcs, func.addr) ? 1 : 0);
 				sha1_update(&ctx, reinterpret_cast<const u8*>(&addr), sizeof(addr));
 				sha1_update(&ctx, reinterpret_cast<const u8*>(&size), sizeof(size));
 
@@ -6785,6 +6873,9 @@ bool ppu_initialize(const ppu_module<lv2_obj>& info, bool check_only, u64 file_s
 
 			if (has_symbol_resolver)
 			{
+				std::ranges::sort(jit_inner_funcs);
+				part.jit_inner_funcs = std::exchange(jit_inner_funcs, {});
+
 				// Hash the entire function grouped addresses for the integrity of the symbol resolver function
 				// Potentially occuring during patches
 				// Avoid doing it for files with a single module such as most PRX
@@ -6819,7 +6910,10 @@ bool ppu_initialize(const ppu_module<lv2_obj>& info, bool check_only, u64 file_s
 						continue;
 					}
 
-					addrs.emplace_back(func.addr - reloc);
+					if (!std::ranges::binary_search(part.jit_inner_funcs, func.addr))
+					{
+						addrs.emplace_back(func.addr - reloc);
+					}
 				}
 
 				// Hash its size too
@@ -6834,11 +6928,17 @@ bool ppu_initialize(const ppu_module<lv2_obj>& info, bool check_only, u64 file_s
 				local_jit_bounds = std::make_shared<std::pair<u32, u32>>(u32{umax}, 0);
 			}
 
-			if (false)
+#if defined(ARCH_ARM64) && !defined(__APPLE__)
 			{
-				const be_t<u64> forced_upd = 3;
+				// Version of the ARM64 code generator: raise it with every change to the generated code,
+				// or objects compiled by the previous version are used again.
+				// 16: smaller state checks, reservation loops and more return points inside regions.
+				// 17: indirect branches are tail calls.
+				// 18: no functions for blocks that only the code around them enters.
+				const be_t<u64> forced_upd = 18;
 				sha1_update(&ctx, reinterpret_cast<const u8*>(&forced_upd), sizeof(forced_upd));
 			}
+#endif
 
 			sha1_finish(&ctx, output);
 
@@ -6876,6 +6976,13 @@ bool ppu_initialize(const ppu_module<lv2_obj>& info, bool check_only, u64 file_s
 #endif
 
 				accurate_vest,
+#ifndef __APPLE__
+				arm64_codegen_v15, // Android, later versions are counted by forced_upd above
+				arm64_llvm_early_cse,
+				arm64_loop_regions,
+				arm64_block_regions,
+				arm64_live_registers,
+#endif
 				__bitset_enum_max
 			};
 
@@ -6892,9 +6999,8 @@ bool ppu_initialize(const ppu_module<lv2_obj>& info, bool check_only, u64 file_s
 			// hypothetical: the FCTIW/FCTID saturation fix appeared to do nothing because the game
 			// reloaded its old objects and never recompiled.
 			//
-			// Add a new value (arm64_codegen_v3, ...) and set that instead whenever ARM64 PPU
-			// codegen changes. Never re-toggle an old one -- that would collide with hashes already
-			// on disk from an earlier build.
+			// On Android raise forced_upd above whenever ARM64 PPU codegen changes. Never re-toggle an
+			// old value here -- that would collide with hashes already on disk from an earlier build.
 #ifdef __APPLE__
 			// The Large code model and dso_local symbols (JITLLVM.cpp) change every object.
 			settings += ppu_settings::arm64_codegen_v14;
@@ -6903,7 +7009,18 @@ bool ppu_initialize(const ppu_module<lv2_obj>& info, bool check_only, u64 file_s
 			if (g_cfg.core.ppu_llvm_early_cse)
 				settings += ppu_settings::arm64_llvm_early_cse;
 #else
-			settings += ppu_settings::arm64_codegen_v12;
+			// v15: LLVM 23, block hand-offs as tail calls (LLVM mayTailCallThisCC), spill placement for size.
+			settings += ppu_settings::arm64_codegen_v15;
+
+			if (g_cfg.core.ppu_llvm_early_cse)
+				settings += ppu_settings::arm64_llvm_early_cse;
+
+			if (ppu_region_level() >= 1)
+				settings += ppu_settings::arm64_loop_regions;
+			if (ppu_region_level() >= 2)
+				settings += ppu_settings::arm64_block_regions;
+			if (ppu_region_level() >= 3)
+				settings += ppu_settings::arm64_live_registers;
 #endif
 #endif
 			if (g_cfg.core.use_accurate_dfma)
@@ -7834,7 +7951,7 @@ bool ppu_initialize(const ppu_module<lv2_obj>& info, bool check_only, u64 file_s
 		{
 			if (*inst_ptr == ppu_instructions::BLR() && reinterpret_cast<uptr>(ppu_read(addr)) == reinterpret_cast<uptr>(ppu_recompiler_fallback_ghc))
 			{
-				write_to_ptr_unsafe<ppu_intrp_func_t>(ppu_ptr(addr), BLR_func);
+				ppu_write(addr, BLR_func);
 			}
 		}
 	}
@@ -7894,7 +8011,7 @@ static bool ppu_initialize2(jit_compiler& jit, const ppu_module<lv2_obj>& module
 	{
 		if (func.size)
 		{
-			if (std::ranges::contains(module_part.excluded_funcs, func.addr))
+			if (std::ranges::contains(module_part.excluded_funcs, func.addr) || std::ranges::binary_search(module_part.inner_funcs, func.addr))
 			{
 				continue;
 			}
@@ -7954,7 +8071,7 @@ static bool ppu_initialize2(jit_compiler& jit, const ppu_module<lv2_obj>& module
 
 			if (mod_func.size)
 			{
-				if (std::ranges::contains(module_part.excluded_funcs, mod_func.addr))
+				if (std::ranges::contains(module_part.excluded_funcs, mod_func.addr) || std::ranges::binary_search(module_part.inner_funcs, mod_func.addr))
 				{
 					continue;
 				}
@@ -7970,7 +8087,7 @@ static bool ppu_initialize2(jit_compiler& jit, const ppu_module<lv2_obj>& module
 #ifdef ARCH_X64 // TODO
 					// Run optimization passes
 					fpm.run(*func, fam);
-#elif defined(__APPLE__)
+#else
 					if (g_cfg.core.ppu_llvm_early_cse)
 						fpm.run(*func, fam);
 #endif // ARCH_X64
@@ -7991,7 +8108,7 @@ static bool ppu_initialize2(jit_compiler& jit, const ppu_module<lv2_obj>& module
 #ifdef ARCH_X64 // TODO
 				// Run optimization passes
 				fpm.run(*func, fam);
-#elif defined(__APPLE__)
+#else
 				if (g_cfg.core.ppu_llvm_early_cse)
 					fpm.run(*func, fam);
 #endif // ARCH_X64
@@ -8031,7 +8148,8 @@ static bool ppu_initialize2(jit_compiler& jit, const ppu_module<lv2_obj>& module
 			return false;
 		}
 
-		ppu_log.notice("LLVM: %zu functions generated (code_size=0x%x, num_func=%d, max_addr(-)min_addr=0x%x)", _module->getFunctionList().size(), guest_code_size, num_func, max_addr - min_addr);
+		ppu_log.notice("LLVM: %zu functions generated (code_size=0x%x, num_func=%d, max_addr(-)min_addr=0x%x, inner blocks: %zu)", _module->getFunctionList().size(), guest_code_size, num_func, max_addr - min_addr,
+			module_part.inner_funcs.size());
 	}
 
 	// Load or compile module

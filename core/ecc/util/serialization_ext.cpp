@@ -218,7 +218,7 @@ void compressed_serialization_file_handler::initialize(utils::serial& ar)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wold-style-cast"
 #endif
-#ifdef __APPLE__
+#if defined(__APPLE__) || defined(__ANDROID__)
 		// Only the JIT object cache sets expect_little_data; level 6 takes about a ninth of level 9's CPU for files 0.3 % larger.
 		ensure(deflateInit2(&m_zs, ar.expect_little_data() ? 6 : 8, Z_DEFLATED, 16 + 15, 9, Z_DEFAULT_STRATEGY) == Z_OK);
 #else

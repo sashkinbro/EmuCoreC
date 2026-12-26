@@ -2761,16 +2761,19 @@ public:
 				for (u32 bank = 0; bank < checksum_states; bank++)
 				{
 					const auto constant = ConstantDataVector::get(m_context, llvm::ArrayRef(expected[bank].data(), lanes));
-					const auto halves = m_ir->CreateBitCast(m_ir->CreateXor(accumulators[bank], constant), FixedVectorType::get(m_ir->getInt64Ty(), lanes / 2));
-					for (u32 lane = 0; lane < lanes / 2; lane++)
-					{
-						const auto item = m_ir->CreateExtractElement(halves, lane);
-						difference = difference ? m_ir->CreateOr(difference, item) : item;
-					}
+					const auto item = m_ir->CreateXor(accumulators[bank], constant);
+					difference = difference ? m_ir->CreateOr(difference, item) : item;
 				}
 
+#ifdef ARCH_ARM64
+				// One umaxv and one move to a general register for all lanes
+				difference = m_ir->CreateIntMaxReduce(difference, false);
+#else
+				difference = m_ir->CreateOrReduce(difference);
+#endif
+
 				// Compare result with zero
-				m_ir->CreateCondBr(m_ir->CreateICmpNE(difference, m_ir->getInt64(0)), label_diff, label_body, m_md_unlikely);
+				m_ir->CreateCondBr(m_ir->CreateIsNotNull(difference), label_diff, label_body, m_md_unlikely);
 			}
 #ifdef ARCH_ARM64
 			else
@@ -4318,7 +4321,9 @@ public:
 					}
 
 					// If store isn't erased, try to sink it
-					if (auto& bs = bqbi->store[i]; bs && bqbi->bb->targets.size() > 1 && !bqbi->does_gpr_barrier_proceed_last_store(i))
+					// ECC_SPU_NO_STORE_SINK (default on) keeps each store where it is (shorter live ranges, fewer spills)
+					static const bool s_no_sink = spu_no_store_sink_enabled();
+					if (auto& bs = bqbi->store[i]; !s_no_sink && bs && bqbi->bb->targets.size() > 1 && !bqbi->does_gpr_barrier_proceed_last_store(i))
 					{
 						if (sucs.empty())
 						{
@@ -4601,6 +4606,49 @@ public:
 		{
 			const auto f = func.second.fn ? func.second.fn : func.second.chunk;
 			fpm.run(*f, fam);
+		}
+
+		// ECC_SPU_INSERT_SELECT (default on). AArch64 lowers an insertelement at a variable lane through the
+		// stack (store the vector, store the element, reload the vector), and the reload can't forward from
+		// the narrower store, so it stalls. cbd/chd/cwd/cdd (and SHUFB's fold of them) produce exactly that.
+		// A lane-id compare + select does the same in registers (cmeq + bsl). Done after the passes, so the
+		// IR every matcher saw is unchanged.
+		static const bool s_insert_select = spu_insert_select_enabled();
+
+		if (s_insert_select)
+		{
+			for (auto& f : *m_module)
+			{
+				std::vector<llvm::InsertElementInst*> inserts;
+
+				for (auto& bb : f)
+					for (auto& inst : bb)
+						if (auto* ie = llvm::dyn_cast<llvm::InsertElementInst>(&inst); ie && !llvm::isa<llvm::Constant>(ie->getOperand(2)))
+							inserts.push_back(ie);
+
+				for (auto* ie : inserts)
+				{
+					const auto vt = llvm::cast<llvm::FixedVectorType>(ie->getType());
+					const u32 lanes = vt->getNumElements();
+					const u32 bits = vt->getElementType()->getPrimitiveSizeInBits();
+
+					if (!bits || bits * lanes != 128)
+						continue;
+
+					llvm::IRBuilder<> ib(ie);
+					const auto ity = ib.getIntNTy(bits);
+					std::vector<llvm::Constant*> ids;
+
+					for (u32 k = 0; k < lanes; k++)
+						ids.push_back(llvm::ConstantInt::get(ity, k));
+
+					const auto idx = ib.CreateZExtOrTrunc(ie->getOperand(2), ity);
+					const auto hit = ib.CreateICmpEQ(llvm::ConstantVector::get(ids), ib.CreateVectorSplat(lanes, idx));
+					const auto sel = ib.CreateSelect(hit, ib.CreateVectorSplat(lanes, ie->getOperand(1)), ie->getOperand(0));
+					ie->replaceAllUsesWith(sel);
+					ie->eraseFromParent();
+				}
+			}
 		}
 
 		if (m_test_state->use_empty())
@@ -5754,20 +5802,22 @@ public:
 		}
 		case SPU_RdEventStat:
 		{
-			update_pc();
+			// The registers go to the context first, so the thread can be saved while it waits here. Idle SPURS
+			// kernels spend their time in this wait, and a save state was refused as long as they did. True
+			// functions keep registers of their callers in host registers: those still refuse.
+			const bool is_function = m_finfo && m_finfo->fn;
 
-			if (g_cfg.savestate.compatible_mode)
-			{
-				ensure_gpr_stores();
-			}
-			else
+			update_pc();
+			ensure_gpr_stores();
+
+			if (is_function)
 			{
 				m_ir->CreateStore(m_ir->getInt8(1), spu_ptr(&spu_thread::unsavable));
 			}
 
 			res.value = call("spu_read_events", &exec_read_events, m_thread);
 
-			if (!g_cfg.savestate.compatible_mode)
+			if (is_function)
 			{
 				m_ir->CreateStore(m_ir->getInt8(0), spu_ptr(&spu_thread::unsavable));
 			}

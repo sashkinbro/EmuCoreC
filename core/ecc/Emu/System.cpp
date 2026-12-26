@@ -4109,7 +4109,7 @@ void Emulator::Kill(bool allow_autoexit, bool savestate, savestate_stage* save_s
 
 					CallFromMainThread([pause = std::move(pause_thread)]()
 					{
-						g_emu_callbacks.on_save_state_completed(false, false, {});
+						g_emu_callbacks.on_save_state_completed(false, false, "spu");
 						// Join thread
 					}, nullptr, false);
 
@@ -4153,9 +4153,9 @@ void Emulator::Kill(bool allow_autoexit, bool savestate, savestate_stage* save_s
 					m_emu_state_close_pending = false;
 					replay_held_resume();
 
-					CallFromMainThread([pause = std::move(pause_thread)]()
+					CallFromMainThread([pause = std::move(pause_thread), vdec_error]()
 					{
-						g_emu_callbacks.on_save_state_completed(false, false, {});
+						g_emu_callbacks.on_save_state_completed(false, false, vdec_error ? "video" : "savedata");
 						// Join thread
 					}, nullptr, false);
 

@@ -18,6 +18,8 @@
 #include "util/v128.hpp"
 #include "util/simd.hpp"
 #include <algorithm>
+#include <cstdlib>
+#include <set>
 #include <unordered_set>
 #include <span>
 
@@ -25,6 +27,24 @@
 #include "Emu/CPU/Backends/AArch64/AArch64JIT.h"
 #include "Emu/IdManager.h"
 #include "Utilities/ppu_patch.h"
+#endif
+
+#ifdef _MSC_VER
+#pragma warning(push, 0)
+#else
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wall"
+#pragma GCC diagnostic ignored "-Wextra"
+#pragma GCC diagnostic ignored "-Wold-style-cast"
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+#endif
+#include "llvm/Analysis/LoopInfo.h"
+#include "llvm/IR/Dominators.h"
+#include "llvm/Transforms/Utils/PromoteMemToReg.h"
+#ifdef _MSC_VER
+#pragma warning(pop)
+#else
+#pragma GCC diagnostic pop
 #endif
 
 using namespace llvm;
@@ -42,6 +62,24 @@ using namespace llvm;
 // -- far slower than the plain interpreter. Reported against Saint Seiya: The Sanctuary
 // (BLES01421, issue #25) as a black screen, and before that as 7fps.
 thread_local bool g_ppu_avoid_strict_fma = false;
+
+// Several guest blocks compiled as one function (PPUTranslator::SelectRegion). Part of the object name.
+// ECC_PPU_REGIONS in driver_env.txt: 0 one function per block, 1 only loops, 2 (default) also blocks
+// that are reached through one other block only, 3 (default) also leaves out writes of registers that are
+// overwritten before anything reads them.
+u32 ppu_region_level()
+{
+#if defined(ARCH_ARM64) && !defined(__APPLE__)
+	static const u32 s_level = []() -> u32
+	{
+		const char* v = std::getenv("ECC_PPU_REGIONS");
+		return v && v[0] >= '0' && v[0] <= '3' ? v[0] - '0' : 3;
+	}();
+	return !g_cfg.core.ppu_prof && !g_cfg.core.ppu_debug ? s_level : 0;
+#else
+	return 0;
+#endif
+}
 
 const ppu_decoder<PPUTranslator> s_ppu_decoder;
 extern const ppu_decoder<ppu_itype> g_ppu_itype;
@@ -214,6 +252,22 @@ PPUTranslator::PPUTranslator(LLVMContext& context, Module* _module, const ppu_mo
 
 	const auto nan_v = v128::from32p(0x7FC00000u);
 	nan_vec4 = make_const_vector(nan_v, get_type<f32[4]>());
+
+	// Not when retrying a module LLVM failed to allocate registers for
+	if (const u32 level = ppu_region_level(); level && !g_ppu_avoid_strict_fma)
+	{
+		m_blocks = FindBlocks(m_info);
+
+		if (level >= 2)
+		{
+			m_intervals = FindIntervals(m_blocks);
+		}
+
+		if (level >= 3)
+		{
+			FindLiveRegisters();
+		}
+	}
 }
 
 PPUTranslator::~PPUTranslator()
@@ -444,7 +498,23 @@ Function* PPUTranslator::Translate(const ppu_function& info)
 	m_thread = m_function->getArg(1);
 	m_base = m_function->getArg(3);
 	m_exec = m_function->getArg(0);
-	m_seg0 = m_function->getArg(2);
+	m_seg_arg = m_function->getArg(2);
+
+	m_region.clear();
+
+	if (SelectRegion(info.addr, need_check))
+	{
+		const bool ok = TranslateRegion(info.addr);
+		m_region.clear();
+
+		if (!ok)
+		{
+			return nullptr;
+		}
+
+		run_transforms(*m_function);
+		return m_function;
+	}
 
 	m_gpr[0] = m_function->getArg(4);
 	m_gpr[1] = m_function->getArg(5);
@@ -455,21 +525,7 @@ Function* PPUTranslator::Translate(const ppu_function& info)
 	//Call(GetType<void>(), "__trace", GetAddr());
 	if (need_check)
 	{
-		// Check status register in the entry block
-		auto ptr = llvm::dyn_cast<GetElementPtrInst>(m_ir->CreateStructGEP(m_thread_type, m_thread, 1));
-		assert(ptr->getResultElementType() == GetType<u32>());
-		const auto vstate = m_ir->CreateLoad(ptr->getResultElementType(), ptr, true);
-		const auto vcheck = BasicBlock::Create(m_context, "__test", m_function);
-		m_ir->CreateCondBr(m_ir->CreateIsNull(vstate), body, vcheck, m_md_likely);
-
-		m_ir->SetInsertPoint(vcheck);
-
-		// Raise wait flag as soon as possible
-		m_ir->CreateAtomicRMW(llvm::AtomicRMWInst::Or, ptr, m_ir->getInt32((+cpu_flag::wait).operator u32()), llvm::MaybeAlign{4}, llvm::AtomicOrdering::AcquireRelease);
-
-		// Create tail call to the check function
-		Call(GetType<void>(), "__check", m_thread, GetAddr())->setTailCall();
-		m_ir->CreateRetVoid();
+		EmitStateCheck(body);
 	}
 	else
 	{
@@ -478,8 +534,65 @@ Function* PPUTranslator::Translate(const ppu_function& info)
 
 	m_ir->SetInsertPoint(body);
 
-	// Process blocks
-	const auto block = std::make_pair(info.addr, info.size);
+	if (!TranslateBlock(info.addr, info.size))
+	{
+		return nullptr;
+	}
+
+	run_transforms(*m_function);
+	return m_function;
+}
+
+void PPUTranslator::CallCheck()
+{
+#ifdef ARCH_ARM64
+	// Follows most blocks: one shared exit (ppu_check_exit) calls the function and returns to the gateway
+	const auto type = FunctionType::get(GetType<void>(), {
+		GetType<u8*>(), GetType<u8*>(), GetType<u64>(), GetType<u8*>(), GetType<u64>(), GetType<u64>(), GetType<u64>() }, false);
+
+	auto callee = m_module->getOrInsertFunction("__check_exit", type);
+	cast<Function>(callee.getCallee())->setCallingConv(CallingConv::GHC);
+
+	const auto none = PoisonValue::get(GetType<u64>());
+	const auto c = m_ir->CreateCall(callee, {m_exec, m_thread, GetAddr(), m_base, none, none, none});
+	c->setTailCallKind(llvm::CallInst::TCK_Tail);
+	c->setCallingConv(CallingConv::GHC);
+#else
+	Call(GetType<void>(), "__check", m_thread, GetAddr())->setTailCall();
+#endif
+	m_ir->CreateRetVoid();
+}
+
+void PPUTranslator::EmitStateCheck(BasicBlock* body)
+{
+	// Check status register in the entry block
+	auto ptr = llvm::dyn_cast<GetElementPtrInst>(m_ir->CreateStructGEP(m_thread_type, m_thread, 1));
+	assert(ptr->getResultElementType() == GetType<u32>());
+	const auto vstate = m_ir->CreateLoad(ptr->getResultElementType(), ptr, true);
+	const auto vcheck = BasicBlock::Create(m_context, "__test", m_function);
+	m_ir->CreateCondBr(m_ir->CreateIsNull(vstate), body, vcheck, m_md_likely);
+
+	m_ir->SetInsertPoint(vcheck);
+
+	if (!m_region.empty())
+	{
+		RegionSync(true, {exit_kind::check, m_region_cur});
+	}
+
+#ifndef ARCH_ARM64
+	// Raise wait flag as soon as possible (on ARM64 the check function does it: this code follows most blocks)
+	m_ir->CreateAtomicRMW(llvm::AtomicRMWInst::Or, ptr, m_ir->getInt32((+cpu_flag::wait).operator u32()), llvm::MaybeAlign{4}, llvm::AtomicOrdering::AcquireRelease);
+#endif
+
+	// Create tail call to the check function
+	CallCheck();
+}
+
+bool PPUTranslator::TranslateBlock(u32 block_addr, u32 block_size)
+{
+	const u64 base = m_reloc ? m_reloc->addr : 0;
+	const auto block = std::make_pair(block_addr, block_size);
+	m_next_exit = {};
 	{
 		// Optimize BLR (prefetch LR)
 		if (*ensure(m_info.get_ptr<u32>(block.first + block.second - 4)) == ppu_instructions::BLR())
@@ -568,20 +681,931 @@ Function* PPUTranslator::Translate(const ppu_function& info)
 			{
 				// This is very bad. m_rel is normally set to nullptr after a relocation is handled (so it wasn't)
 				ppu_log.error("LLVM: [0x%x] Unsupported relocation(%u) in '%s' (opcode=0x%x '%s'). Please report.", rel_found->first, m_rel->type, m_info.name, op, g_ppu_iname.decode(op));
-				return nullptr;
+				return false;
 			}
 		}
 
 		// Finalize current block if necessary (create branch to the next address)
 		if (!llvm_has_terminator(m_ir->GetInsertBlock()))
 		{
-			FlushRegisters();
+			EndBlock();
 			CallFunction(m_addr);
 		}
 	}
 
-	run_transforms(*m_function);
-	return m_function;
+	return true;
+}
+
+// Collect the blocks of this part that may be compiled into a loop region, and the direct branches
+// between them. Only code of this part counts: the object name hashes nothing else.
+PPUTranslator::block_map PPUTranslator::FindBlocks(const ppu_module<lv2_obj>& info)
+{
+	block_map blocks;
+
+	for (const auto& func : info.get_funcs())
+	{
+		if (!func.size || std::ranges::contains(info.excluded_funcs, func.addr))
+		{
+			continue;
+		}
+
+		if (!info.is_relocatable && ppu_nb_stream_lock_enabled() && nb_in_ranges(func.addr, func.addr + func.size))
+		{
+			continue;
+		}
+
+		const u32 end = func.addr + func.size;
+		bool usable = true;
+		bool falls_through = true;
+		block_links links{.size = func.size};
+
+		for (u32 addr = func.addr; addr < end && usable && falls_through; addr += 4)
+		{
+			const ppu_opcode_t op{*ensure(info.get_ptr<u32>(addr))};
+
+			switch (const auto itype = g_ppu_itype.decode(op.opcode))
+			{
+			// These leave through C++ with the whole context written back
+			case ppu_itype::UNK:
+			case ppu_itype::ECIWX:
+			case ppu_itype::ECOWX:
+			case ppu_itype::TD:
+			case ppu_itype::TDI:
+			case ppu_itype::TW:
+			case ppu_itype::TWI:
+			case ppu_itype::SC:
+			{
+				usable = false;
+				break;
+			}
+			case ppu_itype::LWARX:
+			case ppu_itype::LDARX:
+			{
+				usable = !g_cfg.core.ppu_128_reservations_loop_max_length;
+				break;
+			}
+			case ppu_itype::B:
+			case ppu_itype::BC:
+			{
+				if (!op.lk && !op.aa)
+				{
+					links.successors.push_back(addr + (itype == ppu_itype::B ? s32{op.bt24} : s32{op.bt14}));
+				}
+
+				if (itype == ppu_itype::BC && (op.bo & 0x14) != 0x14)
+				{
+					links.successors.push_back(addr + 4);
+				}
+
+				falls_through = false;
+				break;
+			}
+			case ppu_itype::BCLR:
+			case ppu_itype::BCCTR:
+			{
+				if ((op.bo & 0x10) == 0 || (itype == ppu_itype::BCLR && (op.bo & 0x4) == 0))
+				{
+					links.successors.push_back(addr + 4);
+				}
+
+				falls_through = false;
+				break;
+			}
+			default:
+			{
+				break;
+			}
+			}
+		}
+
+		if (!usable)
+		{
+			continue;
+		}
+
+		if (falls_through)
+		{
+			links.successors.push_back(end);
+		}
+
+		blocks.emplace(func.addr, std::move(links));
+	}
+
+	for (const auto& func : info.get_funcs())
+	{
+		for (u32 addr = func.addr; addr < func.addr + func.size; addr += 4)
+		{
+			const ppu_opcode_t op{*ensure(info.get_ptr<u32>(addr))};
+			const auto itype = g_ppu_itype.decode(op.opcode);
+
+			if (op.lk && (itype == ppu_itype::B || itype == ppu_itype::BC || itype == ppu_itype::BCLR || itype == ppu_itype::BCCTR))
+			{
+				if (const auto found = blocks.find(addr + 4); found != blocks.end())
+				{
+					found->second.after_call = true;
+				}
+			}
+		}
+	}
+
+	std::vector<std::pair<u32, u32>> edges;
+
+	for (const auto& [addr, links] : blocks)
+	{
+		for (u32 next : links.successors)
+		{
+			edges.emplace_back(next, addr);
+		}
+	}
+
+	for (const auto& [next, addr] : edges)
+	{
+		if (const auto found = blocks.find(next); found != blocks.end())
+		{
+			found->second.predecessors.push_back(addr);
+		}
+	}
+
+	return blocks;
+}
+
+// Divide the blocks into intervals: the first block is the only way in by direct branches, every other
+// block has all its predecessors inside. Each block is in one interval.
+PPUTranslator::interval_map PPUTranslator::FindIntervals(const block_map& blocks)
+{
+	interval_map intervals;
+
+	constexpr usz max_blocks = 24;
+	constexpr usz max_instructions = 256;
+
+	std::vector<u32> firsts;
+	std::unordered_set<u32> seen;
+
+	for (const auto& [addr, links] : blocks)
+	{
+		if (links.predecessors.empty() || links.after_call)
+		{
+			firsts.push_back(addr);
+			seen.emplace(addr);
+		}
+	}
+
+	std::ranges::sort(firsts);
+
+	const auto grow = [&](u32 first)
+	{
+		std::vector<u32> members{first};
+		std::unordered_set<u32> inside{first};
+		usz count = ::at32(blocks, first).size / 4;
+
+		for (bool changed = true; changed;)
+		{
+			changed = false;
+
+			for (usz i = 0; i < members.size(); i++)
+			{
+				for (u32 next : ::at32(blocks, members[i]).successors)
+				{
+					const auto found = blocks.find(next);
+
+					if (found == blocks.end() || seen.contains(next) || inside.contains(next))
+					{
+						continue;
+					}
+
+					const auto& links = found->second;
+
+					if (members.size() < max_blocks && count + links.size / 4 <= max_instructions &&
+						std::ranges::all_of(links.predecessors, [&](u32 from) { return inside.contains(from); }))
+					{
+						count += links.size / 4;
+						members.push_back(next);
+						inside.emplace(next);
+						changed = true;
+					}
+				}
+			}
+		}
+
+		// The blocks right after the interval start intervals of their own
+		for (u32 addr : members)
+		{
+			seen.emplace(addr);
+		}
+
+		for (u32 addr : members)
+		{
+			for (u32 next : ::at32(blocks, addr).successors)
+			{
+				if (blocks.contains(next) && seen.emplace(next).second)
+				{
+					firsts.push_back(next);
+				}
+			}
+		}
+
+		if (members.size() > 1)
+		{
+			intervals.emplace(first, std::move(members));
+		}
+	};
+
+	for (usz i = 0; i < firsts.size(); i++)
+	{
+		grow(firsts[i]);
+	}
+
+	// Loops nothing branches into directly
+	std::vector<u32> rest;
+
+	for (const auto& [addr, links] : blocks)
+	{
+		if (!seen.contains(addr))
+		{
+			rest.push_back(addr);
+		}
+	}
+
+	std::ranges::sort(rest);
+
+	for (u32 addr : rest)
+	{
+		if (seen.emplace(addr).second)
+		{
+			firsts.assign(1, addr);
+
+			for (usz i = 0; i < firsts.size(); i++)
+			{
+				grow(firsts[i]);
+			}
+		}
+	}
+
+	return intervals;
+}
+
+// Direct branches of the whole module that do not link (target, source), sorted. The source is the first
+// address of its block, or 0 if a call or a block that is always compiled alone branches there.
+std::vector<std::pair<u32, u32>> PPUTranslator::FindEdges(const ppu_module<lv2_obj>& info)
+{
+	std::vector<std::pair<u32, u32>> edges;
+
+	for (const auto& func : info.get_funcs(false))
+	{
+		if (!func.size)
+		{
+			continue;
+		}
+
+		const u32 end = func.addr + func.size;
+		bool falls_through = true;
+		bool alone = false;
+		const usz first = edges.size();
+
+		for (u32 addr = func.addr; addr < end; addr += 4)
+		{
+			const ppu_opcode_t op{*ensure(info.get_ptr<u32>(addr))};
+
+			switch (const auto itype = g_ppu_itype.decode(op.opcode))
+			{
+			case ppu_itype::B:
+			case ppu_itype::BC:
+			{
+				const u32 target = (op.aa ? 0 : addr) + (itype == ppu_itype::B ? s32{op.bt24} : s32{op.bt14});
+				edges.emplace_back(target, op.lk || op.aa ? 0 : func.addr);
+
+				if (addr + 4 == end)
+				{
+					falls_through = itype == ppu_itype::BC && (op.bo & 0x14) != 0x14;
+				}
+
+				break;
+			}
+			case ppu_itype::BCLR:
+			case ppu_itype::BCCTR:
+			{
+				if (addr + 4 == end)
+				{
+					falls_through = (op.bo & 0x10) == 0 || (itype == ppu_itype::BCLR && (op.bo & 0x4) == 0);
+				}
+
+				break;
+			}
+			case ppu_itype::UNK:
+			case ppu_itype::ECIWX:
+			case ppu_itype::ECOWX:
+			case ppu_itype::TD:
+			case ppu_itype::TDI:
+			case ppu_itype::TW:
+			case ppu_itype::TWI:
+			case ppu_itype::SC:
+			{
+				alone = true;
+				break;
+			}
+			default:
+			{
+				break;
+			}
+			}
+
+			if (op.lk && (g_ppu_itype.decode(op.opcode) & ppu_itype::branch))
+			{
+				// The call returns here
+				edges.emplace_back(addr + 4, 0);
+			}
+		}
+
+		if (falls_through)
+		{
+			edges.emplace_back(end, func.addr);
+		}
+
+		if (alone)
+		{
+			for (usz i = first; i < edges.size(); i++)
+			{
+				edges[i].second = 0;
+			}
+		}
+	}
+
+	std::ranges::sort(edges);
+	return edges;
+}
+
+std::vector<u32> PPUTranslator::FindInnerBlocks(const ppu_module<lv2_obj>& part, const std::vector<std::pair<u32, u32>>& edges)
+{
+	std::vector<u32> result;
+
+	if (ppu_region_level() < 2)
+	{
+		return result;
+	}
+
+	const auto blocks = FindBlocks(part);
+	const auto& entry_points = part.parent ? part.parent->entry_points : part.entry_points;
+
+	for (const auto& [first, members] : FindIntervals(blocks))
+	{
+		for (u32 addr : members)
+		{
+			const auto& links = ::at32(blocks, addr);
+
+			if (addr == first || links.after_call || std::ranges::binary_search(entry_points, addr))
+			{
+				continue;
+			}
+
+			// The state check of a loop resumes at the target of a backward branch
+			if (std::ranges::any_of(links.predecessors, [&](u32 from) { return from >= addr; }))
+			{
+				continue;
+			}
+
+			// Every branch in the module has to come from the blocks around it
+			auto edge = std::ranges::lower_bound(edges, std::make_pair(addr, u32{0}));
+			bool is_inner = true;
+
+			for (; edge != edges.end() && edge->first == addr && is_inner; edge++)
+			{
+				is_inner = edge->second && std::ranges::contains(links.predecessors, edge->second);
+			}
+
+			if (is_inner)
+			{
+				result.push_back(addr);
+			}
+		}
+	}
+
+	std::ranges::sort(result);
+	return result;
+}
+
+// A block that a later block (or itself) branches back to starts a loop. Its region is every block
+// between the two that can reach the backward branch without passing the start again. The blocks of its
+// interval join as well, and make a region of their own where there is no loop. The choice only
+// affects speed: a branch out of the region is an ordinary hand-off, and every block of the region
+// still has a function of its own for entries from elsewhere.
+bool PPUTranslator::SelectRegion(u32 root, bool need_check)
+{
+	constexpr usz max_blocks = 32;
+	constexpr usz max_instructions = 640;
+
+	const auto root_block = m_blocks.find(root);
+
+	if (root_block == m_blocks.end())
+	{
+		return false;
+	}
+
+	u32 last = 0;
+	std::vector<u32> queue;
+	std::set<u32> body{root};
+	usz count = root_block->second.size / 4;
+
+	for (u32 from : root_block->second.predecessors)
+	{
+		if (from >= root)
+		{
+			last = std::max(last, from);
+
+			if (body.emplace(from).second)
+			{
+				queue.push_back(from);
+			}
+		}
+	}
+
+	const auto interval = m_intervals.find(root);
+
+	// With the live registers known, a block alone is worth it too
+	const auto alone = [&]()
+	{
+		if (!m_live_known)
+		{
+			return false;
+		}
+
+		m_region[root].check = need_check;
+		return true;
+	};
+
+	if (!last && interval == m_intervals.end())
+	{
+		return alone();
+	}
+
+	for (usz i = 0; i < queue.size(); i++)
+	{
+		const auto& links = ::at32(m_blocks, queue[i]);
+		count += links.size / 4;
+
+		if (body.size() > max_blocks || count > max_instructions)
+		{
+			// The loop is too long
+			body.clear();
+			break;
+		}
+
+		for (u32 from : links.predecessors)
+		{
+			if (from > root && from <= last && body.emplace(from).second)
+			{
+				queue.push_back(from);
+			}
+		}
+	}
+
+	if (interval != m_intervals.end())
+	{
+		body.insert(interval->second.begin(), interval->second.end());
+	}
+	else if (body.empty())
+	{
+		return alone();
+	}
+
+	// Keep what the start reaches inside the region
+	std::map<u32, region_block> region;
+	region[root].check = true;
+	queue.assign(1, root);
+	bool loops = false;
+
+	for (usz i = 0; i < queue.size(); i++)
+	{
+		const u32 addr = queue[i];
+
+		for (u32 next : ::at32(m_blocks, addr).successors)
+		{
+			if (!body.contains(next))
+			{
+				continue;
+			}
+
+			const auto [it, is_new] = region.try_emplace(next);
+
+			if (is_new)
+			{
+				queue.push_back(next);
+			}
+
+			// Every cycle has a branch to the same or a lower address
+			it->second.check |= next <= addr;
+			loops |= next == root;
+		}
+	}
+
+	if (!loops && (interval == m_intervals.end() || region.size() < 2))
+	{
+		return alone();
+	}
+
+	m_region = std::move(region);
+	return true;
+}
+
+bool PPUTranslator::TranslateRegion(u32 root)
+{
+	const u64 base = m_reloc ? m_reloc->addr : 0;
+
+	m_region_entry = m_ir->GetInsertBlock();
+	m_region_vars.fill(nullptr);
+	m_region_syncs.clear();
+	m_region_queue.assign(1, root);
+	m_region.at(root).entry = BasicBlock::Create(m_context, "__loop", m_function);
+
+	// The queue grows as branches to new blocks of the region are compiled (see CallFunction)
+	for (usz i = 0; i < m_region_queue.size(); i++)
+	{
+		m_region_cur = m_region_queue[i];
+		m_region_written.reset();
+		m_region_synced = false;
+		std::fill(std::begin(m_locals), std::end(m_locals), nullptr);
+
+		auto& block = m_region.at(m_region_cur);
+		m_addr = m_region_cur - base;
+		m_ir->SetInsertPoint(block.entry);
+
+		if (block.check)
+		{
+			const auto body = BasicBlock::Create(m_context, "__body", m_function);
+			EmitStateCheck(body);
+			m_ir->SetInsertPoint(body);
+		}
+
+		if (!TranslateBlock(m_region_cur, ::at32(m_blocks, m_region_cur).size))
+		{
+			return false;
+		}
+
+		block.out = m_region_written;
+		block.synced = m_region_synced;
+	}
+
+	// Which registers may be newer than the context at the start of each block
+	for (bool changed = true; changed;)
+	{
+		changed = false;
+
+		for (auto& [addr, block] : m_region)
+		{
+			const reg_set out = block.synced ? block.out : block.out | block.in;
+
+			for (u32 next : block.successors)
+			{
+				auto& in = m_region.at(next).in;
+
+				if ((out & ~in).any())
+				{
+					in |= out;
+					changed = true;
+				}
+			}
+		}
+	}
+
+	// Write them back where the region is left
+	for (const auto& sync : m_region_syncs)
+	{
+		const reg_set dirty = (sync.synced ? sync.written : sync.written | m_region.at(sync.block).in) & LiveAfter(sync.exit);
+		m_ir->SetInsertPoint(sync.marker);
+
+		for (usz i = 0; i < reg_count; i++)
+		{
+			if (dirty[i])
+			{
+				const auto var = ensure(m_region_vars[i]);
+				m_ir->CreateStore(m_ir->CreateLoad(var->getAllocatedType(), var), m_ir->CreateStructGEP(m_thread_type, m_thread, ::narrow<uint>(i)));
+			}
+		}
+
+		sync.marker->eraseFromParent();
+	}
+
+	// Initial values
+	m_ir->SetInsertPoint(m_region_entry);
+	std::vector<AllocaInst*> vars;
+	std::vector<LoadInst*> loads;
+
+	for (usz i = 0; i < reg_count; i++)
+	{
+		if (const auto var = m_region_vars[i])
+		{
+			ensure(isAllocaPromotable(var));
+			vars.push_back(var);
+
+			const usz gpr = i - (m_gpr - m_locals);
+			Value* const init = gpr < 3
+				? static_cast<Value*>(m_function->getArg(::narrow<uint>(4 + gpr)))
+				: m_ir->CreateLoad(var->getAllocatedType(), m_ir->CreateStructGEP(m_thread_type, m_thread, ::narrow<uint>(i)));
+			m_ir->CreateStore(init, var);
+
+			if (const auto load = dyn_cast<LoadInst>(init))
+			{
+				loads.push_back(load);
+			}
+		}
+	}
+
+	m_ir->CreateBr(m_region.at(root).entry);
+
+	DominatorTree dominators(*m_function);
+	PromoteMemToReg(vars, dominators);
+
+	// Load a register where the paths that need it part from the others, but never inside a loop. The
+	// context changes only where the region is left, unless a block had to write it back in the middle.
+	const bool may_move = std::ranges::none_of(m_region, [](const auto& pair) { return pair.second.synced; });
+	const LoopInfo loop_info(dominators);
+
+	for (LoadInst* load : loads)
+	{
+		const auto ptr = dyn_cast<Instruction>(load->getPointerOperand());
+		BasicBlock* place = nullptr;
+
+		for (const Use& use : load->uses())
+		{
+			const auto user = cast<Instruction>(use.getUser());
+			const auto phi = dyn_cast<PHINode>(user);
+			BasicBlock* const from = phi ? phi->getIncomingBlock(use) : user->getParent();
+
+			if (dominators.isReachableFromEntry(from))
+			{
+				place = place ? dominators.findNearestCommonDominator(place, from) : from;
+			}
+		}
+
+		if (!place)
+		{
+			load->replaceAllUsesWith(PoisonValue::get(load->getType()));
+			load->eraseFromParent();
+
+			if (ptr && ptr->use_empty())
+			{
+				ptr->eraseFromParent();
+			}
+
+			continue;
+		}
+
+		while (loop_info.getLoopDepth(place))
+		{
+			place = dominators.getNode(place)->getIDom()->getBlock();
+		}
+
+		if (may_move && place != m_region_entry && ptr && ptr->hasOneUse())
+		{
+			load->moveBefore(*place, place->getFirstInsertionPt());
+			ptr->moveBefore(*place, load->getIterator());
+		}
+	}
+
+	std::fill(std::begin(m_locals), std::end(m_locals), nullptr);
+	return true;
+}
+
+AllocaInst* PPUTranslator::RegionVar(usz index)
+{
+	auto& var = m_region_vars[index];
+
+	if (!var)
+	{
+		IRBuilder<> irb(m_region_entry, m_region_entry->begin());
+		var = irb.CreateAlloca(m_thread_type->getElementType(::narrow<uint>(index)));
+	}
+
+	return var;
+}
+
+// Write every register that is newer than the context back to it, here. An exit leaves the state of the
+// rest of the block as it was. The stores themselves come later, when all writes are known.
+void PPUTranslator::RegionSync(bool is_exit, region_exit exit)
+{
+	if (m_region_scan)
+	{
+		::at32(m_blocks, m_region_cur).exits.push_back(exit);
+
+		if (!is_exit)
+		{
+			m_scan_used |= ~m_scan_defined;
+		}
+
+		return;
+	}
+
+	const auto marker = m_ir->CreateCall(Intrinsic::getOrInsertDeclaration(m_module, Intrinsic::donothing));
+	m_region_syncs.push_back({exit, marker, m_region_cur, m_region_written, m_region_synced});
+
+	if (!is_exit)
+	{
+		m_region_written.reset();
+		m_region_synced = true;
+	}
+}
+
+// Before leaving a block: a region keeps the values, CallFunction writes them back if it leaves the region
+void PPUTranslator::EndBlock()
+{
+	if (m_region.empty())
+	{
+		FlushRegisters();
+	}
+}
+
+void PPUTranslator::MarkExit(bool link, bool is_return)
+{
+	m_next_exit = {};
+
+	if (link)
+	{
+		m_next_exit.kind = exit_kind::call;
+		m_next_exit.link = ::narrow<u32>(m_addr + (m_reloc ? m_reloc->addr : 0) + 4);
+	}
+	else if (is_return)
+	{
+		m_next_exit.kind = exit_kind::ret;
+	}
+}
+
+// Registers that the code after an exit may read before writing them
+PPUTranslator::reg_set PPUTranslator::LiveAfter(const region_exit& exit) const
+{
+	reg_set all;
+	all.set();
+
+	if (!m_live_known && !m_region_scan)
+	{
+		return all;
+	}
+
+	const auto live_at = [&](u32 addr) -> reg_set
+	{
+		const auto found = m_blocks.find(addr);
+		return found != m_blocks.end() ? found->second.live : all;
+	};
+
+	// What the PPC64 ABI lets a function change, minus anything that may carry a result
+	static const auto [s_dead_ret, s_dead_call] = []()
+	{
+		reg_set call, ret;
+
+		for (u32 field : {0, 1, 5, 6, 7})
+		{
+			for (u32 bit = 0; bit < 4; bit++)
+			{
+				call.set(99 + field * 4 + bit);
+			}
+		}
+
+		call.set(169); // XER.CA
+		ret = call;
+		ret.set(164);  // CTR
+
+		const auto range = [&](u32 base, u32 first, u32 last)
+		{
+			for (u32 i = first; i <= last; i++)
+			{
+				ret.set(base + i);
+			}
+		};
+
+		range(3, 0, 0);    // r0
+		range(3, 5, 12);   // r5-r12
+		range(35, 0, 0);   // f0
+		range(35, 5, 13);  // f5-f13
+		range(67, 0, 1);   // v0-v1
+		range(67, 6, 19);  // v6-v19
+		return std::make_pair(ret, call);
+	}();
+
+	switch (exit.kind)
+	{
+	case exit_kind::check:
+	case exit_kind::jump:
+	{
+		return live_at(exit.target);
+	}
+	case exit_kind::call:
+	{
+		// Also what the caller reads after the return: helpers may leave volatile registers alone
+		return (exit.target ? live_at(exit.target) : ~s_dead_call) | live_at(exit.link);
+	}
+	case exit_kind::ret:
+	{
+		return ~s_dead_ret;
+	}
+	default:
+	{
+		return all;
+	}
+	}
+}
+
+// Compile every block once into a function that is thrown away, to see which registers it reads and
+// writes exactly as the real code does, then solve which of them are still needed at each block.
+void PPUTranslator::FindLiveRegisters()
+{
+	const u64 base = m_reloc ? m_reloc->addr : 0;
+	const auto type = FunctionType::get(GetType<void>(), {
+		GetType<u8*>(), GetType<u8*>(), GetType<u64>(), GetType<u8*>(), GetType<u64>(), GetType<u64>(), GetType<u64>() }, false);
+
+	m_attr = m_info.attr;
+	m_region_scan = true;
+
+	for (auto& [addr, block] : m_blocks)
+	{
+		m_function = Function::Create(type, GlobalValue::InternalLinkage, "__ecc_scan", m_module);
+		m_region_entry = BasicBlock::Create(m_context, "__entry", m_function);
+		IRBuilder<> irb(m_region_entry);
+		m_ir = &irb;
+
+		m_exec = m_function->getArg(0);
+		m_thread = m_function->getArg(1);
+		m_seg_arg = m_function->getArg(2);
+			m_base = m_function->getArg(3);
+
+		std::fill(std::begin(m_globals), std::end(m_globals), nullptr);
+		std::fill(std::begin(m_locals), std::end(m_locals), nullptr);
+		m_region_vars.fill(nullptr);
+		m_region_queue.clear();
+		m_region_written.reset();
+		m_region_synced = false;
+		m_scan_used.reset();
+		m_scan_defined.reset();
+
+		m_region.clear();
+		m_region_cur = addr;
+		m_region[addr].entry = BasicBlock::Create(m_context, "__block", m_function);
+		m_ir->SetInsertPoint(m_region[addr].entry);
+		m_addr = addr - base;
+
+		if (!TranslateBlock(addr, block.size))
+		{
+			m_scan_used.set();
+		}
+
+		block.used = m_scan_used;
+		block.defined = m_scan_defined;
+		block.live = m_scan_used;
+		m_function->eraseFromParent();
+	}
+
+	std::vector<block_links*> order;
+	std::vector<u32> addrs;
+
+	for (const auto& [addr, block] : m_blocks)
+	{
+		addrs.push_back(addr);
+	}
+
+	std::ranges::sort(addrs, std::greater<u32>{});
+
+	for (u32 addr : addrs)
+	{
+		order.push_back(&::at32(m_blocks, addr));
+	}
+
+	for (bool changed = true; changed;)
+	{
+		changed = false;
+
+		for (block_links* block : order)
+		{
+			reg_set out;
+
+			for (const auto& exit : block->exits)
+			{
+				out |= LiveAfter(exit);
+			}
+
+			const reg_set live = block->used | (out & ~block->defined);
+
+			if (live != block->live)
+			{
+				block->live = live;
+				changed = true;
+			}
+		}
+	}
+
+	m_region.clear();
+	m_region_scan = false;
+	m_live_known = true;
+	m_function = nullptr;
+	m_ir = nullptr;
+	std::fill(std::begin(m_locals), std::end(m_locals), nullptr);
+}
+
+void PPUTranslator::SetLinkRegister()
+{
+	if (!m_region.empty())
+	{
+		RegStore(GetAddr(+4), m_lr);
+		return;
+	}
+
+	m_ir->CreateStore(GetAddr(+4), m_ir->CreateStructGEP(m_thread_type, m_thread, static_cast<uint>(&m_lr - m_locals)));
 }
 
 Function* PPUTranslator::GetSymbolResolver(const ppu_module<lv2_obj>& info)
@@ -598,7 +1622,7 @@ Function* PPUTranslator::GetSymbolResolver(const ppu_module<lv2_obj>& info)
 	const u64 base = m_reloc ? m_reloc->addr : 0;
 
 	m_exec = m_function->getArg(0);
-	m_seg0 = m_function->getArg(1);
+	const auto seg0 = m_function->getArg(1);
 
 	const auto ftype = FunctionType::get(get_type<void>(), {
 		get_type<u8*>(), // Exec base
@@ -629,6 +1653,12 @@ Function* PPUTranslator::GetSymbolResolver(const ppu_module<lv2_obj>& info)
 		if (std::ranges::contains(info.excluded_funcs, f.addr))
 		{
 			// Excluded function (possibly patched)
+			continue;
+		}
+
+		if (std::ranges::binary_search(info.jit_inner_funcs, f.addr))
+		{
+			// Not compiled (see FindInnerBlocks)
 			continue;
 		}
 
@@ -678,18 +1708,24 @@ Function* PPUTranslator::GetSymbolResolver(const ppu_module<lv2_obj>& info)
 	assert(ptr_inst->getResultElementType() == get_type<u8*>());
 
 	const auto faddr = m_ir->CreateLoad(ptr_inst->getResultElementType(), ptr_inst);
-	const auto pos_32 = m_reloc ? m_ir->CreateAdd(func_pc, m_seg0) : func_pc;
+	const auto pos_32 = m_reloc ? m_ir->CreateAdd(func_pc, seg0) : func_pc;
 	const auto pos = m_ir->CreateShl(pos_32, 1);
 	const auto ptr = m_ir->CreatePtrAdd(m_exec, pos);
 
+#ifdef ARCH_ARM64
+	// Function and segment in one entry (see ppu_entry_ptr_mask in PPUThread.cpp)
+	const auto seg_bits = m_ir->CreateShl(m_ir->CreateLShr(seg0, 13), 48);
+	m_ir->CreateStore(m_ir->CreateOr(m_ir->CreatePtrToInt(faddr, get_type<u64>()), seg_bits), ptr);
+#else
 	const auto seg_base_ptr = m_ir->CreatePtrAdd(m_exec, m_ir->getInt64(vm::g_exec_addr_seg_offset));
 	const auto seg_pos = m_ir->CreateLShr(pos_32, 1);
 	const auto seg_ptr = m_ir->CreatePtrAdd(seg_base_ptr, seg_pos);
-	const auto seg_val = m_ir->CreateTrunc(m_ir->CreateLShr(m_seg0, 13), get_type<u16>());
+	const auto seg_val = m_ir->CreateTrunc(m_ir->CreateLShr(seg0, 13), get_type<u16>());
 
 	// Store to jumptable
 	m_ir->CreateStore(faddr, ptr);
 	m_ir->CreateStore(seg_val, seg_ptr);
+#endif
 
 	// Increment index and branch back to loop
 	const auto post_add = m_ir->CreateAdd(index_value, m_ir->getInt64(1));
@@ -728,6 +1764,13 @@ Value* PPUTranslator::VecHandleDenormal(Value* val)
 	const auto type = val->getType();
 	const auto value = bitcast(val, GetType<u32[4]>());
 
+#ifdef ARCH_ARM64
+	// cmtst + orr #0x80000000 + and: keep everything if the exponent is not zero, else the sign
+	const auto is_normal = m_ir->CreateICmpNE(m_ir->CreateAnd(value, Broadcast(RegLoad(m_jm_mask), 4)), ConstantAggregateZero::get(value->getType()));
+	const auto keep = m_ir->CreateOr(SExt(is_normal, GetType<s32[4]>()), Broadcast(m_ir->getInt32(0x8000'0000), 4));
+	return bitcast(m_ir->CreateAnd(value, keep), type);
+#endif
+
 	const auto is_zero_or_denormal = m_ir->CreateICmpEQ(m_ir->CreateAnd(value, Broadcast(RegLoad(m_jm_mask), 4)), ConstantAggregateZero::get(value->getType()));
 
 	if (m_use_avx512)
@@ -746,7 +1789,11 @@ Value* PPUTranslator::VecHandleDenormal(Value* val)
 
 Value* PPUTranslator::VecHandleResult(Value* val, bool flush_denormals_manually)
 {
+#ifndef ARCH_ARM64
+	// ARM already answers as VMX does: an invalid operation gives 0x7FC00000 (x86: 0xFFC00000), and a NaN
+	// operand is passed on quieted. Only a negation of the result has to be handled (see VNMSUBFP).
 	val = g_cfg.core.ppu_fix_vnan ? VecHandleNan(val) : val;
+#endif
 	val = flush_denormals_manually || !g_cfg.core.set_daz_and_ftz ? VecHandleDenormal(val) : val;
 	return val;
 }
@@ -761,12 +1808,22 @@ Value* PPUTranslator::VecEstimate(StringRef name, u32 vr)
 	return m_ir->CreateLoad(GetType<u32[4]>(), data);
 }
 
+Value* PPUTranslator::Seg0()
+{
+#ifdef ARCH_ARM64
+	// The argument is the function table entry the code was entered through (see ppu_entry_ptr_mask)
+	return m_ir->CreateShl(m_ir->CreateLShr(m_seg_arg, 48), 13);
+#else
+	return m_seg_arg;
+#endif
+}
+
 Value* PPUTranslator::GetAddr(u64 _add)
 {
 	if (m_reloc)
 	{
 		// Load segment address from global variable, compute actual instruction address
-		return m_ir->CreateAdd(m_ir->getInt64(m_addr + _add), m_seg0);
+		return m_ir->CreateAdd(m_ir->getInt64(m_addr + _add), Seg0());
 	}
 
 	return m_ir->getInt64(m_addr + _add);
@@ -815,12 +1872,50 @@ Value* PPUTranslator::RotateLeft(Value* arg, Value* n)
 
 void PPUTranslator::CallFunction(u64 target, Value* indirect)
 {
+	if (!m_region.empty())
+	{
+		const u64 dest = target + (m_reloc ? m_reloc->addr : 0);
+		region_exit exit = std::exchange(m_next_exit, {});
+
+		if (const auto found = indirect || dest > u32{umax} ? m_region.end() : m_region.find(static_cast<u32>(dest)); found != m_region.end())
+		{
+			auto& next = found->second;
+
+			if (!next.entry)
+			{
+				next.entry = BasicBlock::Create(m_context, "__block", m_function);
+				m_region_queue.push_back(found->first);
+			}
+
+			if (m_region_scan)
+			{
+				::at32(m_blocks, m_region_cur).exits.push_back({exit_kind::jump, found->first});
+			}
+
+			m_region.at(m_region_cur).successors.push_back(found->first);
+			m_ir->CreateBr(next.entry);
+			return;
+		}
+
+		if (!indirect && dest <= u32{umax})
+		{
+			if (exit.kind == exit_kind::unknown)
+			{
+				exit.kind = exit_kind::jump;
+			}
+
+			exit.target = static_cast<u32>(dest);
+		}
+
+		RegionSync(true, exit);
+	}
+
 	const auto type = m_function->getFunctionType();
 	const auto block = m_ir->GetInsertBlock();
 
 	FunctionCallee callee;
 
-	auto seg0 = m_seg0;
+	auto seg0 = m_seg_arg;
 
 	if (!indirect)
 	{
@@ -890,7 +1985,7 @@ void PPUTranslator::CallFunction(u64 target, Value* indirect)
 		}
 		else
 		{
-			indirect = m_reloc ? m_ir->CreateAdd(m_ir->getInt64(target), seg0) : m_ir->getInt64(target);
+			indirect = m_reloc ? m_ir->CreateAdd(m_ir->getInt64(target), Seg0()) : m_ir->getInt64(target);
 		}
 	}
 
@@ -910,6 +2005,10 @@ void PPUTranslator::CallFunction(u64 target, Value* indirect)
 		const auto pos = m_ir->CreateShl(indirect, 1);
 		const auto ptr = m_ir->CreatePtrAdd(m_exec, pos);
 		const auto val = m_ir->CreateLoad(get_type<u64>(), ptr);
+#ifdef ARCH_ARM64
+		callee = FunctionCallee(type, m_ir->CreateIntToPtr(m_ir->CreateAnd(val, 0xffff'ffff'ffff), get_type<u8*>()));
+		seg0 = val;
+#else
 		callee = FunctionCallee(type, m_ir->CreateIntToPtr(val, get_type<u8*>()));
 
 		// Load new segment address
@@ -918,10 +2017,22 @@ void PPUTranslator::CallFunction(u64 target, Value* indirect)
 		const auto seg_ptr = m_ir->CreatePtrAdd(seg_base_ptr, seg_pos);
 		const auto seg_val = m_ir->CreateZExt(m_ir->CreateLoad(get_type<u16>(), seg_ptr), get_type<u64>());
 		seg0 = m_ir->CreateShl(seg_val, 13);
+#endif
 	}
 
 	m_ir->SetInsertPoint(block);
-	const auto c = m_ir->CreateCall(callee, {m_exec, m_thread, seg0, m_base, GetGpr(0), GetGpr(1), GetGpr(2)});
+
+	// In a region the two sides of a conditional branch are compiled one after another, so a value
+	// loaded for the first must not be remembered for the second
+	const auto arg = [&](u32 r) -> Value*
+	{
+		return m_region.empty() ? GetGpr(r) : m_ir->CreateLoad(GetType<u64>(), RegionVar(&m_gpr[r] - m_locals));
+	};
+
+	Value* const r0 = arg(0);
+	Value* const r1 = arg(1);
+	Value* const r2 = arg(2);
+	const auto c = m_ir->CreateCall(callee, {m_exec, m_thread, seg0, m_base, r0, r1, r2});
 	c->setTailCallKind(llvm::CallInst::TCK_Tail);
 	c->setCallingConv(CallingConv::GHC);
 	m_ir->CreateRetVoid();
@@ -952,6 +2063,19 @@ Value* PPUTranslator::RegLoad(Value*& local)
 		return local;
 	}
 
+	if (!m_region.empty())
+	{
+		const auto var = RegionVar(index);
+		local = m_ir->CreateLoad(var->getAllocatedType(), var);
+
+		if (!m_scan_defined[index])
+		{
+			m_scan_used.set(index);
+		}
+
+		return local;
+	}
+
 	// Load from the global value
 	auto ptr = llvm::dyn_cast<llvm::GetElementPtrInst>(m_ir->CreateStructGEP(m_thread_type, m_thread, index));
 	local = m_ir->CreateLoad(ptr->getResultElementType(), ptr);
@@ -960,12 +2084,36 @@ Value* PPUTranslator::RegLoad(Value*& local)
 
 void PPUTranslator::RegStore(llvm::Value* value, llvm::Value*& local)
 {
+	if (!m_region.empty())
+	{
+		const auto index = ::narrow<uint>(&local - m_locals);
+		const auto var = RegionVar(index);
+		const auto type = var->getAllocatedType();
+
+		if (value->getType() != type && value->getType()->isIntegerTy() && type->isIntegerTy())
+		{
+			value = m_ir->CreateZExtOrTrunc(value, type);
+		}
+
+		m_ir->CreateStore(value->getType() != type ? bitcast(value, type) : value, var);
+		m_region_written.set(index);
+		m_scan_defined.set(index);
+		local = value;
+		return;
+	}
+
 	RegInit(local);
 	local = value;
 }
 
 void PPUTranslator::FlushRegisters()
 {
+	if (!m_region.empty())
+	{
+		RegionSync(false);
+		return;
+	}
+
 	const auto block = m_ir->GetInsertBlock();
 
 	for (auto& local : m_locals)
@@ -1106,7 +2254,7 @@ Value* PPUTranslator::Trunc(Value* value, Type* type)
 
 void PPUTranslator::UseCondition(MDNode* hint, Value* cond)
 {
-	FlushRegisters();
+	EndBlock();
 
 	if (cond)
 	{
@@ -1121,6 +2269,18 @@ void PPUTranslator::UseCondition(MDNode* hint, Value* cond)
 
 llvm::Value* PPUTranslator::GetMemory(llvm::Value* addr)
 {
+#ifdef ARCH_ARM64
+	// D-form accesses: (base + ra) + imm, not base + (ra + imm). The sum is the same, but base + ra is
+	// computed once for all accesses through ra in a block, and the offset goes into the load or store.
+	if (const auto add = llvm::dyn_cast<llvm::BinaryOperator>(addr); add && add->getOpcode() == llvm::Instruction::Add)
+	{
+		if (const auto offset = llvm::dyn_cast<llvm::ConstantInt>(add->getOperand(1)))
+		{
+			return m_ir->CreatePtrAdd(m_ir->CreatePtrAdd(m_base, add->getOperand(0)), offset);
+		}
+	}
+#endif
+
 	return m_ir->CreatePtrAdd(m_base, addr);
 }
 
@@ -1137,11 +2297,98 @@ void PPUTranslator::TestAborted()
 
 	m_ir->SetInsertPoint(vcheck);
 
+	if (!m_region.empty())
+	{
+		RegionSync(true);
+	}
+
 	// Create tail call to the check function
-	Call(GetType<void>(), "__check", m_thread, GetAddr())->setTailCall();
-	m_ir->CreateRetVoid();
+	CallCheck();
 	m_ir->SetInsertPoint(body);
 }
+
+#ifdef ARCH_ARM64
+// STVLX (left: guest bytes 0..15-m to addr) and STVRX (guest bytes 16-m..15 up to addr), m = addr & 15.
+// Two overlapping stores of 8, 4 or 2 bytes, or one byte: only bytes of the operand are written, other
+// threads may own the rest of the line. data is the vector rotated to its place in the aligned line.
+void PPUTranslator::StorePartial(Value* addr, Value* vs, Value* data, bool left)
+{
+	const auto guest = m_ir->CreateShuffleVector(vs, vs, ArrayRef<int>{15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0});
+	const auto misalign = m_ir->CreateAnd(addr, 15);
+	const auto line = GetMemory(m_ir->CreateAnd(addr, ~0xfull));
+	const auto pos = GetMemory(addr);
+	const auto count = left ? m_ir->CreateSub(m_ir->getInt64(16), misalign) : misalign;
+	const auto done = BasicBlock::Create(m_context, "__stv_done", m_function);
+
+	const auto store = [&](Value* vec, u32 bytes, bool last, Value* base, s32 offset)
+	{
+		const u32 lanes = 16 / bytes;
+		const auto value = m_ir->CreateExtractElement(bitcast(vec, FixedVectorType::get(m_ir->getIntNTy(bytes * 8), lanes)), u64{last ? lanes - 1 : 0});
+		m_ir->CreateAlignedStore(value, m_ir->CreatePtrAdd(base, m_ir->getInt64(offset)), llvm::MaybeAlign{1})->setVolatile(true);
+	};
+
+	const auto branch = [&](Value* cond)
+	{
+		const auto yes = BasicBlock::Create(m_context, "__stv", m_function);
+		const auto no = BasicBlock::Create(m_context, "__stv_next", m_function);
+		m_ir->CreateCondBr(cond, yes, no);
+		m_ir->SetInsertPoint(yes);
+		return no;
+	};
+
+	// Aligned: the whole vector, or nothing
+	const auto partial = branch(m_ir->CreateIsNull(misalign));
+
+	if (left)
+	{
+		m_ir->CreateAlignedStore(guest, line, llvm::MaybeAlign{16})->setVolatile(true);
+	}
+
+	m_ir->CreateBr(done);
+	m_ir->SetInsertPoint(partial);
+
+	for (const u32 bytes : {8, 4, 2})
+	{
+		const auto next = branch(m_ir->CreateICmpUGE(count, m_ir->getInt64(bytes)));
+
+		if (left)
+		{
+			store(guest, bytes, false, pos, 0);
+			store(data, bytes, true, line, 16 - bytes);
+		}
+		else
+		{
+			store(data, bytes, false, line, 0);
+			store(guest, bytes, true, pos, -static_cast<s32>(bytes));
+		}
+
+		m_ir->CreateBr(done);
+		m_ir->SetInsertPoint(next);
+	}
+
+	store(data, 1, left, line, left ? 15 : 0);
+	m_ir->CreateBr(done);
+	m_ir->SetInsertPoint(done);
+}
+
+Value* PPUTranslator::SwapFpr(Value* value)
+{
+	const auto type = value->getType();
+	const auto bytes = llvm::FixedVectorType::get(m_ir->getInt8Ty(), 8);
+
+	if (type->isDoubleTy())
+	{
+		const auto src = m_ir->CreateBitCast(value, bytes);
+		return m_ir->CreateBitCast(m_ir->CreateShuffleVector(src, src, llvm::ArrayRef<int>{7, 6, 5, 4, 3, 2, 1, 0}), type);
+	}
+
+	// Whole 64-bit vector: a <4 x i8> shuffle would go through the stack
+	const auto floats = llvm::FixedVectorType::get(type, 2);
+	const auto src = m_ir->CreateBitCast(m_ir->CreateInsertElement(llvm::PoisonValue::get(floats), value, m_ir->getInt64(0)), bytes);
+	const auto swapped = m_ir->CreateShuffleVector(src, src, llvm::ArrayRef<int>{3, 2, 1, 0, 7, 6, 5, 4});
+	return m_ir->CreateExtractElement(m_ir->CreateBitCast(swapped, floats), m_ir->getInt64(0));
+}
+#endif
 
 Value* PPUTranslator::ReadMemory(Value* addr, Type* type, bool is_be, u32 align)
 {
@@ -1185,6 +2432,16 @@ Value* PPUTranslator::ReadMemory(Value* addr, Type* type, bool is_be, u32 align)
 		}
 		else
 		{
+#ifdef ARCH_ARM64
+			if (type->isFloatTy() || type->isDoubleTy())
+			{
+				// Load straight into the vector register file and swap there (ldr s/d + rev),
+				// instead of going through a general register
+				const auto inst = m_ir->CreateAlignedLoad(type, GetMemory(addr), llvm::MaybeAlign{align});
+				inst->setVolatile(true);
+				return SwapFpr(inst);
+			}
+#endif
 			const auto inst = m_ir->CreateAlignedLoad(int_type, GetMemory(addr), llvm::MaybeAlign{align});
 			inst->setVolatile(true);
 			value = inst;
@@ -1217,9 +2474,18 @@ void PPUTranslator::WriteMemory(Value* addr, Value* value, bool is_be, u32 align
 
 	if (is_be ^ m_is_be && size > 8)
 	{
-		// Bitcast, byteswap
-		const auto int_type = m_ir->getIntNTy(size);
-		value = Call(int_type, fmt::format("llvm.bswap.i%u", size), bitcast(value, int_type));
+#ifdef ARCH_ARM64
+		if (!m_may_be_mmio && (type->isFloatTy() || type->isDoubleTy()))
+		{
+			value = SwapFpr(value);
+		}
+		else
+#endif
+		{
+			// Bitcast, byteswap
+			const auto int_type = m_ir->getIntNTy(size);
+			value = Call(int_type, fmt::format("llvm.bswap.i%u", size), bitcast(value, int_type));
+		}
 	}
 
 	if (m_may_be_mmio && size == 32)
@@ -1401,6 +2667,16 @@ void PPUTranslator::VAVGUW(ppu_opcode_t op)
 void PPUTranslator::VCFSX(ppu_opcode_t op)
 {
 	const auto b = get_vr<s32[4]>(op.vb);
+
+#ifdef ARCH_ARM64
+	if (op.vuimm)
+	{
+		// scvtf with fraction bits
+		SetVr(op.vd, m_ir->CreateIntrinsic(llvm::Intrinsic::aarch64_neon_vcvtfxs2fp, {GetType<f32[4]>(), GetType<s32[4]>()}, {b.eval(m_ir), m_ir->getInt32(op.vuimm)}));
+		return;
+	}
+#endif
+
 	set_vr(op.vd, fpcast<f32[4]>(b) * fsplat<f32[4]>(std::pow(2, -static_cast<int>(op.vuimm))));
 }
 
@@ -1409,7 +2685,14 @@ void PPUTranslator::VCFUX(ppu_opcode_t op)
 	const auto b = get_vr<u32[4]>(op.vb);
 
 #ifdef ARCH_ARM64
-	return set_vr(op.vd, fpcast<f32[4]>(b) * fsplat<f32[4]>(std::pow(2, -static_cast<int>(op.vuimm))));
+	if (op.vuimm)
+	{
+		// ucvtf with fraction bits
+		SetVr(op.vd, m_ir->CreateIntrinsic(llvm::Intrinsic::aarch64_neon_vcvtfxu2fp, {GetType<f32[4]>(), GetType<u32[4]>()}, {b.eval(m_ir), m_ir->getInt32(op.vuimm)}));
+		return;
+	}
+
+	return set_vr(op.vd, fpcast<f32[4]>(b));
 #else
 	if (m_use_avx512)
 	{
@@ -1533,9 +2816,34 @@ void PPUTranslator::VCMPGTUW(ppu_opcode_t op)
 	if (op.oe) SetCrField(6, IsOnes(r.value), m_ir->getFalse(), IsZero(r.value), m_ir->getFalse());
 }
 
+#ifdef ARCH_ARM64
+Value* PPUTranslator::ConvertToFixed(Value* value, u32 fraction_bits, bool is_signed)
+{
+	const auto int_type = GetType<u32[4]>();
+
+	if (fraction_bits)
+	{
+		const auto id = is_signed ? llvm::Intrinsic::aarch64_neon_vcvtfp2fxs : llvm::Intrinsic::aarch64_neon_vcvtfp2fxu;
+		return m_ir->CreateIntrinsic(id, {int_type, value->getType()}, {value, m_ir->getInt32(fraction_bits)});
+	}
+
+	return m_ir->CreateIntrinsic(is_signed ? llvm::Intrinsic::fptosi_sat : llvm::Intrinsic::fptoui_sat, {int_type, value->getType()}, {value});
+}
+#endif
+
 void PPUTranslator::VCTSXS(ppu_opcode_t op)
 {
 	const auto b = get_vr<f32[4]>(op.vb);
+
+#ifdef ARCH_ARM64
+	if (!(m_attr & ppu_attr::has_mfvscr))
+	{
+		// fcvtzs saturates and turns NaN into 0, as this instruction does. SAT is not read by this module.
+		SetVr(op.vd, ConvertToFixed(b.eval(m_ir), op.vuimm, true));
+		return;
+	}
+#endif
+
 	const auto scaled = b * fsplat<f32[4]>(std::pow(2, 0 + op.vuimm));
 	const auto const1 = fsplat<f32[4]>(-std::pow(2, 31));
 	const auto is_nan = fcmp_uno(b != b);
@@ -1551,6 +2859,15 @@ void PPUTranslator::VCTSXS(ppu_opcode_t op)
 void PPUTranslator::VCTUXS(ppu_opcode_t op)
 {
 	const auto b = get_vr<f32[4]>(op.vb);
+
+#ifdef ARCH_ARM64
+	if (!(m_attr & ppu_attr::has_mfvscr))
+	{
+		SetVr(op.vd, ConvertToFixed(b.eval(m_ir), op.vuimm, false));
+		return;
+	}
+#endif
+
 	const auto scaled = b * fsplat<f32[4]>(std::pow(2, 0 + op.vuimm));
 	const auto const0 = fsplat<f32[4]>(0.);
 	const auto is_nan = fcmp_uno(b != b);
@@ -1842,6 +3159,14 @@ void PPUTranslator::VMSUMSHS(ppu_opcode_t op)
 
 void PPUTranslator::VMSUMUBM(ppu_opcode_t op)
 {
+#ifdef ARCH_ARM64
+	if (m_use_dotprod)
+	{
+		SetVr(op.vd, m_ir->CreateIntrinsic(llvm::Intrinsic::aarch64_neon_udot, {GetType<u32[4]>(), GetType<u8[16]>()}, {GetVr(op.vc, VrType::vi32), GetVr(op.va, VrType::vi8), GetVr(op.vb, VrType::vi8)}));
+		return;
+	}
+#endif
+
 	const auto [a, b] = get_vrs<u16[8]>(op.va, op.vb);
 	const auto c = get_vr<u32[4]>(op.vc);
 	const auto ml = bitcast<u32[4]>((a << 8 >> 8) * (b << 8 >> 8));
@@ -1926,7 +3251,7 @@ void PPUTranslator::VNMSUBFP(ppu_opcode_t op)
 	{
 		if (data == v128{})
 		{
-			set_vr(op.vd, vec_handle_result(-(a * c)));
+			set_vr(op.vd, vec_handle_result(-vec_handle_nan(a * c)));
 			ppu_log.notice("LLVM: VNMSUBFP with 0 addend at [0x%08x]", m_addr + (m_reloc ? m_reloc->addr : 0));
 			return;
 		}
@@ -1942,7 +3267,7 @@ void PPUTranslator::VNMSUBFP(ppu_opcode_t op)
 	// Differs from the emulated path with regards to negative zero
 	if (m_use_fma)
 	{
-		set_vr(op.vd, vec_handle_result(-fmuladd(a, c, -b)));
+		set_vr(op.vd, vec_handle_result(-vec_handle_nan(fmuladd(a, c, -b))));
 		return;
 	}
 
@@ -2628,11 +3953,12 @@ void PPUTranslator::BC(ppu_opcode_t op)
 
 	if (op.lk)
 	{
-		m_ir->CreateStore(GetAddr(+4), m_ir->CreateStructGEP(m_thread_type, m_thread, static_cast<uint>(&m_lr - m_locals)));
+		SetLinkRegister();
 	}
 
 	UseCondition(CheckBranchProbability(op.bo), CheckBranchCondition(op.bo, op.bi));
 
+	MarkExit(op.lk != 0, false);
 	CallFunction(target);
 }
 
@@ -2681,7 +4007,8 @@ void PPUTranslator::B(ppu_opcode_t op)
 		RegStore(GetAddr(+4), m_lr);
 	}
 
-	FlushRegisters();
+	EndBlock();
+	MarkExit(op.lk != 0, false);
 	CallFunction(target);
 }
 
@@ -2700,11 +4027,12 @@ void PPUTranslator::BCLR(ppu_opcode_t op)
 
 	if (op.lk)
 	{
-		m_ir->CreateStore(GetAddr(+4), m_ir->CreateStructGEP(m_thread_type, m_thread, static_cast<uint>(&m_lr - m_locals)));
+		SetLinkRegister();
 	}
 
 	UseCondition(CheckBranchProbability(op.bo), CheckBranchCondition(op.bo, op.bi));
 
+	MarkExit(op.lk != 0, true);
 	CallFunction(0, target);
 }
 
@@ -2763,11 +4091,12 @@ void PPUTranslator::BCCTR(ppu_opcode_t op)
 
 	if (op.lk)
 	{
-		m_ir->CreateStore(GetAddr(+4), m_ir->CreateStructGEP(m_thread_type, m_thread, static_cast<uint>(&m_lr - m_locals)));
+		SetLinkRegister();
 	}
 
 	UseCondition(CheckBranchProbability(op.bo | 0x4), CheckBranchCondition(op.bo | 0x4, op.bi));
 
+	MarkExit(op.lk != 0, false);
 	CallFunction(0, target);
 }
 
@@ -3171,7 +4500,7 @@ void PPUTranslator::MFOCRF(ppu_opcode_t op)
 			return;
 		}
 	}
-	else if (std::none_of(m_cr + 0, m_cr + 32, [](auto* p) { return p; }))
+	else if (m_region.empty() && std::none_of(m_cr + 0, m_cr + 32, [](auto* p) { return p; }))
 	{
 		// MFCR (optimized)
 		Value* ln0 = m_ir->CreateStructGEP(m_thread_type, m_thread, 99);
@@ -3487,6 +4816,16 @@ void PPUTranslator::MTOCRF(ppu_opcode_t op)
 	{
 		if (op.crm & (128 >> i))
 		{
+			if (!m_region.empty())
+			{
+				for (u32 b = i * 4; b < i * 4 + 4; b++)
+				{
+					SetCrb(b, m_ir->CreateTrunc(m_ir->CreateLShr(value, 31 - b), GetType<bool>()));
+				}
+
+				continue;
+			}
+
 			// Discard pending values
 			std::fill_n(m_cr + i * 4, 4, nullptr);
 			std::fill_n(m_g_cr + i * 4, 4, nullptr);
@@ -3964,7 +5303,7 @@ void PPUTranslator::LVRX(ppu_opcode_t op)
 	const auto offset = eval(trunc<u8>(value<u64>(addr) & 0xf));
 
 	// Read from instruction address if offset is 0, this prevents accessing potentially bad memory from addr (because no actual memory is dereferenced)
-	const auto data = ReadMemory(m_ir->CreateAnd(m_ir->CreateSelect(m_ir->CreateIsNull(offset.value), m_reloc ? m_seg0 : GetAddr(0), addr), ~0xfull), GetType<u8[16]>(), m_is_be, 16);
+	const auto data = ReadMemory(m_ir->CreateAnd(m_ir->CreateSelect(m_ir->CreateIsNull(offset.value), m_reloc ? Seg0() : GetAddr(0), addr), ~0xfull), GetType<u8[16]>(), m_is_be, 16);
 	set_vr(op.vd, pshufb(value<u8[16]>(data), build<u8[16]>(255, 254, 253, 252, 251, 250, 249, 248, 247, 246, 245, 244, 243, 242, 241, 240) + vsplat<u8[16]>(offset)));
 }
 
@@ -4040,6 +5379,10 @@ void PPUTranslator::STVLX(ppu_opcode_t op)
 {
 	const auto addr = op.ra ? m_ir->CreateAdd(GetGpr(op.ra), GetGpr(op.rb)) : GetGpr(op.rb);
 	const auto data = pshufb(get_vr<u8[16]>(op.vs), build<u8[16]>(127, 126, 125, 124, 123, 122, 121, 120, 119, 118, 117, 116, 115, 114, 113, 112) + vsplat<u8[16]>(trunc<u8>(value<u64>(addr) & 0xf)));
+#ifdef ARCH_ARM64
+	StorePartial(addr, GetVr(op.vs, VrType::vi8), data.eval(m_ir), true);
+	return;
+#endif
 	const auto mask = bitcast<bool[16]>(splat<u16>(0xffff) << trunc<u16>(value<u64>(addr) & 0xf));
 	m_ir->CreateMaskedStore(data.eval(m_ir), GetMemory(m_ir->CreateAnd(addr, ~0xfull)), llvm::Align(16), mask.eval(m_ir));
 }
@@ -4068,6 +5411,10 @@ void PPUTranslator::STVRX(ppu_opcode_t op)
 {
 	const auto addr = op.ra ? m_ir->CreateAdd(GetGpr(op.ra), GetGpr(op.rb)) : GetGpr(op.rb);
 	const auto data = pshufb(get_vr<u8[16]>(op.vs), build<u8[16]>(255, 254, 253, 252, 251, 250, 249, 248, 247, 246, 245, 244, 243, 242, 241, 240) + vsplat<u8[16]>(trunc<u8>(value<u64>(addr) & 0xf)));
+#ifdef ARCH_ARM64
+	StorePartial(addr, GetVr(op.vs, VrType::vi8), data.eval(m_ir), false);
+	return;
+#endif
 	const auto mask = bitcast<bool[16]>(trunc<u16>(splat<u64>(0xffff) << (value<u64>(addr) & 0xf) >> 16));
 	m_ir->CreateMaskedStore(data.eval(m_ir), GetMemory(m_ir->CreateAnd(addr, ~0xfull)), llvm::Align(16), mask.eval(m_ir));
 }
@@ -4191,7 +5538,8 @@ void PPUTranslator::SRADI(ppu_opcode_t op)
 
 void PPUTranslator::EIEIO(ppu_opcode_t)
 {
-	// TODO
+	// Architecturally orders only stores, but titles release locks with it and the in-order Cell never
+	// let a load of the critical section pass the store after it. ARM does, so this stays a full barrier.
 	m_ir->CreateFence(AtomicOrdering::SequentiallyConsistent);
 }
 
@@ -5586,6 +6934,14 @@ Value* PPUTranslator::GetFpr(u32 r, u32 bits, bool as_int)
 	}
 	else if (!as_int && bits == 32)
 	{
+#ifdef ARCH_ARM64
+		// The value was widened from a single in this block (lfs, fadds, frsp...): store that single as it is
+		if (const auto ext = llvm::dyn_cast<llvm::FPExtInst>(value); ext && ext->getSrcTy()->isFloatTy())
+		{
+			return ext->getOperand(0);
+		}
+#endif
+
 		// TRUNCATE the mantissa, do not round it.
 		//
 		// Only the four store-single forms reach here (stfs, stfsu, stfsx, stfsux), and PowerPC

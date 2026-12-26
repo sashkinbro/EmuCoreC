@@ -12,6 +12,13 @@
 
 #include "util/types.hpp"
 
+#include <array>
+#include <bitset>
+#include <map>
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
+
 template <typename T>
 struct ppu_module;
 
@@ -57,8 +64,11 @@ class PPUTranslator final : public cpu_translator
 	// Callable functions
 	llvm::Value* m_exec;
 
-	// Segment 0 address
-	llvm::Value* m_seg0;
+	// Segment 0 address, computed where it is used
+	llvm::Value* Seg0();
+
+	// Segment argument as received, handed on to other functions of the module
+	llvm::Value* m_seg_arg{};
 
 	// Thread context struct
 	llvm::StructType* m_thread_type;
@@ -75,6 +85,97 @@ class PPUTranslator final : public cpu_translator
 	llvm::Value** const m_vr = m_locals + 67;
 	llvm::Value** const m_cr = m_locals + 99;
 	llvm::Value** const m_fc = m_locals + 131; // FPSCR bits (used partially)
+
+	// Regions (see SelectRegion): a loop, or a group of blocks with one entry, compiled as one function, with the guest registers kept
+	// in SSA values from block to block instead of being stored and loaded again at every block.
+	static constexpr usz reg_count = 175;
+	using reg_set = std::bitset<reg_count>;
+
+	struct region_block
+	{
+		llvm::BasicBlock* entry{};
+		bool check = false;           // Reached by a backward branch: test the thread state on entry
+		reg_set in{};                 // Registers that may be newer than the context on entry
+		std::vector<u32> successors{};
+		reg_set out{};                // Written since the start, or since the last full synchronisation
+		bool synced = false;          // The context was fully synchronised inside the block
+	};
+
+	// Where a region is left to: decides which registers the code after it can still read
+	enum class exit_kind : u8
+	{
+		unknown,  // Everything may be read
+		check,    // Continue at target later
+		jump,     // Direct branch to target
+		call,     // Branch with link: target (0 if indirect), then link
+		ret,      // BLR
+	};
+
+	struct region_exit
+	{
+		exit_kind kind;
+		u32 target;
+		u32 link;
+	};
+
+	struct region_sync
+	{
+		region_exit exit;
+		llvm::Instruction* marker;    // The stores to the context go here
+		u32 block;
+		reg_set written;
+		bool synced;
+	};
+
+	struct block_links
+	{
+		u32 size = 0;
+		std::vector<u32> successors{};   // Direct branches and fallthrough, calls left out
+		std::vector<u32> predecessors{};
+		bool after_call = false;         // Calls return here
+
+		// Filled by FindLiveRegisters
+		reg_set used{};                  // Read before any write
+		reg_set defined{};
+		reg_set live{};                  // May be read from here on before it is written
+		std::vector<region_exit> exits{};
+	};
+
+	using block_map = std::unordered_map<u32, block_links>;
+	using interval_map = std::unordered_map<u32, std::vector<u32>>;
+
+	interval_map m_intervals;                   // First block -> blocks reached only through it
+	block_map m_blocks;                         // Every block of this part that may join a region
+	std::map<u32, region_block> m_region;       // Empty when compiling a single block
+	std::vector<region_sync> m_region_syncs;
+	std::vector<u32> m_region_queue;
+	std::array<llvm::AllocaInst*, reg_count> m_region_vars{};
+	llvm::BasicBlock* m_region_entry{};
+	u32 m_region_cur = 0;
+	reg_set m_region_written{};
+	bool m_region_synced = false;
+	bool m_region_scan = false;     // Collecting used and defined registers, the code is thrown away
+	bool m_live_known = false;
+	reg_set m_scan_used{};
+	reg_set m_scan_defined{};
+	region_exit m_next_exit{};      // Set by branches with link and returns for CallFunction
+
+	static block_map FindBlocks(const ppu_module<lv2_obj>& info);
+	static interval_map FindIntervals(const block_map& blocks);
+	void FindLiveRegisters();
+	reg_set LiveAfter(const region_exit& exit) const;
+	bool SelectRegion(u32 root, bool need_check);
+	bool TranslateRegion(u32 root);
+	// Leave for the check function, end the block
+	void CallCheck();
+
+	void EmitStateCheck(llvm::BasicBlock* body);
+	bool TranslateBlock(u32 addr, u32 size);
+	llvm::AllocaInst* RegionVar(usz index);
+	void EndBlock();
+	void RegionSync(bool is_exit, region_exit exit = {});
+	void SetLinkRegister();
+	void MarkExit(bool link, bool is_return);
 
 	llvm::Value* nan_vec4;
 	bool m_may_be_mmio = false;
@@ -128,6 +229,17 @@ public:
 	{
 		value_t<typename T::type> result;
 		result.value = VecHandleResult(expr.eval(m_ir), flush_denormals_manually);
+		return result;
+	}
+
+	template <typename T>
+	auto vec_handle_nan(T&& expr)
+	{
+		value_t<typename T::type> result;
+		result.value = expr.eval(m_ir);
+#ifdef ARCH_ARM64
+		result.value = VecHandleNan(result.value);
+#endif
 		return result;
 	}
 
@@ -316,6 +428,17 @@ public:
 	// Get memory pointer
 	llvm::Value* GetMemory(llvm::Value* addr);
 
+#ifdef ARCH_ARM64
+	// Reverse the bytes of a float or double without leaving the vector registers
+	llvm::Value* SwapFpr(llvm::Value* value);
+
+	// STVLX/STVRX: store only the bytes of the operand
+	void StorePartial(llvm::Value* addr, llvm::Value* vs, llvm::Value* data, bool left);
+
+	// VCTSXS/VCTUXS without SAT: saturating conversion to fixed point
+	llvm::Value* ConvertToFixed(llvm::Value* value, u32 fraction_bits, bool is_signed);
+#endif
+
 	// Read from memory
 	llvm::Value* ReadMemory(llvm::Value* addr, llvm::Type* type, bool is_be = true, u32 align = 1);
 
@@ -355,6 +478,13 @@ public:
 
 	// Parses PPU opcodes and translate them into LLVM IR
 	llvm::Function* Translate(const ppu_function& info);
+
+	// Number and guest size of the blocks compiled again inside a region
+	// Blocks of a part that nothing enters except the code compiled together with them. They get no function
+	// of their own: an address nobody foresaw runs in the interpreter up to the next block that has one.
+	// "edges" are the direct branches of the whole module (target, source).
+	static std::vector<u32> FindInnerBlocks(const ppu_module<lv2_obj>& part, const std::vector<std::pair<u32, u32>>& edges);
+	static std::vector<std::pair<u32, u32>> FindEdges(const ppu_module<lv2_obj>& info);
 	llvm::Function* GetSymbolResolver(const ppu_module<lv2_obj>& info);
 
 	void MFVSCR(ppu_opcode_t op);
