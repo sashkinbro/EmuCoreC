@@ -20,6 +20,7 @@
 
 // ARM64 code generation switches (SPUCommonRecompiler.cpp), part of the object cache key
 bool spu_insert_select_enabled();
+bool spu_narrow_enabled();
 bool spu_spill_size_enabled();
 bool spu_no_store_sink_enabled();
 

@@ -451,6 +451,7 @@ endif()
 target_sources(ecc_emu PRIVATE
     CPU/CPUThread.cpp
     CPU/CPUTranslator.cpp
+    CPU/CPUVectorPasses.cpp
 )
 
 # CMAKE_SYSTEM_PROCESSOR is empty on an iOS cross-compile.

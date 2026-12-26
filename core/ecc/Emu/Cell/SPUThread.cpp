@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/debug_tools.hpp"
 #include <charconv>
 #include <cstring>
 #include "Utilities/JIT.h"
@@ -1535,7 +1536,7 @@ void spu_thread::dump_misc(std::string& ret, std::any& custom_data) const
 	// at all when it is the thing that broke. The image says where the policy module ends, what
 	// the bad transfer landed on, and what the descriptors around it hold. 256 KB per SPU, so it
 	// is asked for rather than always written.
-	if (const char* env = std::getenv("ECC_SPU_LS_DUMP"); env && *env && *env != '0')
+	if (const char* env = ecc::debug_env("ECC_SPU_LS_DUMP"); env && *env && *env != '0')
 	{
 		static atomic_t<u32> s_seq{0};
 
@@ -1567,7 +1568,7 @@ void spu_thread::dump_misc(std::string& ret, std::any& custom_data) const
 
 		if (const u64 last = s_last_mem_dump.load(); now - last > 5'000'000 && s_last_mem_dump.compare_and_swap_test(last, now))
 		{
-			const char* ranges = std::getenv("ECC_DUMP_BIN");
+			const char* ranges = ecc::debug_env("ECC_DUMP_BIN");
 			std::string_view rest{ranges ? ranges : ""};
 
 			while (!rest.empty())
@@ -2244,7 +2245,7 @@ void spu_thread::init_spu_decoder()
 	// stale experimental setting on this one sat unnoticed through an entire investigation.
 	static const bool s_force_spu_interp = []()
 	{
-		const char* env = std::getenv("ECC_SPU_INTERP");
+		const char* env = ecc::debug_env("ECC_SPU_INTERP");
 		const bool on = env && *env && *env != '0';
 
 		if (on)
@@ -2507,7 +2508,7 @@ void spu_thread::push_snr(u32 number, u32 value)
 	// first use, during a game, after driver_env.txt has been applied.
 	static const bool s_wake_wait = []
 	{
-		const char* env = std::getenv("ECC_SNR_WAKE_WAIT");
+		const char* env = ecc::debug_env("ECC_SNR_WAKE_WAIT");
 		return env && *env == '1';
 	}();
 
@@ -2668,9 +2669,14 @@ extern void ppu_watch_record(int slot, u32 addr, u32 value, u32 who, u16 size, u
 // interpreter's every store, this is two loads and a compare per DMA, next to the copy itself.
 static std::pair<u32, u32> spu_ls_watch_range()
 {
+	if constexpr (!ecc::debug_tools)
+	{
+		return {0, 0};
+	}
+
 	static const std::pair<u32, u32> s_range = []() -> std::pair<u32, u32>
 	{
-		const char* env = std::getenv("ECC_WATCH_LS");
+		const char* env = ecc::debug_env("ECC_WATCH_LS");
 
 		if (!env || !*env)
 		{
@@ -2994,7 +3000,14 @@ struct ppu_watch_putll_report
 		lost = !wrong_line && spu.rtime != (res & -128);
 	}
 
-	~ppu_watch_putll_report()
+	FORCE_INLINE ~ppu_watch_putll_report()
+	{
+#if ECC_WATCH_HOOKS
+		report();
+#endif
+	}
+
+	void report() const
 	{
 		if (slot < 0)
 		{
@@ -4672,7 +4685,10 @@ bool spu_thread::do_putllc(const spu_mfc_cmd& args)
 	perf_meter<"PUTLLC-"_u64> perf0(nullptr);
 	perf_meter<"PUTLLC+"_u64> perf1 = perf0;
 
-	putllc_calls++;
+	if constexpr (ecc::debug_tools)
+	{
+		putllc_calls++;
+	}
 
 	// Store conditionally
 	const u32 addr = args.eal & -128;
@@ -4718,11 +4734,28 @@ bool spu_thread::do_putllc(const spu_mfc_cmd& args)
 				// Keep the first comparison's loads ahead of the timestamp check below
 				atomic_fence_acquire();
 
+#ifdef ARCH_ARM64
+				// The line held this very data at this moment, so the store changes nothing and the
+				// timestamp stays. Moving it took the reservation away from every other SPU for the
+				// sake of a write nobody can see: idle SPURS kernels write their control block back
+				// unchanged, and six of them kept each other awake with it.
+				if (cmp_rdata(rdata, vm::_ref<spu_rdata_t>(addr)))
+				{
+					atomic_fence_acquire();
+
+					if (res == rtime)
+					{
+						raddr = 0; // Disable notification
+						return true;
+					}
+				}
+#else
 				if (res == rtime && cmp_rdata(rdata, vm::_ref<spu_rdata_t>(addr)) && res.compare_and_swap_test(rtime, rtime + 128))
 				{
 					raddr = 0; // Disable notification
 					return true;
 				}
+#endif
 			}
 
 			return false;
@@ -4761,7 +4794,7 @@ bool spu_thread::do_putllc(const spu_mfc_cmd& args)
 		// line that was being written.
 		static const bool s_no_spurs_shortcut = []()
 		{
-			const char* env = std::getenv("ECC_NO_SPURS_SHORTCUT");
+			const char* env = ecc::debug_env("ECC_NO_SPURS_SHORTCUT");
 			return env && *env && *env != '0';
 		}();
 
@@ -4792,12 +4825,15 @@ bool spu_thread::do_putllc(const spu_mfc_cmd& args)
 		// stores a second, the two clock reads became the single hottest symbol in the SPU thread
 		// (__kernel_clock_gettime, 7.9%, above vm::writer_lock itself at 7.3%), so the measurement
 		// outweighed what it measured. Use simpleperf for the cost and this counter for the rate.
-		putllc_barrier++;
+		if constexpr (ecc::debug_tools)
+		{
+			putllc_barrier++;
+		}
 
 		// Of those, the ones landing on this thread's own SPURS control block -- the exact case the
 		// fast path above exists to keep OUT of here. If this tracks putllc_barrier, then the barrier
 		// storm is the SPURS kernel's own atomics and the fast path is not engaging.
-		if (addr - spurs_addr <= 0x80)
+		if (ecc::debug_tools && addr - spurs_addr <= 0x80)
 		{
 			putllc_barrier_spurs++;
 		}
@@ -4814,7 +4850,7 @@ bool spu_thread::do_putllc(const spu_mfc_cmd& args)
 		// parsed and comes back unset.
 		static const bool s_putllc_sites = []
 		{
-			const char* v = std::getenv("ECC_PUTLLC_SITES");
+			const char* v = ecc::debug_env("ECC_PUTLLC_SITES");
 			return v && v[0] == '1' && v[1] == '\0';
 		}();
 
@@ -4891,7 +4927,7 @@ bool spu_thread::do_putllc(const spu_mfc_cmd& args)
 			// range lock, then rereads the line. Any other chunk changed since the comparison means a
 			// plain store raced it, so the swap is undone and the store fails as the full lock would.
 			// ECC_PUTLLC_CHUNK=0 in driver_env.txt turns this off.
-			static const bool s_chunk_commit = [] { const char* v = std::getenv("ECC_PUTLLC_CHUNK"); return !(v && v[0] == '0'); }();
+			static const bool s_chunk_commit = [] { const char* v = ecc::debug_env("ECC_PUTLLC_CHUNK"); return !(v && v[0] == '0'); }();
 
 			if (diff16_pos != umax && s_chunk_commit)
 			{
@@ -4973,7 +5009,7 @@ bool spu_thread::do_putllc(const spu_mfc_cmd& args)
 			//
 			// The counter is kept, now measuring how often the heuristic WOULD have suppressed,
 			// so the cost of this is visible in a log rather than guessed at.
-			if (raddr == spurs_addr && pc == 0x11e4)
+			if (ecc::debug_tools && raddr == spurs_addr && pc == 0x11e4)
 			{
 				const u32 thread_bit_mask = (1u << index);
 				constexpr usz SPU_IDLE = 0x73;
@@ -4984,7 +5020,11 @@ bool spu_thread::do_putllc(const spu_mfc_cmd& args)
 				}
 			}
 
-			putllc_notify++;
+			if constexpr (ecc::debug_tools)
+			{
+				putllc_notify++;
+			}
+
 			vm::reservation_notifier_notify(addr, rtime);
 
 			raddr = 0;
@@ -4997,7 +5037,11 @@ bool spu_thread::do_putllc(const spu_mfc_cmd& args)
 	}
 	else
 	{
-		putllc_fails++;
+		if constexpr (ecc::debug_tools)
+		{
+			putllc_fails++;
+		}
+
 		if (raddr == addr && addr == putllc_fail_addr)
 		{
 			putllc_fail_streak++;
@@ -5624,7 +5668,7 @@ static u64 getllar_spin_limit_ticks()
 		constexpr u64 x86_ticks = 400'000;
 		constexpr u64 x86_tsc_hz = 3'000'000'000;
 
-		const char* env = std::getenv("ECC_GETLLAR_RAW_TICKS");
+		const char* env = ecc::debug_env("ECC_GETLLAR_RAW_TICKS");
 
 		if (env && *env && *env != '0')
 		{
@@ -5672,7 +5716,7 @@ static u64 getllar_loop_window_ticks()
 		constexpr u64 x86_tsc_hz = 3'000'000'000;
 		constexpr u64 floor_us = 5;
 
-		const char* env = std::getenv("ECC_GETLLAR_RAW_TICKS");
+		const char* env = ecc::debug_env("ECC_GETLLAR_RAW_TICKS");
 
 		if (env && *env && *env != '0')
 		{
@@ -7638,7 +7682,7 @@ s64 spu_thread::get_ch_value(u32 ch)
 			// defaults this off; this device has it on at 100%.
 			static const bool s_no_busy_wait = []()
 			{
-				const char* env = std::getenv("ECC_NO_SPU_BUSY_WAIT");
+				const char* env = ecc::debug_env("ECC_NO_SPU_BUSY_WAIT");
 				return env && *env && *env != '0';
 			}();
 
@@ -7783,7 +7827,7 @@ s64 spu_thread::get_ch_value(u32 ch)
 				// is a smaller window for that, which is why upstream keeps this as a hack.
 				static const u32 s_max_spurs_env = []() -> u32
 				{
-					const char* env = std::getenv("ECC_MAX_SPURS");
+					const char* env = ecc::debug_env("ECC_MAX_SPURS");
 					u32 n = 0;
 
 					if (env && *env && std::from_chars(env, env + std::strlen(env), n, 10).ec == std::errc() && n >= 1 && n <= 6)

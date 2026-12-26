@@ -751,6 +751,13 @@ void cpu_thread::operator()()
 
 		if (!(state0 & cpu_flag::stop))
 		{
+			if (s_tls_thread_slot == umax)
+			{
+				// check_state() relies on it, and the wait flag must be up while registering
+				state += cpu_flag::wait;
+				cpu_counter::add(this);
+			}
+
 			cpu_task();
 			state += cpu_flag::wait;
 
@@ -821,6 +828,17 @@ static atomic_t<u32> s_dummy_atomic = 0;
 
 bool cpu_thread::check_state() noexcept
 {
+	// Leaving a syscall: only this thread's own wait flag is up. There is nothing to process then,
+	// and the thread is in the suspend list already, see operator(). If a writer holds the memory
+	// lock the full check below sorts it out, as it does when no flag is set at all.
+	if (state.load() == bs_t<cpu_flag>(cpu_flag::wait) && state.compare_and_swap_test(cpu_flag::wait, bs_t<cpu_flag>{})) [[likely]]
+	{
+		if (!vm::g_range_lock_bits[1]) [[likely]]
+		{
+			return false;
+		}
+	}
+
 	bool cpu_sleep_called = false;
 	bool cpu_memory_checked = false;
 	bool cpu_can_stop = true;

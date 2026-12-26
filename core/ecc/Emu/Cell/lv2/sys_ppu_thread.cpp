@@ -176,8 +176,38 @@ s32 sys_ppu_thread_yield(ppu_thread& ppu)
 
 	if (success == CELL_CANCEL)
 	{
-		// Do other work in the meantime
-		lv2_obj::notify_all();
+		// Games wait for the RSX or the SPUs in a loop around this call. Past a short run of them
+		// the core sleeps until an event or the next tick of the kernel's event stream (0.1 ms),
+		// which leaves power and heat to the threads being waited for.
+		constexpr u32 spins_before_wait = 128;
+
+		if (utils::get_tsc() - ppu.idle_yield_end > utils::get_tsc_freq() / 200'000)
+		{
+			// The game did something else for 5 us or more
+			ppu.idle_yields = 0;
+		}
+
+		if (ppu.idle_yields == 0)
+		{
+			// Do other work in the meantime
+			lv2_obj::notify_all();
+		}
+
+#ifdef ARCH_ARM64
+		static const bool s_event_stream = utils::has_wfe_event_stream();
+
+		if (ppu.idle_yields >= spins_before_wait && s_event_stream)
+		{
+			utils::wait_for_event();
+		}
+#endif
+
+		ppu.idle_yields = std::min<u32>(ppu.idle_yields + 1, spins_before_wait);
+		ppu.idle_yield_end = utils::get_tsc();
+	}
+	else
+	{
+		ppu.idle_yields = 0;
 	}
 
 	// Return 0 on successful context switch, 1 otherwise

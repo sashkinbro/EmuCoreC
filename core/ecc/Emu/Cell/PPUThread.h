@@ -395,6 +395,9 @@ public:
 	ppu_thread* next_ppu{}; // LV2 PPU running queue's node link
 	bool ack_suspend = false;
 
+	u32 idle_yields = 0; // sys_ppu_thread_yield calls in a row that found no other thread to run
+	u64 idle_yield_end = 0; // When the last of them returned (timer ticks)
+
 	be_t<u64>* get_stack_arg(s32 i, u64 align = alignof(u64));
 	void exec_task();
 	void fast_call(u32 addr, u64 rtoc, bool is_thread_entry = false);

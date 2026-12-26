@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/debug_tools.hpp"
 #include <charconv>
 #include "SPURecompiler.h"
 
@@ -47,6 +48,7 @@ namespace vm
 #ifdef LLVM_AVAILABLE
 
 #include "Emu/CPU/CPUTranslator.h"
+#include "Emu/CPU/CPUVectorPasses.h"
 
 #ifdef _MSC_VER
 #pragma warning(push, 0)
@@ -63,6 +65,7 @@ namespace vm
 #include <llvm/IR/Verifier.h>
 #include <llvm/TargetParser/Host.h>
 #include <llvm/Transforms/Utils/BasicBlockUtils.h>
+#include <llvm/Analysis/AliasAnalysis.h>
 #include <llvm/Analysis/CGSCCPassManager.h>
 #include <llvm/Analysis/LoopAnalysisManager.h>
 #include <llvm/IR/PassManager.h>
@@ -148,7 +151,7 @@ static std::pair<u32, u32> spu_trap_pc()
 {
 	static const std::pair<u32, u32> s_trap = []() -> std::pair<u32, u32>
 	{
-		const char* env = std::getenv("ECC_SPU_TRAP_PC");
+		const char* env = ecc::debug_env("ECC_SPU_TRAP_PC");
 
 		if (!env || !*env)
 		{
@@ -182,7 +185,7 @@ static bool spu_trap_raw()
 {
 	static const bool s_raw = []()
 	{
-		const char* env = std::getenv("ECC_SPU_TRAP_PC");
+		const char* env = ecc::debug_env("ECC_SPU_TRAP_PC");
 		return env && std::string_view{env}.ends_with(":raw");
 	}();
 
@@ -193,7 +196,7 @@ static bool spu_shufb_check_enabled()
 {
 	static const bool s_on = []()
 	{
-		const char* env = std::getenv("ECC_SHUFB_CHECK");
+		const char* env = ecc::debug_env("ECC_SHUFB_CHECK");
 		const bool on = env && *env && *env != '0';
 
 		if (on)
@@ -216,7 +219,7 @@ static u32 spu_shufb_skip_mask()
 	// clean runs were luck. Kept as a lever, not a fix.
 	static const u32 s_mask = []() -> u32
 	{
-		const char* env = std::getenv("ECC_SHUFB_SKIP");
+		const char* env = ecc::debug_env("ECC_SHUFB_SKIP");
 
 		if (!env || !*env)
 		{
@@ -4607,6 +4610,27 @@ public:
 			const auto f = func.second.fn ? func.second.fn : func.second.chunk;
 			fpm.run(*f, fam);
 		}
+
+#ifdef ARCH_ARM64
+		// ECC_SPU_NARROW=0 keeps whole vectors, to tell whether a bug comes from here
+		static const bool s_narrow = spu_narrow_enabled();
+
+		for (auto& f : *m_module)
+		{
+			if (f.isDeclaration())
+			{
+				continue;
+			}
+
+			if (s_narrow)
+			{
+				ecc::jit::narrow_element_stores(f, fam.getResult<AAManager>(f));
+				ecc::jit::narrow_element_loads(f);
+			}
+
+			ecc::jit::reverse_with_table(f);
+		}
+#endif
 
 		// ECC_SPU_INSERT_SELECT (default on). AArch64 lowers an insertelement at a variable lane through the
 		// stack (store the vector, store the element, reload the vector), and the reload can't forward from
@@ -10216,17 +10240,17 @@ public:
 
 		if (auto [ok_re, mystery] = match_expr(a, spu_re(MT)); ok_re)
 		{
-			spu_log.todo("[%s:0x%05x] Unmatched spu_re(a) found in FMA", m_hash, m_pos);
+			spu_log.trace("[%s:0x%05x] Unmatched spu_re(a) found in FMA", m_hash, m_pos);
 		}
 
 		if (auto [ok_re, mystery] = match_expr(b, spu_re(MT)); ok_re)
 		{
-			spu_log.todo("[%s:0x%05x] Unmatched spu_re(b) found in FMA", m_hash, m_pos);
+			spu_log.trace("[%s:0x%05x] Unmatched spu_re(b) found in FMA", m_hash, m_pos);
 		}
 
 		if (auto [ok_resq, mystery] = match_expr(c, spu_rsqrte(MT)); ok_resq)
 		{
-			spu_log.todo("[%s:0x%05x] Unmatched spu_rsqrte(c) found in FMA", m_hash, m_pos);
+			spu_log.trace("[%s:0x%05x] Unmatched spu_rsqrte(c) found in FMA", m_hash, m_pos);
 		}
 
 		if (!m_interp_magn && op.ra == op.rb)

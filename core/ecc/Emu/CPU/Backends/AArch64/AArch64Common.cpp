@@ -99,6 +99,8 @@ namespace aarch64
         // MIDR 0x51/0x001 only identifies an Oryon core; it appears in X Elite and
         // 8 Elite/QCS9075-class SoCs alike, so the display name stays generic.
         { 0x51, 0x01, "armv8.5-a", "Snapdragon", "Oryon", "oryon-1" },
+        // Snapdragon 8 Elite Gen 5. LLVM has one schedule for the family.
+        { 0x51, 0x02, "armv8.7-a", "Snapdragon", "Oryon", "oryon-1" },
     };
 
     static const cpu_vendor_t* find_cpu_vendor(u64 id)

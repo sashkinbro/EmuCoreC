@@ -146,6 +146,7 @@ class PPUTranslator final : public cpu_translator
 
 	interval_map m_intervals;                   // First block -> blocks reached only through it
 	block_map m_blocks;                         // Every block of this part that may join a region
+	mutable std::unordered_map<u32, u32> m_read_cr; // FindReadCr of the blocks outside of it
 	std::map<u32, region_block> m_region;       // Empty when compiling a single block
 	std::vector<region_sync> m_region_syncs;
 	std::vector<u32> m_region_queue;
@@ -432,6 +433,9 @@ public:
 	// Reverse the bytes of a float or double without leaving the vector registers
 	llvm::Value* SwapFpr(llvm::Value* value);
 
+	// Reverse the bytes of a vector
+	llvm::Value* SwapVector(llvm::Value* value);
+
 	// STVLX/STVRX: store only the bytes of the operand
 	void StorePartial(llvm::Value* addr, llvm::Value* vs, llvm::Value* data, bool left);
 
@@ -483,6 +487,10 @@ public:
 	// Blocks of a part that nothing enters except the code compiled together with them. They get no function
 	// of their own: an address nobody foresaw runs in the interpreter up to the next block that has one.
 	// "edges" are the direct branches of the whole module (target, source).
+	// Volatile CR bits (bit n = CR bit n) that the code at this address may read before writing them, from
+	// the guest code alone. For code compiled into another object: part of the key of the objects that use it.
+	static u32 FindReadCr(const ppu_module<lv2_obj>& info, u32 addr);
+
 	static std::vector<u32> FindInnerBlocks(const ppu_module<lv2_obj>& part, const std::vector<std::pair<u32, u32>>& edges);
 	static std::vector<std::pair<u32, u32>> FindEdges(const ppu_module<lv2_obj>& info);
 	llvm::Function* GetSymbolResolver(const ppu_module<lv2_obj>& info);

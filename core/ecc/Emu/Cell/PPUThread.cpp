@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/debug_tools.hpp"
 #include "Utilities/ppu_patch.h"
 #include "Utilities/JIT.h"
 #include "Utilities/StrUtil.h"
@@ -13,6 +14,7 @@
 #include "Loader/mself.hpp"
 #include "Emu/localized_string.h"
 #include "Emu/perf_meter.hpp"
+#include "Emu/CPU/CPUVectorPasses.h"
 #include "Emu/Memory/vm_reservation.h"
 #include "Emu/Memory/vm_locking.h"
 #include "Emu/RSX/Core/RSXReservationLock.hpp"
@@ -702,7 +704,7 @@ void ppu_watch_arm_addr2(u32 addr, u32 value)
 	// = lo-hi latches only when the stored value falls in that range.
 	static const std::pair<u32, u32> range = []() -> std::pair<u32, u32>
 	{
-		const char* env = std::getenv("ECC_WATCH_STORE_VAL");
+		const char* env = ecc::debug_env("ECC_WATCH_STORE_VAL");
 
 		if (!env || !*env)
 		{
@@ -798,7 +800,7 @@ bool ppu_watch_should_log(u32 count)
 
 static void ppu_watch_parse_fixed()
 {
-	const char* env = std::getenv("ECC_WATCH_ADDR");
+	const char* env = ecc::debug_env("ECC_WATCH_ADDR");
 
 	if (!env || !*env)
 	{
@@ -844,7 +846,7 @@ void ppu_watch_arm(const ppu_thread& ppu)
 		ppu_watch_parse_fixed();
 
 #if ECC_WATCH_HOOKS
-		if (const char* st = std::getenv("ECC_WATCH_STORE_CIA"); st && *st)
+		if (const char* st = ecc::debug_env("ECC_WATCH_STORE_CIA"); st && *st)
 		{
 			u32 cia = 0;
 
@@ -856,7 +858,7 @@ void ppu_watch_arm(const ppu_thread& ppu)
 		}
 #endif
 
-		if (const char* load = std::getenv("ECC_WATCH_LOAD"); load && *load)
+		if (const char* load = ecc::debug_env("ECC_WATCH_LOAD"); load && *load)
 		{
 			u32 cia = 0;
 
@@ -867,7 +869,7 @@ void ppu_watch_arm(const ppu_thread& ppu)
 			}
 		}
 
-		const char* env = std::getenv("ECC_WATCH_SPIN");
+		const char* env = ecc::debug_env("ECC_WATCH_SPIN");
 
 		if (!env || !*env)
 		{
@@ -3928,7 +3930,7 @@ bool kz3_sync_probe_enabled()
 {
 	static const bool s_on = []
 	{
-		const char* v = std::getenv("ECC_KZ3_SYNC");
+		const char* v = ecc::debug_env("ECC_KZ3_SYNC");
 		return v && v[0] == '1' && v[1] == '\0';
 	}();
 
@@ -4585,7 +4587,7 @@ static bool ppu_store_reservation(ppu_thread& ppu, u32 addr, u64 reg_value)
 				// flush checks. Every drop is a wake that an SPU waiting on that line never got.
 				static const bool s_no_postpone = []()
 				{
-					const char* env = std::getenv("ECC_NO_POSTPONE");
+					const char* env = ecc::debug_env("ECC_NO_POSTPONE");
 					return env && *env && *env != '0';
 				}();
 
@@ -6161,7 +6163,7 @@ static bool ppu_interp_requested(u32 addr)
 	static const std::vector<std::pair<u32, u32>> ranges = []()
 	{
 		std::vector<std::pair<u32, u32>> out;
-		const char* env = std::getenv("ECC_PPU_INTERP");
+		const char* env = ecc::debug_env("ECC_PPU_INTERP");
 
 		if (!env || !*env)
 		{
@@ -6688,6 +6690,7 @@ bool ppu_initialize(const ppu_module<lv2_obj>& info, bool check_only, u64 file_s
 	const auto all_funcs = info.get_funcs();
 	const auto code_edges = PPUTranslator::FindEdges(info);
 	std::vector<u32> jit_inner_funcs;
+	std::unordered_map<u32, u32> read_cr; // PPUTranslator::FindReadCr by address
 
 	while (!jit_mod.init && fpos < all_funcs.size())
 	{
@@ -6781,6 +6784,20 @@ bool ppu_initialize(const ppu_module<lv2_obj>& info, bool check_only, u64 file_s
 
 			int has_dcbz = !!g_cfg.core.accurate_cache_line_stores;
 
+			// What the code this block leaves to reads decides which CR bits the block stores
+			const auto hash_read_cr = [&](u32 target)
+			{
+				const auto [found, is_new] = read_cr.try_emplace(target);
+
+				if (is_new)
+				{
+					found->second = PPUTranslator::FindReadCr(info, target);
+				}
+
+				const be_t<u32> bits = found->second;
+				sha1_update(&ctx, reinterpret_cast<const u8*>(&bits), sizeof(bits));
+			};
+
 			for (const auto& func : part.get_funcs())
 			{
 				if (func.size == 0)
@@ -6791,6 +6808,22 @@ bool ppu_initialize(const ppu_module<lv2_obj>& info, bool check_only, u64 file_s
 				if (std::ranges::contains(part.excluded_funcs, func.addr))
 				{
 					continue;
+				}
+
+				if (const u32 last = func.addr + func.size - 4; const auto code = info.get_ptr<u32>(last))
+				{
+					const ppu_opcode_t op{*code};
+					const auto itype = g_ppu_itype.decode(op.opcode);
+
+					if (itype == ppu_itype::B || itype == ppu_itype::BC)
+					{
+						hash_read_cr((op.aa ? 0 : last) + (itype == ppu_itype::B ? s32{op.bt24} : s32{op.bt14}));
+					}
+
+					if (itype != ppu_itype::B || op.lk)
+					{
+						hash_read_cr(last + 4);
+					}
 				}
 
 				const be_t<u32> addr = func.addr - reloc;
@@ -6935,7 +6968,8 @@ bool ppu_initialize(const ppu_module<lv2_obj>& info, bool check_only, u64 file_s
 				// 16: smaller state checks, reservation loops and more return points inside regions.
 				// 17: indirect branches are tail calls.
 				// 18: no functions for blocks that only the code around them enters.
-				const be_t<u64> forced_upd = 18;
+				// 19: CR bits that code in another object writes before reading are not stored.
+				const be_t<u64> forced_upd = 20;
 				sha1_update(&ctx, reinterpret_cast<const u8*>(&forced_upd), sizeof(forced_upd));
 			}
 #endif
@@ -8090,6 +8124,8 @@ static bool ppu_initialize2(jit_compiler& jit, const ppu_module<lv2_obj>& module
 #else
 					if (g_cfg.core.ppu_llvm_early_cse)
 						fpm.run(*func, fam);
+
+					ecc::jit::reverse_with_table(*func);
 #endif // ARCH_X64
 				}
 				else

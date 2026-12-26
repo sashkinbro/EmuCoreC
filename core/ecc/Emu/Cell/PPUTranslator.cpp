@@ -5,10 +5,12 @@
 #ifdef LLVM_AVAILABLE
 
 #include "Emu/system_config.h"
+#include "util/debug_tools.hpp"
 #include "Emu/System.h"
 #include "Emu/Cell/Common.h"
 #include "Emu/Cell/lv2/sys_sync.h"
 #include "PPUTranslator.h"
+#include "PPUReadCr.h"
 #include "PPUThread.h"
 #include "SPUThread.h"
 
@@ -72,7 +74,7 @@ u32 ppu_region_level()
 #if defined(ARCH_ARM64) && !defined(__APPLE__)
 	static const u32 s_level = []() -> u32
 	{
-		const char* v = std::getenv("ECC_PPU_REGIONS");
+		const char* v = ecc::debug_env("ECC_PPU_REGIONS");
 		return v && v[0] >= '0' && v[0] <= '3' ? v[0] - '0' : 3;
 	}();
 	return !g_cfg.core.ppu_prof && !g_cfg.core.ppu_debug ? s_level : 0;
@@ -1034,6 +1036,21 @@ std::vector<std::pair<u32, u32>> PPUTranslator::FindEdges(const ppu_module<lv2_o
 	return edges;
 }
 
+u32 PPUTranslator::FindReadCr(const ppu_module<lv2_obj>& info, u32 addr)
+{
+	const auto& code = info.segs[0];
+
+	return ppu_find_read_cr(addr, [&](u32 pc) -> std::optional<u32>
+	{
+		if (pc < code.addr || pc - code.addr >= code.size || ppu_get_far_jump(pc))
+		{
+			return std::nullopt;
+		}
+
+		return *ensure(info.get_ptr<u32>(pc));
+	});
+}
+
 std::vector<u32> PPUTranslator::FindInnerBlocks(const ppu_module<lv2_obj>& part, const std::vector<std::pair<u32, u32>>& edges)
 {
 	std::vector<u32> result;
@@ -1441,8 +1458,26 @@ PPUTranslator::reg_set PPUTranslator::LiveAfter(const region_exit& exit) const
 
 	const auto live_at = [&](u32 addr) -> reg_set
 	{
-		const auto found = m_blocks.find(addr);
-		return found != m_blocks.end() ? found->second.live : all;
+		if (const auto found = m_blocks.find(addr); found != m_blocks.end())
+		{
+			return found->second.live;
+		}
+
+		const auto [cached, is_new] = m_read_cr.try_emplace(addr);
+
+		if (is_new)
+		{
+			cached->second = ~0xfff000ffu | FindReadCr(m_info, addr);
+		}
+
+		reg_set live = all;
+
+		for (u32 bit = 0; bit < 32; bit++)
+		{
+			live.set(99 + bit, (cached->second >> bit) & 1);
+		}
+
+		return live;
 	};
 
 	// What the PPC64 ABI lets a function change, minus anything that may carry a result
@@ -2371,6 +2406,12 @@ void PPUTranslator::StorePartial(Value* addr, Value* vs, Value* data, bool left)
 	m_ir->SetInsertPoint(done);
 }
 
+Value* PPUTranslator::SwapVector(Value* value)
+{
+	// See ecc::jit::reverse_with_table
+	return m_ir->CreateShuffleVector(bitcast(value, GetType<u8[16]>()), llvm::ArrayRef<int>{15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0});
+}
+
 Value* PPUTranslator::SwapFpr(Value* value)
 {
 	const auto type = value->getType();
@@ -2441,6 +2482,14 @@ Value* PPUTranslator::ReadMemory(Value* addr, Type* type, bool is_be, u32 align)
 				inst->setVolatile(true);
 				return SwapFpr(inst);
 			}
+
+			if (type->isVectorTy() && size == 128)
+			{
+				// An i128 would be swapped in two general registers and moved over from there
+				const auto inst = m_ir->CreateAlignedLoad(GetType<u8[16]>(), GetMemory(addr), llvm::MaybeAlign{align});
+				inst->setVolatile(true);
+				return bitcast(SwapVector(inst), type);
+			}
 #endif
 			const auto inst = m_ir->CreateAlignedLoad(int_type, GetMemory(addr), llvm::MaybeAlign{align});
 			inst->setVolatile(true);
@@ -2478,6 +2527,10 @@ void PPUTranslator::WriteMemory(Value* addr, Value* value, bool is_be, u32 align
 		if (!m_may_be_mmio && (type->isFloatTy() || type->isDoubleTy()))
 		{
 			value = SwapFpr(value);
+		}
+		else if (type->isVectorTy() && size == 128)
+		{
+			value = SwapVector(value);
 		}
 		else
 #endif

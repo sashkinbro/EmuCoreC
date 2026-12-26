@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/debug_tools.hpp"
 
 #include <charconv>
 #include <map>
@@ -245,7 +246,7 @@ static std::pair<u32, u32> spu_interp_range()
 {
 	static const std::pair<u32, u32> s_range = []() -> std::pair<u32, u32>
 	{
-		const char* env = std::getenv("ECC_SPU_INTERP_RANGE");
+		const char* env = ecc::debug_env("ECC_SPU_INTERP_RANGE");
 
 		if (!env || !*env)
 		{
@@ -1888,14 +1889,14 @@ static const char* spu_obj_cache_off_reason()
 		return v && *v && !(v[0] == '0' && v[1] == '\0');
 	};
 
-	if (const char* v = std::getenv("ECC_SPU_OBJ_CACHE"); v && v[0] == '0')
+	if (const char* v = ecc::debug_env("ECC_SPU_OBJ_CACHE"); v && v[0] == '0')
 	{
 		return "ECC_SPU_OBJ_CACHE=0";
 	}
 
 	for (const char* lever : {"ECC_SPU_INTERP", "ECC_SPU_INTERP_RANGE", "ECC_SPU_TRAP_PC", "ECC_SHUFB_CHECK", "ECC_SHUFB_SKIP"})
 	{
-		if (set(std::getenv(lever)))
+		if (set(ecc::debug_env(lever)))
 		{
 			return lever;
 		}
@@ -2016,13 +2017,13 @@ static std::string spu_obj_cache_parent(const std::string& game_cache)
 // Part of the names of everything compiled for SPU. Raise it with every change to the generated ARM64 code.
 // 1: indirect branches and patchpoints are tail calls.
 // 2: a thread waiting for events can be saved.
-constexpr u64 spu_arm64_codegen_version = 2;
+constexpr u64 spu_arm64_codegen_version = 3;
 
 // Code generation switches for ARM64, on unless the variable is 0 in driver_env.txt
 static bool spu_arm64_switch([[maybe_unused]] const char* name)
 {
 #ifdef ARCH_ARM64
-	const char* v = std::getenv(name);
+	const char* v = ecc::debug_env(name);
 	return !(v && v[0] == '0');
 #else
 	return false;
@@ -2033,6 +2034,18 @@ bool spu_insert_select_enabled()
 {
 	static const bool s_on = spu_arm64_switch("ECC_SPU_INSERT_SELECT");
 	return s_on;
+}
+
+bool spu_narrow_enabled()
+{
+	static const bool s_on = spu_arm64_switch("ECC_SPU_NARROW");
+	return s_on;
+}
+
+// A test without a pass must not leave its code to the next run
+static u64 spu_arm64_codegen_id()
+{
+	return spu_arm64_codegen_version + (spu_narrow_enabled() ? 0 : 1000);
 }
 
 bool spu_no_store_sink_enabled()
@@ -2074,7 +2087,7 @@ static u64 spu_obj_cache_settings()
 		static_cast<u64>(spu_insert_select_enabled()) << 36 |
 		static_cast<u64>(spu_no_store_sink_enabled()) << 37 |
 		static_cast<u64>(spu_spill_size_enabled()) << 38 |
-		spu_arm64_codegen_version << 39;
+		spu_arm64_codegen_id() << 39;
 }
 
 const std::string& spu_runtime::get_obj_cache_path() const
@@ -2241,7 +2254,7 @@ spu_runtime::spu_runtime()
 			(static_cast<u32>(spu_insert_select_enabled())                << 10) |
 			(static_cast<u32>(spu_no_store_sink_enabled())                << 11) |
 			(static_cast<u32>(spu_spill_size_enabled())                   << 12) |
-			(static_cast<u32>(spu_arm64_codegen_version)                  << 13);
+			(static_cast<u32>(spu_arm64_codegen_id())                     << 13);
 		fold(flags);
 
 #ifdef __APPLE__
@@ -9506,7 +9519,7 @@ spu_program spu_recompiler_base::analyse(const be_t<u32>* ls, u32 entry_point, s
 						// Thus, use instruction position + offset as a lower bound for reservation access
 						if (min_offs > reservation_bound)
 						{
-							spu_log.success("STQR/LQR Atomic Loop Hack: abs_pos=0x%x, abs=0x%x, i16*4=0x%x, ls_bound=0x%x", offs, pos + op.si16 * 4, op.si16 * 4, reservation_bound);
+							spu_log.trace("STQR/LQR Atomic Loop Hack: abs_pos=0x%x, abs=0x%x, i16*4=0x%x, ls_bound=0x%x", offs, pos + op.si16 * 4, op.si16 * 4, reservation_bound);
 							hack = true;
 						}
 					}
@@ -10593,7 +10606,10 @@ spu_program spu_recompiler_base::analyse(const be_t<u32>* ls, u32 entry_point, s
 			// whitelist now running in both reservation modes there was no way to confirm from a
 			// device log that it was filtering anything at all -- the only evidence was
 			// behavioural. This line is what says the gate is live.
-			spu_log.warning("PUTLLC16 pattern refused: hash=%s put_pc=0x%05x lsa_pc=0x%05x", pattern_hash, pattern.put_pc, pattern.lsa_pc);
+			if constexpr (ecc::debug_tools)
+			{
+				spu_log.warning("PUTLLC16 pattern refused: hash=%s put_pc=0x%05x lsa_pc=0x%05x", pattern_hash, pattern.put_pc, pattern.lsa_pc);
+			}
 
 			// A hash on its own cannot be checked by eye, and it is the only thing the whitelist
 			// above is keyed on, so print the loop it names -- disassembled off the analysed
@@ -10610,7 +10626,7 @@ spu_program spu_recompiler_base::analyse(const be_t<u32>* ls, u32 entry_point, s
 			// logging at volume has stalled this emulator before, and perturbs the very timing a
 			// reservation investigation is measuring.
 			if (const u32 lo = result.lower_bound, hi = lo + static_cast<u32>(result.data.size()) * 4;
-				pattern.lsa_pc >= lo && pattern.put_pc < hi && pattern.put_pc > pattern.lsa_pc && pattern.put_pc - pattern.lsa_pc <= 256)
+				ecc::debug_tools && pattern.lsa_pc >= lo && pattern.put_pc < hi && pattern.put_pc > pattern.lsa_pc && pattern.put_pc - pattern.lsa_pc <= 256)
 			{
 				static shared_mutex s_refused_dump_mutex;
 				static std::vector<std::string> s_refused_dumped;
