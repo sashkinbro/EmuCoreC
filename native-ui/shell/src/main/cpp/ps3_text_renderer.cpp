@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 
 namespace ps3xmb {
 
@@ -52,8 +53,12 @@ const TextRenderer::ShapedEntry* TextRenderer::get_shaped(
     const std::string& text, int tier_px, bool bold, int max_w) {
     if (text.empty()) return nullptr;
     int qmw = max_w > 0 ? std::max(64, ((max_w + 31) / 64) * 64) : 0;
-    std::string key = std::to_string(tier_px) + (bold ? "B" : "R") + "_" + std::to_string(qmw) + "_" + text;
-    auto it = shaped_cache_.find(key);
+    char hdr[32];
+    int n = std::snprintf(hdr, sizeof(hdr), "%d%c_%d_", tier_px, bold ? 'B' : 'R', qmw);
+    key_buf_.clear();
+    if (n > 0) key_buf_.append(hdr, static_cast<size_t>(n));
+    key_buf_.append(text);
+    auto it = shaped_cache_.find(key_buf_);
     if (it != shaped_cache_.end()) {
         it->second.last_use = ++frame_tick_;
         return &it->second;
@@ -66,11 +71,11 @@ const TextRenderer::ShapedEntry* TextRenderer::get_shaped(
     }
     evict_if_needed();
     ShapedEntry entry;
-    entry.tex = upload_rgba_texture(w, h, rgba.data(), true, false);
+    entry.tex = upload_rgba_texture(w, h, rgba.data(), true, true);
     entry.w = w;
     entry.h = h;
     entry.last_use = ++frame_tick_;
-    auto res = shaped_cache_.emplace(std::move(key), entry);
+    auto res = shaped_cache_.emplace(key_buf_, entry);
     return &res.first->second;
 }
 
@@ -127,6 +132,105 @@ float TextRenderer::draw_text(
     }
     batch.draw_tex(e->tex, dx, dy, w, h, color);
     return w;
+}
+
+float TextRenderer::draw_tracked_wordmark(
+    QuadBatch& batch,
+    const std::string& text,
+    float cx,
+    float cy,
+    float size_px,
+    float tracking_px,
+    const Color& color,
+    float blur_spread,
+    float blur_alpha,
+    float sheen_pos,
+    float sheen_alpha) {
+    if (text.empty() || color.a <= 0.002f) return 0.0f;
+    int tier_px = 84;
+    float scale = size_px / static_cast<float>(tier_px);
+
+    // Measure individual glyph textures once (cached in shaped_cache_)
+    struct GlyphItem { const ShapedEntry* e; float w; float h; };
+    std::vector<GlyphItem> glyphs;
+    glyphs.reserve(text.size());
+    float total_w = 0.0f;
+    char ch_s[2] = {0, 0};
+    for (size_t i = 0; i < text.size(); ++i) {
+        ch_s[0] = text[i];
+        if (ch_s[0] == ' ') {
+            total_w += size_px * 0.34f + tracking_px;
+            glyphs.push_back({nullptr, size_px * 0.34f, 0.0f});
+            continue;
+        }
+        const ShapedEntry* e = get_shaped(std::string(ch_s, 1), tier_px, true, 0);
+        if (!e || !e->tex.valid()) continue;
+        float gw = static_cast<float>(e->w) * scale;
+        float gh = static_cast<float>(e->h) * scale;
+        glyphs.push_back({e, gw, gh});
+        total_w += gw;
+        if (i + 1 < text.size()) total_w += tracking_px;
+    }
+    if (total_w <= 0.0f) return 0.0f;
+
+    float start_x = cx - total_w * 0.5f;
+
+    // 1. Soft mtrl_blur additive outer bloom halo (mimics coldboot.raf new_logo_blur.gtf)
+    if (blur_alpha > 0.004f) {
+        batch.set_blend_additive(true);
+        const float bx_offs[4] = {-blur_spread, blur_spread, 0.0f, 0.0f};
+        const float by_offs[4] = {0.0f, 0.0f, -blur_spread * 0.72f, blur_spread * 0.72f};
+        const float diag = blur_spread * 0.68f;
+        const float dx_offs[4] = {-diag, diag, -diag, diag};
+        const float dy_offs[4] = {-diag * 0.72f, -diag * 0.72f, diag * 0.72f, diag * 0.72f};
+        float x = start_x;
+        for (const auto& g : glyphs) {
+            if (g.e) {
+                float dy = cy - g.h * 0.5f;
+                Color bc1 = Color::rgba(0.84f, 0.92f, 1.0f, blur_alpha * 0.28f);
+                Color bc2 = Color::rgba(0.76f, 0.88f, 1.0f, blur_alpha * 0.16f);
+                for (int k = 0; k < 4; ++k) {
+                    batch.draw_tex(g.e->tex, x + bx_offs[k], dy + by_offs[k], g.w, g.h, bc1);
+                    batch.draw_tex(g.e->tex, x + dx_offs[k], dy + dy_offs[k], g.w, g.h, bc2);
+                }
+            }
+            x += g.w + tracking_px;
+        }
+        batch.set_blend_additive(false);
+    }
+
+    // 2. Subtle drop shadow + crisp silver-white foreground glyphs
+    float x = start_x;
+    for (const auto& g : glyphs) {
+        if (g.e) {
+            float dy = cy - g.h * 0.5f;
+            batch.draw_tex(g.e->tex, x + 2.0f, dy + 2.5f, g.w, g.h,
+                           Color::rgba(0.0f, 0.0f, 0.0f, color.a * 0.42f));
+            batch.draw_tex(g.e->tex, x, dy, g.w, g.h, color);
+        }
+        x += g.w + tracking_px;
+    }
+
+    // 3. Delicate left-to-right specular sheen sweep across letters
+    if (sheen_alpha > 0.004f && sheen_pos >= -0.25f && sheen_pos <= 1.25f) {
+        batch.set_blend_additive(true);
+        x = start_x;
+        for (const auto& g : glyphs) {
+            if (g.e) {
+                float gx_norm = ((x + g.w * 0.5f) - start_x) / std::max(1.0f, total_w);
+                float d = gx_norm - sheen_pos;
+                float glint = std::exp(-(d * d) / (0.14f * 0.14f));
+                if (glint > 0.02f) {
+                    float dy = cy - g.h * 0.5f;
+                    Color sc = Color::rgba(0.95f, 0.98f, 1.0f, sheen_alpha * glint);
+                    batch.draw_tex(g.e->tex, x, dy, g.w, g.h, sc);
+                }
+            }
+            x += g.w + tracking_px;
+        }
+        batch.set_blend_additive(false);
+    }
+    return total_w;
 }
 
 }  // namespace ps3xmb

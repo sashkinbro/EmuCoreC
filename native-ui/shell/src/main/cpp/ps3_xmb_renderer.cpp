@@ -192,7 +192,8 @@ void Ps3XmbRenderer::load_textures() {
     for (auto& f : futs) {
         Decoded d = f.get();
         if (d.w > 0 && d.h > 0 && !d.rgba.empty()) {
-            pack_tex_[d.key] = upload_rgba_texture(d.w, d.h, d.rgba.data(), true, false);
+            const bool use_mips = (d.key != "texenv");
+            pack_tex_[d.key] = upload_rgba_texture(d.w, d.h, d.rgba.data(), true, use_mips);
         }
     }
     const auto& env = get_icon_tex("texenv");
@@ -226,7 +227,7 @@ const Texture& Ps3XmbRenderer::get_ext_tex(const std::string& path) {
             ext_tex_.erase(oit);
         }
     }
-    Texture tex = upload_rgba_texture(w, h, rgba.data(), true, false);
+    Texture tex = upload_rgba_texture(w, h, rgba.data(), true, true);
     ext_lru_.push_back(path);
     return ext_tex_.emplace(path, tex).first->second;
 }
@@ -575,6 +576,7 @@ void Ps3XmbRenderer::exec_option(int idx) {
     if (opt_context_ == 0 && last_focused_game_ >= 0 && last_focused_game_ < static_cast<int>(games_.size())) {
         const auto& g = games_[last_focused_game_];
         if (idx == 0) {
+            host_game_focused(-1);
             launch_game_idx_ = last_focused_game_;
             launch_state_idx_ = -1;
             launch_fired_ = false;
@@ -643,7 +645,12 @@ void Ps3XmbRenderer::exec_confirm() {
         dlg_kind_ = DialogKind::None;
         if (k == DialogKind::ExitConfirm && btn == 0) {
             host_play_sound(SoundId::Decide);
-            host_exit_requested();
+            host_game_focused(-1);
+            opt_open_ = false;
+            anim_dlg_ = 0.0f;
+            trans_kind_ = 3;
+            trans_time_ = 0.0f;
+            exit_fired_ = false;
         } else if (k == DialogKind::DeleteGameConfirm && btn == 0 && last_focused_game_ >= 0) {
             host_play_sound(SoundId::SystemOk);
             host_delete_game(last_focused_game_);
@@ -721,6 +728,7 @@ void Ps3XmbRenderer::exec_confirm() {
 
     if (screen_ == Screen::SaveStateList) {
         if (!save_states_.empty() && list_idx_ >= 0 && list_idx_ < static_cast<int>(save_states_.size())) {
+            host_game_focused(-1);
             launch_state_idx_ = list_idx_;
             launch_game_idx_ = -1;
             launch_fired_ = false;
@@ -743,6 +751,7 @@ void Ps3XmbRenderer::exec_confirm() {
     if (ii < 0 || ii >= static_cast<int>(cat.items.size())) return;
     const auto& item = cat.items[ii];
     if (item.kind == 1) {
+        host_game_focused(-1);
         launch_game_idx_ = item.payload;
         launch_state_idx_ = -1;
         launch_fired_ = false;
@@ -834,10 +843,12 @@ void Ps3XmbRenderer::key_pressed(KeyCode key) {
     // Skip coldboot on any button
     if (trans_kind_ == 0) {
         trans_kind_ = -1;
+        anim_col_fade_ = 0.0f;
+        anim_xmb_enter_ = 0.0f;
         notify_game_focus();
         return;
     }
-    if (trans_kind_ == 2) return;
+    if (trans_kind_ == 2 || trans_kind_ == 3) return;
 
     if (dlg_kind_ != DialogKind::None) {
         if (key == KeyCode::Left || key == KeyCode::Right) {
@@ -957,10 +968,12 @@ void Ps3XmbRenderer::touch_tap(float norm_x, float norm_y) {
     if (loading_mode_) return;
     if (trans_kind_ == 0) {
         trans_kind_ = -1;
+        anim_col_fade_ = 0.0f;
+        anim_xmb_enter_ = 0.0f;
         notify_game_focus();
         return;
     }
-    if (trans_kind_ == 2) return;
+    if (trans_kind_ == 2 || trans_kind_ == 3) return;
 
     // Map full-surface normalized touch coords into the active aspect-ratio viewport
     float px = norm_x * static_cast<float>(surf_w_);
@@ -1041,30 +1054,40 @@ void Ps3XmbRenderer::touch_swipe(int direction) {
 void Ps3XmbRenderer::get_clock_and_date(
     int& out_month, float& out_hour_f, std::string& out_date, std::string& out_time) {
     std::time_t now = std::time(nullptr);
-    std::tm lt{};
-    localtime_r(&now, &lt);
-    out_month = lt.tm_mon + 1;
-    out_hour_f = lt.tm_hour + lt.tm_min / 60.0f;
+    if (now != cached_clock_sec_ || cached_date_fmt_ != settings_.date_format ||
+        cached_time_24h_ != settings_.time_24h) {
+        cached_clock_sec_ = now;
+        cached_date_fmt_ = settings_.date_format;
+        cached_time_24h_ = settings_.time_24h;
+        std::tm lt{};
+        localtime_r(&now, &lt);
+        cached_month_ = lt.tm_mon + 1;
+        cached_hour_f_ = lt.tm_hour + lt.tm_min / 60.0f;
 
-    char dbuf[32];
-    if (settings_.date_format == 1) {
-        std::snprintf(dbuf, sizeof(dbuf), "%d/%d", lt.tm_mon + 1, lt.tm_mday);
-    } else if (settings_.date_format == 2) {
-        std::snprintf(dbuf, sizeof(dbuf), "%d/%02d/%02d", lt.tm_year + 1900, lt.tm_mon + 1, lt.tm_mday);
-    } else {
-        std::snprintf(dbuf, sizeof(dbuf), "%d/%d", lt.tm_mday, lt.tm_mon + 1);
-    }
-    out_date = dbuf;
+        char dbuf[32];
+        if (settings_.date_format == 1) {
+            std::snprintf(dbuf, sizeof(dbuf), "%d/%d", lt.tm_mon + 1, lt.tm_mday);
+        } else if (settings_.date_format == 2) {
+            std::snprintf(dbuf, sizeof(dbuf), "%d/%02d/%02d", lt.tm_year + 1900, lt.tm_mon + 1, lt.tm_mday);
+        } else {
+            std::snprintf(dbuf, sizeof(dbuf), "%d/%d", lt.tm_mday, lt.tm_mon + 1);
+        }
+        cached_date_s_ = dbuf;
 
-    char tbuf[32];
-    if (settings_.time_24h) {
-        std::snprintf(tbuf, sizeof(tbuf), "%02d:%02d", lt.tm_hour, lt.tm_min);
-    } else {
-        int h = lt.tm_hour % 12;
-        if (h == 0) h = 12;
-        std::snprintf(tbuf, sizeof(tbuf), "%d:%02d %s", h, lt.tm_min, lt.tm_hour >= 12 ? "PM" : "AM");
+        char tbuf[32];
+        if (settings_.time_24h) {
+            std::snprintf(tbuf, sizeof(tbuf), "%02d:%02d", lt.tm_hour, lt.tm_min);
+        } else {
+            int h = lt.tm_hour % 12;
+            if (h == 0) h = 12;
+            std::snprintf(tbuf, sizeof(tbuf), "%d:%02d %s", h, lt.tm_min, lt.tm_hour >= 12 ? "PM" : "AM");
+        }
+        cached_time_s_ = tbuf;
     }
-    out_time = tbuf;
+    out_month = cached_month_;
+    out_hour_f = cached_hour_f_;
+    out_date = cached_date_s_;
+    out_time = cached_time_s_;
 }
 
 void Ps3XmbRenderer::update_pic_backdrop(float dt) {
@@ -1162,15 +1185,49 @@ void Ps3XmbRenderer::draw(float time_sec) {
     std::string date_s, time_s;
     get_clock_and_date(month, hour_f, date_s, time_s);
 
-    // Compute wave surge during coldboot / gameboot transitions for authentic PS3 camera sweep
-    float wave_surge = 0.0f;
-    if (trans_kind_ == 0) {
-        wave_surge = (1.0f - smoothstep(0.0f, 2.2f, trans_time_)) * 1.15f;
-    } else if (trans_kind_ == 2) {
-        wave_surge = smoothstep(0.0f, 1.0f, trans_time_) * 1.35f;
+    // Advance active transition timer once before wave pass so curves stay frame-locked
+    if (trans_kind_ >= 0 && trans_kind_ <= 3) {
+        trans_time_ += dt;
     }
 
-    // 1. Always render live PS3 3D silk wave background + HDR chromatic bloom
+    // Drive real PS3 lines.qrc override/{coldboot1..2, gameboot1..3, black} wave & camera curves
+    WaveTransitionParams wtp;
+    if (trans_kind_ == 0) {
+        // Coldboot: dramatic obsidian velvet calm silk -> luminous monthly sky ribbon reveal
+        wtp.sky_black_blend = 1.0f - smoothstep(1.05f, 2.55f, trans_time_);
+        wtp.wave_perturb = smoothstep(0.55f, 2.25f, trans_time_);
+        wtp.wave_bright = 0.62f * smoothstep(0.05f, 0.72f, trans_time_)
+                        + 0.38f * smoothstep(1.25f, 2.45f, trans_time_);
+        wtp.wave_z_offset = -0.42f * (1.0f - smoothstep(0.55f, 2.40f, trans_time_));
+        wtp.wave_surge = (1.0f - smoothstep(0.0f, 2.30f, trans_time_)) * 0.72f;
+    } else if (trans_kind_ == 1) {
+        // Return from game: override/black -> smooth emergence back into monthly sky
+        wtp.sky_black_blend = 1.0f - smoothstep(0.05f, 0.65f, trans_time_);
+        wtp.wave_bright = 0.35f + 0.65f * smoothstep(0.08f, 0.68f, trans_time_);
+        wtp.wave_z_offset = 0.55f * (1.0f - smoothstep(0.05f, 0.72f, trans_time_));
+    } else if (trans_kind_ == 2) {
+        // Gameboot: gameboot1 bright surge -> gameboot2/3 dramatic Z fly-through to black
+        wtp.sky_black_blend = smoothstep(0.05f, 0.48f, trans_time_) * 0.94f;
+        wtp.wave_bright = 1.0f + 0.28f * smoothstep(0.0f, 0.38f, trans_time_)
+                        - 1.28f * smoothstep(0.78f, 1.28f, trans_time_);
+        wtp.wave_z_offset = smoothstep(0.28f, 1.25f, trans_time_) * 1.65f;
+        wtp.wave_speed_mul = 1.0f + smoothstep(0.0f, 0.35f, trans_time_) * 1.2f;
+        wtp.wave_surge = smoothstep(0.0f, 1.15f, trans_time_) * 1.15f;
+    } else if (trans_kind_ == 3) {
+        // Shutdown (Turn Off): override/black damping & recede into velvet black
+        wtp.sky_black_blend = smoothstep(0.0f, 0.42f, trans_time_);
+        wtp.wave_bright = (1.0f - 0.48f * smoothstep(0.0f, 0.38f, trans_time_))
+                        * (1.0f - smoothstep(0.40f, 0.78f, trans_time_));
+        wtp.wave_speed_mul = 1.0f - 0.80f * smoothstep(0.0f, 0.65f, trans_time_);
+        wtp.wave_z_offset = -0.50f * smoothstep(0.05f, 0.78f, trans_time_);
+    }
+
+    // Skip quarter-res bloom FBO when opaque PIC1 backdrop fully covers the steady XMB wave
+    if (trans_kind_ == -1 && pic_alpha_ > 0.02f && !active_pic1_path_.empty()) {
+        wtp.skip_bloom_factor = std::clamp(pic_alpha_ * (1.0f - anim_drill_ * 0.65f), 0.0f, 1.0f);
+    }
+
+    // 1. Always render live PS3 3D silk wave background + lightweight HDR chromatic bloom
     wave_.draw(
         logical_w_, logical_h_, time_sec,
         month, hour_f,
@@ -1179,17 +1236,27 @@ void Ps3XmbRenderer::draw(float time_sec) {
         settings_.bg_mode,
         settings_.wave_mode,
         settings_.sparkles,
-        wave_surge);
+        wtp);
 
     batch_.begin(logical_w_, logical_h_);
 
+    float xmb_exit_a = 1.0f;
+    float xmb_exit_zoom = 1.0f;
+    if (trans_kind_ == 2) {
+        xmb_exit_a = 1.0f - smoothstep(0.0f, 0.36f, trans_time_);
+        xmb_exit_zoom = 1.0f + smoothstep(0.0f, 0.36f, trans_time_) * 0.06f;
+    } else if (trans_kind_ == 3) {
+        xmb_exit_a = 1.0f - smoothstep(0.0f, 0.34f, trans_time_);
+        xmb_exit_zoom = 1.0f - smoothstep(0.0f, 0.34f, trans_time_) * 0.03f;
+    }
+
     // 2. Game PIC1 backdrop cross-fade with gentle PS3 zoom-settle (1.03 -> 1.00)
     update_pic_backdrop(dt);
-    if (pic_alpha_ > 0.005f && !active_pic1_path_.empty()) {
+    if (pic_alpha_ > 0.005f && !active_pic1_path_.empty() && xmb_exit_a > 0.005f && trans_kind_ != 0) {
         const auto& pic = get_ext_tex(active_pic1_path_);
         if (pic.valid()) {
-            float pa = pic_alpha_ * (1.0f - anim_drill_ * 0.65f);
-            float zoom = 1.0f + (1.0f - pic_alpha_) * 0.035f;
+            float pa = pic_alpha_ * (1.0f - anim_drill_ * 0.65f) * xmb_exit_a;
+            float zoom = (1.0f + (1.0f - pic_alpha_) * 0.035f) * xmb_exit_zoom;
             float img_aspect = static_cast<float>(pic.width) / std::max(1, pic.height);
             float scr_aspect = logical_w_ / logical_h_;
             float dw = logical_w_, dh = logical_h_;
@@ -1211,9 +1278,8 @@ void Ps3XmbRenderer::draw(float time_sec) {
 
     // Coldboot sequence
     if (trans_kind_ == 0) {
-        trans_time_ += dt;
         draw_coldboot(trans_time_);
-        if (trans_time_ >= 2.9f) {
+        if (trans_time_ >= 3.15f) {
             trans_kind_ = -1;
             anim_col_fade_ = 0.0f;
             anim_xmb_enter_ = 0.0f;
@@ -1234,54 +1300,71 @@ void Ps3XmbRenderer::draw(float time_sec) {
     anim_col_fade_ = ease_exp(anim_col_fade_, 1.0f, dt, 0.065f);
     anim_xmb_enter_ = ease_exp(anim_xmb_enter_, 1.0f, dt, 0.14f);
     anim_opt_ = ease_exp(anim_opt_, opt_open_ ? 1.0f : 0.0f, dt, 0.052f);
+    if (dlg_kind_ != DialogKind::None) dlg_render_kind_ = dlg_kind_;
     anim_dlg_ = ease_exp(anim_dlg_, dlg_kind_ != DialogKind::None ? 1.0f : 0.0f, dt, 0.050f);
+    if (dlg_kind_ == DialogKind::None && anim_dlg_ <= 0.01f) dlg_render_kind_ = DialogKind::None;
 
     if (toast_timer_ > 0.0f) toast_timer_ = std::max(0.0f, toast_timer_ - dt);
 
     // 3. Draw XMB or Sub-screen
-    if (anim_drill_ < 0.99f) {
-        draw_xmb(time_sec, dt);
-    }
-    if (anim_drill_ > 0.01f) {
-        draw_sub_screen(time_sec, dt);
+    if (xmb_exit_a > 0.005f) {
+        if (anim_drill_ < 0.99f) {
+            draw_xmb(time_sec, dt, xmb_exit_a, xmb_exit_zoom);
+        }
+        if (anim_drill_ > 0.01f) {
+            draw_sub_screen(time_sec, dt, xmb_exit_a);
+        }
     }
 
     // 4. Top-Right PS3 Info Bar (smoothly fades when Options panel opens so they never collide)
-    draw_info_bar(time_sec, 1.0f - anim_opt_ * 0.88f);
+    draw_info_bar(time_sec, date_s, time_s, (1.0f - anim_opt_ * 0.88f) * xmb_exit_a);
 
     // 5. Floating PS3 Bottom Operation Guide (hidden during modal dialog which shows its own prompts)
-    if (touch_mode_ && settings_.touch_controls && dlg_kind_ == DialogKind::None && anim_opt_ < 0.4f) {
-        draw_touch_hints();
+    if (touch_mode_ && settings_.touch_controls && dlg_kind_ == DialogKind::None && anim_opt_ < 0.4f && xmb_exit_a > 0.02f) {
+        draw_touch_hints(xmb_exit_a);
     }
 
     // 6. Options panel (right-hand frosted glass)
-    if (anim_opt_ > 0.01f) {
+    if (anim_opt_ > 0.01f && xmb_exit_a > 0.02f) {
         draw_options_panel(time_sec);
     }
 
     // 7. Frameless PS3 Modal Dialog / Full-screen Information
-    if (anim_dlg_ > 0.01f) {
+    if (anim_dlg_ > 0.01f && xmb_exit_a > 0.02f) {
         draw_dialog(time_sec);
     }
 
     // 8. Notification toast
-    if (toast_timer_ > 0.0f) {
+    if (toast_timer_ > 0.0f && xmb_exit_a > 0.02f) {
         draw_toast(time_sec);
     }
 
-    // 9. Return-from-game fade-in or Gameboot fade-out
+    // 9. Return-from-game emergence / Gameboot / Shutdown transitions
     if (trans_kind_ == 1) {
-        trans_time_ += dt;
-        float a = 1.0f - smoothstep(0.0f, 0.48f, trans_time_);
+        float a = 1.0f - smoothstep(0.0f, 0.42f, trans_time_);
         if (a > 0.005f) batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0, 0, 0, a));
-        if (trans_time_ >= 0.48f) trans_kind_ = -1;
+        // Subtle PS3 busy spinner in bottom-right as XMB settles back from game
+        float busy_a = smoothstep(0.04f, 0.20f, trans_time_) * (1.0f - smoothstep(0.55f, 0.82f, trans_time_));
+        if (busy_a > 0.01f) {
+            const auto& busy = get_icon_tex("busy");
+            if (busy.valid()) {
+                batch_.draw_tex_rotated(busy, logical_w_ - safe_r_ - 48.0f, logical_h_ - safe_b_ - 46.0f,
+                                        34.0f, 34.0f, time_sec * 4.2f, Color::rgba(0.95f, 0.98f, 1.0f, busy_a * 0.88f));
+            }
+        }
+        if (trans_time_ >= 0.88f) trans_kind_ = -1;
     } else if (trans_kind_ == 2) {
-        trans_time_ += dt;
         draw_gameboot_overlay(trans_time_);
-        if (trans_time_ >= 1.15f && !launch_fired_) {
+        if (trans_time_ >= 1.35f && !launch_fired_) {
             launch_fired_ = true;
             if (launch_game_idx_ >= 0) host_game_selected(launch_game_idx_);
             else if (launch_state_idx_ >= 0) host_save_state_selected(launch_state_idx_);
+        }
+    } else if (trans_kind_ == 3) {
+        draw_shutdown_overlay(trans_time_);
+        if (trans_time_ >= 0.80f && !exit_fired_) {
+            exit_fired_ = true;
+            host_exit_requested();
         }
     }
 
@@ -1298,6 +1381,14 @@ void Ps3XmbRenderer::draw(float time_sec) {
     }
 
     batch_.flush();
+
+    if (!logged_gl_error_) {
+        GLenum err = glGetError();
+        if (err != GL_NO_ERROR) {
+            LOGI("GL error detected: 0x%x", err);
+            logged_gl_error_ = true;
+        }
+    }
 }
 
 void Ps3XmbRenderer::draw_loading_screen(float t) {
@@ -1317,50 +1408,88 @@ void Ps3XmbRenderer::draw_loading_screen(float t) {
 }
 
 void Ps3XmbRenderer::draw_coldboot(float t) {
-    float fade_in = smoothstep(0.35f, 1.05f, t);
-    float fade_out = 1.0f - smoothstep(2.15f, 2.85f, t);
-    float title_a = fade_in * fade_out;
-
-    if (t < 0.70f) {
-        batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0, 0, 0, 1.0f - smoothstep(0.0f, 0.70f, t)));
+    // Authentic PS3 3.00+ coldboot.raf right-side reveal over calm->sweeping silk ribbon
+    if (t < 0.55f) {
+        batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0, 0, 0, 1.0f - smoothstep(0.0f, 0.55f, t)));
     }
-    // Authentic PS3 3.00+ right-side coldboot title reveal over sweeping silk wave
-    float tx = logical_w_ * 0.72f + (1.0f - fade_in) * 18.0f;
+    float fade_in = smoothstep(0.45f, 1.18f, t);
+    float fade_out = 1.0f - smoothstep(2.25f, 2.95f, t);
+    float title_a = fade_in * fade_out;
+    if (title_a <= 0.004f) return;
+
+    float tx = logical_w_ * 0.70f + (1.0f - fade_in) * 16.0f;
     float ty = logical_h_ * 0.49f;
+    float settle = 0.96f + 0.04f * fade_in;
+    float blur_spread = 6.0f + smoothstep(2.05f, 2.95f, t) * 14.0f;
+    float blur_a = title_a * (0.48f + 0.35f * (1.0f - fade_out));
+    float sheen_pos = (t - 0.95f) / 1.20f;
+    float sheen_a = (t > 0.90f && t < 2.25f) ? title_a * 0.72f : 0.0f;
+
     batch_.set_blend_additive(true);
-    batch_.draw_circle_glow(tx, ty, 340.0f * (0.85f + 0.15f * fade_in), Color::rgba(0.80f, 0.90f, 1.0f, 0.18f * title_a));
+    batch_.draw_circle_glow(tx, ty, 360.0f * (0.85f + 0.15f * fade_in),
+                            Color::rgba(0.82f, 0.91f, 1.0f, 0.14f * title_a));
     batch_.set_blend_additive(false);
-    text_.draw_text(batch_, "E M U C O R E C", tx, ty - 10.0f, 58.0f, Color::rgba(1, 1, 1, title_a), true, 1, 0, true);
+
+    float word_w = text_.draw_tracked_wordmark(
+        batch_, "EMUCOREC", tx, ty - 12.0f, 56.0f * settle, 12.0f * settle,
+        Color::rgba(0.96f, 0.98f, 1.0f, title_a), blur_spread, blur_a, sheen_pos, sheen_a);
+
+    float sub_right = (word_w > 0.0f) ? (tx + word_w * 0.5f) : (tx + 190.0f * settle);
     text_.draw_text(batch_, tr("coldboot_sub", "PlayStation 3 Native Interface"),
-                    tx, ty + 46.0f, 22.0f, Color::rgba(0.88f, 0.93f, 1.0f, title_a * 0.76f), false, 1);
+                    sub_right, ty + 42.0f, 20.0f,
+                    Color::rgba(0.90f, 0.94f, 1.0f, title_a * 0.86f), false, 2, 460.0f);
 }
 
 void Ps3XmbRenderer::draw_gameboot_overlay(float t) {
-    float sweep = smoothstep(0.0f, 0.6f, t);
-    float fade = smoothstep(0.45f, 1.1f, t);
+    // Authentic custom_render_plugin.rco + override/gameboot1..3 luminous center wordmark -> black
+    float sweep = smoothstep(0.0f, 0.65f, t);
+    float fade_to_black = smoothstep(0.92f, 1.32f, t);
+    float word_in = smoothstep(0.22f, 0.50f, t);
+    float word_out = 1.0f - smoothstep(0.90f, 1.18f, t);
+    float word_a = word_in * word_out;
+    float scale = 0.93f + 0.10f * smoothstep(0.18f, 1.18f, t);
+    float cx = logical_w_ * 0.5f;
+    float cy = logical_h_ * 0.5f;
+
     batch_.set_blend_additive(true);
-    batch_.draw_circle_glow(logical_w_ * 0.5f, logical_h_ * 0.5f, 620.0f * (0.6f + 0.8f * sweep),
-                            Color::rgba(1, 1, 1, 0.28f * (1.0f - fade)));
+    batch_.draw_circle_glow(cx, cy, 660.0f * (0.55f + 0.75f * sweep),
+                            Color::rgba(0.90f, 0.95f, 1.0f, 0.24f * (1.0f - fade_to_black)));
     batch_.set_blend_additive(false);
-    batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0, 0, 0, fade));
-    float la = smoothstep(0.08f, 0.35f, t) * (1.0f - smoothstep(0.8f, 1.1f, t));
-    text_.draw_text(batch_, "E M U C O R E C", logical_w_ * 0.5f, logical_h_ * 0.5f, 58.0f,
-                    Color::rgba(1, 1, 1, la), false, 1);
+
+    if (word_a > 0.004f) {
+        float blur_spread = 7.0f + smoothstep(0.85f, 1.18f, t) * 18.0f;
+        float sheen_pos = (t - 0.32f) / 0.56f;
+        text_.draw_tracked_wordmark(
+            batch_, "EMUCOREC", cx, cy, 62.0f * scale, 15.0f * scale,
+            Color::rgba(1, 1, 1, word_a), blur_spread, word_a * 0.62f, sheen_pos, word_a * 0.85f);
+    }
+
+    if (fade_to_black > 0.004f) {
+        batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0, 0, 0, fade_to_black));
+    }
 }
 
-void Ps3XmbRenderer::draw_xmb(float t, float /*dt*/) {
+void Ps3XmbRenderer::draw_shutdown_overlay(float t) {
+    float fade = smoothstep(0.45f, 0.78f, t);
+    if (fade > 0.004f) {
+        batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0, 0, 0, fade));
+    }
+}
+
+void Ps3XmbRenderer::draw_xmb(float t, float /*dt*/, float ext_alpha, float ext_zoom) {
     if (categories_.empty()) return;
     float enter_a = smoothstep(0.0f, 1.0f, anim_xmb_enter_);
-    float global_a = (1.0f - anim_drill_) * enter_a;
+    float global_a = (1.0f - anim_drill_) * enter_a * ext_alpha;
+    if (global_a <= 0.003f) return;
     float slide_x = -anim_drill_ * 180.0f + (1.0f - enter_a) * 32.0f;
 
     // Authentic PS3 XMB anchors on bold adaptive 840p logical canvas (matches EmuCoreA/V handheld readability)
     float margin_x = (1.0f - settings_.safe_area_pct / 100.0f) * logical_w_ * 0.5f;
     float anchor_x = safe_l_ + margin_x + logical_w_ * 0.255f + slide_x;
     float bar_y = logical_h_ * 0.305f;
-    float cat_step = 164.0f;
-    float item_step = 118.0f;
-    float selected_item_y = bar_y + 174.0f;
+    float cat_step = 164.0f * ext_zoom;
+    float item_step = 118.0f * ext_zoom;
+    float selected_item_y = bar_y + 174.0f * ext_zoom;
 
     // PIC0 overlay banner at authentic PS3 offset when a game is focused
     if (pic_alpha_ > 0.1f && !active_pic0_path_.empty() && screen_ == Screen::Xmb) {
@@ -1539,9 +1668,10 @@ void Ps3XmbRenderer::draw_rect_list_row(
     }
 }
 
-void Ps3XmbRenderer::draw_sub_screen(float t, float /*dt*/) {
-    float a = anim_drill_;
-    float slide = (1.0f - a) * 140.0f;
+void Ps3XmbRenderer::draw_sub_screen(float t, float /*dt*/, float ext_alpha) {
+    float a = anim_drill_ * ext_alpha;
+    if (a <= 0.003f) return;
+    float slide = (1.0f - anim_drill_) * 140.0f;
     float margin_x = (1.0f - settings_.safe_area_pct / 100.0f) * logical_w_ * 0.5f;
 
     // Subtle dark glass veil over wave
@@ -1662,11 +1792,8 @@ void Ps3XmbRenderer::draw_sub_screen(float t, float /*dt*/) {
     }
 }
 
-void Ps3XmbRenderer::draw_info_bar(float t, float alpha_mul) {
+void Ps3XmbRenderer::draw_info_bar(float t, const std::string& date_s, const std::string& time_s, float alpha_mul) {
     if (alpha_mul <= 0.02f) return;
-    int month = 8; float hour_f = 12.f;
-    std::string date_s, time_s;
-    get_clock_and_date(month, hour_f, date_s, time_s);
 
     float pad_r = safe_r_ + (1.0f - settings_.safe_area_pct / 100.0f) * logical_w_ * 0.5f + 24.0f;
     float bar_y = safe_t_ + 24.0f;
@@ -1753,12 +1880,13 @@ void Ps3XmbRenderer::draw_dialog(float t) {
     float a = anim_dlg_;
     float cx = logical_w_ * 0.5f;
     float pulse = 0.88f + 0.12f * std::sin(t * 2.8f);
+    const DialogKind rk = dlg_render_kind_;
 
     const auto& confirm_ic = get_icon_tex(settings_.swap_confirm ? "circle" : "cross");
     const auto& back_ic    = get_icon_tex(settings_.swap_confirm ? "cross" : "circle");
 
     // 1. Authentic Full-Screen PS3 Two-Column Information Screen (ZERO popup card, ZERO blue OK button!)
-    if (dlg_kind_ == DialogKind::GameInfo || dlg_kind_ == DialogKind::SystemInfo) {
+    if (rk == DialogKind::GameInfo || rk == DialogKind::SystemInfo) {
         batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0.01f, 0.02f, 0.04f, 0.88f * a));
 
         float top_line_y = safe_t_ + 112.0f;
@@ -1790,7 +1918,7 @@ void Ps3XmbRenderer::draw_dialog(float t) {
     // 2. Authentic Full-Width PS3 Horizontal Hairline Confirmation / Notice Band (ZERO rounded card, ZERO blue buttons!)
     batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0, 0, 0, 0.58f * a));
 
-    float band_h = (dlg_kind_ == DialogKind::TouchTutorial) ? 410.0f : 310.0f;
+    float band_h = (rk == DialogKind::TouchTutorial) ? 410.0f : 310.0f;
     float band_y = (logical_h_ - band_h) * 0.5f;
 
     // Translucent dark horizontal band spanning full width
@@ -1819,9 +1947,9 @@ void Ps3XmbRenderer::draw_dialog(float t) {
         pos = nl + 1;
     }
 
-    bool two_btn = (dlg_kind_ == DialogKind::ExitConfirm || dlg_kind_ == DialogKind::DeleteGameConfirm ||
-                    dlg_kind_ == DialogKind::DeleteSaveConfirm || dlg_kind_ == DialogKind::DeleteStateConfirm ||
-                    dlg_kind_ == DialogKind::RestoreConfirm || dlg_kind_ == DialogKind::BrowserConfirm);
+    bool two_btn = (rk == DialogKind::ExitConfirm || rk == DialogKind::DeleteGameConfirm ||
+                    rk == DialogKind::DeleteSaveConfirm || rk == DialogKind::DeleteStateConfirm ||
+                    rk == DialogKind::RestoreConfirm || rk == DialogKind::BrowserConfirm);
     float choice_y = band_y + band_h - 68.0f;
     if (two_btn) {
         float x0 = cx - 150.0f;
@@ -1886,7 +2014,8 @@ void Ps3XmbRenderer::draw_toast(float /*t*/) {
     text_.draw_text(batch_, toast_text_, text_x, ty + th * 0.5f, 22.0f, Color::rgba(1, 1, 1, a), false, 0, tw - (text_x - tx) - 20.0f);
 }
 
-void Ps3XmbRenderer::draw_touch_hints() {
+void Ps3XmbRenderer::draw_touch_hints(float alpha_mul) {
+    if (alpha_mul <= 0.02f) return;
     // Authentic floating PS3 bottom button prompts (ZERO heavy dark pill box!)
     float hy = logical_h_ - safe_b_ - 42.0f;
     float cx = logical_w_ * 0.5f;
@@ -1894,30 +2023,33 @@ void Ps3XmbRenderer::draw_touch_hints() {
     const auto& confirm_ic = get_icon_tex(settings_.swap_confirm ? "circle" : "cross");
     const auto& back_ic    = get_icon_tex(settings_.swap_confirm ? "cross" : "circle");
     const auto& tri        = get_icon_tex("triangle");
+    const Color ic_col = Color::rgba(1, 1, 1, 0.90f * alpha_mul);
+    const Color tx_col = Color::rgba(1, 1, 1, 0.88f * alpha_mul);
 
     if (has_opts) {
-        if (confirm_ic.valid()) batch_.draw_tex(confirm_ic, cx - 266.0f, hy - 12.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.90f));
-        text_.draw_text(batch_, tr("hint_enter", "Enter"), cx - 234.0f, hy, 20.0f, Color::rgba(1, 1, 1, 0.88f), false, 0, 140.0f);
+        if (confirm_ic.valid()) batch_.draw_tex(confirm_ic, cx - 266.0f, hy - 12.0f, 24.0f, 24.0f, ic_col);
+        text_.draw_text(batch_, tr("hint_enter", "Enter"), cx - 234.0f, hy, 20.0f, tx_col, false, 0, 140.0f);
 
-        if (back_ic.valid()) batch_.draw_tex(back_ic, cx - 64.0f, hy - 12.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.90f));
-        text_.draw_text(batch_, tr("hint_back", "Back"), cx - 32.0f, hy, 20.0f, Color::rgba(1, 1, 1, 0.88f), false, 0, 140.0f);
+        if (back_ic.valid()) batch_.draw_tex(back_ic, cx - 64.0f, hy - 12.0f, 24.0f, 24.0f, ic_col);
+        text_.draw_text(batch_, tr("hint_back", "Back"), cx - 32.0f, hy, 20.0f, tx_col, false, 0, 140.0f);
         hits_.push_back({cx - 84.0f, hy - 26.0f, 168.0f, 52.0f, 8, 0});
 
-        if (tri.valid()) batch_.draw_tex(tri, cx + 118.0f, hy - 12.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.90f));
-        text_.draw_text(batch_, tr("hint_options", "Options"), cx + 150.0f, hy, 20.0f, Color::rgba(1, 1, 1, 0.88f), false, 0, 150.0f);
+        if (tri.valid()) batch_.draw_tex(tri, cx + 118.0f, hy - 12.0f, 24.0f, 24.0f, ic_col);
+        text_.draw_text(batch_, tr("hint_options", "Options"), cx + 150.0f, hy, 20.0f, tx_col, false, 0, 150.0f);
         hits_.push_back({cx + 100.0f, hy - 26.0f, 198.0f, 52.0f, 9, 0});
     } else {
-        if (confirm_ic.valid()) batch_.draw_tex(confirm_ic, cx - 156.0f, hy - 12.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.90f));
-        text_.draw_text(batch_, tr("hint_enter", "Enter"), cx - 124.0f, hy, 20.0f, Color::rgba(1, 1, 1, 0.88f), false, 0, 140.0f);
+        if (confirm_ic.valid()) batch_.draw_tex(confirm_ic, cx - 156.0f, hy - 12.0f, 24.0f, 24.0f, ic_col);
+        text_.draw_text(batch_, tr("hint_enter", "Enter"), cx - 124.0f, hy, 20.0f, tx_col, false, 0, 140.0f);
 
-        if (back_ic.valid()) batch_.draw_tex(back_ic, cx + 34.0f, hy - 12.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.90f));
-        text_.draw_text(batch_, tr("hint_back", "Back"), cx + 66.0f, hy, 20.0f, Color::rgba(1, 1, 1, 0.88f), false, 0, 140.0f);
+        if (back_ic.valid()) batch_.draw_tex(back_ic, cx + 34.0f, hy - 12.0f, 24.0f, 24.0f, ic_col);
+        text_.draw_text(batch_, tr("hint_back", "Back"), cx + 66.0f, hy, 20.0f, tx_col, false, 0, 140.0f);
         hits_.push_back({cx + 16.0f, hy - 26.0f, 168.0f, 52.0f, 8, 0});
     }
 }
 
 void Ps3XmbRenderer::set_strings(const std::unordered_map<std::string, std::string>& strings) {
     std::lock_guard<std::mutex> lock(mutex_);
+    if (strings_ == strings) return;
     strings_ = strings;
     text_.clear_shaped_cache();
     if (initialized_) {
@@ -1934,6 +2066,12 @@ void Ps3XmbRenderer::set_strings(const std::unordered_map<std::string, std::stri
 void Ps3XmbRenderer::set_games(const std::vector<GameEntry>& games) {
     std::lock_guard<std::mutex> lock(mutex_);
     games_ = games;
+    if (last_focused_game_ >= static_cast<int>(games_.size())) {
+        last_focused_game_ = -1;
+        pending_pic1_path_.clear();
+        active_pic1_path_.clear();
+        active_pic0_path_.clear();
+    }
     if (initialized_) {
         rebuild_categories();
         notify_game_focus();
@@ -2009,6 +2147,11 @@ void Ps3XmbRenderer::trigger_transition(int kind) {
     trans_kind_ = kind;
     trans_time_ = 0.0f;
     launch_fired_ = false;
+    exit_fired_ = false;
+    if (kind == 0 || kind == 1) {
+        anim_xmb_enter_ = 0.0f;
+        anim_col_fade_ = 0.0f;
+    }
 }
 
 void Ps3XmbRenderer::show_toast(const std::string& message) {

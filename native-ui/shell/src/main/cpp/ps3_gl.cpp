@@ -225,18 +225,52 @@ bool load_png_rgba(const std::string& path, int& w, int& h, std::vector<uint8_t>
     return true;
 }
 
+constexpr size_t kMaxBatchVerts = 6 * 8192;
+constexpr GLenum kGlTextureMaxAnisotropyExt = 0x84FE;
+constexpr GLenum kGlMaxTextureMaxAnisotropyExt = 0x84FF;
+
+bool query_anisotropy(float& out_max) {
+    static bool checked = false;
+    static bool supported = false;
+    static float max_val = 1.0f;
+    if (!checked) {
+        checked = true;
+        GLint num_ext = 0;
+        glGetIntegerv(GL_NUM_EXTENSIONS, &num_ext);
+        for (GLint i = 0; i < num_ext; ++i) {
+            const char* ext = reinterpret_cast<const char*>(glGetStringi(GL_EXTENSIONS, i));
+            if (ext && std::strcmp(ext, "GL_EXT_texture_filter_anisotropic") == 0) {
+                supported = true;
+                glGetFloatv(kGlMaxTextureMaxAnisotropyExt, &max_val);
+                if (max_val < 1.0f) max_val = 1.0f;
+                break;
+            }
+        }
+    }
+    out_max = max_val;
+    return supported;
+}
+
 Texture upload_rgba_texture(int w, int h, const uint8_t* rgba, bool clamp, bool mipmaps) {
     Texture t;
     if (w <= 0 || h <= 0 || !rgba) return t;
+    const bool use_mips = mipmaps && (w > 1 && h > 1);
     glGenTextures(1, &t.id);
     glBindTexture(GL_TEXTURE_2D, t.id);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, mipmaps ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, use_mips ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, clamp ? GL_CLAMP_TO_EDGE : GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, clamp ? GL_CLAMP_TO_EDGE : GL_REPEAT);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
-    if (mipmaps) glGenerateMipmap(GL_TEXTURE_2D);
+    if (use_mips) {
+        glGenerateMipmap(GL_TEXTURE_2D);
+        float max_aniso = 1.0f;
+        if (query_anisotropy(max_aniso)) {
+            float target = max_aniso < 4.0f ? max_aniso : 4.0f;
+            glTexParameterf(GL_TEXTURE_2D, kGlTextureMaxAnisotropyExt, target);
+        }
+    }
     t.width = w;
     t.height = h;
     return t;
@@ -277,7 +311,8 @@ bool QuadBatch::init() {
     glGenBuffers(1, &vbo_);
     glBindVertexArray(vao_);
     glBindBuffer(GL_ARRAY_BUFFER, vbo_);
-    glBufferData(GL_ARRAY_BUFFER, 6 * 4096 * sizeof(Vertex), nullptr, GL_DYNAMIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(kMaxBatchVerts * sizeof(Vertex)), nullptr, GL_STREAM_DRAW);
+    vbo_offset_verts_ = 0;
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0);
     glEnableVertexAttribArray(1);
@@ -285,12 +320,14 @@ bool QuadBatch::init() {
     glEnableVertexAttribArray(2);
     glVertexAttribPointer(2, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(4 * sizeof(float)));
     glBindVertexArray(0);
+    verts_.reserve(6 * 1024);
     return true;
 }
 
 void QuadBatch::shutdown() {
     if (vbo_) { glDeleteBuffers(1, &vbo_); vbo_ = 0; }
     if (vao_) { glDeleteVertexArrays(1, &vao_); vao_ = 0; }
+    vbo_offset_verts_ = 0;
     if (prog_solid_) { glDeleteProgram(prog_solid_); prog_solid_ = 0; }
     if (prog_tex_) { glDeleteProgram(prog_tex_); prog_tex_ = 0; }
     if (prog_icon_) { glDeleteProgram(prog_icon_); prog_icon_ = 0; }
@@ -346,6 +383,21 @@ void QuadBatch::ensure_mode(int mode, GLuint tex_id) {
     }
 }
 
+void QuadBatch::upload_and_draw(const Vertex* data, size_t count) {
+    if (!data || count == 0) return;
+    glBindVertexArray(vao_);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo_);
+    if (vbo_offset_verts_ + count > kMaxBatchVerts) {
+        glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(kMaxBatchVerts * sizeof(Vertex)), nullptr, GL_STREAM_DRAW);
+        vbo_offset_verts_ = 0;
+    }
+    const GLintptr byte_off = static_cast<GLintptr>(vbo_offset_verts_ * sizeof(Vertex));
+    const GLsizeiptr byte_sz = static_cast<GLsizeiptr>(count * sizeof(Vertex));
+    glBufferSubData(GL_ARRAY_BUFFER, byte_off, byte_sz, data);
+    glDrawArrays(GL_TRIANGLES, static_cast<GLint>(vbo_offset_verts_), static_cast<GLsizei>(count));
+    vbo_offset_verts_ += count;
+}
+
 void QuadBatch::draw_solid(float x, float y, float w, float h, const Color& c) {
     draw_vgrad(x, y, w, h, c, c);
 }
@@ -390,10 +442,7 @@ void QuadBatch::draw_rounded_rect(float x, float y, float w, float h, float radi
         {x2, y2, 1, 1, c.r, c.g, c.b, c.a},
         {x,  y2, 0, 1, c.r, c.g, c.b, c.a},
     };
-    glBindVertexArray(vao_);
-    glBindBuffer(GL_ARRAY_BUFFER, vbo_);
-    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(q), q);
-    glDrawArrays(GL_TRIANGLES, 0, 6);
+    upload_and_draw(q, 6);
 }
 
 void QuadBatch::draw_rounded_border(float x, float y, float w, float h, float radius, float thickness, const Color& c) {
@@ -412,10 +461,7 @@ void QuadBatch::draw_rounded_border(float x, float y, float w, float h, float ra
         {x2, y2, 1, 1, c.r, c.g, c.b, c.a},
         {x,  y2, 0, 1, c.r, c.g, c.b, c.a},
     };
-    glBindVertexArray(vao_);
-    glBindBuffer(GL_ARRAY_BUFFER, vbo_);
-    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(q), q);
-    glDrawArrays(GL_TRIANGLES, 0, 6);
+    upload_and_draw(q, 6);
 }
 
 void QuadBatch::draw_tex(const Texture& tex, float x, float y, float w, float h, const Color& tint,
@@ -455,11 +501,14 @@ void QuadBatch::draw_tex_rotated(const Texture& tex, float cx, float cy, float w
 void QuadBatch::draw_ps3_normal_icon(const Texture& norm_tex, float x, float y, float w, float h,
                                      const Color& tint, float focus_glow, float time_sec) {
     if (!norm_tex.valid() || w <= 0.f || h <= 0.f) return;
-    flush();
-    cur_mode_ = 2;
-    cur_tex_ = norm_tex.id;
-    cur_glow_ = focus_glow;
-    cur_time_ = time_sec;
+    if (cur_mode_ != 2 || cur_tex_ != norm_tex.id ||
+        std::fabs(cur_glow_ - focus_glow) > 0.001f || verts_.size() > 6 * 3900) {
+        flush();
+        cur_mode_ = 2;
+        cur_tex_ = norm_tex.id;
+        cur_glow_ = focus_glow;
+        cur_time_ = time_sec;
+    }
     float x2 = x + w, y2 = y + h;
     verts_.push_back({x,  y,  0, 0, tint.r, tint.g, tint.b, tint.a});
     verts_.push_back({x2, y,  1, 0, tint.r, tint.g, tint.b, tint.a});
@@ -467,7 +516,6 @@ void QuadBatch::draw_ps3_normal_icon(const Texture& norm_tex, float x, float y, 
     verts_.push_back({x,  y,  0, 0, tint.r, tint.g, tint.b, tint.a});
     verts_.push_back({x2, y2, 1, 1, tint.r, tint.g, tint.b, tint.a});
     verts_.push_back({x,  y2, 0, 1, tint.r, tint.g, tint.b, tint.a});
-    flush();
 }
 
 void QuadBatch::draw_hairline_h(float x, float y, float w, float thickness, const Color& c) {
@@ -530,10 +578,7 @@ void QuadBatch::flush() {
         glUseProgram(prog_glow_);
         glUniform2f(u_res_glow_, logical_w_, logical_h_);
     }
-    glBindVertexArray(vao_);
-    glBindBuffer(GL_ARRAY_BUFFER, vbo_);
-    glBufferSubData(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(verts_.size() * sizeof(Vertex)), verts_.data());
-    glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(verts_.size()));
+    upload_and_draw(verts_.data(), verts_.size());
     verts_.clear();
 }
 

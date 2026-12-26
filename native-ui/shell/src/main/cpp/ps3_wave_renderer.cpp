@@ -17,8 +17,10 @@ namespace ps3xmb {
 
 namespace {
 
-constexpr int kSegX = 144;
-constexpr int kSegY = 32;
+constexpr int kSegX = 84;
+constexpr int kSegY = 20;
+constexpr int kBloomSegX = 40;
+constexpr int kBloomSegY = 10;
 constexpr int kParticleCount = 160;
 
 const char* kBgVS = R"(#version 300 es
@@ -39,6 +41,7 @@ uniform vec3 uTop;
 uniform vec3 uMid;
 uniform vec3 uBot;
 uniform float uTime;
+uniform float uBlackBlend;
 out vec4 fragColor;
 void main() {
     float y = 1.0 - vUv.y; // 0 top, 1 bottom
@@ -55,6 +58,9 @@ void main() {
     float vig = 1.0 - 0.14 * pow(abs(vUv.y - 0.48) * 2.0, 2.2);
     col *= vig;
 
+    // Smooth blend to PS3 override/coldboot1 & override/black velvet obsidian
+    col = mix(col, vec3(0.002, 0.002, 0.003), clamp(uBlackBlend, 0.0, 1.0));
+
     // 8-bit dither to eliminate gradient banding on OLED screens
     float dither = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
     fragColor = vec4(clamp(col + dither, 0.0, 1.0), 1.0);
@@ -68,14 +74,16 @@ layout(location = 0) in vec2 aGrid; // u in [0,1], v in [0,1]
 uniform float uTime;
 uniform float uLayer; // 0.0 (back), 0.5 (mid), 1.0 (front)
 uniform float uAspect;
-uniform float uSurge; // 0.0 steady, >0 coldboot/gameboot sweep
+uniform float uSurge;   // 0.0 steady, >0 coldboot/gameboot sweep
+uniform float uPerturb; // 0.0 calm coldboot1 cloth, 1.0 full XMB perturbation
+uniform float uZOffset; // camera Z shift (negative distant, positive gameboot3 fly-through)
 out vec3 vNormal;
 out vec3 vViewDir;
 out vec2 vUv;
 out float vFold;
 out float vDepth;
 
-vec3 evalRibbon(float u, float v, float t, float layer, float surge) {
+vec3 evalRibbon(float u, float v, float t, float layer, float surge, float perturb, float zOff) {
     // Sweeping wide ribbon spanning beyond viewport edges
     float s = u * 2.0 - 1.0; // -1..1
     float w = v * 2.0 - 1.0; // -1..1
@@ -88,24 +96,25 @@ vec3 evalRibbon(float u, float v, float t, float layer, float surge) {
     // Sweeping diagonal S-curve matching real PS3 lines.qrc XMB posture
     float x = s * 3.85;
     float spineY = -0.10
-                 + 0.34 * sin(s * 1.65 + tt * 0.78 + lp)
-                 + 0.16 * cos(s * 2.95 - tt * 0.52 + lp * 0.65)
+                 + (0.34 * sin(s * 1.65 + tt * 0.78 + lp)
+                 +  0.16 * perturb * cos(s * 2.95 - tt * 0.52 + lp * 0.65))
                  + 0.14 * s
                  + (layer - 0.5) * 0.24
                  + surge * 0.18 * sin(s * 2.2 - surge * 2.0);
     float spineZ = -2.75
+                 + zOff
                  + 0.58 * cos(s * 1.45 + tt * 0.62 + lp * 0.8)
-                 + 0.28 * sin(s * 2.80 + tt * 0.44 - lp)
+                 + 0.28 * perturb * sin(s * 2.80 + tt * 0.44 - lp)
                  - layer * 0.32
-                 + surge * 0.45;
+                 + surge * 0.35;
 
-    // Graceful non-self-intersecting 3D cloth twist for broad creamy Fresnel silk folds (zero 1px pinch seams!)
-    float twist = 0.48 * sin(s * 1.35 - tt * 0.48 + lp * 1.20)
-                + 0.24 * cos(s * 2.15 + tt * 0.32 + lp * 0.50)
-                + 0.16 * sin(w * 1.05 + s * 1.4 - tt * 0.36)
-                + (layer - 0.5) * 0.36;
+    // Graceful non-self-intersecting 3D cloth twist for broad creamy Fresnel silk folds (zero narrow streaks)
+    float twist = (0.38 * sin(s * 1.30 - tt * 0.46 + lp * 1.20)
+                +  0.18 * cos(s * 2.05 + tt * 0.30 + lp * 0.50)
+                +  0.12 * sin(w * 1.00 + s * 1.3 - tt * 0.34)) * (0.22 + 0.78 * perturb)
+                + (layer - 0.5) * 0.26;
 
-    float halfW = (0.86 + 0.18 * sin(s * 1.85 + tt * 0.44 + lp))
+    float halfW = (0.86 + 0.18 * perturb * sin(s * 1.85 + tt * 0.44 + lp))
                 * (1.0 - 0.06 * layer)
                 * (1.0 + surge * 0.12);
 
@@ -113,7 +122,7 @@ vec3 evalRibbon(float u, float v, float t, float layer, float surge) {
     float dz = w * halfW * sin(twist) * 1.05;
 
     // Gentle broad cloth ripple across width
-    float ripple = 0.055 * sin(s * 3.6 + w * 2.1 + tt * 0.85 + lp);
+    float ripple = 0.055 * perturb * sin(s * 3.6 + w * 2.1 + tt * 0.85 + lp);
     float y = spineY + dy + ripple * cos(twist);
     float z = spineZ + dz + ripple * sin(twist) * 0.55;
 
@@ -125,11 +134,12 @@ void main() {
     float v = aGrid.y;
     vUv = aGrid;
 
-    float du = 0.008;
-    float dv = 0.015;
-    vec3 p  = evalRibbon(u, v, uTime, uLayer, uSurge);
-    vec3 pu = evalRibbon(u + du, v, uTime, uLayer, uSurge) - evalRibbon(u - du, v, uTime, uLayer, uSurge);
-    vec3 pv = evalRibbon(u, v + dv, uTime, uLayer, uSurge) - evalRibbon(u, v - dv, uTime, uLayer, uSurge);
+    // 3-tap forward difference (cuts vertex trig evaluations by 40% vs 5-tap central diff)
+    const float du = 0.010;
+    const float dv = 0.020;
+    vec3 p  = evalRibbon(u, v, uTime, uLayer, uSurge, uPerturb, uZOffset);
+    vec3 pu = evalRibbon(u + du, v, uTime, uLayer, uSurge, uPerturb, uZOffset) - p;
+    vec3 pv = evalRibbon(u, v + dv, uTime, uLayer, uSurge, uPerturb, uZOffset) - p;
 
     vec3 n = normalize(cross(pu, pv));
     vec3 viewDir = normalize(-p); // camera at origin looking along -Z
@@ -174,7 +184,7 @@ void main() {
 
     // Soft organic cloth silhouette fade (ZERO harsh white pipe lines along v=0.06/0.94!)
     float sinV = sin(vUv.y * 3.14159265);
-    float envV = pow(max(sinV, 0.0), 1.35);
+    float envV = pow(max(sinV, 0.0), 1.55);
     float envU = smoothstep(0.0, 0.12, vUv.x) * smoothstep(1.0, 0.88, vUv.x);
 
     // Sample Sony's freslut.tga (R=grazing silk peak, G=mid specular ribbon sheen)
@@ -199,10 +209,10 @@ void main() {
     float spec = pow(max(dot(reflect(-lDir, n), v), 0.0), 18.0) * 0.24
                + pow(max(dot(reflect(-lDir, -n), v), 0.0), 18.0) * 0.18;
 
-    // Soft broad silk fold peak (smoothstep prevents razor-thin 1px pinch lines when ribbon turns edge-on)
-    float edgeSoft = smoothstep(0.0, 0.22, ndv);
+    // Soft broad silk fold peak (smoothstep eliminates narrow vertical edge-on pinch streaks)
+    float edgeSoft = smoothstep(0.0, 0.36, ndv);
     float body = envV * (0.075 + 0.095 * (1.0 - ndv));
-    float crease = envV * edgeSoft * (lutPeak * 0.54 + lutSpec * 0.28 + spec) * shimmer;
+    float crease = envV * edgeSoft * (lutPeak * 0.56 + lutSpec * 0.28 + spec) * shimmer;
 
     // Luminous airy PS3 silk tint over monthly sky
     vec3 baseTint = mix(uColor, vec3(1.0), 0.72);
@@ -223,6 +233,7 @@ uniform float uTime;
 uniform float uLayer;
 uniform float uAspect;
 uniform float uSurge;
+uniform float uZOffset;
 out float vV;
 out float vU;
 out float vFold;
@@ -237,8 +248,9 @@ void main() {
     float spineY = -0.06 + 0.34 * sin(s * 1.9 + t) + 0.14 * cos(s * 3.1 - t * 0.65)
                  + 0.10 * s + (uLayer - 0.5) * 0.22;
     float twist = sin(s * 2.4 - t * 0.7 + lp);
-    float halfW = (0.095 + 0.065 * sin(s * 2.6 + t * 0.55 + lp)) * (0.85 + 0.3 * abs(twist));
-    float y = spineY + (v - 0.5) * halfW * 2.0;
+    float zoom = 1.0 + clamp(uZOffset * 0.18, -0.18, 0.45);
+    float halfW = (0.095 + 0.065 * sin(s * 2.6 + t * 0.55 + lp)) * (0.85 + 0.3 * abs(twist)) * zoom;
+    float y = spineY * zoom + (v - 0.5) * halfW * 2.0;
     vFold = clamp(1.0 - abs(twist) * 0.6, 0.2, 1.0);
     gl_Position = vec4(s * 1.18, y, 0.0, 1.0);
 }
@@ -325,7 +337,7 @@ void main() {
 }
 )";
 
-// Quarter-res chromatic Gaussian blur pass (HDR.mnu R=1.24, G=1.43, B=1.56)
+// Bilinear-optimized 3-tap separable Gaussian with subtle chromatic RGB spread (HDR.mnu R=1.24, G=1.43, B=1.56)
 const char* kBlurFS = R"(#version 300 es
 precision highp float;
 in vec2 vUv;
@@ -335,32 +347,21 @@ uniform vec3 uChromRad; // (1.24, 1.43, 1.56)
 uniform float uGain;
 out vec4 fragColor;
 void main() {
-    // 5-tap separable Gaussian with subtle chromatic RGB spread
-    vec3 sum = vec3(0.0);
-    float w0 = 0.227027;
-    float w1 = 0.1945946;
-    float w2 = 0.1216216;
-    float w3 = 0.054054;
-    float w4 = 0.016216;
+    const float w0 = 0.2270270;
+    const float w1 = 0.3162162;
+    const float w2 = 0.0702703;
+    const float o1 = 1.3846154;
+    const float o2 = 3.2307692;
 
-    vec3 c0 = texture(uTex, vUv).rgb;
-    sum += c0 * w0;
+    vec3 sum = texture(uTex, vUv).rgb * w0;
 
-    sum.r += (texture(uTex, vUv + uDir * (1.0 * uChromRad.r)).r + texture(uTex, vUv - uDir * (1.0 * uChromRad.r)).r) * w1;
-    sum.g += (texture(uTex, vUv + uDir * (1.0 * uChromRad.g)).g + texture(uTex, vUv - uDir * (1.0 * uChromRad.g)).g) * w1;
-    sum.b += (texture(uTex, vUv + uDir * (1.0 * uChromRad.b)).b + texture(uTex, vUv - uDir * (1.0 * uChromRad.b)).b) * w1;
+    sum.r += (texture(uTex, vUv + uDir * (o1 * uChromRad.r)).r + texture(uTex, vUv - uDir * (o1 * uChromRad.r)).r) * w1;
+    sum.g += (texture(uTex, vUv + uDir * (o1 * uChromRad.g)).g + texture(uTex, vUv - uDir * (o1 * uChromRad.g)).g) * w1;
+    sum.b += (texture(uTex, vUv + uDir * (o1 * uChromRad.b)).b + texture(uTex, vUv - uDir * (o1 * uChromRad.b)).b) * w1;
 
-    sum.r += (texture(uTex, vUv + uDir * (2.2 * uChromRad.r)).r + texture(uTex, vUv - uDir * (2.2 * uChromRad.r)).r) * w2;
-    sum.g += (texture(uTex, vUv + uDir * (2.2 * uChromRad.g)).g + texture(uTex, vUv - uDir * (2.2 * uChromRad.g)).g) * w2;
-    sum.b += (texture(uTex, vUv + uDir * (2.2 * uChromRad.b)).b + texture(uTex, vUv - uDir * (2.2 * uChromRad.b)).b) * w2;
-
-    sum.r += (texture(uTex, vUv + uDir * (3.5 * uChromRad.r)).r + texture(uTex, vUv - uDir * (3.5 * uChromRad.r)).r) * w3;
-    sum.g += (texture(uTex, vUv + uDir * (3.5 * uChromRad.g)).g + texture(uTex, vUv - uDir * (3.5 * uChromRad.g)).g) * w3;
-    sum.b += (texture(uTex, vUv + uDir * (3.5 * uChromRad.b)).b + texture(uTex, vUv - uDir * (3.5 * uChromRad.b)).b) * w3;
-
-    sum.r += (texture(uTex, vUv + uDir * (4.8 * uChromRad.r)).r + texture(uTex, vUv - uDir * (4.8 * uChromRad.r)).r) * w4;
-    sum.g += (texture(uTex, vUv + uDir * (4.8 * uChromRad.g)).g + texture(uTex, vUv - uDir * (4.8 * uChromRad.g)).g) * w4;
-    sum.b += (texture(uTex, vUv + uDir * (4.8 * uChromRad.b)).b + texture(uTex, vUv - uDir * (4.8 * uChromRad.b)).b) * w4;
+    sum.r += (texture(uTex, vUv + uDir * (o2 * uChromRad.r)).r + texture(uTex, vUv - uDir * (o2 * uChromRad.r)).r) * w2;
+    sum.g += (texture(uTex, vUv + uDir * (o2 * uChromRad.g)).g + texture(uTex, vUv - uDir * (o2 * uChromRad.g)).g) * w2;
+    sum.b += (texture(uTex, vUv + uDir * (o2 * uChromRad.b)).b + texture(uTex, vUv - uDir * (o2 * uChromRad.b)).b) * w2;
 
     fragColor = vec4(sum * uGain, 1.0);
 }
@@ -423,10 +424,11 @@ bool WaveRenderer::init(const std::string& resource_root) {
     prog_blur_      = compile_program(kBgVS, kBlurFS, "wave_blur");
     if (!prog_bg_ || !prog_silk_ || !prog_classic_ || !prog_particles_ || !prog_blur_) return false;
 
-    u_bg_top_  = glGetUniformLocation(prog_bg_, "uTop");
-    u_bg_mid_  = glGetUniformLocation(prog_bg_, "uMid");
-    u_bg_bot_  = glGetUniformLocation(prog_bg_, "uBot");
-    u_bg_time_ = glGetUniformLocation(prog_bg_, "uTime");
+    u_bg_top_   = glGetUniformLocation(prog_bg_, "uTop");
+    u_bg_mid_   = glGetUniformLocation(prog_bg_, "uMid");
+    u_bg_bot_   = glGetUniformLocation(prog_bg_, "uBot");
+    u_bg_time_  = glGetUniformLocation(prog_bg_, "uTime");
+    u_bg_black_ = glGetUniformLocation(prog_bg_, "uBlackBlend");
 
     u_silk_time_     = glGetUniformLocation(prog_silk_, "uTime");
     u_silk_col_      = glGetUniformLocation(prog_silk_, "uColor");
@@ -434,6 +436,8 @@ bool WaveRenderer::init(const std::string& resource_root) {
     u_silk_aspect_   = glGetUniformLocation(prog_silk_, "uAspect");
     u_silk_bright_   = glGetUniformLocation(prog_silk_, "uBright");
     u_silk_surge_    = glGetUniformLocation(prog_silk_, "uSurge");
+    u_silk_perturb_  = glGetUniformLocation(prog_silk_, "uPerturb");
+    u_silk_zoff_     = glGetUniformLocation(prog_silk_, "uZOffset");
     u_silk_fres_     = glGetUniformLocation(prog_silk_, "uFresLut");
     u_silk_has_fres_ = glGetUniformLocation(prog_silk_, "uHasFres");
     u_silk_noise_    = glGetUniformLocation(prog_silk_, "uNoiseTex");
@@ -444,6 +448,7 @@ bool WaveRenderer::init(const std::string& resource_root) {
     u_cls_layer_  = glGetUniformLocation(prog_classic_, "uLayer");
     u_cls_aspect_ = glGetUniformLocation(prog_classic_, "uAspect");
     u_cls_surge_  = glGetUniformLocation(prog_classic_, "uSurge");
+    u_cls_zoff_   = glGetUniformLocation(prog_classic_, "uZOffset");
 
     u_pt_time_     = glGetUniformLocation(prog_particles_, "uTime");
     u_pt_aspect_   = glGetUniformLocation(prog_particles_, "uAspect");
@@ -466,42 +471,46 @@ bool WaveRenderer::init(const std::string& resource_root) {
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void*)0);
 
-    // High-resolution ribbon mesh grid (144x32)
-    std::vector<float> grid;
-    grid.reserve((kSegX + 1) * (kSegY + 1) * 2);
-    for (int y = 0; y <= kSegY; ++y) {
-        float v = static_cast<float>(y) / kSegY;
-        for (int x = 0; x <= kSegX; ++x) {
-            float u = static_cast<float>(x) / kSegX;
-            grid.push_back(u);
-            grid.push_back(v);
+    // Dual-LOD ribbon mesh grids: 84x20 full-res + 40x10 lightweight bloom pass (~85% fewer vertex ops)
+    auto build_grid_mesh = [](int seg_x, int seg_y, GLuint& vao, GLuint& vbo, GLuint& ebo, GLsizei& idx_count) {
+        std::vector<float> grid;
+        grid.reserve(static_cast<size_t>(seg_x + 1) * (seg_y + 1) * 2);
+        for (int y = 0; y <= seg_y; ++y) {
+            float v = static_cast<float>(y) / seg_y;
+            for (int x = 0; x <= seg_x; ++x) {
+                float u = static_cast<float>(x) / seg_x;
+                grid.push_back(u);
+                grid.push_back(v);
+            }
         }
-    }
-    std::vector<uint16_t> idx;
-    idx.reserve(kSegX * kSegY * 6);
-    int stride = kSegX + 1;
-    for (int y = 0; y < kSegY; ++y) {
-        for (int x = 0; x < kSegX; ++x) {
-            uint16_t a = static_cast<uint16_t>(y * stride + x);
-            uint16_t b = static_cast<uint16_t>(a + 1);
-            uint16_t c = static_cast<uint16_t>(a + stride);
-            uint16_t d = static_cast<uint16_t>(c + 1);
-            idx.push_back(a); idx.push_back(b); idx.push_back(d);
-            idx.push_back(a); idx.push_back(d); idx.push_back(c);
+        std::vector<uint16_t> idx;
+        idx.reserve(static_cast<size_t>(seg_x) * seg_y * 6);
+        int stride = seg_x + 1;
+        for (int y = 0; y < seg_y; ++y) {
+            for (int x = 0; x < seg_x; ++x) {
+                uint16_t a = static_cast<uint16_t>(y * stride + x);
+                uint16_t b = static_cast<uint16_t>(a + 1);
+                uint16_t c = static_cast<uint16_t>(a + stride);
+                uint16_t d = static_cast<uint16_t>(c + 1);
+                idx.push_back(a); idx.push_back(b); idx.push_back(d);
+                idx.push_back(a); idx.push_back(d); idx.push_back(c);
+            }
         }
-    }
-    idx_count_ = static_cast<GLsizei>(idx.size());
+        idx_count = static_cast<GLsizei>(idx.size());
 
-    glGenVertexArrays(1, &vao_ribbon_);
-    glGenBuffers(1, &vbo_ribbon_);
-    glGenBuffers(1, &ebo_ribbon_);
-    glBindVertexArray(vao_ribbon_);
-    glBindBuffer(GL_ARRAY_BUFFER, vbo_ribbon_);
-    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(grid.size() * sizeof(float)), grid.data(), GL_STATIC_DRAW);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo_ribbon_);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, static_cast<GLsizeiptr>(idx.size() * sizeof(uint16_t)), idx.data(), GL_STATIC_DRAW);
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void*)0);
+        glGenVertexArrays(1, &vao);
+        glGenBuffers(1, &vbo);
+        glGenBuffers(1, &ebo);
+        glBindVertexArray(vao);
+        glBindBuffer(GL_ARRAY_BUFFER, vbo);
+        glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(grid.size() * sizeof(float)), grid.data(), GL_STATIC_DRAW);
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, static_cast<GLsizeiptr>(idx.size() * sizeof(uint16_t)), idx.data(), GL_STATIC_DRAW);
+        glEnableVertexAttribArray(0);
+        glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void*)0);
+    };
+    build_grid_mesh(kSegX, kSegY, vao_ribbon_, vbo_ribbon_, ebo_ribbon_, idx_count_);
+    build_grid_mesh(kBloomSegX, kBloomSegY, vao_ribbon_low_, vbo_ribbon_low_, ebo_ribbon_low_, idx_count_low_);
 
     // Sparkles VBO (7 floats per particle)
     std::vector<float> pbuf;
@@ -593,6 +602,10 @@ void WaveRenderer::shutdown() {
     if (vao_ribbon_) { glDeleteVertexArrays(1, &vao_ribbon_); vao_ribbon_ = 0; }
     if (vbo_ribbon_) { glDeleteBuffers(1, &vbo_ribbon_); vbo_ribbon_ = 0; }
     if (ebo_ribbon_) { glDeleteBuffers(1, &ebo_ribbon_); ebo_ribbon_ = 0; }
+    if (vao_ribbon_low_) { glDeleteVertexArrays(1, &vao_ribbon_low_); vao_ribbon_low_ = 0; }
+    if (vbo_ribbon_low_) { glDeleteBuffers(1, &vbo_ribbon_low_); vbo_ribbon_low_ = 0; }
+    if (ebo_ribbon_low_) { glDeleteBuffers(1, &ebo_ribbon_low_); ebo_ribbon_low_ = 0; }
+    idx_count_ = idx_count_low_ = 0;
     if (vao_pts_) { glDeleteVertexArrays(1, &vao_pts_); vao_pts_ = 0; }
     if (vbo_pts_) { glDeleteBuffers(1, &vbo_pts_); vbo_pts_ = 0; }
     if (prog_bg_) { glDeleteProgram(prog_bg_); prog_bg_ = 0; }
@@ -711,14 +724,14 @@ void WaveRenderer::draw(
     int bg_mode,
     int wave_mode,
     bool sparkles_enabled,
-    float wave_surge) {
+    const WaveTransitionParams& tp) {
     if (last_time_ < 0.0f) last_time_ = time_sec;
     float dt = time_sec - last_time_;
     if (dt < 0.0f || dt > 0.25f) dt = 0.016f;
     last_time_ = time_sec;
 
     float speed = (wave_mode == 0) ? 1.0f : (wave_mode == 1 ? 0.38f : 0.0f);
-    sim_time_ += dt * speed;
+    sim_time_ += dt * speed * tp.wave_speed_mul;
 
     Color top, mid, bot, wave_col;
     compute_colors(month_1_12, hour_of_day, color_index, bg_mode, top, mid, bot, wave_col);
@@ -734,33 +747,36 @@ void WaveRenderer::draw(
     glDisable(GL_CULL_FACE);
     glDisable(GL_BLEND);
 
-    // 1. Background monthly sky gradient
+    // 1. Background monthly sky gradient (smoothly blends to override/coldboot1 or override/black)
     glUseProgram(prog_bg_);
     glUniform3f(u_bg_top_, top.r, top.g, top.b);
     glUniform3f(u_bg_mid_, mid.r, mid.g, mid.b);
     glUniform3f(u_bg_bot_, bot.r, bot.g, bot.b);
     glUniform1f(u_bg_time_, sim_time_);
+    glUniform1f(u_bg_black_, tp.sky_black_blend);
     glBindVertexArray(vao_bg_);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
-    if (wave_mode == 3) {
+    if (wave_mode == 3 || tp.wave_bright <= 0.004f) {
         glBindVertexArray(0);
         return;
     }
 
-    auto render_ribbons_and_particles = [&](float bright_mul) {
+    auto render_ribbons_and_particles = [&](float bright_mul, bool use_low_mesh) {
         glEnable(GL_BLEND);
-        glBindVertexArray(vao_ribbon_);
+        glBindVertexArray(use_low_mesh ? vao_ribbon_low_ : vao_ribbon_);
+        const GLsizei count = use_low_mesh ? idx_count_low_ : idx_count_;
         if (theme_style == 1) {
             glBlendFunc(GL_SRC_ALPHA, GL_ONE);
             glUseProgram(prog_classic_);
             glUniform1f(u_cls_time_, sim_time_);
             glUniform3f(u_cls_col_, wave_col.r, wave_col.g, wave_col.b);
             glUniform1f(u_cls_aspect_, aspect);
-            glUniform1f(u_cls_surge_, wave_surge);
+            glUniform1f(u_cls_surge_, tp.wave_surge);
+            glUniform1f(u_cls_zoff_, tp.wave_z_offset);
             for (int i = 0; i < 5; ++i) {
                 glUniform1f(u_cls_layer_, static_cast<float>(i) / 4.0f);
-                glDrawElements(GL_TRIANGLES, idx_count_, GL_UNSIGNED_SHORT, nullptr);
+                glDrawElements(GL_TRIANGLES, count, GL_UNSIGNED_SHORT, nullptr);
             }
         } else {
             glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -769,7 +785,9 @@ void WaveRenderer::draw(
             glUniform3f(u_silk_col_, wave_col.r, wave_col.g, wave_col.b);
             glUniform1f(u_silk_aspect_, aspect);
             glUniform1f(u_silk_bright_, (theme_style == 2 ? 0.88f : 1.0f) * bright_mul);
-            glUniform1f(u_silk_surge_, wave_surge);
+            glUniform1f(u_silk_surge_, tp.wave_surge);
+            glUniform1f(u_silk_perturb_, tp.wave_perturb);
+            glUniform1f(u_silk_zoff_, tp.wave_z_offset);
 
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, tex_freslut_.valid() ? tex_freslut_.id : 0);
@@ -783,17 +801,17 @@ void WaveRenderer::draw(
 
             for (int i = 0; i < 3; ++i) {
                 glUniform1f(u_silk_layer_, static_cast<float>(i) * 0.5f);
-                glDrawElements(GL_TRIANGLES, idx_count_, GL_UNSIGNED_SHORT, nullptr);
+                glDrawElements(GL_TRIANGLES, count, GL_UNSIGNED_SHORT, nullptr);
             }
             glActiveTexture(GL_TEXTURE0);
         }
 
-        if (sparkles_enabled && theme_style != 1) {
+        if (sparkles_enabled && theme_style != 1 && !use_low_mesh) {
             glBlendFunc(GL_SRC_ALPHA, GL_ONE);
             glUseProgram(prog_particles_);
             glUniform1f(u_pt_time_, sim_time_);
             glUniform1f(u_pt_aspect_, aspect);
-            glUniform1f(u_pt_alpha_, 0.72f * bright_mul);
+            glUniform1f(u_pt_alpha_, 0.72f * std::min(1.0f, bright_mul));
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, tex_irid_.valid() ? tex_irid_.id : 0);
             glUniform1i(u_pt_irid_, 0);
@@ -804,40 +822,43 @@ void WaveRenderer::draw(
     };
 
     // 2. Render full-res ribbons + sparkles onto main framebuffer
-    render_ribbons_and_particles(1.0f);
+    render_ribbons_and_particles(tp.wave_bright, false);
 
-    // 3. Quarter-res HDR chromatic bloom pass (HDR.mnu R=1.24, G=1.43, B=1.56)
-    ensure_bloom_fbos(vp[2], vp[3]);
-    if (bloom_ready_) {
-        glBindFramebuffer(GL_FRAMEBUFFER, fbo_bloom_a_);
-        glViewport(0, 0, bloom_w_, bloom_h_);
-        glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
-        render_ribbons_and_particles(0.95f);
+    // 3. Quarter-res HDR chromatic bloom pass (skipped when covered by opaque PIC1 or dimmed off)
+    if (tp.skip_bloom_factor < 0.95f && tp.wave_bright > 0.02f) {
+        ensure_bloom_fbos(vp[2], vp[3]);
+        if (bloom_ready_) {
+            glBindFramebuffer(GL_FRAMEBUFFER, fbo_bloom_a_);
+            glViewport(0, 0, bloom_w_, bloom_h_);
+            glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+            glClear(GL_COLOR_BUFFER_BIT);
+            render_ribbons_and_particles(0.95f * tp.wave_bright, true);
 
-        // Horizontal blur A -> B
-        glDisable(GL_BLEND);
-        glBindFramebuffer(GL_FRAMEBUFFER, fbo_bloom_b_);
-        glViewport(0, 0, bloom_w_, bloom_h_);
-        glUseProgram(prog_blur_);
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, tex_bloom_a_);
-        glUniform1i(u_blur_tex_, 0);
-        glUniform2f(u_blur_dir_, 1.0f / static_cast<float>(bloom_w_), 0.0f);
-        glUniform3f(u_blur_chrom_, 1.24f, 1.43f, 1.56f);
-        glUniform1f(u_blur_gain_, 1.0f);
-        glBindVertexArray(vao_bg_);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+            // Horizontal blur A -> B
+            glDisable(GL_BLEND);
+            glBindFramebuffer(GL_FRAMEBUFFER, fbo_bloom_b_);
+            glViewport(0, 0, bloom_w_, bloom_h_);
+            glUseProgram(prog_blur_);
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, tex_bloom_a_);
+            glUniform1i(u_blur_tex_, 0);
+            glUniform2f(u_blur_dir_, 1.0f / static_cast<float>(bloom_w_), 0.0f);
+            glUniform3f(u_blur_chrom_, 1.24f, 1.43f, 1.56f);
+            glUniform1f(u_blur_gain_, 1.0f);
+            glBindVertexArray(vao_bg_);
+            glDrawArrays(GL_TRIANGLES, 0, 3);
 
-        // Vertical blur B -> main FBO (additive soft HDR glare!)
-        glBindFramebuffer(GL_FRAMEBUFFER, prev_fbo);
-        glViewport(vp[0], vp[1], vp[2], vp[3]);
-        glEnable(GL_BLEND);
-        glBlendFunc(GL_ONE, GL_ONE);
-        glBindTexture(GL_TEXTURE_2D, tex_bloom_b_);
-        glUniform2f(u_blur_dir_, 0.0f, 1.0f / static_cast<float>(bloom_h_));
-        glUniform1f(u_blur_gain_, theme_style == 1 ? 0.16f : 0.32f);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+            // Vertical blur B -> main FBO (additive soft HDR glare!)
+            glBindFramebuffer(GL_FRAMEBUFFER, prev_fbo);
+            glViewport(vp[0], vp[1], vp[2], vp[3]);
+            glEnable(GL_BLEND);
+            glBlendFunc(GL_ONE, GL_ONE);
+            glBindTexture(GL_TEXTURE_2D, tex_bloom_b_);
+            glUniform2f(u_blur_dir_, 0.0f, 1.0f / static_cast<float>(bloom_h_));
+            float gain = (theme_style == 1 ? 0.16f : 0.32f) * (1.0f - tp.skip_bloom_factor);
+            glUniform1f(u_blur_gain_, gain);
+            glDrawArrays(GL_TRIANGLES, 0, 3);
+        }
     }
 
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

@@ -8,6 +8,7 @@
 #include "ps3_wave_renderer.h"
 #include "ps3_xmb_state.h"
 
+#include <ctime>
 #include <mutex>
 #include <string>
 #include <unordered_map>
@@ -52,7 +53,7 @@ public:
                          const std::string& device_info, const std::string& storage_info);
     void set_touch_mode(bool active, bool show_tutorial);
     void set_loading_mode(bool loading, float progress, const std::string& label);
-    void trigger_transition(int kind); // 0=coldboot, 1=return_from_game
+    void trigger_transition(int kind); // -1=none, 0=coldboot, 1=return_from_game, 2=gameboot, 3=shutdown
     void show_toast(const std::string& message);
     void set_state(int cat, int item);
     std::pair<int, int> get_state() const;
@@ -137,15 +138,16 @@ private:
     void get_clock_and_date(int& out_month, float& out_hour_f, std::string& out_date, std::string& out_time);
 
     void draw_coldboot(float t);
-    void draw_xmb(float t, float dt);
-    void draw_sub_screen(float t, float dt);
-    void draw_info_bar(float t, float alpha_mul = 1.0f);
+    void draw_xmb(float t, float dt, float ext_alpha = 1.0f, float ext_zoom = 1.0f);
+    void draw_sub_screen(float t, float dt, float ext_alpha = 1.0f);
+    void draw_info_bar(float t, const std::string& date_s, const std::string& time_s, float alpha_mul = 1.0f);
     void draw_options_panel(float t);
     void draw_dialog(float t);
     void draw_toast(float t);
-    void draw_touch_hints();
+    void draw_touch_hints(float alpha_mul = 1.0f);
     void draw_loading_screen(float t);
     void draw_gameboot_overlay(float t);
+    void draw_shutdown_overlay(float t);
     bool current_supports_options() const;
     void draw_xmb_icon(const std::string& icontex, const std::string& theme_icon,
                        float cx, float cy, float size, const Color& tint, float focus_glow, float t);
@@ -215,6 +217,7 @@ private:
 
     // Modal dialog
     DialogKind dlg_kind_ = DialogKind::None;
+    DialogKind dlg_render_kind_ = DialogKind::None;
     int dlg_btn_ = 0; // 0=Yes/OK, 1=No/Cancel
     std::string dlg_title_;
     std::string dlg_body_;
@@ -225,12 +228,23 @@ private:
     std::string toast_text_;
     float toast_timer_ = 0.0f;
 
-    // Coldboot / Gameboot / Return transitions
-    int trans_kind_ = 0;   // -1=none, 0=coldboot, 1=return, 2=gameboot
+    // Coldboot / Gameboot / Return / Shutdown transitions
+    int trans_kind_ = 0;   // -1=none, 0=coldboot, 1=return, 2=gameboot, 3=shutdown
     float trans_time_ = 0.0f;
     int launch_game_idx_ = -1;
     int launch_state_idx_ = -1;
     bool launch_fired_ = false;
+    bool exit_fired_ = false;
+
+    // 1-second clock/date formatting cache (avoids localtime_r + snprintf twice every frame)
+    std::time_t cached_clock_sec_ = 0;
+    int cached_date_fmt_ = -1;
+    bool cached_time_24h_ = true;
+    int cached_month_ = 8;
+    float cached_hour_f_ = 12.0f;
+    std::string cached_date_s_;
+    std::string cached_time_s_;
+    bool logged_gl_error_ = false;
 
     // Loading gate (while pack builds on first run)
     bool loading_mode_ = false;

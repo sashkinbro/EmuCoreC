@@ -68,6 +68,7 @@ private:
     };
 
     void ensure_mode(int mode, GLuint tex_id);
+    void upload_and_draw(const Vertex* data, size_t count);
 
     GLuint prog_solid_ = 0;
     GLuint prog_tex_ = 0;
@@ -92,6 +93,7 @@ private:
     float cur_glow_ = 0.0f;
     float cur_time_ = 0.0f;
     bool additive_ = false;
+    size_t vbo_offset_verts_ = 0;
     std::vector<Vertex> verts_;
 
     struct ClipRect { int x, y, w, h; };

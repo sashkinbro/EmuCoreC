@@ -15,6 +15,16 @@ struct MonthPalette {
     Color night_top, night_mid, night_bot;
 };
 
+struct WaveTransitionParams {
+    float sky_black_blend = 0.0f;   // 0=monthly sky, 1=override/coldboot1 or override/black pure black
+    float wave_bright = 1.0f;       // 0..1.35 (coldboot1=0.51, coldboot2=0.70, gameboot1=1.09, gameboot3=0.0)
+    float wave_z_offset = 0.0f;     // 0=normal (-2.75), -0.55=distant calm, +1.65=gameboot3 fly-through
+    float wave_speed_mul = 1.0f;    // 1.0=normal, 2.0=gameboot1 TIMESTEP=4, 0.20=shutdown damping
+    float wave_perturb = 1.0f;      // 0.0=coldboot1 smooth unperturbed cloth, 1.0=full XMB wave
+    float wave_surge = 0.0f;        // dramatic sweep deformation
+    float skip_bloom_factor = 0.0f; // >=0.95 skips quarter-res bloom pass (e.g., opaque PIC1 backdrop)
+};
+
 class WaveRenderer {
 public:
     bool init(const std::string& resource_root);
@@ -24,7 +34,6 @@ public:
     // color_index: 0=Original (Monthly auto), 1..12=Jan..Dec
     // bg_mode: 0=Original (time-of-day), 1=Classic (bright), 2=Night/Dark
     // wave_mode: 0=Normal, 1=Slow, 2=Static, 3=Off
-    // wave_surge: 0=steady XMB, >0=dramatic camera/wave sweep (coldboot/gameboot)
     void draw(
         float logical_w,
         float logical_h,
@@ -36,7 +45,7 @@ public:
         int bg_mode,
         int wave_mode,
         bool sparkles_enabled,
-        float wave_surge = 0.0f);
+        const WaveTransitionParams& tp = {});
 
     Color current_accent() const { return cur_accent_; }
 
@@ -58,6 +67,11 @@ private:
     GLuint ebo_ribbon_ = 0;
     GLsizei idx_count_ = 0;
 
+    GLuint vao_ribbon_low_ = 0;
+    GLuint vbo_ribbon_low_ = 0;
+    GLuint ebo_ribbon_low_ = 0;
+    GLsizei idx_count_low_ = 0;
+
     GLuint vao_pts_ = 0;
     GLuint vbo_pts_ = 0;
     GLuint vao_bg_ = 0;
@@ -74,11 +88,11 @@ private:
     Texture tex_noise_;
     Texture tex_irid_;
 
-    GLint u_bg_top_ = -1, u_bg_mid_ = -1, u_bg_bot_ = -1, u_bg_time_ = -1;
+    GLint u_bg_top_ = -1, u_bg_mid_ = -1, u_bg_bot_ = -1, u_bg_time_ = -1, u_bg_black_ = -1;
     GLint u_silk_time_ = -1, u_silk_col_ = -1, u_silk_layer_ = -1, u_silk_aspect_ = -1;
-    GLint u_silk_bright_ = -1, u_silk_surge_ = -1;
+    GLint u_silk_bright_ = -1, u_silk_surge_ = -1, u_silk_perturb_ = -1, u_silk_zoff_ = -1;
     GLint u_silk_fres_ = -1, u_silk_has_fres_ = -1, u_silk_noise_ = -1, u_silk_has_noise_ = -1;
-    GLint u_cls_time_ = -1, u_cls_col_ = -1, u_cls_layer_ = -1, u_cls_aspect_ = -1, u_cls_surge_ = -1;
+    GLint u_cls_time_ = -1, u_cls_col_ = -1, u_cls_layer_ = -1, u_cls_aspect_ = -1, u_cls_surge_ = -1, u_cls_zoff_ = -1;
     GLint u_pt_time_ = -1, u_pt_aspect_ = -1, u_pt_alpha_ = -1, u_pt_irid_ = -1, u_pt_has_irid_ = -1;
     GLint u_blur_tex_ = -1, u_blur_dir_ = -1, u_blur_chrom_ = -1, u_blur_gain_ = -1;
 

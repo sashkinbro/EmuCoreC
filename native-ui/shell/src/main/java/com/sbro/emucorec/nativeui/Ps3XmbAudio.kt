@@ -7,6 +7,8 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.SoundPool
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import java.io.File
 
@@ -19,6 +21,8 @@ class Ps3XmbAudio(private val context: Context) {
     private val soundIds = IntArray(10)
     private var coldbootPlayer: MediaPlayer? = null
     private var bgmPlayer: MediaPlayer? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var fadeRunnable: Runnable? = null
     @Volatile var keyToneEnabled: Boolean = true
     @Volatile var coldbootEnabled: Boolean = true
     @Volatile var bgmEnabled: Boolean = true
@@ -155,7 +159,36 @@ class Ps3XmbAudio(private val context: Context) {
         }
     }
 
+    fun fadeOutBgm(durationMs: Long = 220L) {
+        val player = bgmPlayer ?: return
+        cancelBgmFade()
+        val steps = 6
+        val stepDelay = (durationMs / steps).coerceAtLeast(16L)
+        var step = 0
+        val r = object : Runnable {
+            override fun run() {
+                if (bgmPlayer !== player) return
+                step++
+                val vol = 0.55f * (1f - step.toFloat() / steps.toFloat()).coerceAtLeast(0f)
+                runCatching { player.setVolume(vol, vol) }
+                if (step >= steps) {
+                    stopBgm()
+                } else {
+                    mainHandler.postDelayed(this, stepDelay)
+                }
+            }
+        }
+        fadeRunnable = r
+        mainHandler.post(r)
+    }
+
+    private fun cancelBgmFade() {
+        fadeRunnable?.let(mainHandler::removeCallbacks)
+        fadeRunnable = null
+    }
+
     fun stopBgm() {
+        cancelBgmFade()
         runCatching { bgmPlayer?.release() }
         bgmPlayer = null
     }

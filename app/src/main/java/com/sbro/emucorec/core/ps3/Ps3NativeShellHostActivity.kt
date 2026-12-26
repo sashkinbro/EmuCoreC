@@ -25,14 +25,19 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.StatFs
+import android.util.Log
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.Surface
+import android.view.SurfaceHolder
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowInsets
 import android.view.Gravity
 import android.view.WindowManager
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -71,6 +76,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+import javax.microedition.khronos.egl.EGL10
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
 import kotlin.math.abs
@@ -96,6 +103,8 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
     private var returnedFromGame = false
     private var launchedGame = false
     private var coldbootPlayed = false
+    private var backCallback: OnBackInvokedCallback? = null
+    private val gameMetaCache = ConcurrentHashMap<String, Triple<Long, String, String>>()
 
     private val inputListener = object : InputManager.InputDeviceListener {
         override fun onInputDeviceAdded(deviceId: Int) = syncTouchMode()
@@ -200,6 +209,13 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
         (getSystemService(INPUT_SERVICE) as? InputManager)?.registerInputDeviceListener(
             inputListener, Handler(Looper.getMainLooper())
         )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val cb = OnBackInvokedCallback {
+                if (::glView.isInitialized) glView.queueEvent { Ps3XmbNative.nativeKey(5) }
+            }
+            backCallback = cb
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb)
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -228,6 +244,9 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
                 launchedGame = false
                 returnedFromGame = false
                 glView.queueEvent { Ps3XmbNative.nativeTriggerTransition(1) }
+            } else {
+                // Guard against returning from app switcher after a cancelled shutdown transition
+                glView.queueEvent { Ps3XmbNative.nativeTriggerTransition(-1) }
             }
             refreshAllData()
         }
@@ -261,6 +280,10 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
         savePosition()
         runCatching { unregisterReceiver(statusReceiver) }
         (getSystemService(INPUT_SERVICE) as? InputManager)?.unregisterInputDeviceListener(inputListener)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            backCallback?.let { runCatching { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) } }
+            backCallback = null
+        }
         Ps3XmbHost.clearListeners()
         audio.release()
         scope.cancel()
@@ -295,10 +318,16 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
 
         return GLSurfaceView(this).apply {
             setEGLContextClientVersion(3)
+            setEGLConfigChooser(buildMsaaEglConfigChooser())
             preserveEGLContextOnPause = true
             isFocusable = true
             isFocusableInTouchMode = true
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) defaultFocusHighlightEnabled = false
+            holder.addCallback(object : SurfaceHolder.Callback {
+                override fun surfaceCreated(holder: SurfaceHolder) = request60fps(holder)
+                override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) = request60fps(holder)
+                override fun surfaceDestroyed(holder: SurfaceHolder) = Unit
+            })
             setRenderer(object : GLSurfaceView.Renderer {
                 override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
                     val existing = packDir
@@ -314,6 +343,7 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
                 override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
                     Ps3XmbNative.nativeResize(width, height)
                     pushSafeArea()
+                    request60fps(holder)
                 }
 
                 override fun onDrawFrame(gl: GL10?) {
@@ -480,7 +510,7 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
             bgmJob?.cancel()
             val game = games.getOrNull(idx)
             if (game == null || !audio.bgmEnabled) {
-                audio.stopBgm()
+                audio.fadeOutBgm()
             } else {
                 bgmJob = scope.launch {
                     delay(350L)
@@ -981,9 +1011,62 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
         }
     }
 
+    private fun request60fps(holder: SurfaceHolder?) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && holder != null) {
+            runCatching {
+                holder.surface?.setFrameRate(60f, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
+            }
+        }
+    }
+
+    private fun buildMsaaEglConfigChooser(): GLSurfaceView.EGLConfigChooser =
+        GLSurfaceView.EGLConfigChooser { egl, display ->
+            val es3Bit = 0x0040
+            val candidates = listOf(
+                4 to intArrayOf(
+                    EGL10.EGL_RENDERABLE_TYPE, es3Bit,
+                    EGL10.EGL_RED_SIZE, 8, EGL10.EGL_GREEN_SIZE, 8, EGL10.EGL_BLUE_SIZE, 8, EGL10.EGL_ALPHA_SIZE, 8,
+                    EGL10.EGL_SAMPLE_BUFFERS, 1, EGL10.EGL_SAMPLES, 4,
+                    EGL10.EGL_NONE,
+                ),
+                2 to intArrayOf(
+                    EGL10.EGL_RENDERABLE_TYPE, es3Bit,
+                    EGL10.EGL_RED_SIZE, 8, EGL10.EGL_GREEN_SIZE, 8, EGL10.EGL_BLUE_SIZE, 8, EGL10.EGL_ALPHA_SIZE, 8,
+                    EGL10.EGL_SAMPLE_BUFFERS, 1, EGL10.EGL_SAMPLES, 2,
+                    EGL10.EGL_NONE,
+                ),
+                0 to intArrayOf(
+                    EGL10.EGL_RENDERABLE_TYPE, es3Bit,
+                    EGL10.EGL_RED_SIZE, 8, EGL10.EGL_GREEN_SIZE, 8, EGL10.EGL_BLUE_SIZE, 8, EGL10.EGL_ALPHA_SIZE, 8,
+                    EGL10.EGL_NONE,
+                ),
+                0 to intArrayOf(
+                    EGL10.EGL_RENDERABLE_TYPE, es3Bit,
+                    EGL10.EGL_RED_SIZE, 5, EGL10.EGL_GREEN_SIZE, 6, EGL10.EGL_BLUE_SIZE, 5,
+                    EGL10.EGL_NONE,
+                ),
+            )
+            val configs = arrayOfNulls<EGLConfig>(1)
+            val numConfig = IntArray(1)
+            for ((samples, spec) in candidates) {
+                if (egl.eglChooseConfig(display, spec, configs, 1, numConfig) && numConfig[0] > 0 && configs[0] != null) {
+                    Log.i("Ps3NativeShell", "EGL config: msaa=${samples}x")
+                    return@EGLConfigChooser configs[0]
+                }
+            }
+            Log.w("Ps3NativeShell", "Falling back to default EGL config")
+            val anySpec = intArrayOf(EGL10.EGL_NONE)
+            egl.eglChooseConfig(display, anySpec, configs, 1, numConfig)
+            configs[0] ?: throw IllegalStateException("No compatible EGLConfig found")
+        }
+
     private fun computeGameMeta(installPath: String): Pair<String, String> = runCatching {
         val f = File(installPath)
         if (!f.exists()) return@runCatching "" to ""
+        val lm = f.lastModified()
+        gameMetaCache[installPath]?.let { (cachedLm, sizeStr, updatedStr) ->
+            if (cachedLm == lm) return@runCatching sizeStr to updatedStr
+        }
         val bytes = if (f.isFile) {
             f.length()
         } else {
@@ -995,7 +1078,8 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
             total
         }
         val sizeStr = if (bytes > 0L) formatSaveStateSize(bytes) else ""
-        val updatedStr = if (f.lastModified() > 0L) formatSaveStateTimestamp(f.lastModified()) else ""
+        val updatedStr = if (lm > 0L) formatSaveStateTimestamp(lm) else ""
+        gameMetaCache[installPath] = Triple(lm, sizeStr, updatedStr)
         sizeStr to updatedStr
     }.getOrDefault("" to "")
 
@@ -1021,5 +1105,11 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
             }
         })
         finish()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+        } else {
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+        }
     }
 }

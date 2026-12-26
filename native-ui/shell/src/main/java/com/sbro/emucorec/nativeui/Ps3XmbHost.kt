@@ -53,6 +53,7 @@ object Ps3XmbHost {
             KeyEvent.KEYCODE_BUTTON_MODE -> 7
             else -> return false
         }
+        if (event.repeatCount > 0 && code >= 4) return true
         onKeyListener?.invoke(code)
         return true
     }
