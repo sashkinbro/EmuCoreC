@@ -2,6 +2,7 @@
 
 import java.io.File
 import java.util.Properties
+import java.util.zip.ZipFile
 
 plugins {
     alias(libs.plugins.android.application)
@@ -323,6 +324,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":native-ui-shell"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -382,5 +384,31 @@ ksp {
 afterEvaluate {
     tasks.matching { it.name.startsWith("preBuild") }.configureEach {
         dependsOn(buildEmuCorecCore)
+    }
+    listOf("Debug", "Release").forEach { variant ->
+        val apkTask = tasks.findByName("package$variant") ?: return@forEach
+        val verify = tasks.register("verify${variant}ApkHasNoFirmwareData") {
+            dependsOn(apkTask)
+            doLast {
+                val apkDir = layout.buildDirectory.dir("outputs/apk/${variant.lowercase()}").get().asFile
+                val apks = apkDir.walkTopDown().filter { it.isFile && it.extension == "apk" }.toList()
+                val forbiddenExt = setOf("pup", "rco", "qrc", "gim", "vag", "ac3", "p3t")
+                apks.forEach { apk ->
+                    ZipFile(apk).use { zip ->
+                        val entries = zip.entries()
+                        while (entries.hasMoreElements()) {
+                            val name = entries.nextElement().name
+                            val ext = name.substringAfterLast('.', "").lowercase()
+                            if (name.startsWith("assets/native-ui-resources/") ||
+                                (name.startsWith("assets/") && ext in forbiddenExt)
+                            ) {
+                                throw GradleException("Forbidden firmware asset in ${apk.name}: $name")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        tasks.findByName("assemble$variant")?.finalizedBy(verify)
     }
 }

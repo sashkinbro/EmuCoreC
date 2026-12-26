@@ -24,3 +24,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "EmuCoreC"
 include(":app")
+include(":native-ui-shell")
+project(":native-ui-shell").projectDir = file("native-ui/shell")

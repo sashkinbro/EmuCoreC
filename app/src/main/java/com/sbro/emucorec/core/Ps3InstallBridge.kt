@@ -25,13 +25,29 @@ object Ps3InstallBridge {
         progressListener: Listener? = null,
     ): String? = runExclusive(progressListener) {
         emit("firmware", 0f, "Installing PS3 system software")
-        val success = awaitNativeInstall("firmware", 0, 1, "Installing PS3 system software") { progressId ->
+        val success = awaitNativeInstall("firmware", 0, 1, "Installing PS3 system software", scale = 0.85f) { progressId ->
             Ps3Runtime.installFirmware(context, firmwarePath, progressId)
         }
         // Deliberately NO stop() here. Installing requires a stopped emulator,
         // so there is nothing to tear down -- and kill() takes the same
         // lifecycle lock the background VSH cache build holds for minutes,
         // which used to freeze this dialog at 100% until compilation finished.
+        if (success) {
+            // Immediately build the PS3 Native-UI resource pack from the newly installed
+            // dev_flash so all icons, sounds, fonts, and wave effects are ready right
+            // after onboarding / setup without waiting on first PS3 Mode launch.
+            runCatching {
+                emit("firmware", 0.85f, "Preparing PS3 interface assets")
+                com.sbro.emucorec.nativeui.Ps3FirmwarePack.rebuild(
+                    context = context,
+                    ps3Root = EmulatorStorage.ps3Root(context),
+                ) { pct, _ ->
+                    emit("firmware", 0.85f + (pct / 100f) * 0.15f, "Preparing PS3 interface assets")
+                }
+            }.onFailure { error ->
+                android.util.Log.w("Ps3InstallBridge", "PS3 UI pack build deferred to first launch", error)
+            }
+        }
         emit("firmware", if (success) 1f else 0f, if (success) "Installed" else "Installation failed")
         // "Installed" means the PUP is on disk. The VSH PPU cache finishes in
         // the background (the native side completes this progress at extraction
@@ -143,9 +159,10 @@ object Ps3InstallBridge {
         unitIndex: Int,
         totalUnits: Int,
         fallbackDetail: String,
+        scale: Float = 1f,
         start: (Long) -> Boolean,
     ): Boolean = awaitNativeInstallCompletion(start) { progress ->
-        emitNative(stage, unitIndex, totalUnits, fallbackDetail, progress)
+        emitNative(stage, unitIndex, totalUnits, fallbackDetail, progress, scale)
     }
 
     private fun emitNative(
@@ -154,13 +171,14 @@ object Ps3InstallBridge {
         totalUnits: Int,
         fallbackDetail: String,
         progress: NativeProgress,
+        scale: Float = 1f,
     ) {
         val unitProgress = if (progress.maximum > 0L) {
             progress.value.toFloat().div(progress.maximum.toFloat()).coerceIn(0f, 1f)
         } else {
             0f
         }
-        val overall = (unitIndex + unitProgress).div(totalUnits.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+        val overall = ((unitIndex + unitProgress).div(totalUnits.coerceAtLeast(1).toFloat()) * scale).coerceIn(0f, 1f)
         listener?.onProgress(
             NativeInstallProgress(
                 stage = stage,
