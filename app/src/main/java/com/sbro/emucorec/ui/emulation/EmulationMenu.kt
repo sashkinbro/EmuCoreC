@@ -64,6 +64,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -117,6 +118,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -317,7 +319,7 @@ fun EmulationGameMenu(
     val railFocusRequesters = remember { EmulationMenuTab.entries.associateWith { androidx.compose.ui.focus.FocusRequester() } }
     val navPadding = steadyBarsPadding(androidx.compose.foundation.layout.WindowInsets.navigationBars)
     val rightInset by androidx.compose.animation.core.animateDpAsState(
-        targetValue = navPadding.calculateRightPadding(androidx.compose.ui.unit.LayoutDirection.Ltr),
+        targetValue = navPadding.calculateEndPadding(LocalLayoutDirection.current),
         animationSpec = androidx.compose.animation.core.tween(durationMillis = 220),
         label = "emulation_menu_right_inset"
     )

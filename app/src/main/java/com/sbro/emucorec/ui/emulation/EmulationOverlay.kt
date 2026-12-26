@@ -849,8 +849,8 @@ fun EmulationOverlayHost(
         AnimatedVisibility(
             visible = menuOpen,
             // The bottom sheet (no side panel) treats its own edge, the bottom, as the menu's side.
-            enter = (if (useSidePanel) gameMenuMotion else gameMenuMotion.asBottomSheet()).enterTransition(),
-            exit = (if (useSidePanel) gameMenuMotion else gameMenuMotion.asBottomSheet()).exitTransition(),
+            enter = (if (useSidePanel) gameMenuMotion else gameMenuMotion.asBottomSheet()).enterTransition(gameMenuSideIsRight()),
+            exit = (if (useSidePanel) gameMenuMotion else gameMenuMotion.asBottomSheet()).exitTransition(gameMenuSideIsRight()),
             modifier = Modifier.fillMaxSize()
         ) {
             CompositionLocalProvider(LocalSecondaryDisplaySession provides secondDisplaySession) {

@@ -50,6 +50,7 @@ import com.sbro.emucorec.ui.common.FadingLazyRow
 import com.sbro.emucorec.ui.common.SectionCard
 import com.sbro.emucorec.ui.emulation.enterTransition
 import com.sbro.emucorec.ui.emulation.exitTransition
+import com.sbro.emucorec.ui.emulation.gameMenuSideIsRight
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.style.Surface
 import kotlinx.coroutines.delay
@@ -162,8 +163,8 @@ private fun MotionMiniature(spec: GameMenuMotionSpec, open: Boolean, selected: B
             ) {
                 AnimatedVisibility(
                     visible = open,
-                    enter = spec.enterTransition(),
-                    exit = spec.exitTransition(),
+                    enter = spec.enterTransition(gameMenuSideIsRight()),
+                    exit = spec.exitTransition(gameMenuSideIsRight()),
                     modifier = Modifier.fillMaxHeight()
                 ) {
                     Column(

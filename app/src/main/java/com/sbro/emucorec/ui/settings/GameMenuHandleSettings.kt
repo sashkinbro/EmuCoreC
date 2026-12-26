@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -264,7 +265,7 @@ private fun HandleStylePreview(
                     .background(
                         Brush.linearGradient(listOf(Color(0xFF1B2433), Color(0xFF0B0E14), Color(0xFF1E1A2B)))
                     ),
-                contentAlignment = if (look.left) Alignment.CenterStart else Alignment.CenterEnd
+                contentAlignment = if (look.left) AbsoluteAlignment.CenterLeft else AbsoluteAlignment.CenterRight
             ) {
                 // Previews draw at a fixed size so the cards stay comparable; the size slider still shows live.
                 GameMenuHandleGlyph(look = look.copy(sizePercent = look.sizePercent.coerceAtMost(110)), progress = 0f)
