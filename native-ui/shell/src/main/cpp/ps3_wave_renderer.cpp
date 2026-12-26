@@ -185,7 +185,7 @@ void main() {
     // Soft organic cloth silhouette fade (ZERO harsh white pipe lines along v=0.06/0.94!)
     float sinV = sin(vUv.y * 3.14159265);
     float envV = pow(max(sinV, 0.0), 1.55);
-    float envU = smoothstep(0.0, 0.12, vUv.x) * smoothstep(1.0, 0.88, vUv.x);
+    float envU = smoothstep(0.0, 0.16, vUv.x) * smoothstep(1.0, 0.84, vUv.x);
 
     // Sample Sony's freslut.tga (R=grazing silk peak, G=mid specular ribbon sheen)
     float lutPeak = pow(fres, 2.35);
@@ -210,7 +210,7 @@ void main() {
                + pow(max(dot(reflect(-lDir, -n), v), 0.0), 18.0) * 0.18;
 
     // Soft broad silk fold peak (smoothstep eliminates narrow vertical edge-on pinch streaks)
-    float edgeSoft = smoothstep(0.0, 0.36, ndv);
+    float edgeSoft = smoothstep(0.0, 0.40, ndv);
     float body = envV * (0.075 + 0.095 * (1.0 - ndv));
     float crease = envV * edgeSoft * (lutPeak * 0.56 + lutSpec * 0.28 + spec) * shimmer;
 
@@ -716,6 +716,10 @@ void WaveRenderer::compute_colors(
 void WaveRenderer::draw(
     float logical_w,
     float logical_h,
+    int vp_x,
+    int vp_y,
+    int vp_w,
+    int vp_h,
     float time_sec,
     int month_1_12,
     float hour_of_day,
@@ -736,12 +740,6 @@ void WaveRenderer::draw(
     Color top, mid, bot, wave_col;
     compute_colors(month_1_12, hour_of_day, color_index, bg_mode, top, mid, bot, wave_col);
     float aspect = logical_w / (logical_h > 0.0f ? logical_h : 1.0f);
-
-    // Save caller framebuffer & viewport (critical for GLSurfaceView + bloom pass)
-    GLint prev_fbo = 0;
-    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prev_fbo);
-    GLint vp[4] = {0, 0, static_cast<GLint>(logical_w), static_cast<GLint>(logical_h)};
-    glGetIntegerv(GL_VIEWPORT, vp);
 
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_CULL_FACE);
@@ -826,7 +824,7 @@ void WaveRenderer::draw(
 
     // 3. Quarter-res HDR chromatic bloom pass (skipped when covered by opaque PIC1 or dimmed off)
     if (tp.skip_bloom_factor < 0.95f && tp.wave_bright > 0.02f) {
-        ensure_bloom_fbos(vp[2], vp[3]);
+        ensure_bloom_fbos(vp_w, vp_h);
         if (bloom_ready_) {
             glBindFramebuffer(GL_FRAMEBUFFER, fbo_bloom_a_);
             glViewport(0, 0, bloom_w_, bloom_h_);
@@ -849,8 +847,8 @@ void WaveRenderer::draw(
             glDrawArrays(GL_TRIANGLES, 0, 3);
 
             // Vertical blur B -> main FBO (additive soft HDR glare!)
-            glBindFramebuffer(GL_FRAMEBUFFER, prev_fbo);
-            glViewport(vp[0], vp[1], vp[2], vp[3]);
+            glBindFramebuffer(GL_FRAMEBUFFER, 0);
+            glViewport(vp_x, vp_y, vp_w, vp_h);
             glEnable(GL_BLEND);
             glBlendFunc(GL_ONE, GL_ONE);
             glBindTexture(GL_TEXTURE_2D, tex_bloom_b_);

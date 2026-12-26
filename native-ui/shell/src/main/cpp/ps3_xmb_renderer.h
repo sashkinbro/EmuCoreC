@@ -139,9 +139,12 @@ private:
 
     void draw_coldboot(float t);
     void draw_xmb(float t, float dt, float ext_alpha = 1.0f, float ext_zoom = 1.0f);
+    void draw_xmb_column(int cat_idx, float col_x, float item_scroll, float bar_y,
+                         float item_step, float selected_item_y, float col_a, float t,
+                         bool record_hits, bool& has_above, bool& has_below);
     void draw_sub_screen(float t, float dt, float ext_alpha = 1.0f);
     void draw_info_bar(float t, const std::string& date_s, const std::string& time_s, float alpha_mul = 1.0f);
-    void draw_options_panel(float t);
+    void draw_options_panel(float t, float dt);
     void draw_dialog(float t);
     void draw_toast(float t);
     void draw_touch_hints(float alpha_mul = 1.0f);
@@ -153,7 +156,7 @@ private:
                        float cx, float cy, float size, const Color& tint, float focus_glow, float t);
     void draw_rect_list_row(float x, float y, float w, float h, const std::string& label,
                             const std::string& subtitle, const Texture& icon, bool focused, float t,
-                            const std::string& right_value = "");
+                            const std::string& right_value = "", float alpha_mul = 1.0f);
 
     std::string resource_root_;
     QuadBatch batch_;
@@ -195,14 +198,19 @@ private:
     // Smooth animation positions
     float anim_cat_ = 5.0f;
     float anim_item_ = 0.0f;
+    int prev_cat_ = -1;
+    float prev_item_ = 0.0f;
     float anim_sub_ = 0.0f;
     float anim_drill_ = 0.0f; // 0=XMB, 1=sub-screen
     float anim_col_fade_ = 1.0f; // smooth vertical column fade when switching categories
     float anim_xmb_enter_ = 1.0f; // smooth XMB cross-bar glide-in after coldboot
     float anim_opt_ = 0.0f;   // 0=closed, 1=open
+    float anim_opt_scroll_ = 0.0f;
     float anim_dlg_ = 0.0f;   // 0=closed, 1=open
     float pic_alpha_ = 0.0f;
+    float prev_pic1_alpha_ = 0.0f;
     std::string active_pic1_path_;
+    std::string prev_pic1_path_;
     std::string active_pic0_path_;
     std::string pending_pic1_path_;
     float pic_settle_timer_ = 0.0f;

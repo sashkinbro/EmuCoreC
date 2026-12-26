@@ -37,6 +37,10 @@ public:
     void draw(
         float logical_w,
         float logical_h,
+        int vp_x,
+        int vp_y,
+        int vp_w,
+        int vp_h,
         float time_sec,
         int month_1_12,
         float hour_of_day,

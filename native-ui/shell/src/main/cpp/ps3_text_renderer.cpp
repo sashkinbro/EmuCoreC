@@ -150,28 +150,29 @@ float TextRenderer::draw_tracked_wordmark(
     int tier_px = 84;
     float scale = size_px / static_cast<float>(tier_px);
 
-    // Measure individual glyph textures once (cached in shaped_cache_)
+    // Measure individual glyph textures once (cached in shaped_cache_) without heap allocation
     struct GlyphItem { const ShapedEntry* e; float w; float h; };
-    std::vector<GlyphItem> glyphs;
-    glyphs.reserve(text.size());
+    GlyphItem glyphs[64];
+    size_t glyph_count = 0;
     float total_w = 0.0f;
     char ch_s[2] = {0, 0};
-    for (size_t i = 0; i < text.size(); ++i) {
+    const size_t max_chars = std::min<size_t>(text.size(), 64);
+    for (size_t i = 0; i < max_chars; ++i) {
         ch_s[0] = text[i];
         if (ch_s[0] == ' ') {
             total_w += size_px * 0.34f + tracking_px;
-            glyphs.push_back({nullptr, size_px * 0.34f, 0.0f});
+            glyphs[glyph_count++] = {nullptr, size_px * 0.34f, 0.0f};
             continue;
         }
         const ShapedEntry* e = get_shaped(std::string(ch_s, 1), tier_px, true, 0);
         if (!e || !e->tex.valid()) continue;
         float gw = static_cast<float>(e->w) * scale;
         float gh = static_cast<float>(e->h) * scale;
-        glyphs.push_back({e, gw, gh});
+        glyphs[glyph_count++] = {e, gw, gh};
         total_w += gw;
-        if (i + 1 < text.size()) total_w += tracking_px;
+        if (i + 1 < max_chars) total_w += tracking_px;
     }
-    if (total_w <= 0.0f) return 0.0f;
+    if (total_w <= 0.0f || glyph_count == 0) return 0.0f;
 
     float start_x = cx - total_w * 0.5f;
 
@@ -184,7 +185,8 @@ float TextRenderer::draw_tracked_wordmark(
         const float dx_offs[4] = {-diag, diag, -diag, diag};
         const float dy_offs[4] = {-diag * 0.72f, -diag * 0.72f, diag * 0.72f, diag * 0.72f};
         float x = start_x;
-        for (const auto& g : glyphs) {
+        for (size_t i = 0; i < glyph_count; ++i) {
+            const auto& g = glyphs[i];
             if (g.e) {
                 float dy = cy - g.h * 0.5f;
                 Color bc1 = Color::rgba(0.84f, 0.92f, 1.0f, blur_alpha * 0.28f);
@@ -201,7 +203,8 @@ float TextRenderer::draw_tracked_wordmark(
 
     // 2. Subtle drop shadow + crisp silver-white foreground glyphs
     float x = start_x;
-    for (const auto& g : glyphs) {
+    for (size_t i = 0; i < glyph_count; ++i) {
+        const auto& g = glyphs[i];
         if (g.e) {
             float dy = cy - g.h * 0.5f;
             batch.draw_tex(g.e->tex, x + 2.0f, dy + 2.5f, g.w, g.h,
@@ -215,7 +218,8 @@ float TextRenderer::draw_tracked_wordmark(
     if (sheen_alpha > 0.004f && sheen_pos >= -0.25f && sheen_pos <= 1.25f) {
         batch.set_blend_additive(true);
         x = start_x;
-        for (const auto& g : glyphs) {
+        for (size_t i = 0; i < glyph_count; ++i) {
+            const auto& g = glyphs[i];
             if (g.e) {
                 float gx_norm = ((x + g.w * 0.5f) - start_x) / std::max(1.0f, total_w);
                 float d = gx_norm - sheen_pos;
