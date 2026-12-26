@@ -108,8 +108,18 @@ float TextRenderer::draw_text(
     float dy = y - h * 0.5f;
 
     if (shadow) {
-        // Authentic PS3 soft dark drop shadow (pre-baked into white glyph alpha)
+        // Authentic PS3 soft dark drop shadow
         batch.draw_tex(e->tex, dx + 2.0f, dy + 2.5f, w, h, Color::rgba(0.0f, 0.0f, 0.0f, color.a * 0.62f));
+    }
+    if (bold && color.a > 0.55f && color.r > 0.88f) {
+        // Signature PlayStation 3 soft luminous halo on focused Rodin text
+        batch.set_blend_additive(true);
+        Color halo = Color::rgba(0.82f, 0.92f, 1.0f, color.a * 0.14f);
+        batch.draw_tex(e->tex, dx - 1.5f, dy, w, h, halo);
+        batch.draw_tex(e->tex, dx + 1.5f, dy, w, h, halo);
+        batch.draw_tex(e->tex, dx, dy - 1.5f, w, h, halo);
+        batch.draw_tex(e->tex, dx, dy + 1.5f, w, h, halo);
+        batch.set_blend_additive(false);
     }
     batch.draw_tex(e->tex, dx, dy, w, h, color);
     return w;

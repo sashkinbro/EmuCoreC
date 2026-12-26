@@ -199,21 +199,39 @@ def extract_all(dev_flash: Path, out_dir: Path) -> None:
         if key in lines:
             im = Image.open(io.BytesIO(lines[key])).convert("RGBA")
             im.save(eff_out / (Path(tga_name).stem.lower() + ".png"))
+    if "particles/proc_iridescent.tga" in lines:
+        try:
+            im = Image.open(io.BytesIO(lines["particles/proc_iridescent.tga"])).convert("RGBA")
+            im.save(eff_out / "proc_iridescent.png")
+        except Exception as e:
+            errors.append(f"proc_iridescent.tga: {e}")
     (eff_out / "wave_params.json").write_text(json.dumps(wave_params, indent=2), encoding="utf-8")
 
-    # 3b. icons.qrc (ICONS.mnu shader params) & icontex.qrc (70 normal-mapped PS3 XMB icons)
+    # 3b. icons.qrc (ICONS.mnu shader params + texenv.dds env reflection map) & icontex.qrc (70 normal-mapped PS3 XMB icons)
     icons_qrc = parse_qrc((res_dir / "qgl" / "icons.qrc").read_bytes())
     if "ICONS.mnu" in icons_qrc:
         (eff_out / "icons_params.json").write_text(
             json.dumps(parse_mnu(icons_qrc["ICONS.mnu"].decode("utf-8", "replace")), indent=2),
             encoding="utf-8",
         )
+    if "widgets/other/texenv.dds" in icons_qrc:
+        try:
+            env_im = Image.open(io.BytesIO(icons_qrc["widgets/other/texenv.dds"])).convert("RGBA")
+            env_im.save(eff_out / "texenv.png")
+        except Exception as e:
+            errors.append(f"texenv.dds: {e}")
     icontex_qrc = parse_qrc((res_dir / "qgl" / "icontex.qrc").read_bytes())
     it_out = out_dir / "images" / "icontex"
     it_out.mkdir(parents=True, exist_ok=True)
     for k, blob in sorted(icontex_qrc.items()):
         try:
             img = Image.open(io.BytesIO(blob)).convert("RGBA")
+            # Sony icontex.qrc DDS normal maps are stored bottom-up (OpenGL V origin).
+            # Flip vertically and invert green channel (normal Y) for top-down rendering.
+            img = img.transpose(Image.FLIP_TOP_BOTTOM)
+            r, g, b, a = img.split()
+            g = g.point(lambda v: 255 - v)
+            img = Image.merge("RGBA", (r, g, b, a))
             dst = it_out / f"{k}.png"
             img.save(dst)
             images_manifest[f"icontex/{k}"] = {

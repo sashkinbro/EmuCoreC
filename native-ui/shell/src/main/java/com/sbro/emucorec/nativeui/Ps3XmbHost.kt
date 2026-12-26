@@ -43,8 +43,8 @@ object Ps3XmbHost {
         val code = when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_UP -> 0
             KeyEvent.KEYCODE_DPAD_DOWN -> 1
-            KeyEvent.KEYCODE_DPAD_LEFT -> 2
-            KeyEvent.KEYCODE_DPAD_RIGHT -> 3
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_BUTTON_L1 -> 2
+            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_BUTTON_R1 -> 3
             KeyEvent.KEYCODE_BUTTON_A -> if (swapConfirmButton) 5 else 4
             KeyEvent.KEYCODE_BUTTON_B -> if (swapConfirmButton) 4 else 5
             KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_BUTTON_START -> 4

@@ -163,6 +163,69 @@ fun OnboardingScreen(
         gamesFolderPicker.safeLaunch(null) { context.showNoDocumentPickerMessage() }
     }
 
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    var hasStoragePermission by remember { mutableStateOf(hasAllFilesStoragePermission(context)) }
+    val legacyStorageLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        hasStoragePermission = hasAllFilesStoragePermission(context)
+    }
+    val requestStoragePermission: () -> Unit = {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            runCatching {
+                val intent = android.content.Intent(
+                    android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION
+                ).apply {
+                    data = Uri.parse("package:${context.packageName}")
+                }
+                context.startActivity(intent)
+            }.onFailure {
+                runCatching {
+                    val intent = android.content.Intent(
+                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+                    ).apply {
+                        data = Uri.fromParts("package", context.packageName, null)
+                    }
+                    context.startActivity(intent)
+                }
+            }
+        } else {
+            legacyStorageLauncher.safeLaunch(
+                arrayOf(
+                    android.Manifest.permission.READ_EXTERNAL_STORAGE,
+                    android.Manifest.permission.WRITE_EXTERNAL_STORAGE
+                )
+            ) {
+                runCatching {
+                    val intent = android.content.Intent(
+                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+                    ).apply {
+                        data = Uri.fromParts("package", context.packageName, null)
+                    }
+                    context.startActivity(intent)
+                }
+            }
+        }
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                hasStoragePermission = hasAllFilesStoragePermission(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(Unit) {
+        if (!television && !hasAllFilesStoragePermission(context)) {
+            val prefs = context.getSharedPreferences("onboarding_flags", android.content.Context.MODE_PRIVATE)
+            if (!prefs.getBoolean("storage_prompted", false)) {
+                prefs.edit().putBoolean("storage_prompted", true).apply()
+                requestStoragePermission()
+            }
+        }
+    }
+
     LaunchedEffect(uiState.currentPage) {
         if (!television && pagerState.currentPage != uiState.currentPage) {
             pagerState.animateScrollToPage(uiState.currentPage)
@@ -271,6 +334,8 @@ fun OnboardingScreen(
                 storageLocations = uiState.storageLocations,
                 storageChangeInProgress = uiState.storageChangeInProgress,
                 selectStorageLocation = viewModel::selectStorageLocation,
+                hasStoragePermission = hasStoragePermission,
+                requestStoragePermission = requestStoragePermission,
                 firmwareInstalled = firmwareInstalled,
                 installFirmware = installFirmwareClick,
                 downloadState = downloadState,
@@ -673,12 +738,29 @@ private fun OnboardingHero(
     }
 }
 
+private fun hasAllFilesStoragePermission(context: android.content.Context): Boolean {
+    return if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+        android.os.Environment.isExternalStorageManager()
+    } else {
+        androidx.core.content.ContextCompat.checkSelfPermission(
+            context,
+            android.Manifest.permission.READ_EXTERNAL_STORAGE
+        ) == android.content.pm.PackageManager.PERMISSION_GRANTED &&
+            androidx.core.content.ContextCompat.checkSelfPermission(
+                context,
+                android.Manifest.permission.WRITE_EXTERNAL_STORAGE
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    }
+}
+
 @Composable
 private fun OnboardingSetupContent(
     storagePath: String,
     storageLocations: List<Ps3StorageLocation>,
     storageChangeInProgress: Boolean,
     selectStorageLocation: (String) -> Unit,
+    hasStoragePermission: Boolean,
+    requestStoragePermission: () -> Unit,
     firmwareInstalled: Boolean,
     installFirmware: () -> Unit,
     downloadState: FirmwareDownloadState,
@@ -702,60 +784,6 @@ private fun OnboardingSetupContent(
     val displayFolderName = remember(selectedGamesFolder) {
         selectedGamesFolder?.let { raw ->
             com.sbro.emucorec.core.DocumentPathResolver.getDisplayName(context, raw)
-        }
-    }
-
-    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    var hasStoragePermission by remember {
-        mutableStateOf(
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-                android.os.Environment.isExternalStorageManager()
-            } else {
-                androidx.core.content.ContextCompat.checkSelfPermission(
-                    context,
-                    android.Manifest.permission.READ_EXTERNAL_STORAGE
-                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            }
-        )
-    }
-
-    DisposableEffect(lifecycleOwner) {
-        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                hasStoragePermission = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-                    android.os.Environment.isExternalStorageManager()
-                } else {
-                    androidx.core.content.ContextCompat.checkSelfPermission(
-                        context,
-                        android.Manifest.permission.READ_EXTERNAL_STORAGE
-                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                }
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    val requestStoragePermission = {
-        runCatching {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-                val intent = android.content.Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
-                    data = Uri.parse("package:${context.packageName}")
-                }
-                context.startActivity(intent)
-            } else {
-                val intent = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                    data = Uri.fromParts("package", context.packageName, null)
-                }
-                context.startActivity(intent)
-            }
-        }.onFailure {
-            runCatching {
-                val intent = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                    data = Uri.fromParts("package", context.packageName, null)
-                }
-                context.startActivity(intent)
-            }
         }
     }
 
@@ -828,32 +856,6 @@ private fun OnboardingSetupContent(
         Spacer(modifier = Modifier.height(9.dp))
 
         SetupCard(
-            icon = Icons.Rounded.Memory,
-            title = stringResource(R.string.onboarding_firmware_title),
-            description = stringResource(R.string.onboarding_firmware_desc),
-            status = if (firmwareInstalled) {
-                stringResource(R.string.onboarding_status_ready)
-            } else {
-                stringResource(R.string.onboarding_status_install_firmware)
-            },
-            statusColor = if (firmwareInstalled) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
-            onClick = {
-                firmwareInfoVisible = false
-                installFirmware()
-            },
-            secondaryActionLabel = if (firmwareInstalled) null else if (baseDownloadProgress != null) cancelDownloadButton else downloadButton,
-            secondaryActionEnabled = (!isDownloading || downloadState.kind == FirmwareKind.Base) && !storageChangeInProgress,
-            onSecondaryAction = {
-                if (baseDownloadProgress != null) cancelFirmwareDownload() else startFirmwareDownload(FirmwareKind.Base)
-            },
-            onInfoClick = { firmwareInfoVisible = true },
-            downloadProgress = baseDownloadProgress,
-            downloadStatus = baseDownloadStatus
-        )
-
-        Spacer(modifier = Modifier.height(9.dp))
-
-        SetupCard(
             icon = Icons.Rounded.Storage,
             title = stringResource(R.string.onboarding_permission_storage_title),
             description = stringResource(R.string.onboarding_permission_storage_desc),
@@ -868,6 +870,42 @@ private fun OnboardingSetupContent(
                     requestStoragePermission()
                 }
             }
+        )
+
+        Spacer(modifier = Modifier.height(9.dp))
+
+        SetupCard(
+            icon = Icons.Rounded.Memory,
+            title = stringResource(R.string.onboarding_firmware_title),
+            description = stringResource(R.string.onboarding_firmware_desc),
+            status = if (firmwareInstalled) {
+                stringResource(R.string.onboarding_status_ready)
+            } else {
+                stringResource(R.string.onboarding_status_install_firmware)
+            },
+            statusColor = if (firmwareInstalled) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+            onClick = {
+                firmwareInfoVisible = false
+                if (!hasStoragePermission) {
+                    requestStoragePermission()
+                } else {
+                    installFirmware()
+                }
+            },
+            secondaryActionLabel = if (firmwareInstalled) null else if (baseDownloadProgress != null) cancelDownloadButton else downloadButton,
+            secondaryActionEnabled = (!isDownloading || downloadState.kind == FirmwareKind.Base) && !storageChangeInProgress,
+            onSecondaryAction = {
+                if (baseDownloadProgress != null) {
+                    cancelFirmwareDownload()
+                } else if (!hasStoragePermission) {
+                    requestStoragePermission()
+                } else {
+                    startFirmwareDownload(FirmwareKind.Base)
+                }
+            },
+            onInfoClick = { firmwareInfoVisible = true },
+            downloadProgress = baseDownloadProgress,
+            downloadStatus = baseDownloadStatus
         )
 
         Spacer(modifier = Modifier.height(9.dp))

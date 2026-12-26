@@ -407,7 +407,7 @@
     <string name="save_manager_restore_all_confirm">Восстановить сохранения</string>
     <string name="settings_change_storage">Изменить хранилище</string>
     <string name="settings_storage_location_internal">Память устройства</string>
-    <string name="settings_storage_location_sd">SD-картка</string>
+    <string name="settings_storage_location_sd">SD-карта</string>
     <string name="settings_storage_location_external">Внешний накопитель</string>
     <string name="settings_storage_change_note">При смене хранилища EmuCoreC переносит недостающие данные эмулятора в выбранное место. Уже существующие файлы в новом хранилище сохраняются.</string>
     <string name="onboarding_storage_choose_title">Выбрать хранилище эмулятора</string>

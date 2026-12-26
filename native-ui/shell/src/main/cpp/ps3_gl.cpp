@@ -60,12 +60,14 @@ void main() {
 }
 )";
 
-// Reconstructs PS3 icons.qrc ICONS.mnu normal-map shading on icontex.qrc 1n..70n!
+// Reconstructs PS3 icons.qrc ICONS.mnu normal-map + texenv.dds frosted glass/chrome shading on icontex.qrc 1n..70n.
 const char* kPs3IconFS = R"(#version 300 es
 precision highp float;
 in vec2 vUv;
 in vec4 vCol;
 uniform sampler2D uTex;
+uniform sampler2D uEnvTex;
+uniform float uHasEnv;
 uniform float uGlow;
 uniform float uTime;
 out vec4 fragColor;
@@ -74,31 +76,46 @@ void main() {
     float alpha = raw.a;
     if (alpha < 0.004) discard;
 
-    // Decode tangent-space normal from icontex.qrc (X,Y,Z encoded in R,G,B)
+    // Decode tangent-space normal (top-down screen space: +X right, +Y down, +Z toward viewer)
     vec3 n = raw.rgb * 2.0 - 1.0;
     float nl = length(n);
     n = nl > 0.001 ? n / nl : vec3(0.0, 0.0, 1.0);
 
-    // ICONS.mnu constants (LIT1_ANG Z=22.8 X=-32.4, LIT2_ANG Z=60 X=135)
-    vec3 l1 = normalize(vec3(0.32, -0.54, 0.78));
-    vec3 l2 = normalize(vec3(-0.62, 0.62, 0.48));
+    // ICONS.mnu constants (LIT1 ANG Z=22.8 X=-32.4, LIT2 ANG Z=60 X=135, SPEC1=100, SPEC2=30)
+    vec3 l1 = normalize(vec3(-0.38, -0.54, 0.75));
+    vec3 l2 = normalize(vec3(0.55, 0.55, 0.62));
     vec3 v  = vec3(0.0, 0.0, 1.0);
 
     float diff1 = max(dot(n, l1), 0.0);
-    float diff2 = max(dot(n, l2), 0.0) * 0.35;
+    float diff2 = max(dot(n, l2), 0.0) * 0.42;
     vec3 h1 = normalize(l1 + v);
     vec3 h2 = normalize(l2 + v);
-    float spec1 = pow(max(dot(n, h1), 0.0), 36.0) * 0.85;
-    float spec2 = pow(max(dot(n, h2), 0.0), 16.0) * 0.45;
-    float rim = pow(clamp(1.0 - max(n.z, 0.0), 0.0, 1.0), 2.2) * 0.55;
+    float spec1 = pow(max(dot(n, h1), 0.0), 100.0) * 1.15;
+    float spec2 = pow(max(dot(n, h2), 0.0), 30.0) * 0.48;
+    float fresnel = pow(clamp(1.0 - max(n.z, 0.0), 0.0, 1.0), 1.9);
 
-    // Ambient tuned so focused icons preserve rich 3D normal-mapped glass bevel shading
-    vec3 amb = vec3(0.54, 0.60, 0.70) * 0.54;
-    vec3 glass = amb + vec3(0.95, 0.98, 1.0) * (diff1 * 0.44 + diff2 * 0.22 + spec1 * 0.72 + spec2 * 0.32 + rim * 0.42);
+    // Environment reflection from Sony's widgets/other/texenv.dds with subtle chromatic REFR offset
+    vec3 envCol = vec3(0.86, 0.90, 0.95);
+    if (uHasEnv > 0.5) {
+        vec2 baseUv = clamp(n.xy * 0.44 + 0.5, 0.02, 0.98);
+        float er = texture(uEnvTex, clamp(baseUv + n.xy * -0.022, 0.02, 0.98)).r;
+        float eg = texture(uEnvTex, clamp(baseUv + n.xy * -0.028, 0.02, 0.98)).g;
+        float eb = texture(uEnvTex, clamp(baseUv + n.xy * -0.036, 0.02, 0.98)).b;
+        envCol = vec3(er, eg, eb);
+    }
 
-    // Subtle sheen when focused (never blows out to flat white)
-    float pulse = 0.88 + 0.12 * sin(uTime * 3.1);
-    glass += vec3(0.90, 0.95, 1.0) * (uGlow * 0.11 * pulse);
+    // Luminous PS3 frosted-silver glass base (ICONS.mnu AMB=(0.74, 0.80, 0.90), ATTN ENV=0.74, EXPOSE=0.82)
+    vec3 amb = vec3(0.74, 0.80, 0.90) * 0.68;
+    vec3 lit = amb
+             + vec3(0.96, 0.98, 1.0) * (diff1 * 0.34 + diff2 * 0.16)
+             + envCol * (0.28 + 0.32 * fresnel)
+             + vec3(1.0, 1.0, 1.0) * (spec1 * 0.62 + spec2 * 0.24 + fresnel * 0.36);
+
+    // Subtle breathing glow when focused (keeps crisp 3D chrome bevels without blowing out)
+    float pulse = 0.86 + 0.14 * sin(uTime * 2.8);
+    vec3 glass = lit * 0.82 + vec3(0.92, 0.96, 1.0) * (uGlow * 0.14 * pulse);
+
+    // Preserve shadow-pass tinting when vCol is near-black
     glass *= vCol.rgb;
     glass = clamp(glass, 0.0, 1.0);
     fragColor = vec4(glass, alpha * vCol.a);
@@ -246,6 +263,8 @@ bool QuadBatch::init() {
     u_sampler_tex_ = glGetUniformLocation(prog_tex_, "uTex");
     u_res_icon_    = glGetUniformLocation(prog_icon_, "uRes");
     u_sampler_icon_= glGetUniformLocation(prog_icon_, "uTex");
+    u_env_icon_    = glGetUniformLocation(prog_icon_, "uEnvTex");
+    u_has_env_icon_= glGetUniformLocation(prog_icon_, "uHasEnv");
     u_glow_icon_   = glGetUniformLocation(prog_icon_, "uGlow");
     u_time_icon_   = glGetUniformLocation(prog_icon_, "uTime");
     u_res_glow_    = glGetUniformLocation(prog_glow_, "uRes");
@@ -451,6 +470,26 @@ void QuadBatch::draw_ps3_normal_icon(const Texture& norm_tex, float x, float y, 
     flush();
 }
 
+void QuadBatch::draw_hairline_h(float x, float y, float w, float thickness, const Color& c) {
+    if (w <= 0.f || thickness <= 0.f || c.a <= 0.002f) return;
+    float fade = w * 0.10f;
+    float mid = w - fade * 2.0f;
+    Color z = c.with_alpha(0.0f);
+    draw_hgrad(x, y, fade, thickness, z, c);
+    draw_solid(x + fade, y, mid, thickness, c);
+    draw_hgrad(x + fade + mid, y, fade, thickness, c, z);
+}
+
+void QuadBatch::draw_hairline_v(float x, float y, float h, float thickness, const Color& c) {
+    if (h <= 0.f || thickness <= 0.f || c.a <= 0.002f) return;
+    float fade = h * 0.08f;
+    float mid = h - fade * 2.0f;
+    Color z = c.with_alpha(0.0f);
+    draw_vgrad(x, y, thickness, fade, z, c);
+    draw_solid(x, y + fade, thickness, mid, c);
+    draw_vgrad(x, y + fade + mid, thickness, fade, c, z);
+}
+
 void QuadBatch::draw_circle_glow(float cx, float cy, float radius, const Color& c) {
     if (radius <= 0.f || c.a <= 0.002f) return;
     ensure_mode(3, 0);
@@ -480,8 +519,13 @@ void QuadBatch::flush() {
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, cur_tex_);
         glUniform1i(u_sampler_icon_, 0);
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, env_tex_ ? env_tex_ : cur_tex_);
+        glUniform1i(u_env_icon_, 1);
+        glUniform1f(u_has_env_icon_, env_tex_ ? 1.0f : 0.0f);
         glUniform1f(u_glow_icon_, cur_glow_);
         glUniform1f(u_time_icon_, cur_time_);
+        glActiveTexture(GL_TEXTURE0);
     } else {
         glUseProgram(prog_glow_);
         glUniform2f(u_res_glow_, logical_w_, logical_h_);

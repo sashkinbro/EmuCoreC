@@ -88,7 +88,8 @@ private:
         std::string key;
         std::string label;
         std::string subtitle;
-        std::string icon_name;   // icontex ("6n"), theme ("icon_game"), or RCO key
+        std::string icon_name;   // icontex ("6n"), RCO key, or fallback
+        std::string theme_icon;  // theme/icon_* for Air Paint (01.p3t)
         std::string icon_path;   // external game ICON0 / thumb
         int kind = 0;            // 0=normal, 1=game, 2=setting_sub, 3=action
         int payload = 0;
@@ -137,13 +138,14 @@ private:
     void draw_coldboot(float t);
     void draw_xmb(float t, float dt);
     void draw_sub_screen(float t, float dt);
-    void draw_info_bar(float t);
+    void draw_info_bar(float t, float alpha_mul = 1.0f);
     void draw_options_panel(float t);
     void draw_dialog(float t);
     void draw_toast(float t);
     void draw_touch_hints();
     void draw_loading_screen(float t);
     void draw_gameboot_overlay(float t);
+    bool current_supports_options() const;
     void draw_xmb_icon(const std::string& icontex, const std::string& theme_icon,
                        float cx, float cy, float size, const Color& tint, float focus_glow, float t);
     void draw_rect_list_row(float x, float y, float w, float h, const std::string& label,
@@ -189,6 +191,8 @@ private:
     float anim_item_ = 0.0f;
     float anim_sub_ = 0.0f;
     float anim_drill_ = 0.0f; // 0=XMB, 1=sub-screen
+    float anim_col_fade_ = 1.0f; // smooth vertical column fade when switching categories
+    float anim_xmb_enter_ = 1.0f; // smooth XMB cross-bar glide-in after coldboot
     float anim_opt_ = 0.0f;   // 0=closed, 1=open
     float anim_dlg_ = 0.0f;   // 0=closed, 1=open
     float pic_alpha_ = 0.0f;

@@ -11,7 +11,7 @@
 namespace emucorec::extract {
 
 // Bump whenever extractor output (layout, decoded assets, metadata) changes.
-inline constexpr int kExtractorRevision = 1;
+inline constexpr int kExtractorRevision = 2;
 
 struct Result {
     bool ok = false;

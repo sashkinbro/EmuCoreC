@@ -51,9 +51,13 @@ public:
                   float u0 = 0.f, float v0 = 0.f, float u1 = 1.f, float v1 = 1.f);
     void draw_tex_rotated(const Texture& tex, float cx, float cy, float w, float h, float angle_rad,
                           const Color& tint = Color::rgba(1, 1, 1, 1));
-    // Draws a PS3 icontex.qrc normal-mapped icon with real ICONS.mnu dual-light specular shading.
+    // Draws a PS3 icontex.qrc normal-mapped icon with real ICONS.mnu dual-light specular shading + texenv.dds reflection.
     void draw_ps3_normal_icon(const Texture& norm_tex, float x, float y, float w, float h,
                               const Color& tint, float focus_glow, float time_sec);
+    void set_icon_env_tex(GLuint env_tex_id) { env_tex_ = env_tex_id; }
+    // Authentic PS3 fading horizontal and vertical hairlines (softly tapered at ends).
+    void draw_hairline_h(float x, float y, float w, float thickness, const Color& c);
+    void draw_hairline_v(float x, float y, float h, float thickness, const Color& c);
     void draw_circle_glow(float cx, float cy, float radius, const Color& c);
     void flush();
 
@@ -72,10 +76,12 @@ private:
     GLuint prog_glow_ = 0;
     GLuint vao_ = 0;
     GLuint vbo_ = 0;
+    GLuint env_tex_ = 0;
 
     GLint u_res_solid_ = -1;
     GLint u_res_tex_ = -1, u_sampler_tex_ = -1;
-    GLint u_res_icon_ = -1, u_sampler_icon_ = -1, u_glow_icon_ = -1, u_time_icon_ = -1;
+    GLint u_res_icon_ = -1, u_sampler_icon_ = -1, u_env_icon_ = -1, u_has_env_icon_ = -1;
+    GLint u_glow_icon_ = -1, u_time_icon_ = -1;
     GLint u_res_round_ = -1, u_rect_round_ = -1, u_rad_round_ = -1, u_border_round_ = -1;
     GLint u_res_glow_ = -1;
 

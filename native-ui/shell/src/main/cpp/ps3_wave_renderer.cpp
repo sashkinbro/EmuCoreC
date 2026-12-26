@@ -3,18 +3,23 @@
 
 #include "ps3_wave_renderer.h"
 
+#include <android/log.h>
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
 #include <sstream>
 
+#define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "Ps3Wave", __VA_ARGS__)
+#define LOGW(...) __android_log_print(ANDROID_LOG_WARN, "Ps3Wave", __VA_ARGS__)
+
 namespace ps3xmb {
 
 namespace {
 
-constexpr int kSegX = 112;
-constexpr int kSegY = 24;
-constexpr int kParticleCount = 140;
+constexpr int kSegX = 144;
+constexpr int kSegY = 32;
+constexpr int kParticleCount = 160;
 
 const char* kBgVS = R"(#version 300 es
 precision highp float;
@@ -26,7 +31,7 @@ void main() {
 }
 )";
 
-// Authentic PS3 XMB vertical gradient with subtle atmospheric radial bloom & dithering
+// Authentic PS3 XMB vertical monthly gradient with subtle upper-center silk luminosity & OLED dithering
 const char* kBgFS = R"(#version 300 es
 precision highp float;
 in vec2 vUv;
@@ -37,116 +42,205 @@ uniform float uTime;
 out vec4 fragColor;
 void main() {
     float y = 1.0 - vUv.y; // 0 top, 1 bottom
-    vec3 col = y < 0.5
-        ? mix(uTop, uMid, smoothstep(0.0, 0.5, y))
-        : mix(uMid, uBot, smoothstep(0.5, 1.0, y));
+    vec3 col = y < 0.52
+        ? mix(uTop, uMid, smoothstep(0.0, 0.52, y))
+        : mix(uMid, uBot, smoothstep(0.52, 1.0, y));
 
-    // Gentle PS3 silk-sky center glow
-    vec2 g = vec2((vUv.x - 0.52) * 1.15, (vUv.y - 0.44) * 1.6);
-    float glow = exp(-dot(g, g) * 2.2) * 0.16;
-    col += col * glow + vec3(glow * 0.25);
+    // Gentle PS3 silk-sky diagonal atmospheric glow (brighter upper-left to mid-right)
+    vec2 g = vec2((vUv.x - 0.55) * 0.95, (vUv.y - 0.42) * 1.45);
+    float glow = exp(-dot(g, g) * 1.85) * 0.20;
+    col = col * (1.0 + glow * 0.85) + vec3(glow * 0.14);
 
-    // Subtle 8-bit dither to prevent gradient banding on OLED phones
+    // Subtle vertical depth vignette (keeps text crisp without crushing colors into mud)
+    float vig = 1.0 - 0.14 * pow(abs(vUv.y - 0.48) * 2.0, 2.2);
+    col *= vig;
+
+    // 8-bit dither to eliminate gradient banding on OLED screens
     float dither = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
     fragColor = vec4(clamp(col + dither, 0.0, 1.0), 1.0);
 }
 )";
 
-// Reconstructs PS3 lines.qrc (3.00+ XMB) 3D silk ribbon wave with Fresnel rim lighting & fold depth
+// True 3D perspective PS3 3.00+ silk cloth ribbon with analytical surface normals (dP/du x dP/dv)
 const char* kSilkVS = R"(#version 300 es
 precision highp float;
 layout(location = 0) in vec2 aGrid; // u in [0,1], v in [0,1]
 uniform float uTime;
 uniform float uLayer; // 0.0 (back), 0.5 (mid), 1.0 (front)
 uniform float uAspect;
-out float vV;
-out float vU;
-out float vSlope;
-out float vCrest;
+uniform float uSurge; // 0.0 steady, >0 coldboot/gameboot sweep
+out vec3 vNormal;
+out vec3 vViewDir;
+out vec2 vUv;
+out float vFold;
+out float vDepth;
+
+vec3 evalRibbon(float u, float v, float t, float layer, float surge) {
+    // Sweeping wide ribbon spanning beyond viewport edges
+    float s = u * 2.0 - 1.0; // -1..1
+    float w = v * 2.0 - 1.0; // -1..1
+
+    // Layer phase separation creates lush multi-layered silk folds
+    float lp = layer * 2.15;
+    float spd = 0.24 + layer * 0.035;
+    float tt = t * spd + surge * 1.4;
+
+    // Sweeping diagonal S-curve matching real PS3 lines.qrc XMB posture
+    float x = s * 3.85;
+    float spineY = -0.10
+                 + 0.34 * sin(s * 1.65 + tt * 0.78 + lp)
+                 + 0.16 * cos(s * 2.95 - tt * 0.52 + lp * 0.65)
+                 + 0.14 * s
+                 + (layer - 0.5) * 0.24
+                 + surge * 0.18 * sin(s * 2.2 - surge * 2.0);
+    float spineZ = -2.75
+                 + 0.58 * cos(s * 1.45 + tt * 0.62 + lp * 0.8)
+                 + 0.28 * sin(s * 2.80 + tt * 0.44 - lp)
+                 - layer * 0.32
+                 + surge * 0.45;
+
+    // Graceful non-self-intersecting 3D cloth twist for broad creamy Fresnel silk folds (zero 1px pinch seams!)
+    float twist = 0.48 * sin(s * 1.35 - tt * 0.48 + lp * 1.20)
+                + 0.24 * cos(s * 2.15 + tt * 0.32 + lp * 0.50)
+                + 0.16 * sin(w * 1.05 + s * 1.4 - tt * 0.36)
+                + (layer - 0.5) * 0.36;
+
+    float halfW = (0.86 + 0.18 * sin(s * 1.85 + tt * 0.44 + lp))
+                * (1.0 - 0.06 * layer)
+                * (1.0 + surge * 0.12);
+
+    float dy = w * halfW * cos(twist);
+    float dz = w * halfW * sin(twist) * 1.05;
+
+    // Gentle broad cloth ripple across width
+    float ripple = 0.055 * sin(s * 3.6 + w * 2.1 + tt * 0.85 + lp);
+    float y = spineY + dy + ripple * cos(twist);
+    float z = spineZ + dz + ripple * sin(twist) * 0.55;
+
+    return vec3(x, y, z);
+}
+
 void main() {
     float u = aGrid.x;
     float v = aGrid.y;
-    vU = u;
-    vV = v;
+    vUv = aGrid;
 
-    float t = uTime * (0.36 + uLayer * 0.07) + uLayer * 1.85;
-    float x = (u - 0.5) * 2.55;
+    float du = 0.008;
+    float dv = 0.015;
+    vec3 p  = evalRibbon(u, v, uTime, uLayer, uSurge);
+    vec3 pu = evalRibbon(u + du, v, uTime, uLayer, uSurge) - evalRibbon(u - du, v, uTime, uLayer, uSurge);
+    vec3 pv = evalRibbon(u, v + dv, uTime, uLayer, uSurge) - evalRibbon(u, v - dv, uTime, uLayer, uSurge);
 
-    // Coupled wave harmonics mimicking PS3's lines.qrc FFD ribbon dynamics
-    float ph1 = u * 4.2 + t * 0.72;
-    float ph2 = u * 2.3 - t * 0.44 + uLayer * 1.2;
-    float ph3 = u * 6.8 + t * 0.31 - v * 2.1;
+    vec3 n = normalize(cross(pu, pv));
+    vec3 viewDir = normalize(-p); // camera at origin looking along -Z
 
-    float spine = 0.04 * sin(ph1)
-                + 0.13 * sin(ph2)
-                + (uLayer - 0.5) * 0.14
-                - 0.05 * cos(u * 2.0 + t * 0.25);
+    vNormal = n;
+    vViewDir = viewDir;
+    vFold = clamp(1.0 - abs(dot(n, viewDir)), 0.0, 1.0);
+    vDepth = clamp((-p.z - 1.5) / 3.0, 0.0, 1.0);
 
-    float halfW = (0.30 + 0.12 * sin(u * 3.1 + t * 0.55 + uLayer * 0.9))
-                * (1.0 - 0.08 * uLayer);
-    float twist = 0.65 * sin(u * 2.8 - t * 0.38 + uLayer * 1.7);
-    float fold = cos(twist + (v - 0.5) * 1.9);
+    // Perspective projection matching LINE1/BACKGROUND FOVY ≈ 71.846 deg
+    float tanHalfFov = 0.7245; // tan(71.846/2 deg)
+    float scaleY = 1.0 / tanHalfFov;
+    float scaleX = scaleY / max(uAspect, 0.6);
+    float invZ = 1.0 / max(-p.z, 0.35);
 
-    float y = spine + (v - 0.5) * halfW * 2.0 * (0.68 + 0.32 * fold)
-            + 0.025 * sin(ph3) * (v - 0.5);
-    float z = 0.18 * sin(u * 3.0 + t * 0.4 + v * 2.4);
-
-    vSlope = fold;
-    vCrest = abs(sin(ph1 * 0.5 + v * 1.4 - t * 0.22));
-
-    gl_Position = vec4(x / max(uAspect * 0.5625, 0.72), y, z * 0.1, 1.0);
+    gl_Position = vec4(p.x * scaleX * invZ, p.y * scaleY * invZ, clamp((-p.z - 1.0) * 0.1, -0.9, 0.9), 1.0);
 }
 )";
 
+// Authentic PS3 silk shading: pure grazing-angle Fresnel folds + Sony freslut.tga + Noise.tga shimmer
 const char* kSilkFS = R"(#version 300 es
 precision highp float;
-in float vV;
-in float vU;
-in float vSlope;
-in float vCrest;
+in vec3 vNormal;
+in vec3 vViewDir;
+in vec2 vUv;
+in float vFold;
+in float vDepth;
 uniform vec3 uColor;
 uniform float uLayer;
 uniform float uBright;
+uniform float uTime;
+uniform sampler2D uFresLut;
+uniform float uHasFres;
+uniform sampler2D uNoiseTex;
+uniform float uHasNoise;
 out vec4 fragColor;
 void main() {
-    // Ribbon silhouette soft edges + sharp silk highlight along fold edge (Fresnel)
-    float edge = sin(vV * 3.14159265);
-    float body = smoothstep(0.0, 0.22, edge) * 0.17;
-    float rimTop = exp(-pow(abs(vV - 0.06) / 0.055, 1.6)) * 0.48;
-    float rimBot = exp(-pow(abs(vV - 0.94) / 0.085, 1.6)) * 0.34;
-    float foldGlow = pow(clamp(1.0 - abs(vSlope), 0.0, 1.0), 3.0) * 0.28;
-    float silkBand = exp(-pow((vV - 0.32 - 0.12 * vCrest) / 0.22, 2.0)) * 0.14;
+    vec3 n = normalize(vNormal);
+    vec3 v = normalize(vViewDir);
+    float ndv = abs(dot(n, v));
+    float fres = clamp(1.0 - ndv, 0.0, 1.0);
 
-    float hFade = smoothstep(0.0, 0.10, vU) * smoothstep(1.0, 0.90, vU);
-    float layerW = 0.75 + 0.25 * uLayer;
+    // Soft organic cloth silhouette fade (ZERO harsh white pipe lines along v=0.06/0.94!)
+    float sinV = sin(vUv.y * 3.14159265);
+    float envV = pow(max(sinV, 0.0), 1.35);
+    float envU = smoothstep(0.0, 0.12, vUv.x) * smoothstep(1.0, 0.88, vUv.x);
 
-    vec3 tint = mix(uColor, vec3(1.0), 0.62);
-    vec3 highlight = mix(uColor, vec3(1.0), 0.92);
-    vec3 col = tint * (body + silkBand) + highlight * (rimTop + rimBot * 0.75 + foldGlow);
-    float alpha = clamp((body + rimTop + rimBot * 0.7 + foldGlow + silkBand) * hFade * layerW * uBright, 0.0, 0.85);
+    // Sample Sony's freslut.tga (R=grazing silk peak, G=mid specular ribbon sheen)
+    float lutPeak = pow(fres, 2.35);
+    float lutSpec = pow(fres, 5.2);
+    if (uHasFres > 0.5) {
+        vec2 fuv = vec2(clamp(fres, 0.01, 0.99), 0.5);
+        vec3 fl = texture(uFresLut, fuv).rgb;
+        lutPeak = mix(lutPeak, max(fl.r, fl.g * 0.72), 0.48);
+        lutSpec = mix(lutSpec, fl.g, 0.35);
+    }
+
+    // Subtle fabric micro-shimmer from Sony's Noise.tga
+    float shimmer = 1.0;
+    if (uHasNoise > 0.5) {
+        vec2 nuv = vec2(vUv.x * 2.5 + uTime * 0.012, vUv.y * 1.4 - uTime * 0.008);
+        shimmer = 0.92 + 0.16 * texture(uNoiseTex, nuv).r;
+    }
+
+    // Soft directional silk highlight across folds
+    vec3 lDir = normalize(vec3(0.32, 0.68, 0.66));
+    float spec = pow(max(dot(reflect(-lDir, n), v), 0.0), 18.0) * 0.24
+               + pow(max(dot(reflect(-lDir, -n), v), 0.0), 18.0) * 0.18;
+
+    // Soft broad silk fold peak (smoothstep prevents razor-thin 1px pinch lines when ribbon turns edge-on)
+    float edgeSoft = smoothstep(0.0, 0.22, ndv);
+    float body = envV * (0.075 + 0.095 * (1.0 - ndv));
+    float crease = envV * edgeSoft * (lutPeak * 0.54 + lutSpec * 0.28 + spec) * shimmer;
+
+    // Luminous airy PS3 silk tint over monthly sky
+    vec3 baseTint = mix(uColor, vec3(1.0), 0.72);
+    vec3 creaseCol = mix(uColor, vec3(1.0), 0.95);
+    vec3 col = baseTint * body + creaseCol * crease;
+
+    float layerW = 0.70 + 0.30 * uLayer;
+    float alpha = clamp((body + crease) * envU * layerW * uBright * (1.06 - vDepth * 0.20), 0.0, 0.76);
     fragColor = vec4(col, alpha);
 }
 )";
 
-// Classic PS3 (1.00 - 2.80) thin glowing multi-ribbon threads
+// Classic PS3 (1.00 - 2.80) sweeping layered translucent ribbon strands
 const char* kClassicVS = R"(#version 300 es
 precision highp float;
 layout(location = 0) in vec2 aGrid;
 uniform float uTime;
 uniform float uLayer;
 uniform float uAspect;
+uniform float uSurge;
 out float vV;
 out float vU;
+out float vFold;
 void main() {
     float u = aGrid.x;
     float v = aGrid.y;
     vU = u; vV = v;
-    float t = uTime * (0.28 + uLayer * 0.04) + uLayer * 0.75;
-    float x = (u - 0.5) * 2.4;
-    float spine = -0.10 + 0.18 * sin(u * 3.6 + t) + 0.08 * cos(u * 5.2 - t * 0.6) + (uLayer - 0.5) * 0.12;
-    float w = 0.032 + 0.025 * sin(u * 4.5 + t * 0.8 + uLayer * 1.4);
-    float y = spine + (v - 0.5) * w * 2.0;
-    gl_Position = vec4(x / max(uAspect * 0.5625, 0.72), y, 0.0, 1.0);
+    float s = u * 2.0 - 1.0;
+    float lp = uLayer * 1.15;
+    float t = uTime * (0.28 + uLayer * 0.03) + lp + uSurge * 1.2;
+
+    float spineY = -0.06 + 0.34 * sin(s * 1.9 + t) + 0.14 * cos(s * 3.1 - t * 0.65)
+                 + 0.10 * s + (uLayer - 0.5) * 0.22;
+    float twist = sin(s * 2.4 - t * 0.7 + lp);
+    float halfW = (0.095 + 0.065 * sin(s * 2.6 + t * 0.55 + lp)) * (0.85 + 0.3 * abs(twist));
+    float y = spineY + (v - 0.5) * halfW * 2.0;
+    vFold = clamp(1.0 - abs(twist) * 0.6, 0.2, 1.0);
+    gl_Position = vec4(s * 1.18, y, 0.0, 1.0);
 }
 )";
 
@@ -154,19 +248,21 @@ const char* kClassicFS = R"(#version 300 es
 precision highp float;
 in float vV;
 in float vU;
+in float vFold;
 uniform vec3 uColor;
 uniform float uLayer;
 out vec4 fragColor;
 void main() {
-    float d = abs(vV - 0.5) * 2.0;
-    float core = exp(-d * d * 8.0) * 0.58;
-    float edge = smoothstep(0.0, 0.08, vU) * smoothstep(1.0, 0.92, vU);
-    vec3 col = mix(uColor, vec3(1.0), 0.78);
-    fragColor = vec4(col, core * edge * (0.55 + 0.45 * uLayer));
+    float sinV = sin(vV * 3.14159265);
+    float body = pow(max(sinV, 0.0), 2.2) * 0.14 * vFold;
+    float core = pow(max(sinV, 0.0), 9.0) * 0.15;
+    float edge = smoothstep(0.0, 0.10, vU) * smoothstep(1.0, 0.90, vU);
+    vec3 col = mix(uColor, vec3(1.0), 0.68);
+    fragColor = vec4(col, (body + core) * edge * (0.45 + 0.38 * uLayer));
 }
 )";
 
-// Floating PS3 bokeh sparkles / dust particles (PARTICLES.mnu)
+// Floating PS3 depth-of-field bokeh sparkles with subtle iridescent rainbow glint (PARTICLES.mnu)
 const char* kPartVS = R"(#version 300 es
 precision highp float;
 layout(location = 0) in vec4 aPosSpd;  // x, y, z(depth 0..1), speed
@@ -175,21 +271,27 @@ uniform float uTime;
 uniform float uAspect;
 out float vAlpha;
 out float vDepth;
+out float vPhase;
 void main() {
     float depth = aPosSpd.z;
     float t = uTime * aPosSpd.w + aSizePh.y;
-    float x = fract(aPosSpd.x + t * 0.018 + sin(t * 0.45) * 0.025 * aSizePh.z) * 2.3 - 1.15;
-    float y = fract(aPosSpd.y + t * 0.012 + cos(t * 0.35) * 0.035) * 2.2 - 1.1;
+    // Gentle rightward drift matching PARTICLES.mnu wind_dir_x=0.34
+    float x = fract(aPosSpd.x + t * 0.016 + sin(t * 0.38) * 0.022 * aSizePh.z) * 2.3 - 1.15;
+    float y = fract(aPosSpd.y + t * 0.008 + cos(t * 0.31) * 0.028) * 2.2 - 1.1;
 
-    // Gentle twinkle + depth-of-field fade
-    float twinkle = 0.45 + 0.55 * sin(uTime * (0.8 + aPosSpd.w * 0.7) + aSizePh.y * 5.0);
-    float edgeFade = smoothstep(-1.15, -0.8, x) * smoothstep(1.15, 0.8, x)
-                   * smoothstep(-1.1, -0.75, y) * smoothstep(1.1, 0.75, y);
-    vAlpha = twinkle * edgeFade * mix(0.28, 0.72, depth);
+    float twinkle = 0.42 + 0.58 * sin(uTime * (0.75 + aPosSpd.w * 0.65) + aSizePh.y * 5.0);
+    float edgeFade = smoothstep(-1.15, -0.82, x) * smoothstep(1.15, 0.82, x)
+                   * smoothstep(-1.1, -0.78, y) * smoothstep(1.1, 0.78, y);
+
+    // Mid-plane stars are sharper and brighter; near/far particles blur softly
+    float focusPlane = abs(depth - 0.38);
+    float dofAlpha = mix(0.68, 0.24, smoothstep(0.0, 0.6, focusPlane));
+    vAlpha = twinkle * edgeFade * dofAlpha;
     vDepth = depth;
+    vPhase = aSizePh.y + uTime * 0.08;
 
     gl_Position = vec4(x, y, 0.0, 1.0);
-    gl_PointSize = aSizePh.x * (0.65 + depth * 1.45) * (uAspect > 1.5 ? 1.0 : 0.85);
+    gl_PointSize = aSizePh.x * (0.55 + focusPlane * 2.15) * (uAspect > 1.5 ? 1.0 : 0.85);
 }
 )";
 
@@ -197,19 +299,70 @@ const char* kPartFS = R"(#version 300 es
 precision mediump float;
 in float vAlpha;
 in float vDepth;
+in float vPhase;
 uniform float uAlpha;
+uniform sampler2D uIridTex;
+uniform float uHasIrid;
 out vec4 fragColor;
 void main() {
     vec2 d = (gl_PointCoord - 0.5) * 2.0;
     float r = length(d);
     if (r >= 1.0) discard;
-    // Soft out-of-focus bokeh circle with slight glowing rim
-    float bokeh = mix(
-        pow(1.0 - r, 2.2),
-        smoothstep(1.0, 0.55, r) * (0.68 + 0.32 * smoothstep(0.45, 0.82, r)),
-        vDepth * 0.65
-    );
-    fragColor = vec4(0.95, 0.98, 1.0, bokeh * vAlpha * uAlpha);
+
+    // Crisp pinpoint stars in mid-plane, dreamy out-of-focus bokeh orbs in near/far planes
+    float blurAmt = smoothstep(0.0, 0.55, abs(vDepth - 0.38));
+    float sharp = pow(1.0 - r, 3.6) * 1.15;
+    float bokeh = smoothstep(1.0, 0.58, r) * (0.62 + 0.38 * smoothstep(0.42, 0.82, r));
+    float shape = mix(sharp, bokeh, blurAmt * 0.85);
+
+    vec3 col = vec3(0.95, 0.98, 1.0);
+    if (uHasIrid > 0.5) {
+        vec2 iuv = vec2(0.5 + 0.35 * cos(vPhase + r * 1.2), 0.5 + 0.35 * sin(vPhase + r * 1.2));
+        vec3 irid = texture(uIridTex, iuv).rgb;
+        col = mix(col, irid, 0.14);
+    }
+    fragColor = vec4(col, shape * vAlpha * uAlpha);
+}
+)";
+
+// Quarter-res chromatic Gaussian blur pass (HDR.mnu R=1.24, G=1.43, B=1.56)
+const char* kBlurFS = R"(#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uTex;
+uniform vec2 uDir;      // (1/w, 0) or (0, 1/h)
+uniform vec3 uChromRad; // (1.24, 1.43, 1.56)
+uniform float uGain;
+out vec4 fragColor;
+void main() {
+    // 5-tap separable Gaussian with subtle chromatic RGB spread
+    vec3 sum = vec3(0.0);
+    float w0 = 0.227027;
+    float w1 = 0.1945946;
+    float w2 = 0.1216216;
+    float w3 = 0.054054;
+    float w4 = 0.016216;
+
+    vec3 c0 = texture(uTex, vUv).rgb;
+    sum += c0 * w0;
+
+    sum.r += (texture(uTex, vUv + uDir * (1.0 * uChromRad.r)).r + texture(uTex, vUv - uDir * (1.0 * uChromRad.r)).r) * w1;
+    sum.g += (texture(uTex, vUv + uDir * (1.0 * uChromRad.g)).g + texture(uTex, vUv - uDir * (1.0 * uChromRad.g)).g) * w1;
+    sum.b += (texture(uTex, vUv + uDir * (1.0 * uChromRad.b)).b + texture(uTex, vUv - uDir * (1.0 * uChromRad.b)).b) * w1;
+
+    sum.r += (texture(uTex, vUv + uDir * (2.2 * uChromRad.r)).r + texture(uTex, vUv - uDir * (2.2 * uChromRad.r)).r) * w2;
+    sum.g += (texture(uTex, vUv + uDir * (2.2 * uChromRad.g)).g + texture(uTex, vUv - uDir * (2.2 * uChromRad.g)).g) * w2;
+    sum.b += (texture(uTex, vUv + uDir * (2.2 * uChromRad.b)).b + texture(uTex, vUv - uDir * (2.2 * uChromRad.b)).b) * w2;
+
+    sum.r += (texture(uTex, vUv + uDir * (3.5 * uChromRad.r)).r + texture(uTex, vUv - uDir * (3.5 * uChromRad.r)).r) * w3;
+    sum.g += (texture(uTex, vUv + uDir * (3.5 * uChromRad.g)).g + texture(uTex, vUv - uDir * (3.5 * uChromRad.g)).g) * w3;
+    sum.b += (texture(uTex, vUv + uDir * (3.5 * uChromRad.b)).b + texture(uTex, vUv - uDir * (3.5 * uChromRad.b)).b) * w3;
+
+    sum.r += (texture(uTex, vUv + uDir * (4.8 * uChromRad.r)).r + texture(uTex, vUv - uDir * (4.8 * uChromRad.r)).r) * w4;
+    sum.g += (texture(uTex, vUv + uDir * (4.8 * uChromRad.g)).g + texture(uTex, vUv - uDir * (4.8 * uChromRad.g)).g) * w4;
+    sum.b += (texture(uTex, vUv + uDir * (4.8 * uChromRad.b)).b + texture(uTex, vUv - uDir * (4.8 * uChromRad.b)).b) * w4;
+
+    fragColor = vec4(sum * uGain, 1.0);
 }
 )";
 
@@ -221,18 +374,18 @@ Color lerp(const Color& a, const Color& b, float t) {
 void init_default_months(std::array<MonthPalette, 12>& m) {
     struct Row { int dt[3], dm[3], db[3], nt[3], nm[3], nb[3]; };
     static const Row kRows[12] = {
-        {{232,232,232},{186,186,186},{181,183,184},{92,92,92},{82,82,82},{60,60,60}},      // Jan
-        {{208,193,35}, {205,163,14}, {214,221,53}, {90,82,52},{85,80,50},{60,55,34}},      // Feb
-        {{129,190,41}, {108,169,25}, {89,159,24},  {74,80,54},{70,77,51},{46,52,32}},      // Mar
-        {{224,121,146},{223,126,152},{220,117,133},{112,90,94},{108,87,91},{70,54,58}},    // Apr
-        {{19,108,19},  {22,133,22},  {23,150,23},  {24,42,24},{26,47,26},{18,34,18}},      // May
-        {{141,83,156}, {155,101,210},{132,93,217}, {84,70,98},{89,73,102},{56,44,68}},     // Jun
-        {{0,170,143},  {2,205,195},  {16,231,226}, {14,48,48},{18,54,53},{10,36,36}},      // Jul
-        {{0,5,78},     {10,104,187}, {6,177,222},  {0,32,68},{0,51,97},{0,28,58}},         // Aug
-        {{202,92,221}, {178,66,189}, {174,65,196}, {56,0,68},{61,0,74},{38,0,48}},         // Sep
-        {{226,177,15}, {225,163,8},  {225,179,17}, {82,50,0},{87,53,0},{56,34,0}},         // Oct
-        {{119,74,24},  {134,92,32},  {152,116,46}, {68,48,22},{75,54,24},{48,34,16}},      // Nov
-        {{215,65,45},  {227,65,44},  {229,67,45},  {42,20,18},{45,24,21},{30,14,12}},      // Dec
+        {{222,222,222},{186,186,186},{214,214,214},{181,181,181},{82,82,82},{22,22,22}},     // Jan
+        {{207,177,26}, {205,163,14}, {215,216,41}, {201,195,145},{85,80,50},{22,22,14}},     // Feb
+        {{145,194,44}, {108,169,25}, {122,188,24}, {158,176,121},{70,77,51},{18,20,14}},     // Mar
+        {{221,147,162},{223,126,152},{226,97,130}, {201,166,173},{108,87,91},{16,15,15}},    // Apr
+        {{22,133,22},  {22,133,22},  {22,134,22},  {44,112,44},{26,47,26},{14,26,14}},       // May
+        {{185,106,214},{155,101,210},{127,92,207}, {206,159,218},{89,73,102},{9,9,10}},      // Jun
+        {{0,198,175},  {2,205,195},  {4,211,214},  {8,118,113},{18,54,53},{17,19,19}},       // Jul
+        {{10,34,126},  {10,104,187}, {41,171,214}, {47,139,158},{0,51,97},{0,7,60}},         // Aug
+        {{171,59,176}, {178,66,189}, {193,81,211}, {87,0,114},{61,0,74},{45,0,50}},          // Sep
+        {{225,162,14}, {225,163,8},  {225,180,4},  {216,143,0},{87,53,0},{5,0,0}},           // Oct
+        {{119,74,24},  {134,92,32},  {152,116,46}, {127,85,37},{75,54,24},{17,17,16}},       // Nov
+        {{229,67,46},  {227,65,44},  {228,66,45},  {143,51,38},{45,24,21},{14,13,13}},       // Dec
     };
     for (int i = 0; i < 12; ++i) {
         m[i].day_top   = Color::rgb8(kRows[i].dt[0], kRows[i].dt[1], kRows[i].dt[2]);
@@ -244,6 +397,13 @@ void init_default_months(std::array<MonthPalette, 12>& m) {
     }
 }
 
+Texture load_effect_tex(const std::string& path, bool clamp) {
+    int w = 0, h = 0;
+    std::vector<uint8_t> rgba;
+    if (!load_png_rgba(path, w, h, rgba)) return {};
+    return upload_rgba_texture(w, h, rgba.data(), clamp, false);
+}
+
 }  // namespace
 
 bool WaveRenderer::init(const std::string& resource_root) {
@@ -251,33 +411,52 @@ bool WaveRenderer::init(const std::string& resource_root) {
     load_palettes(resource_root + "/effects/wave_params.json");
     init_particles();
 
+    // Load Sony's authentic QGL lookup textures
+    tex_freslut_ = load_effect_tex(resource_root + "/effects/freslut.png", true);
+    tex_noise_   = load_effect_tex(resource_root + "/effects/noise.png", false);
+    tex_irid_    = load_effect_tex(resource_root + "/effects/proc_iridescent.png", true);
+
     prog_bg_        = compile_program(kBgVS, kBgFS, "wave_bg");
     prog_silk_      = compile_program(kSilkVS, kSilkFS, "wave_silk");
     prog_classic_   = compile_program(kClassicVS, kClassicFS, "wave_classic");
     prog_particles_ = compile_program(kPartVS, kPartFS, "wave_particles");
-    if (!prog_bg_ || !prog_silk_ || !prog_classic_ || !prog_particles_) return false;
+    prog_blur_      = compile_program(kBgVS, kBlurFS, "wave_blur");
+    if (!prog_bg_ || !prog_silk_ || !prog_classic_ || !prog_particles_ || !prog_blur_) return false;
 
     u_bg_top_  = glGetUniformLocation(prog_bg_, "uTop");
     u_bg_mid_  = glGetUniformLocation(prog_bg_, "uMid");
     u_bg_bot_  = glGetUniformLocation(prog_bg_, "uBot");
     u_bg_time_ = glGetUniformLocation(prog_bg_, "uTime");
 
-    u_silk_time_   = glGetUniformLocation(prog_silk_, "uTime");
-    u_silk_col_    = glGetUniformLocation(prog_silk_, "uColor");
-    u_silk_layer_  = glGetUniformLocation(prog_silk_, "uLayer");
-    u_silk_aspect_ = glGetUniformLocation(prog_silk_, "uAspect");
-    u_silk_bright_ = glGetUniformLocation(prog_silk_, "uBright");
+    u_silk_time_     = glGetUniformLocation(prog_silk_, "uTime");
+    u_silk_col_      = glGetUniformLocation(prog_silk_, "uColor");
+    u_silk_layer_    = glGetUniformLocation(prog_silk_, "uLayer");
+    u_silk_aspect_   = glGetUniformLocation(prog_silk_, "uAspect");
+    u_silk_bright_   = glGetUniformLocation(prog_silk_, "uBright");
+    u_silk_surge_    = glGetUniformLocation(prog_silk_, "uSurge");
+    u_silk_fres_     = glGetUniformLocation(prog_silk_, "uFresLut");
+    u_silk_has_fres_ = glGetUniformLocation(prog_silk_, "uHasFres");
+    u_silk_noise_    = glGetUniformLocation(prog_silk_, "uNoiseTex");
+    u_silk_has_noise_= glGetUniformLocation(prog_silk_, "uHasNoise");
 
     u_cls_time_   = glGetUniformLocation(prog_classic_, "uTime");
     u_cls_col_    = glGetUniformLocation(prog_classic_, "uColor");
     u_cls_layer_  = glGetUniformLocation(prog_classic_, "uLayer");
     u_cls_aspect_ = glGetUniformLocation(prog_classic_, "uAspect");
+    u_cls_surge_  = glGetUniformLocation(prog_classic_, "uSurge");
 
-    u_pt_time_   = glGetUniformLocation(prog_particles_, "uTime");
-    u_pt_aspect_ = glGetUniformLocation(prog_particles_, "uAspect");
-    u_pt_alpha_  = glGetUniformLocation(prog_particles_, "uAlpha");
+    u_pt_time_     = glGetUniformLocation(prog_particles_, "uTime");
+    u_pt_aspect_   = glGetUniformLocation(prog_particles_, "uAspect");
+    u_pt_alpha_    = glGetUniformLocation(prog_particles_, "uAlpha");
+    u_pt_irid_     = glGetUniformLocation(prog_particles_, "uIridTex");
+    u_pt_has_irid_ = glGetUniformLocation(prog_particles_, "uHasIrid");
 
-    // Fullscreen bg triangle
+    u_blur_tex_   = glGetUniformLocation(prog_blur_, "uTex");
+    u_blur_dir_   = glGetUniformLocation(prog_blur_, "uDir");
+    u_blur_chrom_ = glGetUniformLocation(prog_blur_, "uChromRad");
+    u_blur_gain_  = glGetUniformLocation(prog_blur_, "uGain");
+
+    // Fullscreen bg/blur triangle
     static const float bg_verts[6] = {-1.f, -1.f, 3.f, -1.f, -1.f, 3.f};
     glGenVertexArrays(1, &vao_bg_);
     glGenBuffers(1, &vbo_bg_);
@@ -287,7 +466,7 @@ bool WaveRenderer::init(const std::string& resource_root) {
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void*)0);
 
-    // Ribbon mesh grid
+    // High-resolution ribbon mesh grid (144x32)
     std::vector<float> grid;
     grid.reserve((kSegX + 1) * (kSegY + 1) * 2);
     for (int y = 0; y <= kSegY; ++y) {
@@ -347,13 +526,68 @@ bool WaveRenderer::init(const std::string& resource_root) {
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 7 * sizeof(float), (void*)(4 * sizeof(float)));
 
     glBindVertexArray(0);
+    LOGI("WaveRenderer initialized (freslut=%d noise=%d irid=%d)",
+         tex_freslut_.valid() ? 1 : 0, tex_noise_.valid() ? 1 : 0, tex_irid_.valid() ? 1 : 0);
     return true;
 }
 
-void WaveRenderer::shutdown() {
-    auto del = [](GLuint& o, void (*fn)(GLsizei, const GLuint*)) {
-        if (o) { fn(1, &o); o = 0; }
+void WaveRenderer::ensure_bloom_fbos(int surf_w, int surf_h) {
+    int bw = std::max(128, surf_w / 4);
+    int bh = std::max(72, surf_h / 4);
+    if (bloom_ready_ && bloom_w_ == bw && bloom_h_ == bh) return;
+
+    destroy_bloom_fbos();
+
+    GLint prev_fbo = 0;
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prev_fbo);
+
+    auto make_fbo = [&](GLuint& fbo, GLuint& tex) -> bool {
+        glGenTextures(1, &tex);
+        glBindTexture(GL_TEXTURE_2D, tex);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, bw, bh, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+
+        glGenFramebuffers(1, &fbo);
+        glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
+        GLenum st = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+        if (st != GL_FRAMEBUFFER_COMPLETE) {
+            LOGW("Bloom FBO incomplete: 0x%x", st);
+            return false;
+        }
+        return true;
     };
+
+    bool ok_a = make_fbo(fbo_bloom_a_, tex_bloom_a_);
+    bool ok_b = ok_a && make_fbo(fbo_bloom_b_, tex_bloom_b_);
+    glBindFramebuffer(GL_FRAMEBUFFER, prev_fbo);
+
+    if (ok_b) {
+        bloom_w_ = bw;
+        bloom_h_ = bh;
+        bloom_ready_ = true;
+    } else {
+        destroy_bloom_fbos();
+    }
+}
+
+void WaveRenderer::destroy_bloom_fbos() {
+    if (fbo_bloom_a_) { glDeleteFramebuffers(1, &fbo_bloom_a_); fbo_bloom_a_ = 0; }
+    if (fbo_bloom_b_) { glDeleteFramebuffers(1, &fbo_bloom_b_); fbo_bloom_b_ = 0; }
+    if (tex_bloom_a_) { glDeleteTextures(1, &tex_bloom_a_); tex_bloom_a_ = 0; }
+    if (tex_bloom_b_) { glDeleteTextures(1, &tex_bloom_b_); tex_bloom_b_ = 0; }
+    bloom_w_ = bloom_h_ = 0;
+    bloom_ready_ = false;
+}
+
+void WaveRenderer::shutdown() {
+    destroy_bloom_fbos();
+    destroy_texture(tex_freslut_);
+    destroy_texture(tex_noise_);
+    destroy_texture(tex_irid_);
     if (vao_bg_) { glDeleteVertexArrays(1, &vao_bg_); vao_bg_ = 0; }
     if (vbo_bg_) { glDeleteBuffers(1, &vbo_bg_); vbo_bg_ = 0; }
     if (vao_ribbon_) { glDeleteVertexArrays(1, &vao_ribbon_); vao_ribbon_ = 0; }
@@ -365,7 +599,7 @@ void WaveRenderer::shutdown() {
     if (prog_silk_) { glDeleteProgram(prog_silk_); prog_silk_ = 0; }
     if (prog_classic_) { glDeleteProgram(prog_classic_); prog_classic_ = 0; }
     if (prog_particles_) { glDeleteProgram(prog_particles_); prog_particles_ = 0; }
-    (void)del;
+    if (prog_blur_) { glDeleteProgram(prog_blur_); prog_blur_ = 0; }
 }
 
 void WaveRenderer::load_palettes(const std::string& path) {
@@ -416,11 +650,11 @@ void WaveRenderer::init_particles() {
         Particle p;
         p.x = rnd();
         p.y = rnd();
-        p.z = rnd() * rnd();  // bias toward deeper, smaller sparkles
-        p.speed = 0.25f + rnd() * 0.9f;
-        p.size = 5.5f + rnd() * 14.0f;
+        p.z = rnd();
+        p.speed = 0.22f + rnd() * 0.85f;
+        p.size = 6.0f + rnd() * 14.5f;
         p.phase = rnd() * 12.0f;
-        p.drift = 0.4f + rnd() * 1.4f;
+        p.drift = 0.35f + rnd() * 1.25f;
         particles_.push_back(p);
     }
 }
@@ -433,31 +667,35 @@ void WaveRenderer::compute_colors(
         : ((month_1_12 >= 1 && month_1_12 <= 12) ? (month_1_12 - 1) : 7);
     const MonthPalette& mp = months_[idx];
 
-    // Authentic PS3 time-of-day brightness curve:
-    // 06:00-17:00 bright day, 17:00-21:00 sunset dim, 21:00-05:00 deep night
+    // Authentic PS3 time-of-day brightness curve without crushing vibrant monthly colors into mud!
     float day_factor = 1.0f;
     if (bg_mode == 1) {
-        day_factor = 0.92f;
+        day_factor = 0.96f;
     } else if (bg_mode == 2) {
-        day_factor = 0.0f;
+        day_factor = 0.08f;
     } else {
         float h = hour_of_day;
-        if (h >= 7.0f && h <= 16.0f) day_factor = 0.85f;
-        else if (h > 16.0f && h < 21.0f) day_factor = 0.85f * (1.0f - (h - 16.0f) / 5.0f);
-        else if (h >= 5.0f && h < 7.0f) day_factor = 0.85f * ((h - 5.0f) / 2.0f);
-        else day_factor = 0.14f;
+        if (h >= 7.0f && h <= 16.5f) day_factor = 0.90f;
+        else if (h > 16.5f && h < 21.0f) day_factor = 0.90f - 0.72f * ((h - 16.5f) / 4.5f);
+        else if (h >= 5.0f && h < 7.0f) day_factor = 0.18f + 0.72f * ((h - 5.0f) / 2.0f);
+        else day_factor = 0.18f;
     }
 
-    // Keep text contrast high on mobile OLEDs while preserving authentic PS3 richness
-    float sat = 0.56f + 0.36f * day_factor;
-    out_top = lerp(mp.night_top, mp.day_top, day_factor);
-    out_mid = lerp(mp.night_mid, mp.day_mid, day_factor);
-    out_bot = lerp(mp.night_bot, mp.day_bot, day_factor);
+    Color dt = mp.day_top, dm = mp.day_mid, db = mp.day_bot;
+    Color nt = mp.night_top, nm = mp.night_mid, nb = mp.night_bot;
 
-    // Slightly darken top & bottom edges for iconic PS3 depth vignette
-    out_top = {out_top.r * 0.42f * sat, out_top.g * 0.42f * sat, out_top.b * 0.48f * sat, 1.0f};
-    out_mid = {out_mid.r * 0.62f * sat, out_mid.g * 0.62f * sat, out_mid.b * 0.68f * sat, 1.0f};
-    out_bot = {out_bot.r * 0.34f * sat, out_bot.g * 0.34f * sat, out_bot.b * 0.40f * sat, 1.0f};
+    out_top = lerp(nt, dt, day_factor);
+    out_mid = lerp(nm, dm, day_factor);
+    out_bot = lerp(nb, db, day_factor);
+
+    // Subtle PS3 calibrated exposure so white Rodin text stays crystal clear on bright months (Jan/Feb/Oct)
+    // while keeping rich iconic ruby (Dec), royal blue (Aug), and emerald (May) saturation!
+    float lum_mid = 0.2126f * out_mid.r + 0.7152f * out_mid.g + 0.0722f * out_mid.b;
+    float exp_scale = (lum_mid > 0.55f) ? 0.62f : (lum_mid > 0.35f ? 0.78f : 0.92f);
+
+    out_top = {out_top.r * 0.72f * exp_scale, out_top.g * 0.72f * exp_scale, out_top.b * 0.76f * exp_scale, 1.0f};
+    out_mid = {out_mid.r * 0.86f * exp_scale, out_mid.g * 0.86f * exp_scale, out_mid.b * 0.90f * exp_scale, 1.0f};
+    out_bot = {out_bot.r * 0.64f * exp_scale, out_bot.g * 0.64f * exp_scale, out_bot.b * 0.68f * exp_scale, 1.0f};
     out_wave = mp.day_mid;
     cur_accent_ = mp.day_mid;
 }
@@ -472,7 +710,8 @@ void WaveRenderer::draw(
     int color_index,
     int bg_mode,
     int wave_mode,
-    bool sparkles_enabled) {
+    bool sparkles_enabled,
+    float wave_surge) {
     if (last_time_ < 0.0f) last_time_ = time_sec;
     float dt = time_sec - last_time_;
     if (dt < 0.0f || dt > 0.25f) dt = 0.016f;
@@ -485,11 +724,17 @@ void WaveRenderer::draw(
     compute_colors(month_1_12, hour_of_day, color_index, bg_mode, top, mid, bot, wave_col);
     float aspect = logical_w / (logical_h > 0.0f ? logical_h : 1.0f);
 
+    // Save caller framebuffer & viewport (critical for GLSurfaceView + bloom pass)
+    GLint prev_fbo = 0;
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prev_fbo);
+    GLint vp[4] = {0, 0, static_cast<GLint>(logical_w), static_cast<GLint>(logical_h)};
+    glGetIntegerv(GL_VIEWPORT, vp);
+
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_CULL_FACE);
     glDisable(GL_BLEND);
 
-    // 1. Background sky gradient
+    // 1. Background monthly sky gradient
     glUseProgram(prog_bg_);
     glUniform3f(u_bg_top_, top.r, top.g, top.b);
     glUniform3f(u_bg_mid_, mid.r, mid.g, mid.b);
@@ -503,45 +748,96 @@ void WaveRenderer::draw(
         return;
     }
 
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    auto render_ribbons_and_particles = [&](float bright_mul) {
+        glEnable(GL_BLEND);
+        glBindVertexArray(vao_ribbon_);
+        if (theme_style == 1) {
+            glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+            glUseProgram(prog_classic_);
+            glUniform1f(u_cls_time_, sim_time_);
+            glUniform3f(u_cls_col_, wave_col.r, wave_col.g, wave_col.b);
+            glUniform1f(u_cls_aspect_, aspect);
+            glUniform1f(u_cls_surge_, wave_surge);
+            for (int i = 0; i < 5; ++i) {
+                glUniform1f(u_cls_layer_, static_cast<float>(i) / 4.0f);
+                glDrawElements(GL_TRIANGLES, idx_count_, GL_UNSIGNED_SHORT, nullptr);
+            }
+        } else {
+            glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+            glUseProgram(prog_silk_);
+            glUniform1f(u_silk_time_, sim_time_);
+            glUniform3f(u_silk_col_, wave_col.r, wave_col.g, wave_col.b);
+            glUniform1f(u_silk_aspect_, aspect);
+            glUniform1f(u_silk_bright_, (theme_style == 2 ? 0.88f : 1.0f) * bright_mul);
+            glUniform1f(u_silk_surge_, wave_surge);
 
-    // 2. Flowing silk ribbon wave
-    glBindVertexArray(vao_ribbon_);
-    if (theme_style == 1) {
-        // Classic PS3 thin glowing ribbon threads
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
-        glUseProgram(prog_classic_);
-        glUniform1f(u_cls_time_, sim_time_);
-        glUniform3f(u_cls_col_, wave_col.r, wave_col.g, wave_col.b);
-        glUniform1f(u_cls_aspect_, aspect);
-        for (int i = 0; i < 4; ++i) {
-            glUniform1f(u_cls_layer_, static_cast<float>(i) / 3.0f);
-            glDrawElements(GL_TRIANGLES, idx_count_, GL_UNSIGNED_SHORT, nullptr);
-        }
-    } else {
-        // Authentic 3.00+ PS3 3-layer silk ribbon
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-        glUseProgram(prog_silk_);
-        glUniform1f(u_silk_time_, sim_time_);
-        glUniform3f(u_silk_col_, wave_col.r, wave_col.g, wave_col.b);
-        glUniform1f(u_silk_aspect_, aspect);
-        glUniform1f(u_silk_bright_, theme_style == 2 ? 0.85f : 1.0f);
-        for (int i = 0; i < 3; ++i) {
-            glUniform1f(u_silk_layer_, static_cast<float>(i) * 0.5f);
-            glDrawElements(GL_TRIANGLES, idx_count_, GL_UNSIGNED_SHORT, nullptr);
-        }
-    }
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, tex_freslut_.valid() ? tex_freslut_.id : 0);
+            glUniform1i(u_silk_fres_, 0);
+            glUniform1f(u_silk_has_fres_, tex_freslut_.valid() ? 1.0f : 0.0f);
 
-    // 3. Floating bokeh sparkles (PS3 3.00+ signature glitter)
-    if (sparkles_enabled && theme_style != 1) {
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
-        glUseProgram(prog_particles_);
-        glUniform1f(u_pt_time_, sim_time_);
-        glUniform1f(u_pt_aspect_, aspect);
-        glUniform1f(u_pt_alpha_, 0.65f);
-        glBindVertexArray(vao_pts_);
-        glDrawArrays(GL_POINTS, 0, static_cast<GLsizei>(particles_.size()));
+            glActiveTexture(GL_TEXTURE1);
+            glBindTexture(GL_TEXTURE_2D, tex_noise_.valid() ? tex_noise_.id : 0);
+            glUniform1i(u_silk_noise_, 1);
+            glUniform1f(u_silk_has_noise_, tex_noise_.valid() ? 1.0f : 0.0f);
+
+            for (int i = 0; i < 3; ++i) {
+                glUniform1f(u_silk_layer_, static_cast<float>(i) * 0.5f);
+                glDrawElements(GL_TRIANGLES, idx_count_, GL_UNSIGNED_SHORT, nullptr);
+            }
+            glActiveTexture(GL_TEXTURE0);
+        }
+
+        if (sparkles_enabled && theme_style != 1) {
+            glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+            glUseProgram(prog_particles_);
+            glUniform1f(u_pt_time_, sim_time_);
+            glUniform1f(u_pt_aspect_, aspect);
+            glUniform1f(u_pt_alpha_, 0.72f * bright_mul);
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, tex_irid_.valid() ? tex_irid_.id : 0);
+            glUniform1i(u_pt_irid_, 0);
+            glUniform1f(u_pt_has_irid_, tex_irid_.valid() ? 1.0f : 0.0f);
+            glBindVertexArray(vao_pts_);
+            glDrawArrays(GL_POINTS, 0, static_cast<GLsizei>(particles_.size()));
+        }
+    };
+
+    // 2. Render full-res ribbons + sparkles onto main framebuffer
+    render_ribbons_and_particles(1.0f);
+
+    // 3. Quarter-res HDR chromatic bloom pass (HDR.mnu R=1.24, G=1.43, B=1.56)
+    ensure_bloom_fbos(vp[2], vp[3]);
+    if (bloom_ready_) {
+        glBindFramebuffer(GL_FRAMEBUFFER, fbo_bloom_a_);
+        glViewport(0, 0, bloom_w_, bloom_h_);
+        glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+        render_ribbons_and_particles(0.95f);
+
+        // Horizontal blur A -> B
+        glDisable(GL_BLEND);
+        glBindFramebuffer(GL_FRAMEBUFFER, fbo_bloom_b_);
+        glViewport(0, 0, bloom_w_, bloom_h_);
+        glUseProgram(prog_blur_);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, tex_bloom_a_);
+        glUniform1i(u_blur_tex_, 0);
+        glUniform2f(u_blur_dir_, 1.0f / static_cast<float>(bloom_w_), 0.0f);
+        glUniform3f(u_blur_chrom_, 1.24f, 1.43f, 1.56f);
+        glUniform1f(u_blur_gain_, 1.0f);
+        glBindVertexArray(vao_bg_);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+
+        // Vertical blur B -> main FBO (additive soft HDR glare!)
+        glBindFramebuffer(GL_FRAMEBUFFER, prev_fbo);
+        glViewport(vp[0], vp[1], vp[2], vp[3]);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_ONE, GL_ONE);
+        glBindTexture(GL_TEXTURE_2D, tex_bloom_b_);
+        glUniform2f(u_blur_dir_, 0.0f, 1.0f / static_cast<float>(bloom_h_));
+        glUniform1f(u_blur_gain_, theme_style == 1 ? 0.16f : 0.32f);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
     }
 
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

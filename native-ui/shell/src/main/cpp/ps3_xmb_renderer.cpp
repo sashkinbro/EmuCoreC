@@ -157,8 +157,18 @@ void Ps3XmbRenderer::load_textures() {
         {"savedata_default", "images/explore_plugin_full/ps3sd_tex_default.png"},
         {"folder", "images/explore_category_game/item_tex_plain_folder.png"},
         {"opt_bg", "images/system_plugin/tex_optionmenu_bg.png"},
+        {"opt_line", "images/system_plugin/tex_optionmenu_line.png"},
         {"infobar", "images/system_plugin/tex_infobar.png"},
         {"dialog_bg", "images/system_plugin/tex_common_dialog.png"},
+        {"msg_bar", "images/system_plugin/tex_msgdialog_bar.png"},
+        {"line", "images/system_plugin/tex_line.png"},
+        {"notif_bg", "images/system_plugin/tex_notification.png"},
+        {"notif_info", "images/system_plugin/tex_notification_info.png"},
+        {"texenv", "effects/texenv.png"},
+        {"sysconf_datetime", "images/explore_category_sysconf/tex_datetime.png"},
+        {"item_trophy", "images/explore_plugin_full/item_tex_trophy.png"},
+        {"item_ps3util", "images/explore_category_game/item_tex_ps3util.png"},
+        {"user_power_off", "images/explore_category_user/tex_power_off.png"},
     };
     for (auto& e : extra) {
         specs.push_back({e[0], e[1]});
@@ -184,6 +194,8 @@ void Ps3XmbRenderer::load_textures() {
             pack_tex_[d.key] = upload_rgba_texture(d.w, d.h, d.rgba.data(), true, false);
         }
     }
+    const auto& env = get_icon_tex("texenv");
+    batch_.set_icon_env_tex(env.valid() ? env.id : 0);
 }
 
 const Texture& Ps3XmbRenderer::get_icon_tex(const std::string& name) {
@@ -246,8 +258,8 @@ void Ps3XmbRenderer::rebuild_categories() {
         Category c;
         c.key = "users"; c.label = tr("cat_users", "Users");
         c.icontex = "icontex/1n"; c.theme_icon = "theme/icon_user";
-        c.items.push_back({"exit_ps3", tr("exit_ps3_mode", "Exit PS3 Mode"), tr("exit_ps3_sub", "Return to EmuCoreC Library"), "icontex/55n", "", 3, 1});
-        c.items.push_back({"user_active", user_name_, tr("user_active_sub", "Active User"), "icontex/45n", "", 3, 2});
+        c.items.push_back({"exit_ps3", tr("exit_ps3_mode", "Exit PS3 Mode"), tr("exit_ps3_sub", "Return to EmuCoreC Library"), "icontex/55n", "theme/icon_poweroff", "", 3, 1});
+        c.items.push_back({"user_active", user_name_, tr("user_active_sub", "Active User"), "icontex/45n", "theme/icon_user", "", 3, 2});
         categories_.push_back(std::move(c));
     }
 
@@ -256,16 +268,16 @@ void Ps3XmbRenderer::rebuild_categories() {
         Category c;
         c.key = "settings"; c.label = tr("cat_settings", "Settings");
         c.icontex = "icontex/2n"; c.theme_icon = "theme/icon_setting";
-        c.items.push_back({"set_update", tr("set_update", "System Update"), "", "icontex/9n", "", 3, 10});
-        c.items.push_back({"set_game", tr("set_game", "Game Settings"), "", "icontex/14n", "", 2, GRP_GAME});
-        c.items.push_back({"set_video", tr("set_video", "Video Settings"), "", "icontex/10n", "", 2, GRP_VIDEO});
-        c.items.push_back({"set_music", tr("set_music", "Music Settings"), "", "icontex/12n", "", 2, GRP_SOUND});
-        c.items.push_back({"set_theme", tr("set_theme", "Theme Settings"), "", "icontex/24n", "", 2, GRP_THEME});
-        c.items.push_back({"set_datetime", tr("set_datetime", "Date and Time Settings"), "", "icontex/13n", "", 2, GRP_DATETIME});
-        c.items.push_back({"set_power", tr("set_power", "Power Save Settings"), "", "icontex/57n", "", 2, GRP_POWERSAVE});
-        c.items.push_back({"set_display", tr("set_display", "Display Settings"), "", "icontex/17n", "", 2, GRP_DISPLAY});
-        c.items.push_back({"set_sound", tr("set_sound", "Sound Settings"), "", "icontex/18n", "", 2, GRP_SOUND});
-        c.items.push_back({"set_system", tr("set_system", "System Settings"), "", "icontex/13n", "", 2, GRP_SYSTEM});
+        c.items.push_back({"set_update", tr("set_update", "System Update"), "", "icontex/9n", "theme/icon_update", "", 3, 10});
+        c.items.push_back({"set_game", tr("set_game", "Game Settings"), "", "icontex/14n", "theme/icon_game_setting", "", 2, GRP_GAME});
+        c.items.push_back({"set_video", tr("set_video", "Video Settings"), "", "icontex/10n", "theme/icon_bdvd_setting", "", 2, GRP_VIDEO});
+        c.items.push_back({"set_music", tr("set_music", "Music Settings"), "", "icontex/12n", "theme/icon_music_setting", "", 2, GRP_SOUND});
+        c.items.push_back({"set_theme", tr("set_theme", "Theme Settings"), "", "icontex/24n", "theme/icon_theme_setting", "", 2, GRP_THEME});
+        c.items.push_back({"set_datetime", tr("set_datetime", "Date and Time Settings"), "", "icontex/15n", "theme/icon_datetime_setting", "", 2, GRP_DATETIME});
+        c.items.push_back({"set_power", tr("set_power", "Power Save Settings"), "", "icontex/57n", "theme/icon_powersave_setting", "", 2, GRP_POWERSAVE});
+        c.items.push_back({"set_display", tr("set_display", "Display Settings"), "", "icontex/17n", "theme/icon_display_setting", "", 2, GRP_DISPLAY});
+        c.items.push_back({"set_sound", tr("set_sound", "Sound Settings"), "", "icontex/18n", "theme/icon_sound_setting", "", 2, GRP_SOUND});
+        c.items.push_back({"set_system", tr("set_system", "System Settings"), "", "icontex/13n", "theme/icon_system_setting", "", 2, GRP_SYSTEM});
         categories_.push_back(std::move(c));
     }
 
@@ -274,7 +286,7 @@ void Ps3XmbRenderer::rebuild_categories() {
         Category c;
         c.key = "photo"; c.label = tr("cat_photo", "Photo");
         c.icontex = "icontex/3n"; c.theme_icon = "theme/icon_photo";
-        c.items.push_back({"photo_empty", tr("no_images", "There are no images."), "", "icontex/3n", "", 3, 20});
+        c.items.push_back({"photo_empty", tr("no_images", "There are no images."), "", "icontex/3n", "theme/icon_photo", "", 3, 20});
         categories_.push_back(std::move(c));
     }
 
@@ -283,7 +295,7 @@ void Ps3XmbRenderer::rebuild_categories() {
         Category c;
         c.key = "music"; c.label = tr("cat_music", "Music");
         c.icontex = "icontex/4n"; c.theme_icon = "theme/icon_music";
-        c.items.push_back({"music_empty", tr("no_tracks", "There are no tracks."), "", "icontex/4n", "", 3, 21});
+        c.items.push_back({"music_empty", tr("no_tracks", "There are no tracks."), "", "icontex/4n", "theme/icon_music", "", 3, 21});
         categories_.push_back(std::move(c));
     }
 
@@ -292,7 +304,7 @@ void Ps3XmbRenderer::rebuild_categories() {
         Category c;
         c.key = "video"; c.label = tr("cat_video", "Video");
         c.icontex = "icontex/5n"; c.theme_icon = "theme/icon_video";
-        c.items.push_back({"video_empty", tr("no_videos", "There are no videos."), "", "icontex/5n", "", 3, 22});
+        c.items.push_back({"video_empty", tr("no_videos", "There are no videos."), "", "icontex/5n", "theme/icon_video", "", 3, 22});
         categories_.push_back(std::move(c));
     }
 
@@ -301,14 +313,14 @@ void Ps3XmbRenderer::rebuild_categories() {
         Category c;
         c.key = "game"; c.label = tr("cat_game", "Game");
         c.icontex = "icontex/6n"; c.theme_icon = "theme/icon_game";
-        c.items.push_back({"game_data", tr("game_data_util", "Game Data Utility"), "", "icontex/50n", "", 3, 30});
-        c.items.push_back({"savedata", tr("savedata_util", "Saved Data Utility (PS3)"), "", "icontex/49n", "", 3, 31});
-        c.items.push_back({"savestates", tr("quick_saves", "Quick Saves"), "", "icontex/65n", "", 3, 32});
-        c.items.push_back({"trophies", tr("trophy_collection", "Trophy Collection"), "", "trophy_gold", "", 3, 33});
-        c.items.push_back({"pkg_mgr", tr("package_manager", "Package Manager"), "", "icontex/62n", "", 3, 34});
+        c.items.push_back({"game_data", tr("game_data_util", "Game Data Utility"), "", "icontex/50n", "theme/icon_gamedata", "", 3, 30});
+        c.items.push_back({"savedata", tr("savedata_util", "Saved Data Utility (PS3)"), "", "icontex/49n", "theme/icon_savedata", "", 3, 31});
+        c.items.push_back({"savestates", tr("quick_saves", "Quick Saves"), "", "icontex/65n", "theme/icon_savedata", "", 3, 32});
+        c.items.push_back({"trophies", tr("trophy_collection", "Trophy Collection"), "", "icontex/40n", "theme/icon_trophy", "", 3, 33});
+        c.items.push_back({"pkg_mgr", tr("package_manager", "Package Manager"), "", "icontex/62n", "theme/icon_gamedata", "", 3, 34});
         for (size_t i = 0; i < games_.size(); ++i) {
             const auto& g = games_[i];
-            c.items.push_back({g.title_id, g.title, g.subtitle, "game_default", g.icon_path, 1, static_cast<int>(i)});
+            c.items.push_back({g.title_id, g.title, g.subtitle, "game_default", "theme/icon_game", g.icon_path, 1, static_cast<int>(i)});
         }
         categories_.push_back(std::move(c));
     }
@@ -318,9 +330,9 @@ void Ps3XmbRenderer::rebuild_categories() {
         Category c;
         c.key = "network"; c.label = tr("cat_network", "Network");
         c.icontex = "icontex/7n"; c.theme_icon = "theme/icon_network";
-        c.items.push_back({"net_manual", tr("online_manuals", "Online Instruction Manuals"), "", "icontex/48n", "", 3, 40});
-        c.items.push_back({"net_browser", tr("internet_browser", "Internet Browser"), "", "icontex/7n", "", 3, 41});
-        c.items.push_back({"net_search", tr("internet_search", "Internet Search"), "", "icontex/56n", "", 3, 42});
+        c.items.push_back({"net_manual", tr("online_manuals", "Online Instruction Manuals"), "", "icontex/48n", "theme/icon_onlinemanual", "", 3, 40});
+        c.items.push_back({"net_browser", tr("internet_browser", "Internet Browser"), "", "icontex/7n", "theme/icon_browser", "", 3, 41});
+        c.items.push_back({"net_search", tr("internet_search", "Internet Search"), "", "icontex/56n", "theme/icon_inet_search", "", 3, 42});
         categories_.push_back(std::move(c));
     }
 
@@ -329,7 +341,7 @@ void Ps3XmbRenderer::rebuild_categories() {
         Category c;
         c.key = "psn"; c.label = tr("cat_psn", "PSN");
         c.icontex = "psn"; c.theme_icon = "psn";
-        c.items.push_back({"psn_info", tr("psn_notice", "Account Status"), "", "psn", "", 3, 50});
+        c.items.push_back({"psn_info", tr("psn_notice", "Account Status"), "", "psn", "psn", "", 3, 50});
         categories_.push_back(std::move(c));
     }
 
@@ -338,7 +350,7 @@ void Ps3XmbRenderer::rebuild_categories() {
         Category c;
         c.key = "friends"; c.label = tr("cat_friends", "Friends");
         c.icontex = "icontex/8n"; c.theme_icon = "theme/icon_friend";
-        c.items.push_back({"friends_info", tr("friends_notice", "Community"), "", "icontex/60n", "", 3, 60});
+        c.items.push_back({"friends_info", tr("friends_notice", "Community"), "", "icontex/60n", "theme/icon_friend", "", 3, 60});
         categories_.push_back(std::move(c));
     }
 
@@ -867,11 +879,13 @@ void Ps3XmbRenderer::key_pressed(KeyCode key) {
     if (key == KeyCode::Left && cur_cat_ > 0) {
         --cur_cat_;
         anim_item_ = static_cast<float>(cat_item_idx_[cur_cat_]);
+        anim_col_fade_ = 0.0f;
         host_play_sound(SoundId::Category);
         notify_game_focus();
     } else if (key == KeyCode::Right && cur_cat_ + 1 < static_cast<int>(categories_.size())) {
         ++cur_cat_;
         anim_item_ = static_cast<float>(cat_item_idx_[cur_cat_]);
+        anim_col_fade_ = 0.0f;
         host_play_sound(SoundId::Category);
         notify_game_focus();
     } else if (key == KeyCode::Up) {
@@ -925,6 +939,7 @@ void Ps3XmbRenderer::touch_tap(float norm_x, float norm_y) {
                 if (h.index != cur_cat_) {
                     cur_cat_ = h.index;
                     anim_item_ = static_cast<float>(cat_item_idx_[cur_cat_]);
+                    anim_col_fade_ = 0.0f;
                     host_play_sound(SoundId::Category);
                     notify_game_focus();
                 }
@@ -1011,12 +1026,30 @@ void Ps3XmbRenderer::update_pic_backdrop(float dt) {
     pic_alpha_ = ease_exp(pic_alpha_, target, dt, 0.16f);
 }
 
+bool Ps3XmbRenderer::current_supports_options() const {
+    if (screen_ == Screen::Xmb && cur_cat_ >= 0 && cur_cat_ < static_cast<int>(categories_.size())) {
+        const auto& cat = categories_[cur_cat_];
+        int ii = cat_item_idx_[cur_cat_];
+        return (ii >= 0 && ii < static_cast<int>(cat.items.size()) && cat.items[ii].kind == 1);
+    }
+    if (screen_ == Screen::SaveDataList) return !save_data_.empty();
+    if (screen_ == Screen::SaveStateList) return !save_states_.empty();
+    return false;
+}
+
 void Ps3XmbRenderer::draw_xmb_icon(
     const std::string& icontex, const std::string& theme_icon,
     float cx, float cy, float size, const Color& tint, float focus_glow, float t) {
     if (settings_.theme_style == 2 && !theme_icon.empty()) {
         const auto& ti = get_icon_tex(theme_icon);
         if (ti.valid()) {
+            if (focus_glow > 0.05f) {
+                batch_.set_blend_additive(true);
+                batch_.draw_circle_glow(cx, cy, size * 0.78f, Color::rgba(1.0f, 1.0f, 1.0f, focus_glow * 0.24f));
+                batch_.set_blend_additive(false);
+            }
+            batch_.draw_tex(ti, cx - size * 0.5f + 3.0f, cy - size * 0.5f + 5.0f, size, size,
+                            Color::rgba(0, 0, 0, tint.a * 0.34f));
             batch_.draw_tex(ti, cx - size * 0.5f, cy - size * 0.5f, size, size, tint);
             return;
         }
@@ -1026,12 +1059,12 @@ void Ps3XmbRenderer::draw_xmb_icon(
         if (nt.valid()) {
             if (focus_glow > 0.05f) {
                 batch_.set_blend_additive(true);
-                batch_.draw_circle_glow(cx, cy, size * 0.72f, Color::rgba(1.0f, 1.0f, 1.0f, focus_glow * 0.22f));
+                batch_.draw_circle_glow(cx, cy, size * 0.80f, Color::rgba(0.92f, 0.96f, 1.0f, focus_glow * 0.22f));
                 batch_.set_blend_additive(false);
             }
-            // Soft PS3 drop shadow
+            // Soft PS3 drop shadow (shifted down-right matching ICONS.mnu SHADOW X/Y)
             batch_.draw_ps3_normal_icon(nt, cx - size * 0.5f + 4.0f, cy - size * 0.5f + 6.0f, size, size,
-                                        Color::rgba(0, 0, 0, tint.a * 0.38f), 0.0f, t);
+                                        Color::rgba(0, 0, 0, tint.a * 0.40f), 0.0f, t);
             batch_.draw_ps3_normal_icon(nt, cx - size * 0.5f, cy - size * 0.5f, size, size,
                                         tint, focus_glow, t);
             return;
@@ -1041,9 +1074,11 @@ void Ps3XmbRenderer::draw_xmb_icon(
     if (tx.valid()) {
         if (focus_glow > 0.05f) {
             batch_.set_blend_additive(true);
-            batch_.draw_circle_glow(cx, cy, size * 0.68f, Color::rgba(0.9f, 0.95f, 1.0f, focus_glow * 0.24f));
+            batch_.draw_circle_glow(cx, cy, size * 0.74f, Color::rgba(0.9f, 0.95f, 1.0f, focus_glow * 0.24f));
             batch_.set_blend_additive(false);
         }
+        batch_.draw_tex(tx, cx - size * 0.5f + 4.0f, cy - size * 0.5f + 6.0f, size, size,
+                        Color::rgba(0, 0, 0, tint.a * 0.36f));
         batch_.draw_tex(tx, cx - size * 0.5f, cy - size * 0.5f, size, size, tint);
     }
 }
@@ -1067,7 +1102,15 @@ void Ps3XmbRenderer::draw(float time_sec) {
     std::string date_s, time_s;
     get_clock_and_date(month, hour_f, date_s, time_s);
 
-    // 1. Always render live PS3 3D silk wave background
+    // Compute wave surge during coldboot / gameboot transitions for authentic PS3 camera sweep
+    float wave_surge = 0.0f;
+    if (trans_kind_ == 0) {
+        wave_surge = (1.0f - smoothstep(0.0f, 2.2f, trans_time_)) * 1.15f;
+    } else if (trans_kind_ == 2) {
+        wave_surge = smoothstep(0.0f, 1.0f, trans_time_) * 1.35f;
+    }
+
+    // 1. Always render live PS3 3D silk wave background + HDR chromatic bloom
     wave_.draw(
         logical_w_, logical_h_, time_sec,
         month, hour_f,
@@ -1075,30 +1118,34 @@ void Ps3XmbRenderer::draw(float time_sec) {
         settings_.color_index,
         settings_.bg_mode,
         settings_.wave_mode,
-        settings_.sparkles);
+        settings_.sparkles,
+        wave_surge);
 
     batch_.begin(logical_w_, logical_h_);
 
-    // 2. Game PIC1 backdrop cross-fade (dims smoothly for icon/text readability)
+    // 2. Game PIC1 backdrop cross-fade with gentle PS3 zoom-settle (1.03 -> 1.00)
     update_pic_backdrop(dt);
     if (pic_alpha_ > 0.005f && !active_pic1_path_.empty()) {
         const auto& pic = get_ext_tex(active_pic1_path_);
         if (pic.valid()) {
-            float pa = pic_alpha_ * (1.0f - anim_drill_ * 0.6f);
+            float pa = pic_alpha_ * (1.0f - anim_drill_ * 0.65f);
+            float zoom = 1.0f + (1.0f - pic_alpha_) * 0.035f;
             float img_aspect = static_cast<float>(pic.width) / std::max(1, pic.height);
             float scr_aspect = logical_w_ / logical_h_;
-            float dw = logical_w_, dh = logical_h_, dx = 0.f, dy = 0.f;
+            float dw = logical_w_, dh = logical_h_;
             if (img_aspect > scr_aspect) {
                 dw = logical_h_ * img_aspect;
-                dx = (logical_w_ - dw) * 0.5f;
             } else {
                 dh = logical_w_ / img_aspect;
-                dy = (logical_h_ - dh) * 0.5f;
             }
+            dw *= zoom;
+            dh *= zoom;
+            float dx = (logical_w_ - dw) * 0.5f;
+            float dy = (logical_h_ - dh) * 0.5f;
             batch_.draw_tex(pic, dx, dy, dw, dh, Color::rgba(1, 1, 1, pa * 0.88f));
             batch_.draw_vgrad(0, 0, logical_w_, logical_h_,
-                              Color::rgba(0.02f, 0.04f, 0.08f, pa * 0.42f),
-                              Color::rgba(0.01f, 0.02f, 0.05f, pa * 0.62f));
+                              Color::rgba(0.01f, 0.02f, 0.05f, pa * 0.36f),
+                              Color::rgba(0.01f, 0.02f, 0.04f, pa * 0.58f));
         }
     }
 
@@ -1108,6 +1155,8 @@ void Ps3XmbRenderer::draw(float time_sec) {
         draw_coldboot(trans_time_);
         if (trans_time_ >= 2.9f) {
             trans_kind_ = -1;
+            anim_col_fade_ = 0.0f;
+            anim_xmb_enter_ = 0.0f;
             notify_game_focus();
         }
         batch_.flush();
@@ -1122,6 +1171,8 @@ void Ps3XmbRenderer::draw(float time_sec) {
                         : (screen_ == Screen::TrophyItems ? trophy_item_idx_ : list_idx_));
     anim_sub_ = ease_exp(anim_sub_, target_sub, dt, 0.055f);
     anim_drill_ = ease_exp(anim_drill_, screen_ == Screen::Xmb ? 0.0f : 1.0f, dt, 0.068f);
+    anim_col_fade_ = ease_exp(anim_col_fade_, 1.0f, dt, 0.065f);
+    anim_xmb_enter_ = ease_exp(anim_xmb_enter_, 1.0f, dt, 0.14f);
     anim_opt_ = ease_exp(anim_opt_, opt_open_ ? 1.0f : 0.0f, dt, 0.052f);
     anim_dlg_ = ease_exp(anim_dlg_, dlg_kind_ != DialogKind::None ? 1.0f : 0.0f, dt, 0.050f);
 
@@ -1135,11 +1186,11 @@ void Ps3XmbRenderer::draw(float time_sec) {
         draw_sub_screen(time_sec, dt);
     }
 
-    // 4. Top-Right PS3 Info Bar (always visible)
-    draw_info_bar(time_sec);
+    // 4. Top-Right PS3 Info Bar (smoothly fades when Options panel opens so they never collide)
+    draw_info_bar(time_sec, 1.0f - anim_opt_ * 0.88f);
 
-    // 5. Touch hint bar (when touch mode active & no gamepad connected)
-    if (touch_mode_ && settings_.touch_controls && dlg_kind_ == DialogKind::None) {
+    // 5. Floating PS3 Bottom Operation Guide (hidden during modal dialog which shows its own prompts)
+    if (touch_mode_ && settings_.touch_controls && dlg_kind_ == DialogKind::None && anim_opt_ < 0.4f) {
         draw_touch_hints();
     }
 
@@ -1148,7 +1199,7 @@ void Ps3XmbRenderer::draw(float time_sec) {
         draw_options_panel(time_sec);
     }
 
-    // 7. Modal dialog
+    // 7. Frameless PS3 Modal Dialog / Full-screen Information
     if (anim_dlg_ > 0.01f) {
         draw_dialog(time_sec);
     }
@@ -1161,9 +1212,9 @@ void Ps3XmbRenderer::draw(float time_sec) {
     // 9. Return-from-game fade-in or Gameboot fade-out
     if (trans_kind_ == 1) {
         trans_time_ += dt;
-        float a = 1.0f - smoothstep(0.0f, 0.45f, trans_time_);
+        float a = 1.0f - smoothstep(0.0f, 0.48f, trans_time_);
         if (a > 0.005f) batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0, 0, 0, a));
-        if (trans_time_ >= 0.45f) trans_kind_ = -1;
+        if (trans_time_ >= 0.48f) trans_kind_ = -1;
     } else if (trans_kind_ == 2) {
         trans_time_ += dt;
         draw_gameboot_overlay(trans_time_);
@@ -1194,22 +1245,22 @@ void Ps3XmbRenderer::draw_loading_screen(float t) {
 }
 
 void Ps3XmbRenderer::draw_coldboot(float t) {
-    float fade_in = smoothstep(0.0f, 0.8f, t);
-    float fade_out = 1.0f - smoothstep(2.15f, 2.9f, t);
+    float fade_in = smoothstep(0.35f, 1.05f, t);
+    float fade_out = 1.0f - smoothstep(2.15f, 2.85f, t);
     float title_a = fade_in * fade_out;
 
-    if (t < 0.75f) {
-        batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0, 0, 0, 1.0f - smoothstep(0.0f, 0.75f, t)));
+    if (t < 0.70f) {
+        batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0, 0, 0, 1.0f - smoothstep(0.0f, 0.70f, t)));
     }
-    // Clean tracked-capital EmuCoreC intro glow (authentic PS3 coldboot feel, no Sony trademark)
-    float cx = logical_w_ * 0.5f;
-    float cy = logical_h_ * 0.5f;
+    // Authentic PS3 3.00+ right-side coldboot title reveal over sweeping silk wave
+    float tx = logical_w_ * 0.72f + (1.0f - fade_in) * 18.0f;
+    float ty = logical_h_ * 0.49f;
     batch_.set_blend_additive(true);
-    batch_.draw_circle_glow(cx, cy, 420.0f * (0.85f + 0.15f * fade_in), Color::rgba(0.75f, 0.88f, 1.0f, 0.22f * title_a));
+    batch_.draw_circle_glow(tx, ty, 340.0f * (0.85f + 0.15f * fade_in), Color::rgba(0.80f, 0.90f, 1.0f, 0.18f * title_a));
     batch_.set_blend_additive(false);
-    text_.draw_text(batch_, "E M U C O R E C", cx, cy - 12.0f, 68.0f, Color::rgba(1, 1, 1, title_a), false, 1, 0, true);
+    text_.draw_text(batch_, "E M U C O R E C", tx, ty - 10.0f, 58.0f, Color::rgba(1, 1, 1, title_a), true, 1, 0, true);
     text_.draw_text(batch_, tr("coldboot_sub", "PlayStation 3 Native Interface"),
-                    cx, cy + 54.0f, 24.0f, Color::rgba(0.85f, 0.92f, 1.0f, title_a * 0.78f), false, 1);
+                    tx, ty + 46.0f, 22.0f, Color::rgba(0.88f, 0.93f, 1.0f, title_a * 0.76f), false, 1);
 }
 
 void Ps3XmbRenderer::draw_gameboot_overlay(float t) {
@@ -1227,22 +1278,23 @@ void Ps3XmbRenderer::draw_gameboot_overlay(float t) {
 
 void Ps3XmbRenderer::draw_xmb(float t, float /*dt*/) {
     if (categories_.empty()) return;
-    float global_a = 1.0f - anim_drill_;
-    float slide_x = -anim_drill_ * 180.0f;
+    float enter_a = smoothstep(0.0f, 1.0f, anim_xmb_enter_);
+    float global_a = (1.0f - anim_drill_) * enter_a;
+    float slide_x = -anim_drill_ * 180.0f + (1.0f - enter_a) * 32.0f;
 
-    // Authentic PS3 XMB anchors (scaled for 1080p logical height + adaptive width/safe areas)
+    // Authentic PS3 XMB anchors (1080p logical height + adaptive width & safe areas)
     float margin_x = (1.0f - settings_.safe_area_pct / 100.0f) * logical_w_ * 0.5f;
-    float anchor_x = safe_l_ + margin_x + logical_w_ * 0.27f + slide_x;
-    float bar_y = logical_h_ * 0.31f;
-    float cat_step = 192.0f;
-    float item_step = 138.0f;
-    float selected_item_y = bar_y + 188.0f;
+    float anchor_x = safe_l_ + margin_x + logical_w_ * 0.28f + slide_x;
+    float bar_y = logical_h_ * 0.305f;
+    float cat_step = 166.0f;
+    float item_step = 132.0f;
+    float selected_item_y = bar_y + 184.0f;
 
-    // PIC0 overlay banner at exact PS3 coordinates (750, 417 on 1920x1080) when a game is focused
+    // PIC0 overlay banner at authentic PS3 offset when a game is focused
     if (pic_alpha_ > 0.1f && !active_pic0_path_.empty() && screen_ == Screen::Xmb) {
         const auto& pic0 = get_ext_tex(active_pic0_path_);
         if (pic0.valid()) {
-            float px = anchor_x + 230.0f;
+            float px = anchor_x + 250.0f;
             float py = logical_h_ * (417.0f / 1080.0f);
             float max_w = std::max(320.0f, logical_w_ - px - safe_r_ - 80.0f);
             float pw = std::min(static_cast<float>(pic0.width), max_w);
@@ -1251,125 +1303,153 @@ void Ps3XmbRenderer::draw_xmb(float t, float /*dt*/) {
         }
     }
 
-    // 1. Horizontal Category Cross-Bar
+    // 1. Horizontal Category Cross-Bar (luminous silver-chrome icons across the screen)
     for (int i = 0; i < static_cast<int>(categories_.size()); ++i) {
         float dist = static_cast<float>(i) - anim_cat_;
         float cx = anchor_x + dist * cat_step;
-        if (cx < -160.0f || cx > logical_w_ + 160.0f) continue;
+        if (cx < -140.0f || cx > logical_w_ + 140.0f) continue;
 
         float ad = std::fabs(dist);
         float focus = std::clamp(1.0f - ad, 0.0f, 1.0f);
-        float size = 92.0f + 28.0f * focus;
-        float alpha = (0.44f + 0.56f * focus) * global_a;
+        float size = 86.0f + 28.0f * focus;
+        float alpha = (0.64f + 0.36f * focus) * global_a;
 
         const auto& cat = categories_[i];
         draw_xmb_icon(cat.icontex, cat.theme_icon, cx, bar_y, size, Color::rgba(1, 1, 1, alpha), focus, t);
 
-        // Real PS3 3.00+ only shows the focused category label cleanly (zero overlap on PlayStation™Network)
         float label_a = smoothstep(0.35f, 0.95f, focus) * global_a;
         if (label_a > 0.02f) {
-            text_.draw_text(batch_, cat.label, cx, bar_y + size * 0.5f + 28.0f,
-                            24.0f + 4.0f * focus, Color::rgba(1, 1, 1, label_a), focus > 0.5f, 1);
+            text_.draw_text(batch_, cat.label, cx, bar_y + size * 0.5f + 26.0f,
+                            23.0f + 4.0f * focus, Color::rgba(1, 1, 1, label_a), focus > 0.5f, 1);
         }
 
-        hits_.push_back({cx - 88.0f, bar_y - 76.0f, 176.0f, 180.0f, 1, i});
+        hits_.push_back({cx - 80.0f, bar_y - 72.0f, 160.0f, 170.0f, 1, i});
     }
 
     // 2. Vertical Items Column of Active Category
     const auto& cat = categories_[cur_cat_];
+    float col_a = global_a * smoothstep(0.0f, 1.0f, anim_col_fade_);
     float cur_ii_f = anim_item_;
+
+    // Unified vertical text rail: EVERY item in a category aligns on ONE razor-straight vertical line (zero zig-zag!)
+    bool cat_has_games = false;
+    for (const auto& it : cat.items) {
+        if (it.kind == 1) { cat_has_games = true; break; }
+    }
+    float col_text_x = anchor_x + (cat_has_games ? 138.0f : 102.0f);
+    float max_tw = std::max(260.0f, logical_w_ - col_text_x - safe_r_ - 64.0f);
+
+    bool has_above = false, has_below = false;
     for (int i = 0; i < static_cast<int>(cat.items.size()); ++i) {
         float dist = static_cast<float>(i) - cur_ii_f;
-        // Authentic PS3 XMB gap: items above the active item sit cleanly above the category bar!
         float iy = (dist < 0.0f)
-            ? (bar_y - 126.0f + (dist + 1.0f) * item_step * 0.88f)
+            ? (bar_y - 122.0f + (dist + 1.0f) * item_step * 0.86f)
             : (selected_item_y + dist * item_step);
-        if (iy < -140.0f || iy > logical_h_ + 140.0f) continue;
+        if (iy < 40.0f) { has_above = true; continue; }
+        if (iy > logical_h_ - 70.0f) { has_below = true; continue; }
 
         float ad = std::fabs(dist);
         float focus = std::clamp(1.0f - ad, 0.0f, 1.0f);
-        float alpha = std::clamp((1.0f - ad * 0.22f), 0.25f, 1.0f) * global_a;
-        if (dist < 0.0f) alpha *= 0.78f;
+        float alpha = std::clamp((1.0f - ad * 0.16f), 0.48f, 1.0f) * col_a;
+        if (dist < 0.0f) alpha *= 0.86f;
 
         const auto& item = cat.items[i];
-        float pulse = (focus > 0.6f) ? (0.94f + 0.06f * std::sin(t * 3.0f)) : 1.0f;
+        float pulse = (focus > 0.6f) ? (0.95f + 0.05f * std::sin(t * 2.8f)) : 1.0f;
 
-        // Focused subtle highlight halo behind active item
+        // Soft additive aura behind focused item
         if (focus > 0.5f && !opt_open_ && dlg_kind_ == DialogKind::None) {
             batch_.set_blend_additive(true);
-            batch_.draw_circle_glow(anchor_x, iy, 128.0f, Color::rgba(0.85f, 0.94f, 1.0f, 0.14f * focus * pulse * global_a));
+            batch_.draw_circle_glow(anchor_x, iy, item.kind == 1 ? 132.0f : 96.0f,
+                                    Color::rgba(0.90f, 0.96f, 1.0f, 0.16f * focus * pulse * col_a));
             batch_.set_blend_additive(false);
         }
 
         if (item.kind == 1) {
-            // PS3 Game ICON0.PNG (authentic 320x176 16:9-ish ratio!)
-            float gw = (200.0f + 56.0f * focus) * pulse;
+            // Authentic transparent PS3 game ICON0.PNG (320x176 ratio) — ZERO black card box or grey border!
+            float gw = (176.0f + 40.0f * focus) * pulse;
             float gh = gw * (176.0f / 320.0f);
             const auto& gtex = get_ext_tex(item.icon_path);
             if (gtex.valid()) {
-                // Soft drop shadow
-                batch_.draw_rounded_rect(anchor_x - gw * 0.5f + 6.0f, iy - gh * 0.5f + 8.0f, gw, gh, 8.0f,
-                                         Color::rgba(0, 0, 0, alpha * 0.42f));
-                batch_.draw_tex(gtex, anchor_x - gw * 0.5f, iy - gh * 0.5f, gw, gh, Color::rgba(1, 1, 1, alpha));
-                if (focus > 0.5f) {
-                    batch_.draw_rounded_border(anchor_x - gw * 0.5f - 2.0f, iy - gh * 0.5f - 2.0f, gw + 4.0f, gh + 4.0f,
-                                               6.0f, 3.0f, Color::rgba(0.92f, 0.96f, 1.0f, 0.85f * focus * pulse * global_a));
-                }
+                // Alpha-masked drop shadow matching real PS3 XMB game titles
+                batch_.draw_tex(gtex, anchor_x - gw * 0.5f + 5.0f, iy - gh * 0.5f + 7.0f, gw, gh,
+                                Color::rgba(0, 0, 0, alpha * 0.44f));
+                batch_.draw_tex(gtex, anchor_x - gw * 0.5f, iy - gh * 0.5f, gw, gh,
+                                Color::rgba(1, 1, 1, alpha));
             } else {
-                draw_xmb_icon(item.icon_name, "", anchor_x, iy, 96.0f + 22.0f * focus,
+                draw_xmb_icon(item.icon_name, item.theme_icon, anchor_x, iy, 90.0f + 22.0f * focus,
                               Color::rgba(1, 1, 1, alpha), focus, t);
             }
-            float text_x = anchor_x + gw * 0.5f + 36.0f;
-            float max_tw = std::max(260.0f, logical_w_ - text_x - safe_r_ - 48.0f);
-            text_.draw_text(batch_, item.label, text_x, iy - (item.subtitle.empty() ? 0.0f : 14.0f),
-                            28.0f + 6.0f * focus, Color::rgba(1, 1, 1, alpha), focus > 0.5f, 0, max_tw);
-            if (!item.subtitle.empty() && focus > 0.25f) {
-                text_.draw_text(batch_, item.subtitle, text_x, iy + 22.0f,
-                                20.0f, Color::rgba(0.84f, 0.90f, 0.98f, alpha * 0.78f), false, 0, max_tw);
-            }
-            hits_.push_back({anchor_x - 160.0f, iy - 76.0f, std::min(780.0f, logical_w_ - anchor_x + 120.0f), 152.0f, 2, i});
+            hits_.push_back({anchor_x - 140.0f, iy - 70.0f, std::min(780.0f, logical_w_ - anchor_x + 100.0f), 140.0f, 2, i});
         } else {
-            float sz = (82.0f + 22.0f * focus) * pulse;
-            draw_xmb_icon(item.icon_name, "", anchor_x, iy, sz, Color::rgba(1, 1, 1, alpha), focus, t);
-            float text_x = anchor_x + 92.0f;
-            float max_tw = std::max(240.0f, logical_w_ - text_x - safe_r_ - 48.0f);
-            text_.draw_text(batch_, item.label, text_x, iy - (item.subtitle.empty() ? 0.0f : 13.0f),
-                            26.0f + 6.0f * focus, Color::rgba(1, 1, 1, alpha), focus > 0.5f, 0, max_tw);
-            if (!item.subtitle.empty() && focus > 0.25f) {
-                text_.draw_text(batch_, item.subtitle, text_x, iy + 20.0f,
-                                19.0f, Color::rgba(0.84f, 0.90f, 0.98f, alpha * 0.76f), false, 0, max_tw);
-            }
-            hits_.push_back({anchor_x - 100.0f, iy - 62.0f, 680.0f, 124.0f, 2, i});
+            float sz = (78.0f + 22.0f * focus) * pulse;
+            draw_xmb_icon(item.icon_name, item.theme_icon, anchor_x, iy, sz,
+                          Color::rgba(1, 1, 1, alpha), focus, t);
+            hits_.push_back({anchor_x - 96.0f, iy - 58.0f, 680.0f, 116.0f, 2, i});
         }
+
+        // Crisp Rodin label locked onto the unified vertical rail
+        float title_y = iy - (item.subtitle.empty() ? 0.0f : 13.0f);
+        text_.draw_text(batch_, item.label, col_text_x, title_y,
+                        25.0f + 6.0f * focus, Color::rgba(1, 1, 1, alpha), focus > 0.5f, 0, max_tw);
+        if (!item.subtitle.empty() && focus > 0.25f) {
+            text_.draw_text(batch_, item.subtitle, col_text_x, iy + 20.0f,
+                            19.0f, Color::rgba(0.86f, 0.92f, 0.98f, alpha * 0.78f), false, 0, max_tw);
+        }
+
+        // Subtle animated right chevron for expandable Settings / Utilities when focused
+        bool expandable = (item.kind == 2) || (item.kind == 3 && item.payload >= 30 && item.payload <= 33);
+        if (expandable && focus > 0.7f && !opt_open_ && dlg_kind_ == DialogKind::None) {
+            const auto& ar = get_icon_tex("arrow_right");
+            if (ar.valid()) {
+                float wobble = 3.0f * std::sin(t * 4.2f);
+                batch_.draw_tex(ar, col_text_x - 34.0f + wobble, iy - 10.0f, 18.0f, 20.0f,
+                                Color::rgba(1, 1, 1, 0.72f * focus * col_a));
+            }
+        }
+    }
+
+    // Subtle PS3 scroll arrows when more items sit above/below viewport
+    if (has_above) {
+        const auto& au = get_icon_tex("arrow_up");
+        if (au.valid()) batch_.draw_tex(au, anchor_x - 14.0f, safe_t_ + 22.0f, 28.0f, 20.0f, Color::rgba(1, 1, 1, 0.55f * col_a));
+    }
+    if (has_below) {
+        const auto& adn = get_icon_tex("arrow_down");
+        if (adn.valid()) batch_.draw_tex(adn, anchor_x - 14.0f, logical_h_ - safe_b_ - 96.0f, 28.0f, 20.0f, Color::rgba(1, 1, 1, 0.55f * col_a));
     }
 }
 
 void Ps3XmbRenderer::draw_rect_list_row(
     float x, float y, float w, float h, const std::string& label,
     const std::string& subtitle, const Texture& icon, bool focused, float t, const std::string& right_value) {
-    float pulse = focused ? (0.94f + 0.06f * std::sin(t * 3.0f)) : 1.0f;
+    float pulse = focused ? (0.94f + 0.06f * std::sin(t * 2.8f)) : 1.0f;
+    // Authentic frameless PS3 list focus: soft horizontal luminous sheen + subtle fading top/bottom hairlines
     if (focused) {
-        batch_.draw_rounded_rect(x, y, w, h, 10.0f, Color::rgba(1.0f, 1.0f, 1.0f, 0.14f * pulse));
-        batch_.draw_rounded_border(x, y, w, h, 10.0f, 2.0f, Color::rgba(0.92f, 0.97f, 1.0f, 0.55f * pulse));
+        batch_.draw_hgrad(x - 16.0f, y + 6.0f, w + 16.0f, h - 12.0f,
+                          Color::rgba(1.0f, 1.0f, 1.0f, 0.12f * pulse),
+                          Color::rgba(1.0f, 1.0f, 1.0f, 0.0f));
+        batch_.draw_hairline_h(x - 16.0f, y + 6.0f, w + 16.0f, 1.0f, Color::rgba(1.0f, 1.0f, 1.0f, 0.20f * pulse));
+        batch_.draw_hairline_h(x - 16.0f, y + h - 7.0f, w + 16.0f, 1.0f, Color::rgba(1.0f, 1.0f, 1.0f, 0.16f * pulse));
     }
-    float tx = x + 22.0f;
+    float tx = x + 16.0f;
     if (icon.valid()) {
-        float ih = h - 22.0f;
+        float ih = h - 24.0f;
         float iw = ih * (static_cast<float>(icon.width) / std::max(1, icon.height));
         iw = std::min(iw, 152.0f);
+        batch_.draw_tex(icon, tx + 3.0f, y + (h - ih) * 0.5f + 4.0f, iw, ih, Color::rgba(0, 0, 0, focused ? 0.40f : 0.26f));
         batch_.draw_tex(icon, tx, y + (h - ih) * 0.5f, iw, ih, Color::rgba(1, 1, 1, focused ? 1.0f : 0.78f));
         tx += iw + 24.0f;
     }
     float max_tw = std::max(180.0f, w - (tx - x) - (right_value.empty() ? 24.0f : 280.0f));
     text_.draw_text(batch_, label, tx, y + h * (subtitle.empty() ? 0.5f : 0.37f),
-                    focused ? 29.0f : 26.0f, Color::rgba(1, 1, 1, focused ? 1.0f : 0.78f), focused, 0, max_tw);
+                    focused ? 29.0f : 26.0f, Color::rgba(1, 1, 1, focused ? 1.0f : 0.76f), focused, 0, max_tw);
     if (!subtitle.empty()) {
         text_.draw_text(batch_, subtitle, tx, y + h * 0.69f,
-                        20.0f, Color::rgba(0.82f, 0.89f, 0.96f, focused ? 0.88f : 0.62f), false, 0, max_tw);
+                        20.0f, Color::rgba(0.84f, 0.90f, 0.96f, focused ? 0.90f : 0.62f), false, 0, max_tw);
     }
     if (!right_value.empty()) {
-        text_.draw_text(batch_, right_value, x + w - 28.0f, y + h * 0.5f,
-                        25.0f, Color::rgba(0.9f, 0.95f, 1.0f, focused ? 1.0f : 0.72f), focused, 2, 260.0f);
+        text_.draw_text(batch_, right_value, x + w - 24.0f, y + h * 0.5f,
+                        25.0f, Color::rgba(0.94f, 0.97f, 1.0f, focused ? 1.0f : 0.70f), focused, 2, 260.0f);
     }
 }
 
@@ -1408,7 +1488,7 @@ void Ps3XmbRenderer::draw_sub_screen(float t, float /*dt*/) {
     float content_x = safe_l_ + margin_x + 230.0f + slide;
     float content_w = logical_w_ - content_x - safe_r_ - margin_x - 80.0f;
     text_.draw_text(batch_, heading, content_x + 12.0f, rail_y, 38.0f, Color::rgba(1, 1, 1, a), true, 0, content_w);
-    batch_.draw_solid(content_x, rail_y + 38.0f, content_w, 1.5f, Color::rgba(1, 1, 1, 0.25f * a));
+    batch_.draw_hairline_h(content_x - 16.0f, rail_y + 38.0f, content_w + 16.0f, 1.5f, Color::rgba(1, 1, 1, 0.36f * a));
 
     float list_top = rail_y + 68.0f;
     float view_h = logical_h_ - list_top - safe_b_ - 96.0f;
@@ -1452,14 +1532,10 @@ void Ps3XmbRenderer::draw_sub_screen(float t, float /*dt*/) {
             const auto& r = sub_rows_[i];
             std::string val = (!r.is_action && r.current >= 0 && r.current < static_cast<int>(r.options.size()))
                 ? r.options[r.current] : "";
-            // Reserve space on the left for the normal-mapped PS3 wrench icon drawn below
-            const auto& wrench = get_icon_tex("icontex/23n");
             draw_rect_list_row(content_x + 68.0f, ry, content_w - 68.0f, row_h, r.label, "", Texture{}, foc, t, val);
-            if (wrench.valid()) {
-                float iw = 52.0f, ih = 52.0f;
-                batch_.draw_ps3_normal_icon(wrench, content_x + 18.0f, ry + (row_h - ih) * 0.5f, iw, ih,
-                                            Color::rgba(1, 1, 1, (foc ? 1.0f : 0.72f) * a), foc ? 0.6f : 0.0f, t);
-            }
+            draw_xmb_icon("icontex/23n", "theme/icon_setting_item",
+                          content_x + 28.0f, ry + row_h * 0.5f, 46.0f,
+                          Color::rgba(1, 1, 1, (foc ? 1.0f : 0.76f) * a), foc ? 0.55f : 0.0f, t);
         } else if (screen_ == Screen::TrophyGames) {
             const auto& tg = trophy_games_[i];
             int pct = tg.total > 0 ? (tg.unlocked * 100 / tg.total) : 0;
@@ -1500,167 +1576,258 @@ void Ps3XmbRenderer::draw_sub_screen(float t, float /*dt*/) {
     }
 }
 
-void Ps3XmbRenderer::draw_info_bar(float t) {
+void Ps3XmbRenderer::draw_info_bar(float t, float alpha_mul) {
+    if (alpha_mul <= 0.02f) return;
     int month = 8; float hour_f = 12.f;
     std::string date_s, time_s;
     get_clock_and_date(month, hour_f, date_s, time_s);
 
-    float pad_r = safe_r_ + (1.0f - settings_.safe_area_pct / 100.0f) * logical_w_ * 0.5f + 36.0f;
-    float bar_y = safe_t_ + 36.0f;
-    float bar_h = 54.0f;
-    float bar_w = 396.0f;
+    float pad_r = safe_r_ + (1.0f - settings_.safe_area_pct / 100.0f) * logical_w_ * 0.5f + 28.0f;
+    float bar_y = safe_t_ + 30.0f;
+    float bar_h = 46.0f;
+    float bar_w = 316.0f;
     float bar_x = logical_w_ - pad_r - bar_w;
 
-    batch_.draw_rounded_rect(bar_x, bar_y, bar_w, bar_h, 27.0f, Color::rgba(0.06f, 0.08f, 0.14f, 0.42f));
-    batch_.draw_rounded_border(bar_x, bar_y, bar_w, bar_h, 27.0f, 1.2f, Color::rgba(1, 1, 1, 0.22f));
+    // Compact sleek PS3 translucent info bar strip (no bloated empty pill!)
+    batch_.draw_hgrad(bar_x - 24.0f, bar_y, bar_w + 24.0f + pad_r, bar_h,
+                      Color::rgba(0.03f, 0.05f, 0.09f, 0.0f),
+                      Color::rgba(0.03f, 0.05f, 0.09f, 0.42f * alpha_mul));
+    batch_.draw_hairline_h(bar_x - 16.0f, bar_y, bar_w + 16.0f + pad_r, 1.1f, Color::rgba(1, 1, 1, 0.28f * alpha_mul));
+    batch_.draw_hairline_h(bar_x - 16.0f, bar_y + bar_h, bar_w + 16.0f + pad_r, 1.1f, Color::rgba(1, 1, 1, 0.24f * alpha_mul));
 
-    // Clock & Date
-    text_.draw_text(batch_, date_s + "  " + time_s, bar_x + bar_w - 64.0f, bar_y + bar_h * 0.5f,
-                    22.0f, Color::rgba(1, 1, 1, 0.94f), false, 2, 270.0f, false);
-
-    // Rotating subtle PS3 clock/status icon
+    // Rotating subtle PS3 clock/status glyph
     const auto& busy = get_icon_tex("busy");
     if (busy.valid()) {
-        batch_.draw_tex_rotated(busy, bar_x + bar_w - 30.0f, bar_y + bar_h * 0.5f, 30.0f, 30.0f, t * 0.9f,
-                                Color::rgba(0.92f, 0.96f, 1.0f, 0.85f));
+        batch_.draw_tex_rotated(busy, bar_x + bar_w - 22.0f, bar_y + bar_h * 0.5f, 26.0f, 26.0f, t * 0.85f,
+                                Color::rgba(0.94f, 0.97f, 1.0f, 0.88f * alpha_mul));
     }
+
+    // Clock & Date
+    text_.draw_text(batch_, date_s + "  " + time_s, bar_x + bar_w - 50.0f, bar_y + bar_h * 0.5f,
+                    22.0f, Color::rgba(1, 1, 1, 0.94f * alpha_mul), false, 2, 220.0f, false);
 
     // Battery frame (impose_plugin/tex_battery has 4 vertical frames)
     const auto& bat = get_icon_tex("battery");
     if (bat.valid()) {
         int frame = battery_pct_ >= 75 ? 0 : (battery_pct_ >= 45 ? 1 : (battery_pct_ >= 15 ? 2 : 3));
         float v0 = frame * 0.25f, v1 = v0 + 0.25f;
-        Color bc = (battery_pct_ <= 15 && !battery_charging_) ? Color::rgba(1, 0.35f, 0.3f, 0.95f) : Color::rgba(1, 1, 1, 0.9f);
-        batch_.draw_tex(bat, bar_x + 22.0f, bar_y + 13.0f, 44.0f, 28.0f, bc, 0.f, v0, 1.f, v1);
+        Color bc = (battery_pct_ <= 15 && !battery_charging_)
+            ? Color::rgba(1, 0.35f, 0.3f, 0.95f * alpha_mul)
+            : Color::rgba(1, 1, 1, 0.88f * alpha_mul);
+        batch_.draw_tex(bat, bar_x + 12.0f, bar_y + 10.0f, 40.0f, 25.0f, bc, 0.f, v0, 1.f, v1);
     }
     if (battery_charging_) {
         const auto& ch = get_icon_tex("charge");
-        if (ch.valid()) batch_.draw_tex(ch, bar_x + 68.0f, bar_y + 16.0f, 18.0f, 22.0f, Color::rgba(0.6f, 1.0f, 0.65f, 0.9f));
+        if (ch.valid()) batch_.draw_tex(ch, bar_x + 54.0f, bar_y + 13.0f, 16.0f, 20.0f, Color::rgba(0.6f, 1.0f, 0.65f, 0.9f * alpha_mul));
     }
-    hits_.push_back({bar_x, bar_y, bar_w, bar_h, 10, 0});
+    hits_.push_back({bar_x, bar_y, bar_w + pad_r, bar_h, 10, 0});
 }
 
-void Ps3XmbRenderer::draw_options_panel(float /*t*/) {
+void Ps3XmbRenderer::draw_options_panel(float t) {
     float a = anim_opt_;
-    float panel_w = 430.0f;
+    float panel_w = 400.0f;
     float px = logical_w_ - panel_w * a;
-    batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0, 0, 0, 0.32f * a));
-    batch_.draw_solid(px, 0, panel_w, logical_h_, Color::rgba(0.06f, 0.08f, 0.13f, 0.90f * a));
+    batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0, 0, 0, 0.42f * a));
+    batch_.draw_hgrad(px - 28.0f, 0, 28.0f, logical_h_, Color::rgba(0, 0, 0, 0.0f), Color::rgba(0, 0, 0, 0.36f * a));
+    batch_.draw_hgrad(px, 0, panel_w, logical_h_,
+                      Color::rgba(0.03f, 0.05f, 0.09f, 0.92f * a),
+                      Color::rgba(0.02f, 0.03f, 0.06f, 0.97f * a));
     const auto& open_opt_bg = get_icon_tex("opt_bg");
     if (open_opt_bg.valid()) {
-        batch_.draw_tex(open_opt_bg, px, 0, panel_w, logical_h_, Color::rgba(1, 1, 1, 0.22f * a));
+        batch_.draw_tex(open_opt_bg, px, 0, panel_w, logical_h_, Color::rgba(1, 1, 1, 0.09f * a));
     }
-    batch_.draw_solid(px, 0, 2.0f, logical_h_, Color::rgba(1, 1, 1, 0.28f * a));
+    // Crisp glowing vertical left hairline
+    batch_.draw_hairline_v(px, 0, logical_h_, 1.4f, Color::rgba(0.95f, 0.98f, 1.0f, 0.55f * a));
 
     int n = static_cast<int>(opt_labels_.size());
-    float row_h = 68.0f;
+    float row_h = 66.0f;
     float total_h = n * row_h;
-    float start_y = std::max(safe_t_ + 96.0f, (logical_h_ - total_h) * 0.5f);
-    float scroll = (total_h > logical_h_ - 200.0f) ? std::max(0.0f, (opt_idx_ - 5) * row_h) : 0.0f;
+    float start_y = std::max(safe_t_ + 64.0f, (logical_h_ - total_h) * 0.5f);
+    float scroll = (total_h > logical_h_ - 160.0f) ? std::max(0.0f, (opt_idx_ - 5) * row_h) : 0.0f;
+    float pulse = 0.92f + 0.08f * std::sin(t * 2.8f);
 
     for (int i = 0; i < n; ++i) {
         float ry = start_y + i * row_h - scroll;
         if (ry + row_h < 0 || ry > logical_h_) continue;
         bool foc = (i == opt_idx_);
         if (foc) {
-            batch_.draw_solid(px + 12.0f, ry + 4.0f, panel_w - 24.0f, row_h - 8.0f, Color::rgba(1, 1, 1, 0.18f * a));
-            batch_.draw_rounded_border(px + 12.0f, ry + 4.0f, panel_w - 24.0f, row_h - 8.0f, 8.0f, 1.5f, Color::rgba(1, 1, 1, 0.5f * a));
+            batch_.draw_hgrad(px + 2.0f, ry + 6.0f, panel_w - 2.0f, row_h - 12.0f,
+                              Color::rgba(1, 1, 1, 0.16f * pulse * a),
+                              Color::rgba(1, 1, 1, 0.02f * a));
+            batch_.draw_hairline_h(px + 8.0f, ry + 6.0f, panel_w - 16.0f, 1.0f, Color::rgba(1, 1, 1, 0.28f * pulse * a));
+            batch_.draw_hairline_h(px + 8.0f, ry + row_h - 7.0f, panel_w - 16.0f, 1.0f, Color::rgba(1, 1, 1, 0.22f * pulse * a));
         }
-        text_.draw_text(batch_, opt_labels_[i], px + 40.0f, ry + row_h * 0.5f,
-                        foc ? 28.0f : 25.0f, Color::rgba(1, 1, 1, (foc ? 1.0f : 0.78f) * a), foc, 0, panel_w - 64.0f);
+        text_.draw_text(batch_, opt_labels_[i], px + 44.0f, ry + row_h * 0.5f,
+                        foc ? 28.0f : 25.0f, Color::rgba(1, 1, 1, (foc ? 1.0f : 0.72f) * a), foc, 0, panel_w - 64.0f);
         hits_.push_back({px, ry, panel_w, row_h, 4, i});
     }
 }
 
-void Ps3XmbRenderer::draw_dialog(float /*t*/) {
+void Ps3XmbRenderer::draw_dialog(float t) {
     float a = anim_dlg_;
-    batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0, 0, 0, 0.56f * a));
+    float cx = logical_w_ * 0.5f;
+    float pulse = 0.88f + 0.12f * std::sin(t * 2.8f);
 
-    float dw = 780.0f;
-    float dh = (dlg_kind_ == DialogKind::GameInfo || dlg_kind_ == DialogKind::SystemInfo)
-        ? (220.0f + dlg_rows_.size() * 54.0f)
-        : (dlg_kind_ == DialogKind::TouchTutorial ? 480.0f : 310.0f);
-    float dx = (logical_w_ - dw) * 0.5f;
-    float dy = (logical_h_ - dh) * 0.5f;
+    const auto& confirm_ic = get_icon_tex(settings_.swap_confirm ? "circle" : "cross");
+    const auto& back_ic    = get_icon_tex(settings_.swap_confirm ? "cross" : "circle");
 
-    batch_.draw_rounded_rect(dx, dy, dw, dh, 18.0f, Color::rgba(0.06f, 0.09f, 0.15f, 0.94f * a));
-    batch_.draw_vgrad(dx + 16.0f, dy + 2.0f, dw - 32.0f, dh * 0.35f,
-                      Color::rgba(1.0f, 1.0f, 1.0f, 0.08f * a),
-                      Color::rgba(1.0f, 1.0f, 1.0f, 0.0f));
-    batch_.draw_rounded_border(dx, dy, dw, dh, 18.0f, 1.8f, Color::rgba(0.85f, 0.92f, 1.0f, 0.34f * a));
-    text_.draw_text(batch_, dlg_title_, dx + dw * 0.5f, dy + 54.0f, 32.0f, Color::rgba(1, 1, 1, a), true, 1, dw - 64.0f);
-    batch_.draw_solid(dx + 36.0f, dy + 92.0f, dw - 72.0f, 1.5f, Color::rgba(1, 1, 1, 0.22f * a));
+    // 1. Authentic Full-Screen PS3 Two-Column Information Screen (ZERO popup card, ZERO blue OK button!)
+    if (dlg_kind_ == DialogKind::GameInfo || dlg_kind_ == DialogKind::SystemInfo) {
+        batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0.01f, 0.02f, 0.04f, 0.76f * a));
 
-    if (!dlg_rows_.empty() && (dlg_kind_ == DialogKind::GameInfo || dlg_kind_ == DialogKind::SystemInfo)) {
+        float top_line_y = safe_t_ + 136.0f;
+        float bot_line_y = logical_h_ - safe_b_ - 122.0f;
+        float line_pad = 56.0f;
+        batch_.draw_hairline_h(line_pad, top_line_y, logical_w_ - line_pad * 2.0f, 1.6f, Color::rgba(1, 1, 1, 0.48f * a));
+        batch_.draw_hairline_h(line_pad, bot_line_y, logical_w_ - line_pad * 2.0f, 1.6f, Color::rgba(1, 1, 1, 0.48f * a));
+
+        text_.draw_text(batch_, dlg_title_, cx, top_line_y - 44.0f, 34.0f, Color::rgba(1, 1, 1, a), true, 1, logical_w_ - 180.0f);
+
+        float row_step = 56.0f;
+        float table_h = dlg_rows_.size() * row_step;
+        float start_y = top_line_y + ((bot_line_y - top_line_y) - table_h) * 0.5f + 24.0f;
         for (size_t i = 0; i < dlg_rows_.size(); ++i) {
-            float ry = dy + 132.0f + i * 52.0f;
-            text_.draw_text(batch_, dlg_rows_[i].first, dx + 56.0f, ry, 24.0f, Color::rgba(0.76f, 0.85f, 0.95f, a), false, 0, dw * 0.4f);
-            text_.draw_text(batch_, dlg_rows_[i].second, dx + dw - 56.0f, ry, 24.0f, Color::rgba(1, 1, 1, a), true, 2, dw * 0.52f);
+            float ry = start_y + i * row_step;
+            text_.draw_text(batch_, dlg_rows_[i].first, cx - 32.0f, ry, 25.0f,
+                            Color::rgba(0.80f, 0.86f, 0.94f, 0.86f * a), false, 2, logical_w_ * 0.36f);
+            text_.draw_text(batch_, dlg_rows_[i].second, cx + 32.0f, ry, 26.0f,
+                            Color::rgba(1, 1, 1, a), true, 0, logical_w_ * 0.42f);
         }
-    } else {
-        // Multi-line body split on \n
-        float ly = dy + 136.0f;
-        size_t pos = 0;
-        while (pos < dlg_body_.size()) {
-            size_t nl = dlg_body_.find('\n', pos);
-            std::string line = (nl == std::string::npos) ? dlg_body_.substr(pos) : dlg_body_.substr(pos, nl - pos);
-            text_.draw_text(batch_, line, dx + dw * 0.5f, ly, 25.0f, Color::rgba(0.92f, 0.95f, 1.0f, a), false, 1, dw - 80.0f);
-            ly += 42.0f;
-            if (nl == std::string::npos) break;
-            pos = nl + 1;
-        }
+
+        float py = bot_line_y + 46.0f;
+        if (back_ic.valid()) batch_.draw_tex(back_ic, cx - 56.0f, py - 13.0f, 26.0f, 26.0f, Color::rgba(1, 1, 1, 0.92f * a));
+        text_.draw_text(batch_, tr("hint_back", "Back"), cx - 18.0f, py, 23.0f, Color::rgba(1, 1, 1, 0.92f * a), false, 0, 180.0f);
+        hits_.push_back({0.0f, 0.0f, logical_w_, logical_h_, 5, 0});
+        return;
+    }
+
+    // 2. Authentic Full-Width PS3 Horizontal Hairline Confirmation / Notice Band (ZERO rounded card, ZERO blue buttons!)
+    batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0, 0, 0, 0.58f * a));
+
+    float band_h = (dlg_kind_ == DialogKind::TouchTutorial) ? 460.0f : 330.0f;
+    float band_y = (logical_h_ - band_h) * 0.5f;
+
+    // Translucent dark horizontal band spanning full width
+    batch_.draw_vgrad(0, band_y, logical_w_, band_h * 0.5f,
+                      Color::rgba(0.02f, 0.03f, 0.06f, 0.78f * a),
+                      Color::rgba(0.02f, 0.03f, 0.06f, 0.88f * a));
+    batch_.draw_vgrad(0, band_y + band_h * 0.5f, logical_w_, band_h * 0.5f,
+                      Color::rgba(0.02f, 0.03f, 0.06f, 0.88f * a),
+                      Color::rgba(0.02f, 0.03f, 0.06f, 0.78f * a));
+
+    // Top & bottom crisp glowing horizontal white hairlines edge-to-edge
+    batch_.draw_hairline_h(0.0f, band_y, logical_w_, 1.5f, Color::rgba(1, 1, 1, 0.62f * a));
+    batch_.draw_hairline_h(0.0f, band_y + band_h, logical_w_, 1.5f, Color::rgba(1, 1, 1, 0.62f * a));
+
+    text_.draw_text(batch_, dlg_title_, cx, band_y + 62.0f, 31.0f, Color::rgba(1, 1, 1, a), true, 1, logical_w_ - 160.0f);
+
+    // Multi-line body text
+    float ly = band_y + 124.0f;
+    size_t pos = 0;
+    while (pos < dlg_body_.size()) {
+        size_t nl = dlg_body_.find('\n', pos);
+        std::string line = (nl == std::string::npos) ? dlg_body_.substr(pos) : dlg_body_.substr(pos, nl - pos);
+        text_.draw_text(batch_, line, cx, ly, 25.0f, Color::rgba(0.92f, 0.95f, 1.0f, 0.94f * a), false, 1, logical_w_ - 200.0f);
+        ly += 42.0f;
+        if (nl == std::string::npos) break;
+        pos = nl + 1;
     }
 
     bool two_btn = (dlg_kind_ == DialogKind::ExitConfirm || dlg_kind_ == DialogKind::DeleteGameConfirm ||
                     dlg_kind_ == DialogKind::DeleteSaveConfirm || dlg_kind_ == DialogKind::DeleteStateConfirm ||
                     dlg_kind_ == DialogKind::RestoreConfirm || dlg_kind_ == DialogKind::BrowserConfirm);
-    float by = dy + dh - 86.0f;
-    float bw = 220.0f, bh = 56.0f;
+    float choice_y = band_y + band_h - 68.0f;
     if (two_btn) {
-        float x0 = dx + dw * 0.5f - bw - 22.0f;
-        float x1 = dx + dw * 0.5f + 22.0f;
-        batch_.draw_rounded_rect(x0, by, bw, bh, 12.0f, dlg_btn_ == 0 ? Color::rgba(0.32f, 0.62f, 0.98f, 0.92f * a) : Color::rgba(1, 1, 1, 0.14f * a));
-        text_.draw_text(batch_, tr("yes", "Yes"), x0 + bw * 0.5f, by + bh * 0.5f, 26.0f, Color::rgba(1, 1, 1, a), dlg_btn_ == 0, 1);
-        hits_.push_back({x0, by, bw, bh, 5, 0});
+        float x0 = cx - 150.0f;
+        float x1 = cx + 150.0f;
+        if (dlg_btn_ == 0) {
+            batch_.set_blend_additive(true);
+            batch_.draw_circle_glow(x0, choice_y, 64.0f, Color::rgba(0.90f, 0.95f, 1.0f, 0.18f * pulse * a));
+            batch_.set_blend_additive(false);
+        } else {
+            batch_.set_blend_additive(true);
+            batch_.draw_circle_glow(x1, choice_y, 64.0f, Color::rgba(0.90f, 0.95f, 1.0f, 0.18f * pulse * a));
+            batch_.set_blend_additive(false);
+        }
+        text_.draw_text(batch_, tr("yes", "Yes"), x0, choice_y,
+                        dlg_btn_ == 0 ? 31.0f : 27.0f,
+                        Color::rgba(1, 1, 1, (dlg_btn_ == 0 ? 1.0f : 0.54f) * a), dlg_btn_ == 0, 1);
+        hits_.push_back({x0 - 110.0f, choice_y - 34.0f, 220.0f, 68.0f, 5, 0});
 
-        batch_.draw_rounded_rect(x1, by, bw, bh, 12.0f, dlg_btn_ == 1 ? Color::rgba(0.32f, 0.62f, 0.98f, 0.92f * a) : Color::rgba(1, 1, 1, 0.14f * a));
-        text_.draw_text(batch_, tr("no", "No"), x1 + bw * 0.5f, by + bh * 0.5f, 26.0f, Color::rgba(1, 1, 1, a), dlg_btn_ == 1, 1);
-        hits_.push_back({x1, by, bw, bh, 6, 1});
+        text_.draw_text(batch_, tr("no", "No"), x1, choice_y,
+                        dlg_btn_ == 1 ? 31.0f : 27.0f,
+                        Color::rgba(1, 1, 1, (dlg_btn_ == 1 ? 1.0f : 0.54f) * a), dlg_btn_ == 1, 1);
+        hits_.push_back({x1 - 110.0f, choice_y - 34.0f, 220.0f, 68.0f, 6, 1});
     } else {
-        float x0 = dx + (dw - bw) * 0.5f;
-        batch_.draw_rounded_rect(x0, by, bw, bh, 12.0f, Color::rgba(0.32f, 0.62f, 0.98f, 0.92f * a));
-        text_.draw_text(batch_, tr("ok", "OK"), x0 + bw * 0.5f, by + bh * 0.5f, 26.0f, Color::rgba(1, 1, 1, a), true, 1);
-        hits_.push_back({x0, by, bw, bh, 5, 0});
+        batch_.set_blend_additive(true);
+        batch_.draw_circle_glow(cx, choice_y, 76.0f, Color::rgba(0.90f, 0.95f, 1.0f, 0.24f * pulse * a));
+        batch_.set_blend_additive(false);
+        text_.draw_text(batch_, tr("ok", "OK"), cx, choice_y, 31.0f, Color::rgba(1, 1, 1, a), true, 1);
+        hits_.push_back({cx - 110.0f, choice_y - 34.0f, 220.0f, 68.0f, 5, 0});
+    }
+
+    // Subtle PS3 prompts beneath bottom hairline
+    float hy = band_y + band_h + 38.0f;
+    if (two_btn) {
+        if (confirm_ic.valid()) batch_.draw_tex(confirm_ic, cx - 146.0f, hy - 12.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.88f * a));
+        text_.draw_text(batch_, tr("hint_enter", "Enter"), cx - 112.0f, hy, 21.0f, Color::rgba(1, 1, 1, 0.84f * a), false, 0, 120.0f);
+        if (back_ic.valid()) batch_.draw_tex(back_ic, cx + 28.0f, hy - 12.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.88f * a));
+        text_.draw_text(batch_, tr("hint_back", "Back"), cx + 62.0f, hy, 21.0f, Color::rgba(1, 1, 1, 0.84f * a), false, 0, 120.0f);
+    } else {
+        if (confirm_ic.valid()) batch_.draw_tex(confirm_ic, cx - 54.0f, hy - 12.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.88f * a));
+        text_.draw_text(batch_, tr("hint_enter", "Enter"), cx - 20.0f, hy, 21.0f, Color::rgba(1, 1, 1, 0.84f * a), false, 0, 120.0f);
     }
 }
 
 void Ps3XmbRenderer::draw_toast(float /*t*/) {
     float a = std::min(1.0f, toast_timer_ * 2.5f);
-    float tw = 460.0f, th = 68.0f;
-    float tx = logical_w_ - safe_r_ - tw - 36.0f;
-    float ty = safe_t_ + 108.0f;
-    batch_.draw_rounded_rect(tx, ty, tw, th, 14.0f, Color::rgba(0.08f, 0.12f, 0.20f, 0.90f * a));
-    batch_.draw_rounded_border(tx, ty, tw, th, 14.0f, 1.5f, Color::rgba(1, 1, 1, 0.28f * a));
-    text_.draw_text(batch_, toast_text_, tx + 24.0f, ty + th * 0.5f, 23.0f, Color::rgba(1, 1, 1, a), false, 0, tw - 48.0f);
+    float slide = (1.0f - a) * 32.0f;
+    float tw = 440.0f, th = 62.0f;
+    float tx = logical_w_ - safe_r_ - tw - 28.0f + slide;
+    float ty = safe_t_ + 94.0f;
+    batch_.draw_hgrad(tx, ty, tw, th,
+                      Color::rgba(0.05f, 0.08f, 0.14f, 0.84f * a),
+                      Color::rgba(0.03f, 0.05f, 0.10f, 0.92f * a));
+    batch_.draw_hairline_v(tx, ty, th, 2.0f, Color::rgba(0.92f, 0.96f, 1.0f, 0.65f * a));
+    batch_.draw_hairline_h(tx, ty, tw, 1.0f, Color::rgba(1, 1, 1, 0.24f * a));
+    batch_.draw_hairline_h(tx, ty + th, tw, 1.0f, Color::rgba(1, 1, 1, 0.24f * a));
+    float text_x = tx + 24.0f;
+    const auto& ni = get_icon_tex("notif_info");
+    if (ni.valid()) {
+        batch_.draw_tex(ni, tx + 16.0f, ty + (th - 32.0f) * 0.5f, 32.0f, 32.0f, Color::rgba(1, 1, 1, 0.92f * a));
+        text_x = tx + 60.0f;
+    }
+    text_.draw_text(batch_, toast_text_, text_x, ty + th * 0.5f, 22.0f, Color::rgba(1, 1, 1, a), false, 0, tw - (text_x - tx) - 20.0f);
 }
 
 void Ps3XmbRenderer::draw_touch_hints() {
-    float hy = logical_h_ - safe_b_ - 64.0f;
+    // Authentic floating PS3 bottom button prompts (ZERO heavy dark pill box!)
+    float hy = logical_h_ - safe_b_ - 50.0f;
     float cx = logical_w_ * 0.5f;
-    batch_.draw_rounded_rect(cx - 324.0f, hy, 648.0f, 46.0f, 23.0f, Color::rgba(0.04f, 0.06f, 0.12f, 0.48f));
-    const auto& cross = get_icon_tex("cross");
-    const auto& circle = get_icon_tex("circle");
-    const auto& tri = get_icon_tex("triangle");
-    if (cross.valid()) batch_.draw_tex(cross, cx - 288.0f, hy + 11.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.92f));
-    text_.draw_text(batch_, tr("hint_enter", "Enter"), cx - 254.0f, hy + 23.0f, 20.0f, Color::rgba(1, 1, 1, 0.88f), false, 0, 148.0f);
+    bool has_opts = current_supports_options();
+    const auto& confirm_ic = get_icon_tex(settings_.swap_confirm ? "circle" : "cross");
+    const auto& back_ic    = get_icon_tex(settings_.swap_confirm ? "cross" : "circle");
+    const auto& tri        = get_icon_tex("triangle");
 
-    if (circle.valid()) batch_.draw_tex(circle, cx - 72.0f, hy + 11.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.92f));
-    text_.draw_text(batch_, tr("hint_back", "Back"), cx - 38.0f, hy + 23.0f, 20.0f, Color::rgba(1, 1, 1, 0.88f), false, 0, 148.0f);
-    hits_.push_back({cx - 88.0f, hy - 8.0f, 180.0f, 62.0f, 8, 0});
+    if (has_opts) {
+        if (confirm_ic.valid()) batch_.draw_tex(confirm_ic, cx - 266.0f, hy - 12.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.90f));
+        text_.draw_text(batch_, tr("hint_enter", "Enter"), cx - 234.0f, hy, 20.0f, Color::rgba(1, 1, 1, 0.88f), false, 0, 140.0f);
 
-    if (tri.valid()) batch_.draw_tex(tri, cx + 116.0f, hy + 11.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.92f));
-    text_.draw_text(batch_, tr("hint_options", "Options"), cx + 150.0f, hy + 23.0f, 20.0f, Color::rgba(1, 1, 1, 0.88f), false, 0, 148.0f);
-    hits_.push_back({cx + 100.0f, hy - 8.0f, 210.0f, 62.0f, 9, 0});
+        if (back_ic.valid()) batch_.draw_tex(back_ic, cx - 64.0f, hy - 12.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.90f));
+        text_.draw_text(batch_, tr("hint_back", "Back"), cx - 32.0f, hy, 20.0f, Color::rgba(1, 1, 1, 0.88f), false, 0, 140.0f);
+        hits_.push_back({cx - 84.0f, hy - 26.0f, 168.0f, 52.0f, 8, 0});
+
+        if (tri.valid()) batch_.draw_tex(tri, cx + 118.0f, hy - 12.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.90f));
+        text_.draw_text(batch_, tr("hint_options", "Options"), cx + 150.0f, hy, 20.0f, Color::rgba(1, 1, 1, 0.88f), false, 0, 150.0f);
+        hits_.push_back({cx + 100.0f, hy - 26.0f, 198.0f, 52.0f, 9, 0});
+    } else {
+        if (confirm_ic.valid()) batch_.draw_tex(confirm_ic, cx - 156.0f, hy - 12.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.90f));
+        text_.draw_text(batch_, tr("hint_enter", "Enter"), cx - 124.0f, hy, 20.0f, Color::rgba(1, 1, 1, 0.88f), false, 0, 140.0f);
+
+        if (back_ic.valid()) batch_.draw_tex(back_ic, cx + 34.0f, hy - 12.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.90f));
+        text_.draw_text(batch_, tr("hint_back", "Back"), cx + 66.0f, hy, 20.0f, Color::rgba(1, 1, 1, 0.88f), false, 0, 140.0f);
+        hits_.push_back({cx + 16.0f, hy - 26.0f, 168.0f, 52.0f, 8, 0});
+    }
 }
 
 void Ps3XmbRenderer::set_strings(const std::unordered_map<std::string, std::string>& strings) {

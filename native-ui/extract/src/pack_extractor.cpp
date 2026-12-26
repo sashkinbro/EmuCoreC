@@ -167,6 +167,21 @@ Result extract_pack(const fs::path& ps3_root, const fs::path& out_dir, const Pro
             for (const auto& nb : entries) {
                 RgbaImage img;
                 if (decode_dds(nb.data, img, err)) {
+                    // Sony icontex.qrc DDS normal maps are stored bottom-up (OpenGL V origin).
+                    // Flip rows vertically and invert normal Y (green channel) for top-down rendering.
+                    const int w = img.width;
+                    const int h = img.height;
+                    const size_t row_bytes = static_cast<size_t>(w) * 4;
+                    for (int y = 0; y < h / 2; ++y) {
+                        uint8_t* top = img.rgba.data() + static_cast<size_t>(y) * row_bytes;
+                        uint8_t* bot = img.rgba.data() + static_cast<size_t>(h - 1 - y) * row_bytes;
+                        for (size_t x = 0; x < row_bytes; ++x) {
+                            std::swap(top[x], bot[x]);
+                        }
+                    }
+                    for (size_t i = 0; i < img.rgba.size(); i += 4) {
+                        img.rgba[i + 1] = static_cast<uint8_t>(255 - img.rgba[i + 1]);
+                    }
                     std::string fn = sanitize_name(nb.name, "icon") + ".png";
                     if (write_png_rgba((out_dir / "images/icontex" / fn).string(), img, err)) {
                         ++res.files;
@@ -306,6 +321,14 @@ Result extract_pack(const fs::path& ps3_root, const fs::path& out_dir, const Pro
                     }
                 }
             }
+            if (auto* b = find_blob("particles/proc_iridescent.tga")) {
+                RgbaImage tim;
+                if (decode_tga(b->data, tim, err)) {
+                    if (write_png_rgba((out_dir / "effects/proc_iridescent.png").string(), tim, err)) ++res.files;
+                } else {
+                    res.warnings.push_back("proc_iridescent.tga: " + err);
+                }
+            }
             if (auto* b = find_blob("../icons.qrc")) { (void)b; }
             std::vector<uint8_t> ibytes;
             if (read_file_bytes((res_dir / "qgl/icons.qrc").string(), ibytes)) {
@@ -320,7 +343,13 @@ Result extract_pack(const fs::path& ps3_root, const fs::path& out_dir, const Pro
                                                  reinterpret_cast<const uint8_t*>(is.data()), is.size())) {
                                 ++res.files;
                             }
-                            break;
+                        } else if (e.name == "widgets/other/texenv.dds") {
+                            RgbaImage env_im;
+                            if (decode_dds(e.data, env_im, err)) {
+                                if (write_png_rgba((out_dir / "effects/texenv.png").string(), env_im, err)) ++res.files;
+                            } else {
+                                res.warnings.push_back("texenv.dds: " + err);
+                            }
                         }
                     }
                 }
