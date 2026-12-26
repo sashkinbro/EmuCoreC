@@ -1,3 +1,7 @@
+// ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
 #include "util/types.hpp"
 #include "util/sysinfo.hpp"
 #include "Utilities/Thread.h"
@@ -373,7 +377,7 @@ struct MemoryManager1 : llvm::RTDyldMemoryManager
 		m_code_mems = ptr;
 		// ptr += c_max_size;
 		// m_data_ro_mems = ptr;
-		 ptr += c_max_size;
+		ptr += c_max_size;
 		m_data_rw_mems = ptr;
 #endif
 

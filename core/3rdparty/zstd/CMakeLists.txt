@@ -1,5 +1,5 @@
 if(USE_SYSTEM_ZSTD)
-  message(STATUS "RPCS3: using shared zstd")
+  message(STATUS "ECC: using shared zstd")
   pkg_check_modules(zstd REQUIRED IMPORTED_TARGET libzstd)
   add_library(3rdparty_zstd INTERFACE)
   target_link_libraries(3rdparty_zstd INTERFACE PkgConfig::zstd)

@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-VK = ROOT / 'core/rpcs3/Emu/RSX/VK'
+VK = ROOT / 'core/ecc/Emu/RSX/VK'
 
 
 def method(source, signature, body_marker=None):

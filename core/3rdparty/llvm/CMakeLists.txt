@@ -8,7 +8,7 @@ if(WITH_LLVM)
 			include("${CMAKE_SOURCE_DIR}/buildfiles/cmake/ApplyArm64GhcPatch.cmake")
 			emucorec_apply_arm64_ghc_patch(
 				"${CMAKE_CURRENT_SOURCE_DIR}/llvm"
-				"${CMAKE_CURRENT_SOURCE_DIR}/armsx3-aarch64-ghc-emergency-spill.patch"
+				"${CMAKE_CURRENT_SOURCE_DIR}/ecc-aarch64-ghc-emergency-spill.patch"
 			)
 		endif()
 
@@ -58,7 +58,7 @@ if(WITH_LLVM)
 
 		set(STATIC_LINK_LLVM ON CACHE BOOL "Link against LLVM statically. This will get set to ON if you build LLVM from the submodule." FORCE)
 
-		find_package(LLVM 22.1 CONFIG)
+		find_package(LLVM 23.1 CONFIG)
 		if(NOT LLVM_FOUND)
 			message(FATAL_ERROR "Couldn't build LLVM from the submodule. You might need to run `git submodule update --init`")
 		endif()

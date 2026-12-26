@@ -1,7 +1,7 @@
 # SPIRV-Cross
 
-# ARMSX3: the OpenGL renderer on Android runs RPCS3's desktop GLSL through glslang into SPIR-V,
-# and SPIRV-Cross writes that back out as GLSL ES (rpcs3/Emu/RSX/GL/GLSLES.cpp). Only the GLSL
+# ECC: the OpenGL renderer on Android runs RPCS3's desktop GLSL through glslang into SPIR-V,
+# and SPIRV-Cross writes that back out as GLSL ES (ecc/Emu/RSX/GL/GLSLES.cpp). Only the GLSL
 # backend is needed.
 set(SPIRV_CROSS_CLI OFF CACHE BOOL "" FORCE)
 set(SPIRV_CROSS_ENABLE_TESTS OFF CACHE BOOL "" FORCE)

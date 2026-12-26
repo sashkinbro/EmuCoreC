@@ -1,3 +1,7 @@
+# ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
 # EmuCoreC: FFmpeg 8.x for Android, built from source by android/build-ffmpeg.sh.
 #
 # Upstream 3rdparty/CMakeLists.txt wraps its whole FFMPEG block in
@@ -7,8 +11,8 @@
 # must already exist by the time 3rdparty/ is processed. Hence this file is
 # include()d from core/CMakeLists.txt *before* add_subdirectory(3rdparty).
 #
-# The RPCS3 submodule only carries headers/vcpkg triplets and the
-# RPCS3-Android/ffmpeg-android prebuilts are stuck at 5.1, which is too old for
+# The ECC submodule only carries headers/vcpkg triplets and the
+# ECC-Android/ffmpeg-android prebuilts are stuck at 5.1, which is too old for
 # the FFmpeg 6+ APIs RPCS3 master uses (avcodec_get_supported_config etc.), so
 # the matching 8.1.1 release is built from source for aarch64 Android.
 #

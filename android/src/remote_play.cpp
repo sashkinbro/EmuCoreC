@@ -1,3 +1,7 @@
+// ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
 // Remote play, core side: hands the running game's picture and sound to the app, which streams
 // them to a friend's device (the friend plays as player 2).
 //
@@ -10,7 +14,7 @@
 // thread, as soon as the GPU marks them done. Where the device can share buffers, a frame is an
 // AHardwareBuffer the app hands straight to the video encoder and gives back afterwards
 // (emucorec_remotePlayReleaseFrame), so it never passes through the CPU; otherwise it is NV12 the app
-// copies out once. The RSX thread never touches the pixels either way. Audio comes through RPCS3's
+// copies out once. The RSX thread never touches the pixels either way. Audio comes through ECC's
 // recording hook (utils::video_provider), which gives every mixed audio block to the sink below.
 
 #include "stdafx.h"
@@ -292,7 +296,7 @@ extern "C" bool emucorec_remotePlayStart(int max_width, int max_height)
 
 	g_remote_play_max_size = (static_cast<u32>(std::clamp(max_width, 16, 4096)) << 16) | static_cast<u32>(std::clamp(max_height, 16, 4096));
 
-	if (!g_fxo->get<utils::video_provider>().set_video_sink(sink, recording_mode::rpcs3))
+	if (!g_fxo->get<utils::video_provider>().set_video_sink(sink, recording_mode::ecc))
 	{
 		rp_log.error("remote play: the recording hook is taken (the game is recording itself)");
 		g_remote_play_max_size = 0;
@@ -301,7 +305,7 @@ extern "C" bool emucorec_remotePlayStart(int max_width, int max_height)
 		return false;
 	}
 
-	g_recording_mode = recording_mode::rpcs3;
+	g_recording_mode = recording_mode::ecc;
 	rp_log.notice("remote play: capture started, up to %dx%d", max_width, max_height);
 	return true;
 }
@@ -328,13 +332,13 @@ void remote_play_on_run()
 	}
 
 	// The same sink again is a no-op: a game that only paused and ran on keeps its stream.
-	if (!g_fxo->get<utils::video_provider>().set_video_sink(sink, recording_mode::rpcs3))
+	if (!g_fxo->get<utils::video_provider>().set_video_sink(sink, recording_mode::ecc))
 	{
 		rp_log.error("remote play: the restarted game took the recording hook; the stream stops here");
 		return;
 	}
 
-	g_recording_mode = recording_mode::rpcs3;
+	g_recording_mode = recording_mode::ecc;
 	rp_log.notice("remote play: capture follows the game into its restart");
 }
 
@@ -367,7 +371,7 @@ extern "C" void emucorec_remotePlayStop()
 	if (!Emu.IsStopped() && g_fxo->is_init<utils::video_provider>())
 	{
 		g_recording_mode = recording_mode::stopped;
-		g_fxo->get<utils::video_provider>().set_video_sink(nullptr, recording_mode::rpcs3);
+		g_fxo->get<utils::video_provider>().set_video_sink(nullptr, recording_mode::ecc);
 	}
 
 	rp_log.notice("remote play: capture stopped");

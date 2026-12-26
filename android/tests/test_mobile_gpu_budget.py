@@ -53,7 +53,7 @@ int main() {
 }
 """
 
-source = (ROOT/'core/rpcs3/Emu/RSX/VK/vkutils/memory.cpp').read_text(encoding='utf-8')
+source = (ROOT/'core/ecc/Emu/RSX/VK/vkutils/memory.cpp').read_text(encoding='utf-8')
 start = source.index('\t\tstruct mobile_pool_state')
 end = source.index('\n\t}\n#endif', start)
 HOOKS = r"""
@@ -139,8 +139,8 @@ def extract_method(source, signature):
         end += 1
     return source[start:end]
 
-commands = (ROOT/'core/rpcs3/Emu/RSX/VK/vkutils/commands.cpp').read_text(encoding='utf-8')
-chunks = (ROOT/'core/rpcs3/Emu/RSX/VK/VKGSRenderTypes.hpp').read_text(encoding='utf-8')
+commands = (ROOT/'core/ecc/Emu/RSX/VK/vkutils/commands.cpp').read_text(encoding='utf-8')
+chunks = (ROOT/'core/ecc/Emu/RSX/VK/VKGSRenderTypes.hpp').read_text(encoding='utf-8')
 RETIRED_STORAGE = r"""
 #include <cassert>
 using u64 = unsigned long long;
@@ -180,7 +180,7 @@ int main() {
     assert(!cb.release_completed_storage() && reset_calls==1);
 }
 """
-manager = (ROOT/'core/rpcs3/Emu/RSX/VK/VKResourceManager.cpp').read_text(encoding='utf-8')
+manager = (ROOT/'core/ecc/Emu/RSX/VK/VKResourceManager.cpp').read_text(encoding='utf-8')
 # Select the Android signature; the opening brace follows the Apple/Android signature guard.
 severity_body = extract_method(manager, 'rsx::problem_severity vmm_determine_memory_load_severity()')
 # Its signature's #endif belongs to the surrounding declaration guard.
@@ -230,7 +230,7 @@ int main() {
 }
 """
 
-render = (ROOT/'core/rpcs3/Emu/RSX/VK/VKGSRender.cpp').read_text(encoding='utf-8')
+render = (ROOT/'core/ecc/Emu/RSX/VK/VKGSRender.cpp').read_text(encoding='utf-8')
 reclaim = extract_method(render, 'bool VKGSRender::on_vram_exhausted(rsx::problem_severity severity)')
 # Exercise the production uninterruptible early return with no cache able to relieve pressure.
 reclaim = reclaim[:reclaim.index('\n\tconst auto resources = res();', reclaim.index('return relieved;') if 'return relieved;' in reclaim else reclaim.index('return command_storage_relieved'))] + '\n return false;\n}'
@@ -261,7 +261,7 @@ int main() {
 }
 """
 
-sysinfo = (ROOT/'core/rpcs3/util/sysinfo.cpp').read_text(encoding='utf-8')
+sysinfo = (ROOT/'core/ecc/util/sysinfo.cpp').read_text(encoding='utf-8')
 AVAILABLE_MEMORY = r"""
 #define __linux__ 1
 #include <cassert>
@@ -304,7 +304,7 @@ with tempfile.TemporaryDirectory(prefix='emucorec-gpu-budget-') as directory:
     for name, code in [('available-system-memory', AVAILABLE_MEMORY), ('policy', HARNESS), ('allocation-hooks', HOOKS), ('retired-command-storage', RETIRED_STORAGE), ('reclaim-retry', RECLAIM_RETRY), ('pressure-severity', PRESSURE_SEVERITY)]:
         (out/'test.cpp').write_text(code, encoding='utf-8')
         executable = out / (name + ('.exe' if os.name == 'nt' else ''))
-        subprocess.run([compiler, '-std=c++20', '-pthread', '-I', str(ROOT/'core/rpcs3/Emu/RSX/VK/vkutils'), str(out/'test.cpp'), '-o', str(executable)], check=True, env=env)
+        subprocess.run([compiler, '-std=c++20', '-pthread', '-I', str(ROOT/'core/ecc/Emu/RSX/VK/vkutils'), str(out/'test.cpp'), '-o', str(executable)], check=True, env=env)
         subprocess.run([str(executable)], check=True, env=env, cwd=out)
         print('PASS', name)
 print('PASS GPU budget growth, shrink, shared limit, rollback, headroom, pressure and overflow guards')

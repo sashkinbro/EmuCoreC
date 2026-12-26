@@ -1,6 +1,6 @@
 # hidapi
 if(USE_SYSTEM_HIDAPI)
-	message(STATUS "RPCS3: using shared hidapi")
+	message(STATUS "ECC: using shared hidapi")
 	pkg_check_modules(hidapi-hidraw REQUIRED IMPORTED_TARGET hidapi-hidraw)
 	add_library(3rdparty_hidapi INTERFACE)
 	target_link_libraries(3rdparty_hidapi INTERFACE PkgConfig::hidapi-hidraw)

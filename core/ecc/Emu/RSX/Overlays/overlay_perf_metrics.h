@@ -1,0 +1,145 @@
+// ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
+#pragma once
+
+#include "overlays.h"
+#include "util/cpu_stats.hpp"
+#include "Emu/system_config_types.h"
+
+namespace rsx
+{
+	namespace overlays
+	{
+		// One colored fragment of a perf overlay line (e.g. the "FPS:" label).
+		struct perf_text_run
+		{
+			std::string text;
+			color4f color;
+		};
+
+		// One line of the perf overlay, composed of colored runs.
+		struct perf_text_line
+		{
+			std::vector<perf_text_run> runs;
+		};
+
+		struct perf_metrics_overlay : overlay
+		{
+		private:
+			// The detail level does not affect frame graphs apart from their width.
+			// none
+			// minimal - fps
+			// low - fps, total cpu usage
+			// medium - fps, detailed cpu usage
+			// high - fps, frametime, detailed cpu usage, thread number, rsx load
+			detail_level m_detail{};
+
+			screen_quadrant m_quadrant{};
+			positioni m_position{};
+
+			label m_body{};
+
+			bool m_framerate_graph_enabled{};
+			bool m_frametime_graph_enabled{};
+			graph m_fps_graph;
+			graph m_frametime_graph;
+
+			utils::cpu_stats m_cpu_stats{};
+			Timer m_update_timer{};
+			Timer m_frametime_timer{};
+			u32 m_update_interval{}; // in ms
+			u32 m_frames{};
+			std::string m_font{};
+			u16 m_font_size{};
+			f32 m_margin_x{}; // horizontal distance to the screen border relative to the screen_quadrant in percent of the window width
+			f32 m_margin_y{}; // vertical distance to the screen border relative to the screen_quadrant in percent of the window height
+			u32 m_padding{};  // space between overlay elements
+			f32 m_opacity{};  // 0..1
+			u16 m_virtual_width{virtual_width};
+			u16 m_virtual_height{virtual_height};
+
+			bool m_center_x{}; // center the overlay horizontally
+			bool m_center_y{}; // center the overlay vertically
+
+			bool m_force_update{}; // Used to update the overlay metrics without changing the data
+			bool m_force_repaint{};
+			bool m_is_initialised{};
+			bool m_show_header{};
+
+			std::vector<perf_text_line> m_body_lines;
+
+			f32 m_fps{0};
+			f32 m_frametime{0};
+
+			u64 m_ppu_cycles{0};
+			u64 m_spu_cycles{0};
+			u64 m_rsx_cycles{0};
+			u64 m_total_cycles{0};
+
+			u32 m_ppus{0};
+			u32 m_spus{0};
+
+			f32 m_cpu_usage{-1.f};
+			u32 m_total_threads{0};
+
+			f32 m_ppu_usage{0};
+			f32 m_spu_usage{0};
+			f32 m_rsx_usage{0};
+			u32 m_rsx_load{0};
+
+			void reset_transform(label& elm) const;
+			void reset_transforms();
+			void reset_body();
+			void build_body_lines();
+			void measure_body_lines(u16& width, u16& height) const;
+			void render_body(compiled_resource& out) const;
+
+		public:
+			void init();
+
+			void set_framerate_graph_enabled(bool enabled);
+			void set_frametime_graph_enabled(bool enabled);
+			void set_framerate_datapoint_count(u32 datapoint_count);
+			void set_frametime_datapoint_count(u32 datapoint_count);
+			void set_graph_detail_levels(perf_graph_detail_level framerate_level, perf_graph_detail_level frametime_level);
+			void set_detail_level(detail_level level);
+			void set_position(screen_quadrant quadrant);
+			void set_update_interval(u32 update_interval);
+			void set_font(std::string font);
+			void set_font_size(u16 font_size);
+			void set_margins(f32 margin_x, f32 margin_y, bool center_x, bool center_y);
+			void set_opacity(f32 opacity);
+			void set_show_header(bool enabled);
+			void force_next_update();
+			void set_render_viewport(u16 width, u16 height) override;
+			u16 get_virtual_width() const override { return m_virtual_width; }
+			u16 get_virtual_height() const override { return m_virtual_height; }
+
+			void update(u64 timestamp_us) override;
+
+			compiled_resource get_compiled() override;
+		};
+
+		namespace thermals
+		{
+			// Below any real temperature, so one comparison separates "could not read" from
+			// "cold" without carrying a second flag per value. A device with no readable zone is
+			// a normal outcome, not an error.
+			constexpr f32 none = -1000.0f;
+
+			extern atomic_t<f32> g_cpu;
+			extern atomic_t<f32> g_gpu;
+			extern atomic_t<f32> g_battery;
+			extern atomic_t<bool> g_show;
+
+			// "45°C  GPU 43°C  BAT 31°C", or empty when off or nothing is readable.
+			std::string status_text();
+		}
+		void reset_performance_overlay();
+
+		// App/build/device identity for the overlay header (provided by the host app via JNI).
+		void set_app_info(std::string version, std::string build, std::string device);
+	}
+}

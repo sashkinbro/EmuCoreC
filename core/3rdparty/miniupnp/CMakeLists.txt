@@ -1,5 +1,5 @@
 if(USE_SYSTEM_MINIUPNPC)
-  message(STATUS "RPCS3: using shared MiniUPnPc")
+  message(STATUS "ECC: using shared MiniUPnPc")
   pkg_check_modules(MiniUPnPc REQUIRED IMPORTED_TARGET miniupnpc>=2.3.3)
   add_library(3rdparty_miniupnpc INTERFACE)
   target_link_libraries(3rdparty_miniupnpc INTERFACE PkgConfig::MiniUPnPc)

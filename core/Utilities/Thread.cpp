@@ -1,3 +1,7 @@
+// ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
 #include "stdafx.h"
 #include "Emu/System.h"
 #include "Emu/Cell/SPUThread.h"
@@ -29,7 +33,7 @@ thread_local char g_tls_last_rsx_op[256]{};
 #endif
 
 #ifdef __cpp_lib_stacktrace
-#include "rpcs3_version.h"
+#include "ecc_version.h"
 #include <stacktrace>
 #endif
 
@@ -1423,7 +1427,7 @@ a64_mem_info_t decode_a64_mem_inst(u32 inst)
 	// V[26]
 	// opc[23:22]
 	//
-	// ARMSX3: and register offset (LDR/STR Wt, [Xn, Xm{, extend}]), bit 21 set and bits 11:10 = 10.
+	// ECC: and register offset (LDR/STR Wt, [Xn, Xm{, extend}]), bit 21 set and bits 11:10 = 10.
 	// size and opc mean the same in both, and the address comes from the fault, not the instruction.
 	// LLVM emits this form for a RawSPU register write: WET (BLUS30403) stores SPU_NPC with
 	// str w12, [x22, x11] right after creating its raw SPU, and died there undecoded.
@@ -1648,7 +1652,7 @@ static void dump_guest_code_at_fault(cpu_thread* cpu, u32 fault_addr, bool is_wr
 	// lock wrapper, and finally the heap that was refusing the allocation. Every one of those
 	// addresses was only discoverable from the dump before it, so each hop meant another run.
 	//
-	// ARMSX3_DISASM_DEPTH=N disassembles the target of every bl found in a window, N levels
+	// ECC_DISASM_DEPTH=N disassembles the target of every bl found in a window, N levels
 	// deep, deduplicated and capped. Default 0 is the old behaviour.
 	u32 follow_depth = 0;
 #if defined(__APPLE__) && defined(ARCH_ARM64)
@@ -1656,7 +1660,7 @@ static void dump_guest_code_at_fault(cpu_thread* cpu, u32 fault_addr, bool is_wr
 	follow_depth = 1;
 #endif
 
-	if (const char* depth_env = std::getenv("ARMSX3_DISASM_DEPTH"))
+	if (const char* depth_env = std::getenv("ECC_DISASM_DEPTH"))
 	{
 		follow_depth = std::min<u32>(static_cast<u32>(std::strtoul(depth_env, nullptr, 0)), 4);
 	}
@@ -1879,16 +1883,16 @@ static void dump_guest_code_at_fault(cpu_thread* cpu, u32 fault_addr, bool is_wr
 	// long gone from the stack. Nothing in a fault dump can reach it, and on Android there is no
 	// debugger to go and look.
 	//
-	// Put ARMSX3_DISASM_AT=0x14160 in driver_env.txt and the next fault prints it, with
-	// ARMSX3_DISASM_LEN to say how much. Costs one getenv when unset, which is how it should stay
+	// Put ECC_DISASM_AT=0x14160 in driver_env.txt and the next fault prints it, with
+	// ECC_DISASM_LEN to say how much. Costs one getenv when unset, which is how it should stay
 	// unless somebody is actually chasing something.
-	if (const char* at_env = std::getenv("ARMSX3_DISASM_AT"))
+	if (const char* at_env = std::getenv("ECC_DISASM_AT"))
 	{
 		const u32 at = static_cast<u32>(std::strtoul(at_env, nullptr, 0)) & ~3u;
 
 		u32 len = 0x200;
 
-		if (const char* len_env = std::getenv("ARMSX3_DISASM_LEN"))
+		if (const char* len_env = std::getenv("ECC_DISASM_LEN"))
 		{
 			if (const u32 parsed = static_cast<u32>(std::strtoul(len_env, nullptr, 0)))
 			{
@@ -1901,27 +1905,27 @@ static void dump_guest_code_at_fault(cpu_thread* cpu, u32 fault_addr, bool is_wr
 		// on its output.
 		if (at && vm::check_addr(at, vm::page_executable))
 		{
-			window("Code at ARMSX3_DISASM_AT", at, 0, len);
+			window("Code at ECC_DISASM_AT", at, 0, len);
 		}
 		else
 		{
-			fmt::append(code, "\nARMSX3_DISASM_AT 0x%08x is not executable guest memory\n", at);
+			fmt::append(code, "\nECC_DISASM_AT 0x%08x is not executable guest memory\n", at);
 		}
 	}
 
 	// Follow a pointer chain from a register, and disassemble wherever it lands.
 	//
-	// ARMSX3_DISASM_AT answers "what is at this address". It cannot answer "what does this call
+	// ECC_DISASM_AT answers "what is at this address". It cannot answer "what does this call
 	// actually reach" when the target is behind a vtable, because that address only exists at
 	// runtime. Burnout Paradise needs exactly that: the audio allocator it calls turns out to be
 	// a forwarding thunk that loads r3->[0x14], then that object's vtable, then a slot in it, and
 	// calls through ctr. Five dereferences, not one of them a fixed address.
 	//
-	// ARMSX3_CHAIN=r31,4,0x14,0,0xc,0 starts at r31 and walks those offsets. Every step is
+	// ECC_CHAIN=r31,4,0x14,0,0xc,0 starts at r31 and walks those offsets. Every step is
 	// printed, because a chain that takes a wrong turn still produces a plausible looking number
 	// and silently disassembling whatever it lands on is worse than saying nothing. The end of
 	// the chain is disassembled when it points at executable memory.
-	if (const char* chain_env = std::getenv("ARMSX3_CHAIN"))
+	if (const char* chain_env = std::getenv("ECC_CHAIN"))
 	{
 		const auto& gpr = static_cast<ppu_thread*>(cpu)->gpr;
 
@@ -1972,11 +1976,11 @@ static void dump_guest_code_at_fault(cpu_thread* cpu, u32 fault_addr, bool is_wr
 			cur = val;
 		}
 
-		fmt::append(code, "\nARMSX3_CHAIN %s:%s\n", spec, trace);
+		fmt::append(code, "\nECC_CHAIN %s:%s\n", spec, trace);
 
 		if (ok && cur && vm::check_addr(cur, vm::page_executable))
 		{
-			window("Code at the end of ARMSX3_CHAIN", cur, 0, 0x200);
+			window("Code at the end of ECC_CHAIN", cur, 0, 0x200);
 		}
 		else if (ok)
 		{
@@ -1998,10 +2002,10 @@ static void dump_guest_code_at_fault(cpu_thread* cpu, u32 fault_addr, bool is_wr
 	// null. Every crash after that is downstream of the one bad word, and the only thing left
 	// to learn is who put it there. `stw rX,0x17c(rY)` is 0x9000017c under mask 0xfc00ffff.
 	//
-	// ARMSX3_SCAN=<value>/<mask>, both hex. Pages are checked before they are read and
+	// ECC_SCAN=<value>/<mask>, both hex. Pages are checked before they are read and
 	// unmapped ones skipped, so the default range can be generous without caring what is
-	// actually mapped. ARMSX3_SCAN_FROM and ARMSX3_SCAN_TO narrow it.
-	if (const char* scan_env = std::getenv("ARMSX3_SCAN"))
+	// actually mapped. ECC_SCAN_FROM and ECC_SCAN_TO narrow it.
+	if (const char* scan_env = std::getenv("ECC_SCAN"))
 	{
 		const u32 want = static_cast<u32>(std::strtoul(scan_env, nullptr, 16));
 		const char* slash = std::strchr(scan_env, '/');
@@ -2010,8 +2014,8 @@ static void dump_guest_code_at_fault(cpu_thread* cpu, u32 fault_addr, bool is_wr
 		u32 from = 0x10000;
 		u32 to = 0x10000000;
 
-		if (const char* e = std::getenv("ARMSX3_SCAN_FROM")) from = static_cast<u32>(std::strtoul(e, nullptr, 0)) & ~3u;
-		if (const char* e = std::getenv("ARMSX3_SCAN_TO")) to = static_cast<u32>(std::strtoul(e, nullptr, 0)) & ~3u;
+		if (const char* e = std::getenv("ECC_SCAN_FROM")) from = static_cast<u32>(std::strtoul(e, nullptr, 0)) & ~3u;
+		if (const char* e = std::getenv("ECC_SCAN_TO")) to = static_cast<u32>(std::strtoul(e, nullptr, 0)) & ~3u;
 
 		std::string found;
 		u32 hits = 0;
@@ -2037,7 +2041,7 @@ static void dump_guest_code_at_fault(cpu_thread* cpu, u32 fault_addr, bool is_wr
 			}
 		}
 
-		fmt::append(code, "\nARMSX3_SCAN %08x/%08x over 0x%08x..0x%08x, %u %s:\n%s",
+		fmt::append(code, "\nECC_SCAN %08x/%08x over 0x%08x..0x%08x, %u %s:\n%s",
 			want, mask, from, to, hits, hits == 64 ? "matches (CAPPED)" : "matches", found);
 	}
 
@@ -3187,7 +3191,7 @@ static LONG exception_filter(PEXCEPTION_POINTERS pExp) noexcept
 		}
 	}
 
-	fmt::append(msg, "RPCS3 image base: %p.\n", GetModuleHandle(NULL));
+	fmt::append(msg, "ECC image base: %p.\n", GetModuleHandle(NULL));
 
 #if defined(ARCH_X64)
 	fmt::append(msg, "RAX: %016llX	RBX: %016llX\n", pExp->ContextRecord->Rax, pExp->ContextRecord->Rbx);
@@ -3286,13 +3290,13 @@ static bool is_emulator_fault(void* addr)
 // genuinely go first. RTLD_NOLOAD because libc is obviously already here; this must never load
 // anything. Returns null if bionic ever stops exporting it, and the caller then keeps the ordinary
 // registration rather than starting with no handler at all.
-using armsx3_sigaction_fn = int (*)(int, const struct ::sigaction*, struct ::sigaction*);
+using ecc_sigaction_fn = int (*)(int, const struct ::sigaction*, struct ::sigaction*);
 
-static armsx3_sigaction_fn real_sigaction()
+static ecc_sigaction_fn real_sigaction()
 {
 	void* const libc = ::dlopen("libc.so", RTLD_NOLOAD | RTLD_LOCAL);
 
-	return libc ? reinterpret_cast<armsx3_sigaction_fn>(::dlsym(libc, "sigaction")) : nullptr;
+	return libc ? reinterpret_cast<ecc_sigaction_fn>(::dlsym(libc, "sigaction")) : nullptr;
 }
 
 // Installs a fault handler, remembering what it replaced.
@@ -3321,7 +3325,7 @@ static int install_fault_handler(int sig, const struct ::sigaction& sa)
 static bool install_fault_handler_first(int sig, const struct ::sigaction& sa)
 {
 #ifdef __ANDROID__
-	if (const armsx3_sigaction_fn real_sa = real_sigaction())
+	if (const ecc_sigaction_fn real_sa = real_sigaction())
 	{
 		if (real_sa(sig, nullptr, &s_prev_fault_action[sig]) != -1 && real_sa(sig, &sa, nullptr) != -1)
 		{
@@ -3329,14 +3333,14 @@ static bool install_fault_handler_first(int sig, const struct ::sigaction& sa)
 
 			if (::snprintf(line, sizeof(line), "sigchain: installed ahead of the runtime for signal %d", sig) > 0)
 			{
-				__android_log_write(ANDROID_LOG_INFO, "ARMSX3", line);
+				__android_log_write(ANDROID_LOG_INFO, "ECC", line);
 			}
 
 			return true;
 		}
 	}
 
-	__android_log_write(ANDROID_LOG_WARN, "ARMSX3", "sigchain: could not get ahead of the runtime; it will see faults first");
+	__android_log_write(ANDROID_LOG_WARN, "ECC", "sigchain: could not get ahead of the runtime; it will see faults first");
 #endif
 
 	// No bionic entry point, or it refused: fall back to the ordinary registration. The runtime
@@ -3601,7 +3605,7 @@ static void signal_handler(int sig, siginfo_t* info, void* uct) noexcept
 					static_cast<unsigned long long>(stack_size ? (hi - sp) / 1024 : 0));
 			}
 
-			__android_log_write(ANDROID_LOG_FATAL, "ARMSX3", line);
+			__android_log_write(ANDROID_LOG_FATAL, "ECC", line);
 
 			// The faulting instruction and whichever registers formed the address.
 			//
@@ -3631,7 +3635,7 @@ static void signal_handler(int sig, siginfo_t* info, void* uct) noexcept
 					}
 				}
 
-				__android_log_write(ANDROID_LOG_FATAL, "ARMSX3", regs);
+				__android_log_write(ANDROID_LOG_FATAL, "ECC", regs);
 
 				// SPU context, to place the bad pointer against the things it could have come from.
 				//
@@ -3652,7 +3656,7 @@ static void signal_handler(int sig, siginfo_t* info, void* uct) noexcept
 						spu->pc, static_cast<unsigned long long>(ls_base),
 						static_cast<long long>(fault_at - ls_base),
 						static_cast<u32>(SPU_LS_SIZE), spu->index);
-					__android_log_write(ANDROID_LOG_FATAL, "ARMSX3", sc);
+					__android_log_write(ANDROID_LOG_FATAL, "ECC", sc);
 				}
 			}
 
@@ -3688,14 +3692,14 @@ static void signal_handler(int sig, siginfo_t* info, void* uct) noexcept
 							char hit[640]{};
 							std::snprintf(hit, sizeof(hit), "  fault mapping (+0x%llx into it): %s",
 								static_cast<unsigned long long>(fault_at - lo_a), row);
-							__android_log_write(ANDROID_LOG_FATAL, "ARMSX3", hit);
+							__android_log_write(ANDROID_LOG_FATAL, "ECC", hit);
 
 							// Neighbours, because an anonymous PROT_NONE row identifies nothing on its
 							// own. The rows either side do: an rwx one above it means this is the
 							// uncommitted tail of the JIT pool, a named one means it belongs to whoever
 							// is named, and a stack guard sits next to a matching rw- stack.
-							if (prev2[0]) __android_log_write(ANDROID_LOG_FATAL, "ARMSX3", prev2);
-							if (prev1[0]) __android_log_write(ANDROID_LOG_FATAL, "ARMSX3", prev1);
+							if (prev2[0]) __android_log_write(ANDROID_LOG_FATAL, "ECC", prev2);
+							if (prev1[0]) __android_log_write(ANDROID_LOG_FATAL, "ECC", prev1);
 
 							for (int seen = 0; seen < 2 && std::fgets(row, sizeof(row), maps); seen++)
 							{
@@ -3703,7 +3707,7 @@ static void signal_handler(int sig, siginfo_t* info, void* uct) noexcept
 
 								char nxt[640]{};
 								std::snprintf(nxt, sizeof(nxt), "  after : %s", row);
-								__android_log_write(ANDROID_LOG_FATAL, "ARMSX3", nxt);
+								__android_log_write(ANDROID_LOG_FATAL, "ECC", nxt);
 							}
 
 							break;
@@ -3934,7 +3938,7 @@ static void signal_handler(int sig, siginfo_t* info, void* uct) noexcept
 			sig, info->si_code, info->si_addr, static_cast<unsigned long long>(pc),
 			static_cast<int>(::syscall(__NR_gettid))) > 0)
 		{
-			__android_log_write(ANDROID_LOG_FATAL, "ARMSX3", line);
+			__android_log_write(ANDROID_LOG_FATAL, "ECC", line);
 		}
 
 #if defined(ARCH_ARM64)
@@ -3942,7 +3946,7 @@ static void signal_handler(int sig, siginfo_t* info, void* uct) noexcept
 		// what could not be read, so reading it here would fault a second time.
 		if (!is_executing && ::snprintf(line, sizeof(line), "  insn 0x%08x", *reinterpret_cast<const u32*>(pc)) > 0)
 		{
-			__android_log_write(ANDROID_LOG_FATAL, "ARMSX3", line);
+			__android_log_write(ANDROID_LOG_FATAL, "ECC", line);
 		}
 
 		for (int i = 0; i < 31; i += 4)
@@ -3963,7 +3967,7 @@ static void signal_handler(int sig, siginfo_t* info, void* uct) noexcept
 				rem -= w;
 			}
 
-			__android_log_write(ANDROID_LOG_FATAL, "ARMSX3", line);
+			__android_log_write(ANDROID_LOG_FATAL, "ECC", line);
 		}
 #endif
 	}
@@ -4129,7 +4133,7 @@ const bool s_exception_handler_set = []() -> bool
 #if defined(__APPLE__) || defined(__ANDROID__)
 	// Android too, and not for tidiness: with no handler, SIGBUS takes the default action and
 	// the process dies having written nothing at all -- no line from this handler, no tombstone,
-	// and an ARMSX3.log that simply stops mid-sentence. The only record of Borderlands 2 dying
+	// and an ECC.log that simply stops mid-sentence. The only record of Borderlands 2 dying
 	// this way was one Zygote line, "exited due to signal 7 (Bus error)".
 	//
 	// It is a fault class this emulator can genuinely hit. Guest memory is a MAP_SHARED mapping
@@ -4188,7 +4192,7 @@ const bool s_terminate_handler_set = []() -> bool
 			utils::trap();
 		}
 
-		report_fatal_error("RPCS3 has abnormally terminated.");
+		report_fatal_error("ECC has abnormally terminated.");
 	});
 
 	return true;
@@ -4948,7 +4952,7 @@ void thread_ctrl::set_name(std::string name)
 {
 	// Print stacktrace
 #ifdef __cpp_lib_stacktrace
-	if (rpcs3::is_local_build())
+	if (ecc::is_local_build())
 	{
 		std::ostringstream oss;
 		oss << std::stacktrace::current();

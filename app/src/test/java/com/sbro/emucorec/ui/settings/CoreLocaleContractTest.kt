@@ -78,15 +78,18 @@ class CoreLocaleContractTest {
     fun everyNativeEnumDisplayValueHasAStringResource() {
         val resourceRoot = locateResourceRoot()
         val defaultKeys = parse(resourceRoot.resolve("values/strings.xml")).keys
-        // The core sources live under core/rpcs3/. Walk up from the resource
+        // The core sources live under core/ecc/. Walk up from the resource
         // root until that tree is found, which keeps this working regardless of
         // the Gradle working directory.
         var repoRoot: Path = resourceRoot
-        while (repoRoot.parent != null && !Files.isDirectory(repoRoot.resolve("core/rpcs3"))) {
+        while (repoRoot.parent != null && !Files.isDirectory(repoRoot.resolve("core/ecc"))) {
             repoRoot = repoRoot.parent
         }
-        val coreRoot = repoRoot.resolve("core/rpcs3")
+        val coreRoot = repoRoot.resolve("core/ecc")
         val systemTypes = coreRoot.resolve("Emu/system_config_types.cpp").toFile().readText()
+            // OpenXR is not built for Android (USE_OPENXR is off), so its values never reach the app.
+            .replace(Regex("""(?s)#ifdef HAVE_OPENXR.*?#endif"""), "")
+            .replace(Regex("""(?s)fmt_class_string<openxr_render_mode>::format.*?\n\}"""), "")
         val keyboardTypes = coreRoot.resolve("Emu/Io/KeyboardHandler.cpp").toFile().readText()
             .substringBefore("fmt_class_string<keyboard_consumer")
         val sysutilFile = sequenceOf(

@@ -1,5 +1,5 @@
 if (USE_SYSTEM_ZLIB)
-	message(STATUS "RPCS3: Using system ZLIB")
+	message(STATUS "ECC: Using system ZLIB")
 	find_package(ZLIB QUIET REQUIRED)
 
 	add_library(3rdparty_zlib INTERFACE)
@@ -8,7 +8,7 @@ if (USE_SYSTEM_ZLIB)
 else()
 	option(ZLIB_BUILD_TESTING "Enable Zlib Examples as tests" OFF)
 	option(ZLIB_BUILD_SHARED "Enable building zlib shared library" OFF)
-	message(STATUS "RPCS3: Using builtin ZLIB")
+	message(STATUS "ECC: Using builtin ZLIB")
 	set(SKIP_INSTALL_ALL ON)
 	add_subdirectory(zlib EXCLUDE_FROM_ALL)
 

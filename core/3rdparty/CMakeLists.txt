@@ -22,7 +22,7 @@ add_subdirectory(zlib EXCLUDE_FROM_ALL)
 # ZSTD
 add_subdirectory(zstd EXCLUDE_FROM_ALL)
 
-# libchdr, for CHD disc images (rpcs3/Loader/CHD.cpp). Built from its sources rather than its own
+# libchdr, for CHD disc images (ecc/Loader/CHD.cpp). Built from its sources rather than its own
 # CMakeLists, which would add a second zstd and a bundled zlib (miniz) and bring its shared library
 # and test options along: this is only the decoder, over the zlib and zstd above.
 set(LIBCHDR_DIR ${CMAKE_CURRENT_SOURCE_DIR}/libchdr)
@@ -218,9 +218,9 @@ set(VULKAN_TARGET 3rdparty_dummy_lib)
 if(USE_VULKAN)
 	if(APPLE)
 		if(USE_SYSTEM_MVK)
-			message(STATUS "RPCS3: Using system MoltenVK")
+			message(STATUS "ECC: Using system MoltenVK")
 		else()
-			message(STATUS "RPCS3: MoltenVK submodule")
+			message(STATUS "ECC: MoltenVK submodule")
 
 			execute_process(COMMAND "${CMAKE_COMMAND}" -G "${CMAKE_GENERATOR}" .
 				WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/MoltenVK"
@@ -259,10 +259,38 @@ if(USE_VULKAN)
 
 		set(VULKAN_TARGET 3rdparty_vulkan)
 	else()
-		message(WARNING "USE_VULKAN was enabled, but libvulkan was not found. RPCS3 will be compiled without Vulkan support.")
+		message(WARNING "USE_VULKAN was enabled, but libvulkan was not found. ECC will be compiled without Vulkan support.")
 		if(APPLE)
 			message(FATAL_ERROR "To build without Vulkan support on macOS, please disable USE_VULKAN.")
 		endif()
+	endif()
+endif()
+
+# OpenXR
+set(OPENXR_TARGET 3rdparty_dummy_lib)
+if(USE_OPENXR)
+	# The OpenXR loader only supports Windows, Linux, Android and Apple, and there are no desktop runtimes for Apple
+	if(ANDROID OR NOT (WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "Linux"))
+		message(STATUS "ECC: OpenXR is not supported on this platform")
+	elseif(NOT TARGET 3rdparty_vulkan)
+		message(WARNING "USE_OPENXR was enabled, but Vulkan is not available. ECC will be compiled without OpenXR support.")
+	elseif(USE_SYSTEM_OPENXR)
+		find_package(OpenXR CONFIG)
+		if(OpenXR_FOUND)
+			message(STATUS "ECC: Using system OpenXR loader")
+			add_library(3rdparty_openxr INTERFACE)
+			target_link_libraries(3rdparty_openxr INTERFACE OpenXR::openxr_loader)
+			target_compile_definitions(3rdparty_openxr INTERFACE HAVE_OPENXR)
+			set(OPENXR_TARGET 3rdparty_openxr)
+		else()
+			message(WARNING "USE_SYSTEM_OPENXR was enabled, but the OpenXR loader was not found. ECC will be compiled without OpenXR support.")
+		endif()
+	elseif(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/OpenXR/OpenXR-SDK/CMakeLists.txt")
+		message(WARNING "USE_OPENXR was enabled, but the OpenXR-SDK submodule is missing. ECC will be compiled without OpenXR support.")
+	else()
+		message(STATUS "ECC: Using static OpenXR loader from 3rdparty")
+		add_subdirectory(OpenXR EXCLUDE_FROM_ALL)
+		set(OPENXR_TARGET 3rdparty_openxr)
 	endif()
 endif()
 
@@ -313,7 +341,7 @@ if(USE_FAUDIO)
 	find_package(SDL3)
 	if (USE_SYSTEM_FAUDIO)
 		if (SDL3_FOUND AND SDL3_VERSION VERSION_GREATER_EQUAL 3.2.0)
-			message(STATUS "RPCS3: Using system FAudio")
+			message(STATUS "ECC: Using system FAudio")
 			find_package(FAudio REQUIRED CONFIGS FAudioConfig.cmake FAudio-config.cmake)
 			add_library(3rdparty_FAudio INTERFACE)
 			target_link_libraries(3rdparty_FAudio INTERFACE FAudio)
@@ -321,20 +349,20 @@ if(USE_FAUDIO)
 			set(FAUDIO_TARGET 3rdparty_FAudio)
 		else()
 			message(WARNING
-				"RPCS3: System FAudio requires SDL 3.2.0 or newer. Since a valid SDL3"
+				"ECC: System FAudio requires SDL 3.2.0 or newer. Since a valid SDL3"
 				">=3.2.0 version cannot be found, building with FAudio will be skipped.")
 			set(USE_FAUDIO OFF CACHE BOOL "Disabled using system FAudio with SDL < 3.2.0" FORCE)
 		endif()
 	else()
 		if (SDL3_FOUND AND SDL3_VERSION VERSION_GREATER_EQUAL 3.2.0)
-			message(STATUS "RPCS3: Using builtin FAudio")
+			message(STATUS "ECC: Using builtin FAudio")
 			set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build shared library")
 			add_subdirectory(FAudio EXCLUDE_FROM_ALL)
 			target_compile_definitions(FAudio-static INTERFACE -DHAVE_FAUDIO)
 			set(FAUDIO_TARGET FAudio-static)
 		else()
 			message(WARNING
-				"-- RPCS3: 3rdparty FAudio requires SDL 3.2.0 or newer. Since a valid SDL3"
+				"-- ECC: 3rdparty FAudio requires SDL 3.2.0 or newer. Since a valid SDL3"
 				">=3.2.0 version cannot be found, building with FAudio will be skipped.")
 			set(USE_FAUDIO OFF CACHE BOOL "Disabled FAudio with SDL < 3.2.0" FORCE)
 		endif()
@@ -350,13 +378,13 @@ if(NOT ANDROID)
 
 	# Select the version of ffmpeg to use, default is builtin
 	if(USE_SYSTEM_FFMPEG)
-		message(STATUS "RPCS3: using shared ffmpeg")
+		message(STATUS "ECC: using shared ffmpeg")
 		find_package(FFMPEG REQUIRED)
 
 		target_include_directories(3rdparty_ffmpeg SYSTEM INTERFACE ${FFMPEG_INCLUDE_DIR})
 		target_link_libraries(3rdparty_ffmpeg INTERFACE ${FFMPEG_LIBRARIES})
 	else()
-		message(STATUS "RPCS3: using builtin ffmpeg")
+		message(STATUS "ECC: using builtin ffmpeg")
 		add_subdirectory(ffmpeg EXCLUDE_FROM_ALL)
 
 		# The submodule target also carries the platform system libraries
@@ -422,6 +450,7 @@ add_library(3rdparty::discordRPC ALIAS 3rdparty_discordRPC)
 add_library(3rdparty::faudio ALIAS ${FAUDIO_TARGET})
 add_library(3rdparty::libevdev ALIAS ${LIBEVDEV_TARGET})
 add_library(3rdparty::vulkan ALIAS ${VULKAN_TARGET})
+add_library(3rdparty::openxr ALIAS ${OPENXR_TARGET})
 add_library(3rdparty::openal ALIAS 3rdparty_openal)
 add_library(3rdparty::ffmpeg ALIAS 3rdparty_ffmpeg)
 add_library(3rdparty::glew ALIAS 3rdparty_glew)

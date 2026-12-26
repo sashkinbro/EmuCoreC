@@ -1,3 +1,7 @@
+// ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
 #include "stdafx.h"
 #include "stack_trace.h"
 
@@ -169,7 +173,7 @@ namespace utils
 			}
 			else
 			{
-				result.push_back(fmt::format("rpcs3@0x%p", pointer));
+				result.push_back(fmt::format("ecc@0x%p", pointer));
 			}
 		}
 

@@ -1,5 +1,5 @@
 @echo off
-rem EmuCoreC: configure the RPCS3 Android core build on Windows.
+rem EmuCoreC: configure the ECC Android core build on Windows.
 rem
 rem Gradle's Exec environment does not survive into the nested cmake
 rem FetchContent processes (absl via protobuf runs `git submodule update`,

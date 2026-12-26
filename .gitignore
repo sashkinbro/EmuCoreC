@@ -36,8 +36,8 @@
 /tmp
 /ipch
 /packages
-/core/rpcs3/Debug
-/core/rpcs3/Release
+/core/ecc/Debug
+/core/ecc/Release
 
 !/core/bin
 /core/bin/*
@@ -74,8 +74,8 @@ PVS/*
 
 # Ignore other system generated files
 x64/*
-core/rpcs3/x64/*
-core/rpcs3/git-version.h
+core/ecc/x64/*
+core/ecc/git-version.h
 
 # cmake
 Makefile
@@ -87,10 +87,10 @@ CPackSourceConfig.cmake
 compile_commands.json
 
 # cotire
-core/rpcs3/cotire/*
-core/rpcs3/rpcs3_*_cotire.cmake
-core/rpcs3/Emu/rpcs3_emu_CXX_Release_cotire.cmake
-core/rpcs3/Emu/rpcs3_emu_CXX_cotire.cmake
+core/ecc/cotire/*
+core/ecc/ecc_*_cotire.cmake
+core/ecc/Emu/ecc_emu_CXX_Release_cotire.cmake
+core/ecc/Emu/ecc_emu_CXX_cotire.cmake
 
 # kdevelop
 *.kdev4
@@ -99,9 +99,9 @@ core/rpcs3/Emu/rpcs3_emu_CXX_cotire.cmake
 # Qt
 moc_*.cpp
 qrc_*.cpp
-rpcs3_automoc.cpp
+ecc_automoc.cpp
 ui_*.h
-core/rpcs3/rpcs3_autogen/*
+core/ecc/ecc_autogen/*
 
 # QtCreator
 CMakeLists.txt.user

@@ -99,7 +99,7 @@ The native toolchain flags that matter for performance:
 Gradle detects the change in `app/build/emucorec-core-build/CMakeCache.txt` and in the FFmpeg
 mode stamp, so the affected steps rebuild instead of silently reusing the previous artefacts.
 
-Notes on how core updates are integrated are in [docs/upstream-sync.md](docs/upstream-sync.md).
+Notes on how core updates are integrated are in [core/UPSTREAM.md](core/UPSTREAM.md).
 
 ### App builds
 

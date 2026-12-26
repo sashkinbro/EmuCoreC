@@ -1,3 +1,7 @@
+# ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
 if(USE_SYSTEM_ZLIB)
     list(REMOVE_ITEM CMAKE_MODULE_PATH ${CMAKE_CURRENT_LIST_DIR})
     find_package(ZLIB)

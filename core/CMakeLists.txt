@@ -1,3 +1,7 @@
+# ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
 cmake_minimum_required(VERSION 3.28)
 
 find_program(CCACHE_PATH ccache HINTS ENV PATH)
@@ -7,7 +11,7 @@ if(CCACHE_PATH)
   set(CMAKE_CXX_COMPILER_LAUNCHER "${CCACHE_PATH}")
 endif()
 
-project(rpcs3 LANGUAGES C CXX)
+project(ecc LANGUAGES C CXX)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
@@ -20,11 +24,11 @@ endif()
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS 13)
-        message(FATAL_ERROR "RPCS3 requires at least gcc-13.")
+        message(FATAL_ERROR "ECC requires at least gcc-13.")
     endif()
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
     if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS 19.0)
-        message(FATAL_ERROR "RPCS3 requires at least clang-19.0.")
+        message(FATAL_ERROR "ECC requires at least clang-19.0.")
     endif()
 endif()
 
@@ -34,7 +38,7 @@ else()
     set(USE_SYSTEM_OPENAL_DEFAULT ON)
 endif()
 
-option(USE_NATIVE_INSTRUCTIONS "USE_NATIVE_INSTRUCTIONS makes rpcs3 compile with -march=native, which is useful for local builds, but not good for packages." ON)
+option(USE_NATIVE_INSTRUCTIONS "USE_NATIVE_INSTRUCTIONS makes ecc compile with -march=native, which is useful for local builds, but not good for packages." ON)
 option(USE_ARM_LSE2 "Compile with LSE2 instructions" OFF)
 option(WITH_LLVM "Enable usage of LLVM library" ON)
 option(BUILD_LLVM "Build LLVM from git submodule" OFF)
@@ -43,6 +47,11 @@ option(USE_FAUDIO "FAudio audio backend" ON)
 option(USE_LIBEVDEV "libevdev-based joystick support" ON)
 option(USE_DISCORD_RPC "Discord rich presence integration" OFF)
 option(USE_VULKAN "Vulkan render backend" ON)
+if(ANDROID)
+    option(USE_OPENXR "OpenXR support for VR controllers and headsets (requires Vulkan)" OFF)
+else()
+    option(USE_OPENXR "OpenXR support for VR controllers and headsets (requires Vulkan)" ON)
+endif()
 option(USE_PRECOMPILED_HEADERS "Use precompiled headers" OFF)
 option(USE_SDL "Enables SDL input handler" ON)
 option(USE_SYSTEM_CUBEB "Prefer system cubeb instead of the builtin one" OFF)
@@ -56,6 +65,7 @@ option(USE_SYSTEM_LIBPNG "Prefer system libpng instead of the builtin one" OFF)
 option(USE_SYSTEM_LIBUSB "Prefer system libusb instead of the builtin one" OFF)
 option(USE_SYSTEM_MINIUPNPC "Prefer system MiniUPnPc instead of the builtin one" OFF)
 option(USE_SYSTEM_MVK "Prefer system MoltenVK instead of the builtin one" OFF)
+option(USE_SYSTEM_OPENXR "Prefer system OpenXR loader instead of the builtin one" OFF)
 option(USE_SYSTEM_OPENAL "Prefer system OpenAL instead of the prebuild one" ${USE_SYSTEM_OPENAL_DEFAULT})
 option(USE_SYSTEM_OPENCV "Prefer system OpenCV instead of the builtin one" ON)
 option(USE_SYSTEM_PUGIXML "Prefer system pugixml instead of the builtin one" OFF)
@@ -67,8 +77,8 @@ option(USE_SYSTEM_ZLIB "Prefer system ZLIB instead of the builtin one" ON)
 option(USE_SYSTEM_ZSTD "Prefer system zstd instead of the builtin one" OFF)
 option(HAS_MEMORY_BREAKPOINTS "Add support for memory breakpoints to the interpreter" OFF)
 option(USE_LTO "Use LTO for building" ON)
-option(BUILD_RPCS3_TESTS "Build RPCS3 unit tests." OFF)
-option(RUN_RPCS3_TESTS "Run RPCS3 unit tests. Requires BUILD_RPCS3_TESTS" OFF)
+option(BUILD_ECC_TESTS "Build ECC unit tests." OFF)
+option(RUN_ECC_TESTS "Run ECC unit tests. Requires BUILD_ECC_TESTS" OFF)
 option(USE_GAMEMODE "Choose whether to enable GameMode features or not." ON)
 option(BUNDLE_UDEV_RULES "Include udev rules on Linux/FreeBSD" OFF)
 
@@ -98,7 +108,7 @@ if(MSVC)
 endif()
 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
-    message(FATAL_ERROR "RPCS3 can only be compiled on 64-bit platforms.")
+    message(FATAL_ERROR "ECC can only be compiled on 64-bit platforms.")
 endif()
 
 # Keep the host's Homebrew libraries out of the iOS cross-compile.
@@ -147,7 +157,7 @@ endif()
 
 string(FIND "${CMAKE_C_FLAGS} ${CMAKE_CXX_FLAGS}" "-flto" FOUND_LTO)
 if (NOT FOUND_LTO EQUAL -1)
-    message(FATAL_ERROR "RPCS3 doesn't support building with LTO, use -DDISABLE_LTO=TRUE to force-disable it")
+    message(FATAL_ERROR "ECC doesn't support building with LTO, use -DDISABLE_LTO=TRUE to force-disable it")
 endif()
 
 ## Look for Gamemode if its installed on Linux
@@ -163,10 +173,10 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE "${PROJECT_BINARY_DIR}/bin")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG "${PROJECT_BINARY_DIR}/bin")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO "${PROJECT_BINARY_DIR}/bin")
 
-if(BUILD_RPCS3_TESTS)
+if(BUILD_ECC_TESTS)
     enable_testing()
 endif()
-add_subdirectory(rpcs3)
+add_subdirectory(ecc)
 
 # EmuCoreC: the Android JNI shared library, at <repo>/android (one level above
 # this project root). Kept behind ANDROID so desktop builds are unaffected.
@@ -176,7 +186,7 @@ if(ANDROID)
     add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../android" "${CMAKE_BINARY_DIR}/android")
 endif()
 
-# Added after rpcs3 because it adds sources to rpcs3_emu.
+# Added after ecc because it adds sources to ecc_emu.
 if(IOS)
     add_subdirectory(ios)
 endif()
@@ -186,4 +196,4 @@ if(IOS)
     add_subdirectory(ios/bridge)
 endif()
 
-set_directory_properties(PROPERTIES VS_STARTUP_PROJECT rpcs3)
+set_directory_properties(PROPERTIES VS_STARTUP_PROJECT ecc)

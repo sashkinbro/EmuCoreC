@@ -1,0 +1,42 @@
+// ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
+#pragma once
+
+#include <QTableWidget>
+#include <QLabel>
+
+#include <memory>
+
+class gui_settings;
+
+namespace cfg
+{
+	class device_entry;
+}
+
+class vfs_dialog_usb_tab : public QWidget
+{
+	Q_OBJECT
+
+public:
+	explicit vfs_dialog_usb_tab(cfg::device_entry* cfg_node, std::shared_ptr<gui_settings> _gui_settings, QWidget* parent = nullptr);
+
+	void set_settings() const;
+
+	// Reset this tab without saving the settings yet
+	void reset() const;
+
+protected:
+	void mouseDoubleClickEvent(QMouseEvent* ev) override;
+
+private:
+	void show_usb_input_dialog(int index);
+	void show_context_menu(const QPoint& pos);
+	void double_clicked_slot(QTableWidgetItem* item);
+
+	cfg::device_entry* m_cfg_node;
+	std::shared_ptr<gui_settings> m_gui_settings;
+	QTableWidget* m_usb_table;
+};

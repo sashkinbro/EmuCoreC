@@ -1,10 +1,10 @@
-# libarmsx3_lsfg.so -- Lossless Scaling frame generation, sealed away from the emulator core.
+# libecc_lsfg.so -- Lossless Scaling frame generation, sealed away from the emulator core.
 #
 # The entire reason this is a separate shared object is symbol collision. volk defines 655 globals
 # named vkCreateImage, vkQueueSubmit, ... and all 124 that our Vulkan loader declares in
-# rpcs3/Emu/RSX/VK/vk_android_loader.h are among them. Linked into libarmsx3-core.so this either
+# ecc/Emu/RSX/VK/vk_android_loader.h are among them. Linked into libecc-core.so this either
 # fails at link or, worse, merges -- and framegen's volkLoadDevice(itsOwnDevice) then repoints the
-# whole RSX renderer at framegen's VkDevice. See armsx3_lsfg_shim.h.
+# whole RSX renderer at framegen's VkDevice. See ecc_lsfg_shim.h.
 #
 # Android only. framegen's non-Android path shares images by FD, which Adreno and Mali refuse for
 # AHB-imported memory, so there is nothing here worth building for desktop.
@@ -32,10 +32,10 @@ endif()
 # VK_USE_PLATFORM_ANDROID_KHR has to be set on VOLK ITSELF, not only on framegen. Without it volk
 # never defines vkGetAndroidHardwareBufferPropertiesANDROID, and the resulting undefined symbol
 # points at framegen -- sending you to debug the wrong target entirely.
-add_library(armsx3_lsfg_volk STATIC "${LSFG_ROOT}/thirdparty/volk/volk.c")
-target_include_directories(armsx3_lsfg_volk PUBLIC "${LSFG_ROOT}/thirdparty/volk")
-target_compile_definitions(armsx3_lsfg_volk PUBLIC VK_USE_PLATFORM_ANDROID_KHR VK_NO_PROTOTYPES)
-set_target_properties(armsx3_lsfg_volk PROPERTIES
+add_library(ecc_lsfg_volk STATIC "${LSFG_ROOT}/thirdparty/volk/volk.c")
+target_include_directories(ecc_lsfg_volk PUBLIC "${LSFG_ROOT}/thirdparty/volk")
+target_compile_definitions(ecc_lsfg_volk PUBLIC VK_USE_PLATFORM_ANDROID_KHR VK_NO_PROTOTYPES)
+set_target_properties(ecc_lsfg_volk PROPERTIES
 	POSITION_INDEPENDENT_CODE ON
 	C_VISIBILITY_PRESET hidden)
 
@@ -43,7 +43,7 @@ set_target_properties(armsx3_lsfg_volk PROPERTIES
 #
 # Its own CMakeLists expects a target called `volk`, so alias ours rather than patching upstream.
 if (NOT TARGET volk)
-	add_library(volk ALIAS armsx3_lsfg_volk)
+	add_library(volk ALIAS ecc_lsfg_volk)
 endif()
 
 add_subdirectory("${LSFG_ROOT}/framegen" "${CMAKE_CURRENT_BINARY_DIR}/framegen" EXCLUDE_FROM_ALL)
@@ -105,31 +105,31 @@ if (EXISTS "${LSFG_ROOT}/thirdparty/dxbc/CMakeLists.txt" AND
 	endforeach()
 endif()
 
-add_library(armsx3_lsfg SHARED armsx3_lsfg_shim.cpp)
+add_library(ecc_lsfg SHARED ecc_lsfg_shim.cpp)
 
-target_include_directories(armsx3_lsfg PRIVATE
+target_include_directories(ecc_lsfg PRIVATE
 	"${CMAKE_CURRENT_SOURCE_DIR}"
 	"${LSFG_ROOT}/framegen/public")
 
-target_compile_options(armsx3_lsfg PRIVATE -fexceptions)
-target_compile_definitions(armsx3_lsfg PRIVATE VK_USE_PLATFORM_ANDROID_KHR)
+target_compile_options(ecc_lsfg PRIVATE -fexceptions)
+target_compile_definitions(ecc_lsfg PRIVATE VK_USE_PLATFORM_ANDROID_KHR)
 
-set_target_properties(armsx3_lsfg PROPERTIES
+set_target_properties(ecc_lsfg PROPERTIES
 	CXX_STANDARD 20
 	CXX_STANDARD_REQUIRED ON
 	CXX_VISIBILITY_PRESET hidden
 	VISIBILITY_INLINES_HIDDEN ON
-	OUTPUT_NAME "armsx3_lsfg")
+	OUTPUT_NAME "ecc_lsfg")
 
-target_link_libraries(armsx3_lsfg PRIVATE lsfg-vk-framegen armsx3_lsfg_volk android log)
+target_link_libraries(ecc_lsfg PRIVATE lsfg-vk-framegen ecc_lsfg_volk android log)
 
 if (LSFG_HAS_EXTRACT)
-	target_sources(armsx3_lsfg PRIVATE
+	target_sources(ecc_lsfg PRIVATE
 		"${LSFG_ROOT}/src/extract/trans.cpp"
 		"${LSFG_ROOT}/src/extract/extract.cpp")
-	target_include_directories(armsx3_lsfg PRIVATE "${LSFG_ROOT}/include")
-	target_link_libraries(armsx3_lsfg PRIVATE dxbc pe-parse)
-	target_compile_definitions(armsx3_lsfg PRIVATE ARMSX3_LSFG_HAVE_EXTRACT=1)
+	target_include_directories(ecc_lsfg PRIVATE "${LSFG_ROOT}/include")
+	target_link_libraries(ecc_lsfg PRIVATE dxbc pe-parse)
+	target_compile_definitions(ecc_lsfg PRIVATE ECC_LSFG_HAVE_EXTRACT=1)
 	message(STATUS "LSFG: shader extraction enabled (dxbc + pe-parse)")
 else()
 	message(STATUS "LSFG: shader extraction NOT available, frame generation cannot initialize")
@@ -140,8 +140,8 @@ endif()
 # The version script is what makes the isolation real rather than aspirational: without it,
 # framegen's and volk's symbols are still dynamic and the loader can bind our renderer's vk* to
 # them. Verify with:
-#   llvm-nm --defined-only --extern-only libarmsx3_lsfg.so
-# Only armsx3_lsfg_* may appear. Any vk* or LSFG_3_1 symbol means this stopped working.
-target_link_options(armsx3_lsfg PRIVATE
-	"-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/armsx3_lsfg.map"
+#   llvm-nm --defined-only --extern-only libecc_lsfg.so
+# Only ecc_lsfg_* may appear. Any vk* or LSFG_3_1 symbol means this stopped working.
+target_link_options(ecc_lsfg PRIVATE
+	"-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/ecc_lsfg.map"
 	"-Wl,--no-undefined")

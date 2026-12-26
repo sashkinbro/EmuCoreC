@@ -1,3 +1,7 @@
+// ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
 #include <cerrno>
 #include "File.h"
 #include "mutex.h"
@@ -24,7 +28,7 @@ std::string g_android_executable_dir;
 std::string g_android_config_dir;
 std::string g_android_cache_dir;
 // The app's private cache folder on internal storage (Context.getCacheDir()), set by
-// _armsx3_setPrivateCacheDir. Empty with older glue.
+// _ecc_setPrivateCacheDir. Empty with older glue.
 std::string g_android_private_cache_dir;
 #endif
 
@@ -1649,8 +1653,29 @@ bool fs::rename(const std::string& from, const std::string& to, bool overwrite)
 	}
 
 #ifdef _WIN32
-	const auto ws1 = to_wchar(from);
-	const auto ws2 = to_wchar(to);
+	// MoveFileExW fails with ERROR_INVALID_PARAMETER on some Windows builds if a directory path ends with a delimiter
+	const auto trim_delim = [](std::string_view path) -> std::string_view
+	{
+		const usz pos = path.find_last_not_of(delim);
+
+		// Keep the delimiter of a root path (e.g. "C:/")
+		if (pos == umax || (pos == 1 && path[1] == ':'))
+		{
+			return path;
+		}
+
+		return path.substr(0, pos + 1);
+	};
+
+	const std::string_view from_trim = trim_delim(from);
+	const std::string_view to_trim = trim_delim(to);
+
+	// Only strip the delimiters of an existing directory, so a path such as "file.txt/" still fails
+	const bool trim = (from_trim.size() != from.size() || to_trim.size() != to.size()) && is_dir(from);
+
+	// to_wchar() requires a null-terminated string
+	const auto ws1 = to_wchar(trim ? std::string(from_trim) : from);
+	const auto ws2 = to_wchar(trim ? std::string(to_trim) : to);
 
 	if (!MoveFileExW(ws1.get(), ws2.get(), overwrite ? MOVEFILE_REPLACE_EXISTING : 0))
 	{
@@ -2501,7 +2526,7 @@ bool fs::file::strict_read_check(u64 offset, u64 _size, u64 type_size) const
 std::string fs::get_executable_path()
 {
 #ifdef ANDROID
-	return g_android_executable_dir + "/dummy-rpcs3.apk";
+	return g_android_executable_dir + "/dummy-ecc.apk";
 #else
 	// Use magic static
 	static const std::string s_exe_path = []
@@ -2592,17 +2617,17 @@ const std::string& fs::get_config_dir([[maybe_unused]] bool get_config_subdirect
 #ifdef _WIN32
 		std::vector<wchar_t> buf;
 
-		// Check if RPCS3_CONFIG_DIR is set and get the required buffer size
-		DWORD size = GetEnvironmentVariable(L"RPCS3_CONFIG_DIR", nullptr, 0);
+		// Check if ECC_CONFIG_DIR is set and get the required buffer size
+		DWORD size = GetEnvironmentVariable(L"ECC_CONFIG_DIR", nullptr, 0);
 		if (size > 0)
 		{
-			// Resize buffer and fetch RPCS3_CONFIG_DIR
+			// Resize buffer and fetch ECC_CONFIG_DIR
 			buf.resize(size);
 
-			if (GetEnvironmentVariable(L"RPCS3_CONFIG_DIR", buf.data(), size) != (size - 1))
+			if (GetEnvironmentVariable(L"ECC_CONFIG_DIR", buf.data(), size) != (size - 1))
 			{
 				// Clear buffer on failure and notify user
-				MessageBoxA(nullptr, fmt::format("GetEnvironmentVariable(RPCS3_CONFIG_DIR) failed: error: %s", fmt::win_error{GetLastError(), nullptr}).c_str(), "fs::get_config_dir()", MB_ICONERROR);
+				MessageBoxA(nullptr, fmt::format("GetEnvironmentVariable(ECC_CONFIG_DIR) failed: error: %s", fmt::win_error{GetLastError(), nullptr}).c_str(), "fs::get_config_dir()", MB_ICONERROR);
 				buf.clear();
 			}
 		}

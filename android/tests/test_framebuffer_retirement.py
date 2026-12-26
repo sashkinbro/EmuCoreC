@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-source = (ROOT/'core/rpcs3/Emu/RSX/VK/VKFramebuffer.cpp').read_text(encoding='utf-8')
+source = (ROOT/'core/ecc/Emu/RSX/VK/VKFramebuffer.cpp').read_text(encoding='utf-8')
 start = source.index('void remove_framebuffers_with_filter(')
 begin = source.index('{', start)
 depth, end = 1, begin + 1

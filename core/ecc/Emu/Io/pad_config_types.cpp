@@ -1,0 +1,60 @@
+// ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
+#include "stdafx.h"
+#ifdef __APPLE__
+#include <TargetConditionals.h>
+#endif
+#include "pad_config_types.h"
+
+template <>
+void fmt_class_string<pad_handler>::format(std::string& out, u64 arg)
+{
+	format_enum(out, arg, [](pad_handler value)
+	{
+		switch (value)
+		{
+		case pad_handler::null: return "Null";
+		case pad_handler::keyboard: return "Keyboard";
+		case pad_handler::ds3: return "DualShock 3";
+		case pad_handler::ds4: return "DualShock 4";
+		case pad_handler::dualsense: return "DualSense";
+		case pad_handler::skateboard: return "Skateboard";
+		case pad_handler::move: return "PS Move";
+#ifdef HAVE_OPENXR
+		case pad_handler::openxr: return "OpenXR";
+#endif
+#ifdef _WIN32
+		case pad_handler::xinput: return "XInput";
+		case pad_handler::mm: return "MMJoystick";
+#endif
+#ifdef HAVE_SDL3
+		case pad_handler::sdl: return "SDL";
+#endif
+#ifdef HAVE_LIBEVDEV
+		case pad_handler::evdev: return "Evdev";
+#endif
+#if defined(__ANDROID__) || defined(__APPLE__)
+		case pad_handler::virtual_pad: return "Virtual";
+#endif
+		}
+
+		return unknown;
+	});
+}
+
+template <>
+void fmt_class_string<mouse_movement_mode>::format(std::string& out, u64 arg)
+{
+	format_enum(out, arg, [](mouse_movement_mode value)
+	{
+		switch (value)
+		{
+		case mouse_movement_mode::relative: return "Relative";
+		case mouse_movement_mode::absolute: return "Absolute";
+		}
+
+		return unknown;
+	});
+}

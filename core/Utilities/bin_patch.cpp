@@ -1,3 +1,7 @@
+// ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
 #include "bin_patch.h"
 #include "ppu_patch.h"
 #include "File.h"
@@ -19,6 +23,8 @@
 #include <vector>
 
 LOG_CHANNEL(patch_log, "PAT");
+
+extern u32 ppu_generate_id(std::string_view name);
 
 template <>
 void fmt_class_string<YAML::NodeType::value>::format(std::string& out, u64 arg)
@@ -889,31 +895,49 @@ bool patch_engine::read_patch_node(patch_info& info, YAML::Node node, const YAML
 	return is_valid;
 }
 
-void patch_engine::append_global_patches()
+bool patch_engine::load_patches(patch_map& patches)
 {
-	// Regular patch.yml
-	load(m_map, get_patches_path() + "patch.yml");
+	const std::string patches_path = patch_engine::get_patches_path();
 
-	// Imported patch.yml
-	load(m_map, get_imported_patch_path());
+	std::vector<std::string> path_list;
+	path_list.push_back("patch.yml");
+	path_list.push_back("imported_patch.yml");
 
-	// ARMSX3: the Artemis collection and our bundled fixes, each in a file of its own so that a
-	// download can replace its file whole. Merged into patch.yml, a patch renamed or withdrawn
-	// at the source stayed in the list for good, beside whatever replaced it. A missing file is
-	// skipped quietly, like the two above.
-	load(m_map, get_patches_path() + "artemis_patch.yml");
-	load(m_map, get_patches_path() + "armsx3_patch.yml");
-}
+	std::vector<std::string> found;
 
-void patch_engine::append_title_patches(std::string_view title_id)
-{
-	if (title_id.empty())
+	for (auto&& entry : fs::dir(patches_path))
 	{
-		return;
+		if (entry.is_directory || !entry.name.ends_with("_patch.yml"))
+		{
+			continue;
+		}
+
+		if (!std::ranges::contains(path_list, entry.name))
+		{
+			found.push_back(std::move(entry.name));
+		}
 	}
 
-	// Regular patch.yml
-	load(m_map, fmt::format("%s%s_patch.yml", get_patches_path(), title_id));
+	std::sort(found.begin(), found.end());
+	path_list.insert(path_list.end(), std::make_move_iterator(found.begin()), std::make_move_iterator(found.end()));
+
+	bool success = true;
+
+	for (const std::string& path : path_list)
+	{
+		if (!patch_engine::load(patches, patches_path + path))
+		{
+			patch_log.error("Errors in patch file '%s'", path);
+			success = false;
+		}
+	}
+
+	return success;
+}
+
+void patch_engine::load_patches()
+{
+	load_patches(m_map);
 }
 
 void unmap_vm_area(std::shared_ptr<vm::block_t>& ptr)
@@ -925,7 +949,7 @@ void unmap_vm_area(std::shared_ptr<vm::block_t>& ptr)
 }
 
 // Returns old 'applied' size
-static usz apply_modification(std::vector<u32>& applied, patch_engine::patch_info& patch, std::function<u8*(u32, u32)> mem_translate, u32 filesz, u32 min_addr)
+static usz apply_modification(std::vector<u32>& applied, patch_engine::patch_info& patch, std::function<u8*(u32, u32)> mem_translate, u32 filesz, u32 min_addr, bool log_skipped, u32& skipped)
 {
 	const usz old_applied_size = applied.size();
 
@@ -976,7 +1000,7 @@ static usz apply_modification(std::vector<u32>& applied, patch_engine::patch_inf
 
 			u64 flags = vm::alloc_unwritable;
 
-			switch (p.offset % patch_engine::mem_protection::mask)
+			switch (p.offset & patch_engine::mem_protection::mask)
 			{
 			case patch_engine::mem_protection::wx: flags = vm::alloc_executable; break;
 			case patch_engine::mem_protection::ro: break;
@@ -1127,6 +1151,13 @@ static usz apply_modification(std::vector<u32>& applied, patch_engine::patch_inf
 		if (!ptr && memory_size != 0 && !relocate_instructions_at)
 		{
 			// Memory translation failed
+			if (log_skipped)
+			{
+				patch_log.warning("Skipped patch entry %d (type='%s', address=0x%x): memory translation failed (hash='%s', description='%s')",
+					&p - patch.data_list.data(), p.type, p.offset, patch.hash, patch.description);
+			}
+
+			skipped++;
 			continue;
 		}
 
@@ -1243,6 +1274,10 @@ static usz apply_modification(std::vector<u32>& applied, patch_engine::patch_inf
 			// Record the insertion point as a faux block.
 			g_fxo->need<ppu_patch_block_registry_t>();
 			g_fxo->get<ppu_patch_block_registry_t>().block_addresses.insert(resval);
+
+			// The return hook is a host callback too, not a non-returning GHC function
+			// ARM64 must escape to the gateway if this callback returns
+			g_fxo->get<ppu_patch_block_registry_t>().block_addresses.insert(addr + static_cast<u32>(p.value.long_value) * 4);
 
 			// Keep the initialized helper extent separate from its allocation padding
 			auto& ranges = g_fxo->get<ppu_patch_block_registry_t>().code_ranges;
@@ -1479,7 +1514,7 @@ static usz apply_modification(std::vector<u32>& applied, patch_engine::patch_inf
 	return old_applied_size;
 }
 
-// ARMSX3: settings a patch bundled in canary_patches.yml makes unnecessary, switched off for the
+// ECC: settings a patch bundled in canary_patches.yml makes unnecessary, switched off for the
 // run when that patch is applied.
 //
 // Gran Turismo 6 v01.22 reads every frame back for its MLAA pass, so it only renders correctly
@@ -1487,7 +1522,7 @@ static usz apply_modification(std::vector<u32>& applied, patch_engine::patch_inf
 // removes the pass, after which the buffers only cost time. Tied to the patch being applied, not
 // to the version: other v01.22 executables are in circulation, and without the patch those still
 // need the buffers, which then stay as configured.
-static void armsx3_apply_patch_settings(const std::string& hash, const std::string& description)
+static void ecc_apply_patch_settings(const std::string& hash, const std::string& description)
 {
 	static constexpr std::string_view gt6_mlaa_hashes[] =
 	{
@@ -1645,6 +1680,8 @@ void patch_engine::apply(std::vector<u32>& applied_total, const std::string& nam
 		{
 			if (!patch->patch_group.empty())
 			{
+				std::lock_guard lock(m_mutex);
+
 				if (!m_applied_groups.insert(patch->patch_group).second)
 				{
 					patch.reset();
@@ -1660,14 +1697,44 @@ void patch_engine::apply(std::vector<u32>& applied_total, const std::string& nam
 		{
 			if (patch)
 			{
-				const usz old_size = apply_modification(applied_total, *patch, mem_translate, filesz, min_addr);
+				// Patches can be applied repeatedly (e.g. SPU images), log the result only the first time
+				auto log_key = std::make_pair(patch->hash, patch->description);
+				bool log_result = false;
 
-				if (applied_total.size() != old_size)
+				if (reader_lock lock(m_mutex); !m_logged_patches.contains(log_key))
+				{
+					log_result = true;
+				}
+
+				u32 skipped = 0;
+				const usz old_size = apply_modification(applied_total, *patch, mem_translate, filesz, min_addr, log_result, skipped);
+				const usz count = applied_total.size() - old_size;
+
+				if (!log_result || (!count && !skipped))
+				{
+					continue;
+				}
+
+				if (std::lock_guard lock(m_mutex); !m_logged_patches.emplace(std::move(log_key)).second)
+				{
+					// Already logged by another thread
+					continue;
+				}
+
+				if (count)
+				{
+					ecc_apply_patch_settings(patch->hash, patch->description);
+				}
+
+				if (!skipped)
 				{
 					patch_log.success("Applied patch (hash='%s', description='%s', author='%s', patch_version='%s', file_version='%s') (<- %u)",
-						patch->hash, patch->description, patch->author, patch->patch_version, patch->version, applied_total.size() - old_size);
-
-					armsx3_apply_patch_settings(patch->hash, patch->description);
+						patch->hash, patch->description, patch->author, patch->patch_version, patch->version, count);
+				}
+				else
+				{
+					patch_log.warning("%s patch (hash='%s', description='%s', author='%s', patch_version='%s', file_version='%s') (<- %u, skipped %u)",
+						count ? "Applied" : "Failed to apply", patch->hash, patch->description, patch->author, patch->patch_version, patch->version, count, skipped);
 				}
 			}
 		}

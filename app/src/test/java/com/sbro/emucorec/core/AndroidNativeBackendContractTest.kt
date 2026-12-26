@@ -11,7 +11,7 @@ class AndroidNativeBackendContractTest {
     @Test
     fun androidCubebUsesTheStableOpenSlBackend() {
         val source = repositoryRoot()
-            .resolve("core/rpcs3/Emu/Audio/Cubeb/CubebBackend.cpp")
+            .resolve("core/ecc/Emu/Audio/Cubeb/CubebBackend.cpp")
             .readText()
 
         val androidSelection = source.substringAfter("#ifdef __ANDROID__")
@@ -19,13 +19,13 @@ class AndroidNativeBackendContractTest {
 
         assertTrue("Android must select Cubeb's OpenSL ES backend", "\"opensl\"" in androidSelection)
         assertTrue("Other platforms must retain Cubeb's automatic backend", "backend_name = nullptr" in source)
-        assertTrue("The selected backend must be passed to cubeb_init", "cubeb_init(&ctx, \"RPCS3\", backend_name)" in source)
+        assertTrue("The selected backend must be passed to cubeb_init", "cubeb_init(&ctx, \"ECC\", backend_name)" in source)
     }
 
     @Test
     fun androidRsxCopiesResolveProtectedGuestPagesBeforeMemcpy() {
         val source = repositoryRoot()
-            .resolve("core/rpcs3/Emu/RSX/RSXOffload.cpp")
+            .resolve("core/ecc/Emu/RSX/RSXOffload.cpp")
             .readText()
 
         assertTrue("Android guest reads need a normal-context protection resolver", "prepare_guest_read" in source)
@@ -44,7 +44,7 @@ class AndroidNativeBackendContractTest {
     @Test
     fun androidVulkanTextureFallbackKeepsFastTransfersAndPreparesCpuReads() {
         val source = repositoryRoot()
-            .resolve("core/rpcs3/Emu/RSX/VK/VKTexture.cpp")
+            .resolve("core/ecc/Emu/RSX/VK/VKTexture.cpp")
             .readText()
 
         val androidFallback = source.substringAfter("#ifdef __ANDROID__", source)
@@ -60,7 +60,7 @@ class AndroidNativeBackendContractTest {
         val workingDirectory = Path.of(System.getProperty("user.dir"))
         return sequenceOf(workingDirectory, workingDirectory.parent)
             .filterNotNull()
-            .firstOrNull { Files.isDirectory(it.resolve("core/rpcs3/Emu")) }
+            .firstOrNull { Files.isDirectory(it.resolve("core/ecc/Emu")) }
             ?: error("Unable to locate repository root from $workingDirectory")
     }
 }

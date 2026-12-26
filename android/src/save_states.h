@@ -1,3 +1,7 @@
+// ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
 #pragma once
 
 #include <mutex>
@@ -12,7 +16,7 @@ namespace save_states
     bool busy();
     bool defer_stop();
     // App-owned numbered slots require their committed integrity metadata.
-    // External RPCS3 states keep the core's existing compatibility policy.
+    // External ECC states keep the core's existing compatibility policy.
     bool validate_slot_file(const std::string& path);
     // Startup only, while fully stopped: reclaim authenticated copies left by a killed process.
     void cleanup_history();

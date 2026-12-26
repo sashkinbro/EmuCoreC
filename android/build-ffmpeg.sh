@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # EmuCoreC: build FFmpeg 8.1.1 for Android (aarch64) with the NDK.
 #
-# The RPCS3 3rdparty/ffmpeg submodule only carries headers + vcpkg triplets,
-# and the RPCS3-Android/ffmpeg-android prebuilts are stuck at 5.1, which is too
+# The ECC 3rdparty/ffmpeg submodule only carries headers + vcpkg triplets,
+# and the ECC-Android/ffmpeg-android prebuilts are stuck at 5.1, which is too
 # old for the FFmpeg 6+ APIs RPCS3 master uses. So we build the matching
 # upstream release from source. Output lands in app/build/ffmpeg-android and is
 # consumed by android/ffmpeg.cmake via 3rdparty_ffmpeg.

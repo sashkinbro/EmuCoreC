@@ -1,3 +1,7 @@
+// ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
 #include <fstream>
 #include "stdafx.h"
 #include "save_states.h"
@@ -60,7 +64,7 @@
 #include "Emu/Cell/lv2/sys_usbd.h"
 #include "hidapi_libusb.h"
 #include "libusb.h"
-#include "rpcs3_version.h"
+#include "ecc_version.h"
 #include "Emu/Cell/Modules/cellMsgDialog.h"
 #include "Emu/Cell/Modules/cellSysutil.h"
 #include "util/asm.hpp"
@@ -573,7 +577,7 @@ struct GraphicsFrame : GSFrameBase {
   // lvalue-ref signature no longer overrides, which left GraphicsFrame abstract.
   void present_frame(std::vector<u8> &&data, u32 pitch, u32 width, u32 height,
                      bool is_bgra) const override {}
-  // Save slot thumbnails. RPCS3 already renders and hands over the finished frame here
+  // Save slot thumbnails. ECC already renders and hands over the finished frame here
   // whenever a screenshot is requested; this used to drop it, which is why the slot picker
   // had nothing to show. Kept as the most recent frame rather than written straight out:
   // the save that wants it happens later, after the VM has been killed, and there is no
@@ -617,10 +621,10 @@ void jit_announce(uptr, usz, std::string_view);
                 state == system_state::stopping ? "stopping" : "running");
   }
 
-  fmt::append(buf, "\nBuild: \"%s\"", rpcs3::get_verbose_version());
+  fmt::append(buf, "\nBuild: \"%s\"", ecc::get_verbose_version());
   fmt::append(buf, "\nDate: \"%s\"", std::chrono::system_clock::now());
 
-  __android_log_write(ANDROID_LOG_FATAL, "RPCS3", buf.c_str());
+  __android_log_write(ANDROID_LOG_FATAL, "ECC", buf.c_str());
 
   jit_announce(0, 0, "");
   utils::trap();
@@ -689,7 +693,7 @@ static FileType getFileType(const fs::file &file) {
     return FileType::Rap;
   }
 
-  // EmuCoreC: modern RPCS3 has no dev/iso; detect ISO9660 by its signature.
+  // EmuCoreC: modern ECC has no dev/iso; detect ISO9660 by its signature.
   file.seek(0x8001);
   std::array<char, 5> iso_sig{};
   if (file.read(iso_sig) && iso_sig == std::array<char, 5>{'C', 'D', '0', '0', '1'}) {
@@ -946,7 +950,7 @@ static std::pair<std::string, std::u32string> g_strings[] = {
                 "RPCN Login Error: Invalid Password"),
     MAKE_STRING(RPCN_ERROR_INVALID_TOKEN, "RPCN Login Error: Invalid Token"),
     MAKE_STRING(RPCN_ERROR_INVALID_PROTOCOL_VERSION,
-                "RPCN Misc Error: Protocol Version Error (outdated RPCS3?)"),
+                "RPCN Misc Error: Protocol Version Error (outdated ECC?)"),
     MAKE_STRING(RPCN_ERROR_UNKNOWN, "RPCN: Unknown Error"),
     MAKE_STRING(RPCN_SUCCESS_LOGGED_ON, "Successfully logged on RPCN!"),
     MAKE_STRING(RPCN_FRIEND_REQUEST_RECEIVED,
@@ -1483,239 +1487,43 @@ static void invokeSync(std::function<void(JNIEnv *)> cb) {
   }
 }
 
-struct ProgressMessageDialog : MsgDialogBase {
-  jlong progressId;
-  jlong value = 0;
-  jlong max = 0;
+// The install job whose compile progress the core reports, -1 for none
+class OfflineProgress {
+  static inline std::atomic<jlong> s_id = -1;
 
-  ProgressMessageDialog(jlong progressId) : progressId(progressId) {}
-
-  void Create(const std::string &msg, const std::string &title) override {
-    max = 100;
-    invokeSync([this, &msg](JNIEnv *env) {
-      Progress progress(env, progressId);
-      progress.report(0, 0, msg);
-    });
-  }
-
-  jlong getValue() const {
-    return value == max && max != 0 ? value - 1 : value;
-  }
-
-  void Close(bool success) override {
-    invokeSync([this](JNIEnv *env) {
-      Progress progress(env, progressId);
-      progress.report(0, 0);
-    });
-
-    //   Progress progress(env, progressId);
-    //   if (success) {
-    //     progress.success(0);
-    //   } else {
-    //     progress.failure();
-    //   }
-    // });
-  }
-
-  void SetMsg(const std::string &msg) override {
-    invokeSync([this, msg](JNIEnv *env) {
-      Progress(env, progressId).report(getValue(), max, msg);
-    });
-  }
-
-  void ProgressBarSetMsg(u32 progressBarIndex,
-                         const std::string &msg) override {
-    if (progressBarIndex != 0) {
-      report_fatal_error("Unexpected progress index in progress dialog");
-    }
-
-    invokeSync([this, msg](JNIEnv *env) {
-      Progress(env, progressId).report(getValue(), max, msg);
-    });
-  }
-
-  void ProgressBarReset(u32 progressBarIndex) override {
-    if (progressBarIndex != 0) {
-      report_fatal_error("Unexpected progress index in progress dialog");
-    }
-
-    value = 0;
-    invokeSync(
-        [this](JNIEnv *env) { Progress(env, progressId).report(value, max); });
-  }
-
-  void ProgressBarInc(u32 progressBarIndex, u32 delta) override {
-    if (progressBarIndex != 0) {
-      report_fatal_error("Unexpected progress index in progress dialog");
-    }
-
-    value += delta;
-
-    invokeSync([this](JNIEnv *env) {
-      Progress(env, progressId).report(getValue(), max);
-    });
-  }
-
-  void ProgressBarSetValue(u32 progressBarIndex, u32 value) override {
-    if (progressBarIndex != 0) {
-      report_fatal_error("Unexpected progress index in progress dialog");
-    }
-
-    this->value = value;
-
-    invokeSync([this](JNIEnv *env) {
-      Progress(env, progressId).report(getValue(), max);
-    });
-  }
-  void ProgressBarSetLimit(u32 index, u32 limit) override {
-    if (index != 0) {
-      report_fatal_error("Unexpected progress index in progress dialog");
-    }
-
-    max = limit;
-
-    invokeSync([this](JNIEnv *env) {
-      Progress(env, progressId).report(getValue(), max);
-    });
-  }
-};
-
-struct UiMessageDialog : MsgDialogBase {
-  // FIXME: implement
-
-  void Create(const std::string &msg, const std::string &title) override {}
-  void Close(bool success) override {}
-  void SetMsg(const std::string &msg) override {}
-  void ProgressBarSetMsg(u32 progressBarIndex,
-                         const std::string &msg) override {}
-  void ProgressBarReset(u32 progressBarIndex) override {}
-  void ProgressBarInc(u32 progressBarIndex, u32 delta) override {}
-  void ProgressBarSetValue(u32 progressBarIndex, u32 value) override {}
-  void ProgressBarSetLimit(u32 index, u32 limit) override {}
-};
-
-struct MessageDialog : MsgDialogBase {
-  std::unique_ptr<MsgDialogBase> impl = nullptr;
-
-  void Create(const std::string &msg, const std::string &title) override {
-    auto progressId = s_pendingProgressId.load();
-
-    emucorec_android.warning("MessageDialog::Create(%s, %s): source %s, id %d",
-                          msg, title, source, progressId);
-
-    if (progressId != -1) {
-      impl = std::make_unique<ProgressMessageDialog>(progressId);
-    } else {
-      impl = std::make_unique<UiMessageDialog>();
-    }
-
-    impl->type = type;
-    impl->source = source;
-    impl->Create(msg, title);
-  }
-
-  void Close(bool success) override { impl->Close(success); }
-
-  void SetMsg(const std::string &msg) override { impl->SetMsg(msg); }
-
-  void ProgressBarSetMsg(u32 progressBarIndex,
-                         const std::string &msg) override {
-    impl->ProgressBarSetMsg(progressBarIndex, msg);
-  }
-
-  void ProgressBarReset(u32 progressBarIndex) override {
-    impl->ProgressBarReset(progressBarIndex);
-  }
-
-  void ProgressBarInc(u32 progressBarIndex, u32 delta) override {
-    impl->ProgressBarInc(progressBarIndex, delta);
-  }
-
-  void ProgressBarSetValue(u32 progressBarIndex, u32 value) override {
-    impl->ProgressBarSetValue(progressBarIndex, value);
-  }
-
-  void ProgressBarSetLimit(u32 index, u32 limit) override {
-    impl->ProgressBarSetLimit(index, limit);
-  }
-
-  static void pushPendingProgressId(jlong id) {
+public:
+  static void push(jlong id) {
     jlong value = -1;
 
-    while (!s_pendingProgressId.compare_exchange_weak(value, id)) {
-      s_pendingProgressId.wait(value);
+    while (!s_id.compare_exchange_weak(value, id)) {
+      s_id.wait(value);
       value = -1;
     }
   }
 
-  static bool popPendingProgressId(jlong id) {
-    return s_pendingProgressId.compare_exchange_strong(id, -1);
+  static void pop(jlong id) {
+    if (s_id.compare_exchange_strong(id, -1)) {
+      s_id.notify_one();
+    }
   }
 
-private:
-  static std::atomic<jlong> s_pendingProgressId;
-};
+  static void report(bool open, const std::string &text, u32 percent) {
+    const jlong id = s_id.load();
 
-struct OverlaySaveDialog : SaveDialogBase {
-  s32 ShowSaveDataList(const std::string &base_dir,
-                       std::vector<SaveDataEntry> &save_entries, s32 focused,
-                       u32 op, vm::ptr<CellSaveDataListSet> listSet,
-                       bool enable_overlay) override {
-    emucorec_android.notice("ShowSaveDataList(save_entries=%d, focused=%d, "
-                         "op=0x%x, listSet=*0x%x, enable_overlay=%d)",
-                         save_entries.size(), focused, op, listSet,
-                         enable_overlay);
+    if (id == -1) {
+      return;
+    }
 
-    bool use_end = sysutil_send_system_cmd(CELL_SYSUTIL_DRAWING_BEGIN, 0) >= 0;
-
-    auto atExit = AtExit([&] {
-      if (use_end) {
-        sysutil_send_system_cmd(CELL_SYSUTIL_DRAWING_END, 0);
+    invokeAsync([id, open, text, percent](JNIEnv *env) {
+      if (open) {
+        // Full means finished to the app, and there may be another module
+        Progress(env, id).report(std::min<jlong>(percent, 99), 100, text);
+      } else {
+        Progress(env, id).report(0, 0);
       }
     });
-
-    if (!use_end) {
-      emucorec_android.error(
-          "ShowSaveDataList(): Not able to notify DRAWING_BEGIN callback "
-          "because one has already been sent!");
-    }
-
-    if (auto manager = g_fxo->try_get<rsx::overlays::display_manager>()) {
-      emucorec_android.notice("ShowSaveDataList: Showing native UI dialog");
-
-      s32 result = manager->create<rsx::overlays::save_dialog>()->show(
-          base_dir, save_entries, focused, op, listSet, enable_overlay);
-
-      if (result != rsx::overlays::user_interface::selection_code::error) {
-        emucorec_android.notice(
-            "ShowSaveDataList: Native UI dialog returned with selection %d",
-            result);
-
-        return result;
-      }
-
-      emucorec_android.error("ShowSaveDataList: Native UI dialog returned error");
-    }
-
-    return -2;
   }
 };
-
-class OverlayTrophyNotification : public TrophyNotificationBase {
-public:
-  s32 ShowTrophyNotification(
-      const SceNpTrophyDetails &trophy,
-      const std::vector<uchar> &trophy_icon_buffer) override {
-    if (auto manager = g_fxo->try_get<rsx::overlays::display_manager>()) {
-      auto popup = std::make_shared<rsx::overlays::trophy_notification>();
-      return manager->add(popup, false)->show(trophy, trophy_icon_buffer);
-    }
-
-    return 0;
-  }
-};
-
-std::atomic<jlong> MessageDialog::s_pendingProgressId = -1;
 
 struct CompilationWorkload {
   jlong progressId;
@@ -1828,7 +1636,7 @@ private:
 
 
     if (workload.progressId >= 0) {
-      MessageDialog::pushPendingProgressId(workload.progressId);
+      OfflineProgress::push(workload.progressId);
     }
     bool cleanup_done = false;
     auto cleanup = [&] {
@@ -1839,7 +1647,7 @@ private:
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
       }
       if (workload.progressId >= 0) {
-        MessageDialog::popPendingProgressId(workload.progressId);
+        OfflineProgress::pop(workload.progressId);
       }
     };
     AtExit cleanup_on_failure{cleanup};
@@ -1862,7 +1670,7 @@ private:
     // Emulator::Load() does exactly this at System.cpp:1766, well before it
     // loads anything.
     g_fxo->need<patch_engine>();
-    g_fxo->get<patch_engine>().append_global_patches();
+    g_fxo->get<patch_engine>().load_patches();
 
     // Map the PS3 address space.
     //
@@ -1884,7 +1692,7 @@ private:
     // Emulator::Init() does, or ppu_load_exec's vfs::get("/dev_flash/")
     // check in ppu_check_patch_spu_images aborts the process.
     {
-      const std::string emu_dir = rpcs3::utils::get_emu_dir();
+      const std::string emu_dir = ecc::utils::get_emu_dir();
       const std::string dev_hdd0 = g_cfg_vfs.get(g_cfg_vfs.dev_hdd0, emu_dir);
       const std::string dev_flash = g_cfg_vfs.get_dev_flash();
 
@@ -2081,7 +1889,7 @@ static void setupCallbacks() {
       .on_stop = [] { save_states::stopped(); usb_android_release_devices(); },
       .on_ready = [](auto...) {},
       .on_missing_fw = [](auto...) {},
-      // RPCS3's stop watchdog calls this when shutting the VM down has taken about 10
+      // ECC's stop watchdog calls this when shutting the VM down has taken about 10
       // seconds, and again later if it is still going. It was a no-op, so the one thing
       // upstream does about a deadlocked stop -- tell somebody -- did not happen here: the
       // join thread went on spinning, the progress overlay sat at its last figure, and the
@@ -2192,14 +2000,8 @@ static void setupCallbacks() {
             return result;
           },
       .get_audio_enumerator = [](auto...) { return nullptr; },
-      .get_msg_dialog = [] { return std::make_shared<MessageDialog>(); },
       .get_osk_dialog = [](auto...) { return nullptr; },
-      .get_save_dialog =
-          [](auto...) { return std::make_unique<OverlaySaveDialog>(); },
-      .get_sendmessage_dialog = [](auto...) { return nullptr; },
-      .get_recvmessage_dialog = [](auto...) { return nullptr; },
-      .get_trophy_notification_dialog =
-          [](auto...) { return std::make_unique<OverlayTrophyNotification>(); },
+      .on_offline_progress = &OfflineProgress::report,
       .get_localized_string = [](localized_string_id id,
                                  const char *args) -> std::string {
         const auto *entry = find_localized_string(id);
@@ -2237,7 +2039,7 @@ static void setupCallbacks() {
       .on_install_pkgs =
           [](const std::vector<std::string> &pkgs, bool from_optical_drive) {
             for (const std::string &pkg : pkgs) {
-              if (!rpcs3::utils::install_pkg(pkg, from_optical_drive)) {
+              if (!ecc::utils::install_pkg(pkg, from_optical_drive)) {
                 emucorec_android.error("cd install pkgs: failed to install %s",
                                     pkg);
                 return false;
@@ -2257,7 +2059,7 @@ static void setupCallbacks() {
       // Recommended settings for this title, as config YAML content. The app
       // splits the bundled api.rpcs3.net snapshot (see ConfigDatabaseSeeder)
       // into one file per title because the Qt downloader used by desktop
-      // RPCS3 is not part of this build.
+      // ECC is not part of this build.
       .get_database_config =
           [](const std::string &title_id) -> std::string {
             if (title_id.empty()) {
@@ -2537,7 +2339,7 @@ extern "C" bool emucorec_initialize(std::string_view rootDir,
   }
 
   logs::stored_message ver{emucorec_android.always()};
-  ver.text = fmt::format("EmuCoreC-ps3-android v%s", rpcs3::get_version().to_string());
+  ver.text = fmt::format("EmuCoreC Core (ECC) v%s", ecc::get_version().to_string());
 
   // Write exact SoC identity (from Android, not inferred from MIDRs)
   logs::stored_message soc{emucorec_android.always()};
@@ -2815,8 +2617,8 @@ extern "C" void emucorec_kill() {
 }
 extern "C" void emucorec_resume() { Emu.Resume(); }
 
-// The counterpart to emucorec_resume, which had none. Rpcs3Bridge.pause() set a bool and returned,
-// on the belief that "RPCS3 has no explicit pause entry point" -- but Emu.Pause() is right here,
+// The counterpart to emucorec_resume, which had none. EccBridge.pause() set a bool and returned,
+// on the belief that "ECC has no explicit pause entry point" -- but Emu.Pause() is right here,
 // and emucorec_surfaceEvent has always called it on surface loss. That is why BACKGROUNDING the app
 // was the only thing that actually paused, while the in-game pause menu left the emulator running
 // underneath it, and why pause/resume were asymmetric: resume() reached the core, pause() did not.
@@ -2853,14 +2655,14 @@ extern "C" std::string emucorec_getTitleId() { return Emu.GetTitleID(); }
 // ---------------------------------------------------------------------------
 // Patches / graphics mods
 //
-// RPCS3 keeps two files:
+// ECC keeps two files:
 //   patches/patch.yml   - the patch DATABASE, downloaded from rpcs3.net
 //   patch_config.yml    - which patches are ENABLED, keyed
 //                         hash -> description -> title -> serial -> app_version
 //
 // Both are YAML with a fiddly nested shape, and patch_engine already parses and
 // writes them. So the app downloads the bytes and everything else happens here,
-// through RPCS3's own code -- reimplementing the format in Kotlin would be a
+// through ECC's own code -- reimplementing the format in Kotlin would be a
 // second parser to keep in sync with upstream.
 // ---------------------------------------------------------------------------
 
@@ -2982,7 +2784,7 @@ extern "C" std::string emucorec_probeDiscInfo(std::string_view isoPath,
           !safe_psf_get_string(psf, "TITLE_ID").empty() &&
           !safe_psf_get_string(psf, "CONTENT_ID").empty() &&
           fs::is_file(path + "/C00/PARAM.SFO")) {
-        return read_sfo_game_info(rpcs3::utils::get_sfo_dir_from_game_path(path), iconOut);
+        return read_sfo_game_info(ecc::utils::get_sfo_dir_from_game_path(path), iconOut);
       }
       return read_sfo_game_info(path, iconOut);
     }
@@ -3702,7 +3504,7 @@ static bool installEdat(JNIEnv *env, fs::file &&file, jlong progressId,
   }
 
   const auto licenseFile =
-      fmt::format("%shome/%s/exdata/%s.edat", rpcs3::utils::get_hdd0_dir(),
+      fmt::format("%shome/%s/exdata/%s.edat", ecc::utils::get_hdd0_dir(),
                   Emu.GetUsr(), npdHeader.content_id);
 
   file.seek(0);
@@ -3753,7 +3555,7 @@ static bool installRap(JNIEnv *env, fs::file &&file, jlong progressId,
   }
 
   const auto licenseFile =
-      fmt::format("%shome/%s/exdata/%s.rap", rpcs3::utils::get_hdd0_dir(),
+      fmt::format("%shome/%s/exdata/%s.rap", ecc::utils::get_hdd0_dir(),
                   Emu.GetUsr(), npd->content_id);
 
   if (!fs::write_file(licenseFile, fs::open_mode::create + fs::open_mode::trunc,
@@ -4153,7 +3955,7 @@ extern "C" bool emucorec_uninstallGame(std::string_view path) {
 
   // Refuse anything that is not inside the emulator's own game storage, so a
   // mis-sent path cannot delete a user's ROM folder.
-  const std::string hdd0 = rpcs3::utils::get_hdd0_dir();
+  const std::string hdd0 = ecc::utils::get_hdd0_dir();
   const std::string games = hdd0 + "game/";
   if (!dir.starts_with(games)) {
     emucorec_android.error("uninstallGame: refusing path outside %s: %s", games,
@@ -4242,7 +4044,7 @@ extern "C" std::string emucorec_systemInfo() {
 
   {
     vk::instance device_enum_context;
-    if (device_enum_context.create("RPCS3")) {
+    if (device_enum_context.create("ECC")) {
       device_enum_context.bind();
       const std::vector<vk::physical_device> &gpus =
           device_enum_context.enumerate_devices();
@@ -4304,7 +4106,7 @@ extern "C" std::string emucorec_getUser() { return Emu.GetUsr(); }
 // Settings bridge.
 //
 // The Compose settings screen is GENERATED from this JSON -- it is not a
-// hand-written list of screens. That is how all ~281 entries of RPCS3's config
+// hand-written list of screens. That is how all ~281 entries of ECC's config
 // tree (Core, VFS, Video/Vulkan/Perf-Overlay, Audio, Input/Output, System, Net,
 // Savestate, Miscellaneous) show up without anyone maintaining a UI per knob.
 // Break the shape below and the entire settings UI silently empties out.
@@ -4634,7 +4436,7 @@ static bool settings_set(std::string_view path, std::string_view valueString, bo
   // the RSX thread starts -- so changing an overlay setting mid-session did
   // nothing until the next boot. Desktop re-applies after every settings change
   // in main_application::OnEmuSettingsChange(), which lives in
-  // rpcs3qt/CMakeLists.txt and is therefore not part of this build.
+  // eccqt/CMakeLists.txt and is therefore not part of this build.
   //
   // Scoped to the overlay nodes on purpose: applyTo() pushes ~200 settings at
   // boot and re-applying every overlay property 200 times would be pure waste.
@@ -4647,7 +4449,7 @@ static bool settings_set(std::string_view path, std::string_view valueString, bo
   //
   // Do NOT route these through Emu.CallFromMainThread hoping to make them safer. It
   // defers nothing here: the Android call_from_main_thread callback runs the function
-  // INLINE on the caller's thread. All it adds is RPCS3's state-guard wrapper, a
+  // INLINE on the caller's thread. All it adds is ECC's state-guard wrapper, a
   // std::function allocation and a log call, on a path applyTo hits eleven times per
   // settings change. Doing that livelocked Minecraft on load: one SPU pinned in
   // do_putllc retrying a reservation forever, the PPU stalled behind it and the RSX
@@ -4681,7 +4483,7 @@ extern "C" bool emucorec_queueGameSetting(std::string_view path, std::string_vie
 }
 
 extern "C" std::string emucorec_getVersion() {
-  return rpcs3::get_version().to_string();
+  return "ECC " + ecc::get_version().to_string();
 }
 
 extern "C" void emucorec_setMicrophoneDevices(JNIEnv* env, jobjectArray names, jintArray ids) {

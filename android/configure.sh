@@ -16,7 +16,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # 19.0.1 mis-analyses fmt::throw_exception -- that is a CTAD struct whose
 # constructor AND destructor are [[noreturn]], not a function -- so every switch
 # default: that ends in it trips -Werror,-Wreturn-type. It killed 4 TUs in
-# rpcs3_emu (SPUThread.{h,cpp}, SPULLVMRecompiler.cpp, SPUCommonRecompiler.cpp,
+# ecc_emu (SPUThread.{h,cpp}, SPULLVMRecompiler.cpp, SPUCommonRecompiler.cpp,
 # lv2.cpp) at 2510/3123. Verified: all 4 compile with 0 errors under clang 21.
 # Do NOT "fix" this with -Wno-error=return-type; the code is fine, the old
 # compiler was not. rpcsx-ui-android pins the NDK 29 line for the same reason.
@@ -52,7 +52,7 @@ exec "$CM/cmake" -S "$ROOT/core" -B "$BUILD_DIR" -G Ninja \
   -DUSE_DISCORD_RPC=OFF \
   -DUSE_FAUDIO=OFF \
   -DUSE_LIBEVDEV=OFF \
-  `# LLVM 22 from the pinned submodule, statically linked` \
+  `# LLVM 23 from the pinned submodule, statically linked` \
   -DWITH_LLVM=ON \
   -DBUILD_LLVM=ON \
   -DSTATIC_LINK_LLVM=ON \

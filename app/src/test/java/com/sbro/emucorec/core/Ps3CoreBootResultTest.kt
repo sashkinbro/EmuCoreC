@@ -10,7 +10,7 @@ class Ps3CoreBootResultTest {
     fun everyNativeBootResultIsDecodedWithoutChangingItsMeaning() {
         val workingDirectory = Path.of(System.getProperty("user.dir"))
         val header = sequenceOf(workingDirectory, workingDirectory.parent)
-            .map { it.resolve("core/rpcs3/Emu/System.h") }
+            .map { it.resolve("core/ecc/Emu/System.h") }
             .first(Files::isRegularFile)
         val declaration = Files.readString(header)
             .substringAfter("enum class game_boot_result : u32")

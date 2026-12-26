@@ -19,7 +19,7 @@ setlocal ENABLEDELAYEDEXPANSION
 setlocal ENABLEEXTENSIONS
 
 rem // Try to get git path from environment variable
-set GIT_VERSION_FILE=%~p0..\rpcs3\git-version.h
+set GIT_VERSION_FILE=%~p0..\ecc\git-version.h
 if not defined GIT (
 	echo GIT not defined, using git as command.
 	set GIT='git'
@@ -61,10 +61,10 @@ if errorlevel 1 (
 
 rem // Check if the generated file exists and if we should skip the rest of the script.
 if exist "%GIT_VERSION_FILE%" (
-	rem // Skip updating the file if RPCS3_GIT_VERSION_NO_UPDATE is 1.
-	findstr /B /C:"#define RPCS3_GIT_VERSION_NO_UPDATE 1" "%GIT_VERSION_FILE%" > NUL
+	rem // Skip updating the file if ECC_GIT_VERSION_NO_UPDATE is 1.
+	findstr /B /C:"#define ECC_GIT_VERSION_NO_UPDATE 1" "%GIT_VERSION_FILE%" > NUL
 	if not errorlevel 1 (
-		echo Skip updating the file: RPCS3_GIT_VERSION_NO_UPDATE is 1.
+		echo Skip updating the file: ECC_GIT_VERSION_NO_UPDATE is 1.
 		goto done
 	)
 )
@@ -77,12 +77,12 @@ if errorlevel 1 (
 
 	echo // This is a generated file. > "%GIT_VERSION_FILE%"
 	echo. >> "%GIT_VERSION_FILE%"
-	echo #define RPCS3_GIT_VERSION ^"local_build^" >> "%GIT_VERSION_FILE%"
-	echo #define RPCS3_GIT_BRANCH ^"local_build^" >> "%GIT_VERSION_FILE%"
-	echo #define RPCS3_GIT_FULL_BRANCH ^"local_build^" >> "%GIT_VERSION_FILE%"
+	echo #define ECC_GIT_VERSION ^"local_build^" >> "%GIT_VERSION_FILE%"
+	echo #define ECC_GIT_BRANCH ^"local_build^" >> "%GIT_VERSION_FILE%"
+	echo #define ECC_GIT_FULL_BRANCH ^"local_build^" >> "%GIT_VERSION_FILE%"
 	echo. >> "%GIT_VERSION_FILE%"
 	echo // If you don't want this file to update/recompile, change to 1. >> "%GIT_VERSION_FILE%"
-	echo #define RPCS3_GIT_VERSION_NO_UPDATE 0 >> "%GIT_VERSION_FILE%"
+	echo #define ECC_GIT_VERSION_NO_UPDATE 0 >> "%GIT_VERSION_FILE%"
 	goto done
 )
 
@@ -176,11 +176,11 @@ if exist "%GIT_VERSION_FILE%" (
 )
 
 echo // This is a generated file. > "%GIT_VERSION_FILE%"
-echo #define RPCS3_GIT_VERSION "%GIT_VERSION%" >> "%GIT_VERSION_FILE%"
-echo #define RPCS3_GIT_BRANCH ^"%GIT_BRANCH%^" >> "%GIT_VERSION_FILE%"
-echo #define RPCS3_GIT_FULL_BRANCH ^"%GIT_FULL_BRANCH%^" >> "%GIT_VERSION_FILE%"
+echo #define ECC_GIT_VERSION "%GIT_VERSION%" >> "%GIT_VERSION_FILE%"
+echo #define ECC_GIT_BRANCH ^"%GIT_BRANCH%^" >> "%GIT_VERSION_FILE%"
+echo #define ECC_GIT_FULL_BRANCH ^"%GIT_FULL_BRANCH%^" >> "%GIT_VERSION_FILE%"
 echo // If you don't want this file to update/recompile, change to 1. >> "%GIT_VERSION_FILE%"
-echo #define RPCS3_GIT_VERSION_NO_UPDATE 0 >> "%GIT_VERSION_FILE%"
+echo #define ECC_GIT_VERSION_NO_UPDATE 0 >> "%GIT_VERSION_FILE%"
 
 :done
 

@@ -1,7 +1,7 @@
 #glslang
 
 if(USE_SYSTEM_GLSLANG)
-  message(STATUS "RPCS3: using shared glslang")
+  message(STATUS "ECC: using shared glslang")
   find_package(glslang REQUIRED GLOBAL)
   add_library(3rdparty_glslang INTERFACE)
   target_link_libraries(3rdparty_glslang INTERFACE glslang::SPIRV)

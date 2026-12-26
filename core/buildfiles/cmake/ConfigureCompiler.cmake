@@ -1,4 +1,8 @@
-# Check and configure compiler options for RPCS3
+# ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
+# Check and configure compiler options for ECC
 
 if(USE_ARM_LSE2)
 	add_compile_definitions(ARM_FEATURE_LSE2=1)

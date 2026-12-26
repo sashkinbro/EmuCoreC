@@ -113,8 +113,8 @@ void protect_immediate(void* ptr,u64 length,utils::protection prot) {
 
 
 def translation_unit():
-    mm = source("core/rpcs3/Emu/RSX/Host/MM.cpp")
-    header = source("core/rpcs3/Emu/RSX/Host/MM.h")
+    mm = source("core/ecc/Emu/RSX/Host/MM.cpp")
+    header = source("core/ecc/Emu/RSX/Host/MM.h")
     # Reject a missing public API before the compiler, with a useful regression
     # failure instead of a large set of unrelated generated-code diagnostics.
     assert "void mm_protect_immediate(" in header, "missing immediate-protection public API"
@@ -124,8 +124,8 @@ def translation_unit():
     block = header[header.index("namespace rsx"):header.index("\n\tbool mm_is_accessible")]+"\n}\n"
     queue = mm[mm.index("namespace rsx"):mm.index("\n\tvoid mm_flush_lazy()")]+"\n}\n"
     text = PRELUDE + ranges + block + queue + SUPPORT
-    callers = caller_statements("core/rpcs3/Emu/RSX/Common/texture_cache.h")
-    callers += caller_statements("core/rpcs3/Emu/RSX/RSXZCULL.cpp")
+    callers = caller_statements("core/ecc/Emu/RSX/Common/texture_cache.h")
+    callers += caller_statements("core/ecc/Emu/RSX/RSXZCULL.cpp")
     assert len(callers) == 6, f"expected six production caller paths, got {len(callers)}"
     for index, (statement, _) in enumerate(callers):
         text += f"\nvoid caller_{index}(u32 address) {{\n"

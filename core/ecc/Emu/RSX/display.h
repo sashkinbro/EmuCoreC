@@ -1,0 +1,47 @@
+// ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
+#pragma once
+
+#ifdef _WIN32
+#include <windows.h>
+#elif defined(__APPLE__)
+#include <TargetConditionals.h>
+#elif defined(HAVE_X11)
+// Cannot include Xlib.h before Qt
+// and we don't need all of Xlib anyway
+using Display = struct _XDisplay;
+using Window  = unsigned long;
+#endif
+
+#ifdef HAVE_WAYLAND
+#include <wayland-client.h>
+#endif
+
+#ifdef _WIN32
+using display_handle_t = HWND;
+#elif defined(__APPLE__)
+// iOS and macOS views differ, so the class the handle points at is named here
+#if TARGET_OS_IPHONE
+#define RSX_APPLE_VIEW_CLASS UIView
+#else
+#define RSX_APPLE_VIEW_CLASS NSView
+#endif
+using display_handle_t = void*; // RSX_APPLE_VIEW_CLASS*
+#else
+#include <variant>
+using display_handle_t = std::variant<
+#if defined(HAVE_X11) && defined(HAVE_WAYLAND)
+	std::pair<Display*, Window>, std::pair<wl_display*, wl_surface*>
+#elif defined(HAVE_X11)
+	std::pair<Display*, Window>
+#elif defined(HAVE_WAYLAND)
+	std::pair<wl_display*, wl_surface*>
+#elif defined(ANDROID)
+	struct ANativeWindow*
+#endif
+>;
+#endif
+
+using draw_context_t = void*;

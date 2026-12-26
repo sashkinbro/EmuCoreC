@@ -1,3 +1,7 @@
+// ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
 #include "util/types.hpp"
 #include "util/sysinfo.hpp"
 #include "JIT.h"
@@ -11,7 +15,7 @@
 
 #ifdef __linux__
 #include <unistd.h>
-#define CAN_OVERCOMMIT
+//#define CAN_OVERCOMMIT
 #endif
 
 #if defined(__APPLE__)
@@ -85,7 +89,7 @@ void jit_announce(uptr func, usz size, std::string_view name)
 	{
 		struct entry
 		{
-			u64 addr; // RPCS3 process address
+			u64 addr; // ECC process address
 			u32 size; // Function size
 			u32 off; // Function offset
 		};
@@ -120,10 +124,10 @@ void jit_announce(uptr func, usz size, std::string_view name)
 	}
 }
 
-static u8* get_jit_memory()
+static u8* get_jit_memory(bool reset = false)
 {
 	// Reserve 2G memory (magic static)
-	static void* const s_memory2 = []() -> void*
+	auto reserve = [](void* prev) -> void*
 	{
 #if defined(__APPLE__) && defined(ARCH_ARM64)
 		// Pool 2 is carved from the JIT dual-map block, so it shares the AsmJIT arena's write alias.
@@ -136,14 +140,22 @@ static u8* get_jit_memory()
 			ptr = utils::memory_reserve(utils::jit_data_off + 0x40000000, true);
 		}
 #else
-		void* ptr = utils::memory_reserve(0x80000000, true);
+		void* ptr = FN(x ? x : utils::memory_reserve(0x80000000, true))(utils::memory_reserve(0x80000000, prev, false, true));
 #endif
 #ifdef CAN_OVERCOMMIT
 		utils::memory_commit(ptr, 0x80000000);
 		utils::memory_protect(ptr, 0x40000000, utils::protection::wx);
 #endif
 		return ptr;
-	}();
+	};
+
+	static void* s_memory2 = reserve(nullptr);
+
+	if (reset)
+	{
+		utils::memory_release(s_memory2, 0x80000000);
+		s_memory2 = reserve(s_memory2);
+	}
 
 	return static_cast<u8*>(s_memory2);
 }
@@ -373,16 +385,15 @@ void jit_runtime::finalize() noexcept
 #endif
 	// Reset JIT memory
 #ifdef CAN_OVERCOMMIT
-	utils::memory_reset(get_jit_memory(), 0x80000000, true);
-	utils::memory_protect(get_jit_memory(), 0x40000000, utils::protection::wx);
-#else
-#if defined(__APPLE__) && defined(ARCH_ARM64)
+	get_jit_memory(true);
+#elif defined(__APPLE__) && defined(ARCH_ARM64)
 	// Only pool 2's two halves: the rest of the execute half holds the AsmJIT arena and pool 3.
 	utils::memory_decommit(get_jit_memory(), 0x40000000, true);
 	utils::memory_decommit(get_jit_memory() + utils::jit_data_off, 0x40000000, true);
 #else
+	// Decommit in place (one MAP_FIXED mapping) instead of releasing and reserving again: the range
+	// can't be taken by another thread in between, and trampolines built before main() keep their address.
 	utils::memory_decommit(get_jit_memory(), 0x80000000, true);
-#endif
 #endif
 
 	s_code_pos = 0;

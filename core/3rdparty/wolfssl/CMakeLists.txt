@@ -1,5 +1,5 @@
 if(USE_SYSTEM_WOLFSSL)
-	message(STATUS "RPCS3: using shared wolfssl")
+	message(STATUS "ECC: using shared wolfssl")
 	pkg_check_modules(WolfSSL REQUIRED IMPORTED_TARGET wolfssl>=4.7.0)
 	add_library(wolfssl INTERFACE)
 	target_link_libraries(wolfssl INTERFACE PkgConfig::WolfSSL)

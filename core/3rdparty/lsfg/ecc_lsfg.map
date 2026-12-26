@@ -1,0 +1,32 @@
+/* Exported surface of libecc_lsfg.so.
+ *
+ * This list IS the isolation. framegen and volk are statically linked into this library and
+ * between them define 655 globals named vkCreateImage, vkQueueSubmit, ... -- 124 of which are
+ * exactly the names libemucorec-core.so's Vulkan loader declares. If any of those stay dynamic,
+ * the loader is free to bind the renderer's entry points to framegen's copies, and framegen's
+ * volkLoadDevice() has already pointed those at a different VkDevice.
+ *
+ * -fvisibility=hidden covers most of it; this covers the rest, including anything upstream marks
+ * __attribute__((visibility("default"))) -- which framegen's public API does.
+ *
+ * Check it, do not assume it:
+ *   llvm-nm --defined-only --extern-only libecc_lsfg.so
+ * Nothing but ecc_lsfg_* should be listed.
+ */
+{
+	global:
+		ecc_lsfg_abi_version;
+		ecc_lsfg_initialize;
+		ecc_lsfg_create_context_ahb;
+		ecc_lsfg_present;
+		ecc_lsfg_destroy_context;
+		ecc_lsfg_wait_idle;
+		ecc_lsfg_finalize;
+		ecc_lsfg_last_error;
+		ecc_lsfg_import_shaders;
+		ecc_lsfg_shader_count;
+		ecc_lsfg_get_shader;
+
+	local:
+		*;
+};

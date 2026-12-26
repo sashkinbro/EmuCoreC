@@ -1,0 +1,56 @@
+// ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
+#pragma once
+// ECC: Android targets OpenGL ES 3.2, which has no GLEW and no desktop GL
+// entry points. OpenGL_ES.hpp stands in for both. Everything ES-specific lives
+// in that file and OpenGL_ES.cpp; this guard is the whole upstream footprint.
+#ifdef __ANDROID__
+#include "OpenGL_ES.hpp"
+#else
+
+#ifndef _WIN32
+#include <GL/glew.h>
+#endif
+
+#ifdef _WIN32
+#include <Windows.h>
+#include "GL/gl.h"
+#include <glext.h>
+typedef BOOL (WINAPI* PFNWGLSWAPINTERVALEXTPROC) (int interval);
+
+#define OPENGL_PROC(p, n) extern p gl##n
+#define WGL_PROC(p, n) extern p wgl##n
+#define OPENGL_PROC2(p, n, tn) OPENGL_PROC(p, n)
+	#include "GLProcTable.h"
+#undef OPENGL_PROC
+#undef WGL_PROC
+#undef OPENGL_PROC2
+
+#elif defined(__APPLE__)
+#include <OpenGL/gl.h>
+#include <OpenGL/glu.h>
+
+#else
+#include <GL/gl.h>
+#ifdef HAVE_X11
+#include <GL/glxew.h>
+#include <GL/glx.h>
+#include <GL/glxext.h>
+#endif
+#endif
+
+#endif // __ANDROID__
+
+#ifndef GL_TEXTURE_BUFFER_BINDING
+//During spec release, this enum was removed during upgrade from ARB equivalent
+//See https://www.khronos.org/bugzilla/show_bug.cgi?id=844
+#define GL_TEXTURE_BUFFER_BINDING 0x8C2A
+#endif
+
+namespace gl
+{
+	void init();
+	void set_swapinterval(int interval);
+}

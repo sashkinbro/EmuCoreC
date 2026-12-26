@@ -1,4 +1,8 @@
-﻿# EmuCoreC: the Android shared library, built on UPSTREAM RPCS3.
+﻿# ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
+# EmuCoreC: the Android shared library, built on UPSTREAM RPCS3.
 #
 # NOTE ON LAYOUT (this is the important part):
 # The RPCSX lineage used to make android/ the top-level CMake project and do
@@ -14,20 +18,20 @@
 # option overrides are passed on the cmake command line (-D...) rather than
 # set() here, since they must be visible before add_subdirectory(3rdparty).
 #
-# The emulator core lives under core/ (rpcs3/, 3rdparty/, Utilities/, bin/,
+# The emulator core lives under core/ (ecc/, 3rdparty/, Utilities/, bin/,
 # buildfiles/ ...); core/CMakeLists.txt is the CMake project root, so
 # CMAKE_SOURCE_DIR points there. This android/ directory stays at the repository
 # root and is added back in from there. Everything below therefore addresses
 # sources through ${CMAKE_SOURCE_DIR}, which is core/ -- not the repository root.
 #
-# Upstream's core target is `rpcs3_emu`. Upstream's rpcs3/CMakeLists.txt already
-# guards Qt / rpcs3qt / rpcs3_lib / the rpcs3 executable behind `if (NOT ANDROID)`
+# Upstream's core target is `ecc_emu`. Upstream's ecc/CMakeLists.txt already
+# guards Qt / eccqt / ecc_lib / the ecc executable behind `if (NOT ANDROID)`
 # while calling `add_subdirectory(Emu)` unconditionally, so a core-only Android
 # configuration is something upstream half-supports already.
 
-# rpcs3/Input/ is not a library upstream -- its sources are compiled straight
-# into the `rpcs3` executable, which lives inside `if (NOT ANDROID)`. So on
-# Android nothing builds them, yet rpcs3_emu references pad_thread and
+# ecc/Input/ is not a library upstream -- its sources are compiled straight
+# into the `ecc` executable, which lives inside `if (NOT ANDROID)`. So on
+# Android nothing builds them, yet ecc_emu references pad_thread and
 # ps_move_tracker (cellPad's LDD pad API, cellGem's tracker), and the link fails
 # with undefined symbols. Build the platform-safe subset here.
 #
@@ -35,30 +39,30 @@
 #   evdev_/xinput_/mm_/sdl_*      - Linux/Windows/SDL backends, all disabled
 #   basic_keyboard_/basic_mouse_/
 #   keyboard_pad_/raw_mouse_/
-#   gui_pad_thread/mouse_gyro_    - Qt-dependent (rpcs3qt is not built here)
+#   gui_pad_thread/mouse_gyro_    - Qt-dependent (eccqt is not built here)
 #   camera_video_sink             - Qt multimedia
 set(EMUCOREC_INPUT_SOURCES
-    ${CMAKE_SOURCE_DIR}/rpcs3/Input/pad_thread.cpp
-    ${CMAKE_SOURCE_DIR}/rpcs3/Input/product_info.cpp
-    ${CMAKE_SOURCE_DIR}/rpcs3/Input/hid_instance.cpp
-    ${CMAKE_SOURCE_DIR}/rpcs3/Input/hid_pad_handler.cpp
-    ${CMAKE_SOURCE_DIR}/rpcs3/Input/wiimote_handler.cpp
-    ${CMAKE_SOURCE_DIR}/rpcs3/Input/ds3_pad_handler.cpp
-    ${CMAKE_SOURCE_DIR}/rpcs3/Input/ds4_pad_handler.cpp
-    ${CMAKE_SOURCE_DIR}/rpcs3/Input/dualsense_pad_handler.cpp
-    ${CMAKE_SOURCE_DIR}/rpcs3/Input/skateboard_pad_handler.cpp
-    ${CMAKE_SOURCE_DIR}/rpcs3/Input/ps_move_handler.cpp
-    ${CMAKE_SOURCE_DIR}/rpcs3/Input/ps_move_config.cpp
-    ${CMAKE_SOURCE_DIR}/rpcs3/Input/ps_move_calibration.cpp
-    ${CMAKE_SOURCE_DIR}/rpcs3/Input/ps_move_tracker.cpp
-    ${CMAKE_SOURCE_DIR}/rpcs3/Input/blob_detector.cpp
+    ${CMAKE_SOURCE_DIR}/ecc/Input/pad_thread.cpp
+    ${CMAKE_SOURCE_DIR}/ecc/Input/product_info.cpp
+    ${CMAKE_SOURCE_DIR}/ecc/Input/hid_instance.cpp
+    ${CMAKE_SOURCE_DIR}/ecc/Input/hid_pad_handler.cpp
+    ${CMAKE_SOURCE_DIR}/ecc/Input/wiimote_handler.cpp
+    ${CMAKE_SOURCE_DIR}/ecc/Input/ds3_pad_handler.cpp
+    ${CMAKE_SOURCE_DIR}/ecc/Input/ds4_pad_handler.cpp
+    ${CMAKE_SOURCE_DIR}/ecc/Input/dualsense_pad_handler.cpp
+    ${CMAKE_SOURCE_DIR}/ecc/Input/skateboard_pad_handler.cpp
+    ${CMAKE_SOURCE_DIR}/ecc/Input/ps_move_handler.cpp
+    ${CMAKE_SOURCE_DIR}/ecc/Input/ps_move_config.cpp
+    ${CMAKE_SOURCE_DIR}/ecc/Input/ps_move_calibration.cpp
+    ${CMAKE_SOURCE_DIR}/ecc/Input/ps_move_tracker.cpp
+    ${CMAKE_SOURCE_DIR}/ecc/Input/blob_detector.cpp
     # pad_thread references mouse_gyro_handler directly, so it is not optional
     # despite the "mouse" name. Upstream's implementation is Qt-only; EmuCoreC
     # provides a Qt-free one under android/Input/.
     ${CMAKE_CURRENT_SOURCE_DIR}/Input/mouse_gyro_handler.cpp
     # Ours: on-screen touch controls.
-    ${CMAKE_SOURCE_DIR}/rpcs3/Input/virtual_pad_handler.cpp
-    ${CMAKE_SOURCE_DIR}/rpcs3/Input/virtual_keyboard_handler.cpp
+    ${CMAKE_SOURCE_DIR}/ecc/Input/virtual_pad_handler.cpp
+    ${CMAKE_SOURCE_DIR}/ecc/Input/virtual_keyboard_handler.cpp
 )
 
 add_library(emucorec-core SHARED
@@ -66,11 +70,11 @@ add_library(emucorec-core SHARED
     src/save_states.cpp
     # Capture runs through non-blocking native frame/audio queues.
     src/remote_play.cpp
-    ${CMAKE_SOURCE_DIR}/rpcs3/dev/iso.cpp
+    ${CMAKE_SOURCE_DIR}/ecc/dev/iso.cpp
     ${EMUCOREC_INPUT_SOURCES}
-    # rpcs3::get_version() and friends. Like Input/, this is compiled into the
-    # `rpcs3` executable upstream, not into rpcs3_emu, so Android never gets it.
-    ${CMAKE_SOURCE_DIR}/rpcs3/rpcs3_version.cpp
+    # ecc::get_version() and friends. Like Input/, this is compiled into the
+    # `ecc` executable upstream, not into ecc_emu, so Android never gets it.
+    ${CMAKE_SOURCE_DIR}/ecc/ecc_version.cpp
 )
 
 # Ship as libemucorec-core.so, which is the name the app loads
@@ -82,27 +86,27 @@ set_target_properties(emucorec-core PROPERTIES OUTPUT_NAME emucorec-core)
 
 target_compile_features(emucorec-core PRIVATE cxx_std_23)
 
-target_include_directories(rpcs3_emu PRIVATE
+target_include_directories(ecc_emu PRIVATE
     ${CMAKE_SOURCE_DIR}/3rdparty/librashader/include
 )
 
 target_include_directories(emucorec-core PRIVATE
     ${CMAKE_SOURCE_DIR}
-    ${CMAKE_SOURCE_DIR}/rpcs3
+    ${CMAKE_SOURCE_DIR}/ecc
     # emucorec-android.cpp pulls in Input/hid_pad_handler.h (DS3/DS4/DualSense
-    # over USB) and hidapi_libusb.h/libusb.h directly. rpcs3_emu links these
+    # over USB) and hidapi_libusb.h/libusb.h directly. ecc_emu links these
     # PRIVATE, so their include dirs do not propagate to us.
     ${CMAKE_SOURCE_DIR}/3rdparty/hidapi/hidapi/hidapi
     ${CMAKE_SOURCE_DIR}/3rdparty/hidapi/hidapi/libusb
     ${CMAKE_SOURCE_DIR}/3rdparty/libusb/libusb/libusb
     # Utilities/bin_patch.h (patch_engine) includes util/yaml.hpp, which includes
-    # yaml-cpp. rpcs3_emu links yaml-cpp PRIVATE, so it does not propagate here.
+    # yaml-cpp. ecc_emu links yaml-cpp PRIVATE, so it does not propagate here.
     ${CMAKE_SOURCE_DIR}/3rdparty/yaml-cpp/yaml-cpp/include
 )
 
 target_link_libraries(emucorec-core
-    rpcs3_emu
-    # ps_move_tracker/ps_move_calibration use the Fusion AHRS solver. rpcs3_lib
+    ecc_emu
+    # ps_move_tracker/ps_move_calibration use the Fusion AHRS solver. ecc_lib
     # links this upstream; we build those Input sources ourselves, so we need it.
     3rdparty::fusion
     # The HID pad handlers (DS3/DS4/DualSense/skateboard/PS Move) are ours to
@@ -119,7 +123,7 @@ target_link_libraries(emucorec-core
 # ---------------------------------------------------------------------------
 #
 # USE_LTO is upstream's own switch (core/CMakeLists.txt, default ON) and it sets
-# INTERPROCEDURAL_OPTIMIZATION on rpcs3_emu -- the static archive with the hot RSX/SPU code. The
+# INTERPROCEDURAL_OPTIMIZATION on ecc_emu -- the static archive with the hot RSX/SPU code. The
 # EmuCoreC configure scripts pinned it OFF for bring-up, which also meant the final link stayed
 # classic. Turning it back on only covers the archive: the shared library itself has to be built as
 # bitcode too, otherwise the linker sees a mix of bitcode and machine code and inlines across
@@ -138,7 +142,7 @@ option(EMUCOREC_LINK_OPTIMIZE "Release link optimisations (gc-sections, ICF, -O2
 if(USE_LTO)
     set_target_properties(emucorec-core PROPERTIES INTERPROCEDURAL_OPTIMIZATION ON)
     target_link_options(emucorec-core PRIVATE "$<$<CONFIG:Release>:-Wl,--lto-O3>")
-    message(STATUS "EmuCoreC: LTO ON for rpcs3_emu and emucorec-core")
+    message(STATUS "EmuCoreC: LTO ON for ecc_emu and emucorec-core")
 else()
     message(STATUS "EmuCoreC: LTO OFF")
 endif()
@@ -155,14 +159,14 @@ endif()
 # Profile-guided optimisation
 # ---------------------------------------------------------------------------
 #
-# Scoped to rpcs3_emu and emucorec-core deliberately, NOT to the whole build.
+# Scoped to ecc_emu and emucorec-core deliberately, NOT to the whole build.
 # 3rdparty is mostly LLVM, which is only hot while compiling guest code; adding
 # instrumentation to it would multiply an already 1.2GB unstripped artifact for
 # a payoff in compile speed rather than in frame time. What we measured as hot
 # lives in these two: a simpleperf profile of the RSX thread during gameplay put
 # 24.9% in vk::query_pool_manager::get_query_result, 9.4% in
 # FIFO_control::fetch_u32_refill and the rest across the VK backend and the FIFO
-# dispatch, all of which are rpcs3_emu.
+# dispatch, all of which are ecc_emu.
 #
 #   -DEMUCOREC_PGO=generate                       instrumented build, writes .profraw
 #   -DEMUCOREC_PGO=use -DEMUCOREC_PGO_PROFILE=<abs> optimised build against a profile
@@ -175,7 +179,7 @@ set(EMUCOREC_PGO_PROFILE "" CACHE FILEPATH "Merged .profdata, required when EMUC
 if(EMUCOREC_PGO STREQUAL "generate")
     # -fprofile-generate on BOTH compile and link: the link is what pulls in the
     # profile runtime that writes the file.
-    foreach(pgo_target rpcs3_emu emucorec-core)
+    foreach(pgo_target ecc_emu emucorec-core)
         target_compile_options(${pgo_target} PRIVATE -fprofile-generate)
         target_link_options(${pgo_target} PRIVATE -fprofile-generate)
     endforeach()
@@ -186,7 +190,7 @@ if(EMUCOREC_PGO STREQUAL "generate")
     # and is not writable, so a whole play session produces nothing.
     target_compile_definitions(emucorec-core PRIVATE EMUCOREC_PGO_GENERATE=1)
 
-    message(STATUS "EmuCoreC: PGO instrumentation ON for rpcs3_emu and emucorec-core")
+    message(STATUS "EmuCoreC: PGO instrumentation ON for ecc_emu and emucorec-core")
 elseif(EMUCOREC_PGO STREQUAL "use")
     if(NOT EMUCOREC_PGO_PROFILE)
         message(FATAL_ERROR "EMUCOREC_PGO=use requires -DEMUCOREC_PGO_PROFILE=<absolute .profdata>")
@@ -195,7 +199,7 @@ elseif(EMUCOREC_PGO STREQUAL "use")
         message(FATAL_ERROR "EMUCOREC_PGO_PROFILE does not exist: ${EMUCOREC_PGO_PROFILE}")
     endif()
 
-    foreach(pgo_target rpcs3_emu emucorec-core)
+    foreach(pgo_target ecc_emu emucorec-core)
         # Drift is tolerated rather than fatal: the profile ages the moment the
         # code changes, and a warning per stale function would otherwise turn
         # into thousands of errors under -Werror. Stale enough to matter shows up

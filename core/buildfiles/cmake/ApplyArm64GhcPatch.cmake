@@ -1,3 +1,7 @@
+# ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
 # Keep the imported ARM64 GHC spill fix reproducible on fresh submodule checkouts.
 function(emucorec_apply_arm64_ghc_patch llvm_root patch_file)
     set(frame_lowering "${llvm_root}/llvm/lib/Target/AArch64/AArch64FrameLowering.cpp")

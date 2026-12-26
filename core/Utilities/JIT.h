@@ -1,3 +1,7 @@
+// ECC - EmuCoreC Core. PlayStation 3 emulation for Android.
+// SPDX-License-Identifier: GPL-2.0-only
+// Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
+
 #pragma once
 
 #include "util/types.hpp"
@@ -63,6 +67,8 @@ void jit_announce(auto* func, usz size, std::string_view name)
 {
 	jit_announce(uptr(func), size, name);
 }
+
+inline constexpr u32 g_gateway_scratch_size = 64 * 1024;
 
 enum class jit_class
 {
