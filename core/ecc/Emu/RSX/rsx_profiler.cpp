@@ -745,6 +745,19 @@ namespace rsx::prof
 		g_owner_thread = current_thread_token();
 	}
 
+	void note_slow_step(bucket b, u64 ticks)
+	{
+		if (b == bucket::fifo_decode || (b >= bucket::idle && b <= bucket::idle_pause))
+		{
+			return;
+		}
+
+		if (const u64 us = ticks * 1'000'000 / utils::get_tsc_freq(); us > 8'000)
+		{
+			rsx_log.warning("Slow step: %s, %u us", name_of(b), us);
+		}
+	}
+
 	const char* name_of(bucket b)
 	{
 		switch (b)

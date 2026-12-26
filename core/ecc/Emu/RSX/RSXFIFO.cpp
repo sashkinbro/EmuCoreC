@@ -17,6 +17,7 @@
 #include "RSXReplay.h"
 
 #include "util/asm.hpp"
+#include "util/idle_wait.hpp"
 
 #include <thread>
 #ifdef __APPLE__
@@ -1207,7 +1208,8 @@ namespace rsx
 					// actually wants, while doing nothing to notice the guest sooner.
 					//
 					// A short hot spin first, so a PUT that lands within microseconds is still caught
-					// without paying any wake latency; only sustained idle parks. WFE costs no syscall
+					// without paying any wake latency; only sustained idle parks, and past 50 us sleeps
+					// (util/idle_wait.hpp says why). WFE costs no syscall
 					// and the architected event stream bounds the park to tens of microseconds, so the
 					// RSX still sits on the frame's dependency chain rather than sleeping through work.
 					//
@@ -1245,7 +1247,11 @@ namespace rsx
 						// the plain wait, which ends at the next tick of the event stream (100us).
 						static thread_local u32 s_short_waits = 0;
 
-						if (s_short_waits < 1000)
+						if (get_system_time() - performance_counters.FIFO_idle_timestamp >= 50)
+						{
+							utils::idle_wait();
+						}
+						else if (s_short_waits < 1000)
 						{
 							const u64 before = utils::get_tsc();
 							const bool changed = utils::wait_for_change(&ctrl->put, std::bit_cast<u32>(be_t<u32>{fifo_ctrl->get_pos()}));

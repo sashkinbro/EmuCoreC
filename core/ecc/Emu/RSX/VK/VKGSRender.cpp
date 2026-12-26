@@ -1298,7 +1298,16 @@ bool VKGSRender::on_access_violation(rsx::context* ctx, u32 address, bool is_wri
 		if (has_queue_ref)
 		{
 			// Wait for the RSX thread to process request if it hasn't already
+			const auto step = rsx::prof::g_current;
 			m_flush_requests.producer_wait();
+
+			if (av_start) [[unlikely]]
+			{
+				if (const u64 us = (utils::get_tsc() - av_start) * 1'000'000 / utils::get_tsc_freq(); us > 4'000)
+				{
+					rsx_log.warning("A thread waited %u us for a flush at 0x%x, RSX was in %s", us, address, rsx::prof::name_of(step));
+				}
+			}
 
 			data_transfer_completed_callback = [&]()
 			{
@@ -2219,6 +2228,7 @@ void VKGSRender::flush_command_queue(bool hard_sync, bool do_not_switch)
 	{
 		// Grab next cb in line and make it usable
 		// NOTE: Even in the case of a hard sync, this is required to free any waiters on the CB (ZCULL)
+		RSX_PROF_SCOPE(cmdbuf);
 		m_current_command_buffer = m_primary_cb_list.next();
 		m_current_command_buffer->reset();
 	}

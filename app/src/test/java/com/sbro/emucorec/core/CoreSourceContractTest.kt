@@ -66,6 +66,23 @@ class CoreSourceContractTest {
         assertEquals(emptyList<String>(), offenders)
     }
 
+    /**
+     * A thread parked in WFE counts as running, and the scheduler makes it wait for a core when it has
+     * work again. Long waits have to sleep: this was dozens of dropped frames in every fight.
+     */
+    @Test
+    fun longWaitsSleepInsteadOfHoldingACore() {
+        val allowed = setOf("asm.hpp", "idle_wait.hpp", "RSXFIFO.cpp")
+        val parked = nativeSources()
+            .filter { it.fileName.toString() !in allowed && it.readText().contains("wait_for_event()") }
+            .map { root.relativize(it).toString() }
+        assertEquals("Use utils::idle_wait() for a wait that can last", emptyList<String>(), parked)
+
+        for (file in listOf("Emu/RSX/RSXFIFO.cpp", "Emu/RSX/NV47/HW/nv406e.cpp", "Emu/Cell/lv2/sys_ppu_thread.cpp")) {
+            assertTrue(file, root.resolve("core/ecc/$file").readText().contains("utils::idle_wait()"))
+        }
+    }
+
     private fun androidGlue() = root.resolve("android/src/emucorec-android.cpp").readText()
 
     private fun nativeSources(): List<Path> =

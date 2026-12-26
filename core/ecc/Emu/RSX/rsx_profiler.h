@@ -164,21 +164,28 @@ namespace rsx::prof
 		return prev;
 	}
 
+	/** Says which step held the RSX thread for more than 8 ms: a frame is lost there. */
+	void note_slow_step(bucket b, u64 ticks);
+
 	/** RAII bucket switch. Restores the enclosing bucket, so nesting attributes inward. */
 	class scope
 	{
 		bucket m_prev;
+		bucket m_own;
 		bool m_active;
+		u64 m_start = 0;
 
 	public:
 		explicit scope(bucket b)
 			: m_prev(bucket::unclassified)
+			, m_own(b)
 			, m_active(enabled() &&
 				current_thread_token() == g_owner_thread)
 		{
 			if (m_active) [[unlikely]]
 			{
 				m_prev = switch_to(b);
+				m_start = g_last_switch;
 			}
 		}
 
@@ -194,16 +201,14 @@ namespace rsx::prof
 			if (m_active) [[unlikely]]
 			{
 				switch_to(m_prev);
+				note_slow_step(m_own, g_last_switch - m_start);
 				m_active = false;
 			}
 		}
 
 		~scope()
 		{
-			if (m_active) [[unlikely]]
-			{
-				switch_to(m_prev);
-			}
+			close();
 		}
 
 		scope(const scope&) = delete;

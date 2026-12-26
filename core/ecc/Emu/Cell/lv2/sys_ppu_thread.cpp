@@ -20,6 +20,7 @@
 #include "sys_memory.h"
 
 #include "util/asm.hpp"
+#include "util/idle_wait.hpp"
 
 #include <thread>
 
@@ -177,8 +178,7 @@ s32 sys_ppu_thread_yield(ppu_thread& ppu)
 	if (success == CELL_CANCEL)
 	{
 		// Games wait for the RSX or the SPUs in a loop around this call. Past a short run of them
-		// the core sleeps until an event or the next tick of the kernel's event stream (0.1 ms),
-		// which leaves power and heat to the threads being waited for.
+		// the thread sleeps in short steps, which leaves the core to the threads being waited for.
 		constexpr u32 spins_before_wait = 128;
 
 		if (utils::get_tsc() - ppu.idle_yield_end > utils::get_tsc_freq() / 200'000)
@@ -194,11 +194,9 @@ s32 sys_ppu_thread_yield(ppu_thread& ppu)
 		}
 
 #ifdef ARCH_ARM64
-		static const bool s_event_stream = utils::has_wfe_event_stream();
-
-		if (ppu.idle_yields >= spins_before_wait && s_event_stream)
+		if (ppu.idle_yields >= spins_before_wait)
 		{
-			utils::wait_for_event();
+			utils::idle_wait();
 		}
 #endif
 

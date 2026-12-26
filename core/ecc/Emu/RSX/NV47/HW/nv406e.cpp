@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
+#include "util/idle_wait.hpp"
 #include "stdafx.h"
 #include "nv406e.h"
 #include "nv47_sync.hpp"
@@ -100,10 +101,6 @@ namespace rsx
 
 #if defined(ARCH_ARM64)
 			u64 spin_budget = 0;
-			// Whether wait_for_event() below has a bounded wake on this kernel.
-			// Without it the tiered wait degrades to a timed sleep rather than
-			// re-exposing the unpaced spin (or an unbounded park).
-			const bool has_event_stream = utils::has_wfe_event_stream();
 #endif
 
 			while (true)
@@ -240,8 +237,7 @@ namespace rsx
 				// second instead of waiting. Give the armed form a short window first - on
 				// cores where it parks it keeps its instant wake-on-write, and where it
 				// does not it acts as a brief spin that still catches short waits - then
-				// interleave a paced wait: the event-stream park when the kernel provides
-				// the stream, a timed sleep when it does not. The armed one-shot still
+				// interleave a short sleep (util/idle_wait.hpp). The armed one-shot still
 				// runs each iteration afterwards, so on cores where it parks, a store
 				// wakes the second half of every post-budget iteration promptly; during
 				// the paced half a store is only seen at the next tick, so post-budget
@@ -249,18 +245,7 @@ namespace rsx
 				// period.
 				if (++spin_budget > 500)
 				{
-					if (has_event_stream)
-					{
-						utils::wait_for_event();
-					}
-					else
-					{
-						// No event stream: neither WFE form has a wake this code can
-						// bound, so pace with the scheduler instead of spinning or
-						// parking blind. Also keeps the timeout and service polls
-						// above running at a bounded cadence.
-						std::this_thread::sleep_for(std::chrono::microseconds(100));
-					}
+					utils::idle_wait();
 				}
 
 				if (!aligned)
