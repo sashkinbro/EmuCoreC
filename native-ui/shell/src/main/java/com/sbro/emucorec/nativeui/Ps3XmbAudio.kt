@@ -78,12 +78,17 @@ class Ps3XmbAudio(private val context: Context) {
                 setDataSource(ac3.absolutePath)
                 setVolume(0.75f, 0.75f)
                 setOnCompletionListener { stopColdboot() }
-                setOnErrorListener { _, _, _ -> stopColdboot(); true }
+                setOnErrorListener { _, _, _ ->
+                    stopColdboot()
+                    play(6) // gentle fallback chime
+                    true
+                }
                 prepareAsync()
                 setOnPreparedListener { start() }
             }
         }.onFailure {
-            Log.d("Ps3XmbAudio", "coldboot_stereo.ac3 unsupported on this device codec")
+            Log.d("Ps3XmbAudio", "coldboot_stereo.ac3 unsupported on this device codec; playing chime")
+            play(6)
         }
     }
 

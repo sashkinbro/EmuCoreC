@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.text.Layout
 import android.text.StaticLayout
+import android.text.TextDirectionHeuristics
 import android.text.TextPaint
 import android.text.TextUtils
 import java.io.File
@@ -68,6 +69,7 @@ object Ps3FontFallback {
         }
         val layout = StaticLayout.Builder.obtain(displayText, 0, displayText.length, paint, width)
             .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+            .setTextDirection(TextDirectionHeuristics.FIRSTSTRONG_LTR)
             .setMaxLines(1)
             .setIncludePad(false)
             .build()

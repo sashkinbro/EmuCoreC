@@ -292,7 +292,14 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
         }
     }
 
-    private fun finishAfterStop() = super.finish()
+    private fun finishAfterStop() {
+        val returnToNative = intent?.getBooleanExtra(Ps3NativeLibraryMode.RETURN_TO_NATIVE_LIBRARY, false) == true &&
+            Ps3NativeLibraryMode.available(this)
+        if (returnToNative) {
+            runCatching { startActivity(Ps3NativeLibraryMode.intent(this, returnedFromGame = true)) }
+        }
+        super.finish()
+    }
 
     internal fun emulationSurface() = surfaceView
     fun isSaveStateLaunch(): Boolean = gamePathFromIntent(intent).let {

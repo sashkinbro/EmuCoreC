@@ -1534,6 +1534,10 @@ void Ps3XmbRenderer::draw_options_panel(float /*t*/) {
     float px = logical_w_ - panel_w * a;
     batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0, 0, 0, 0.32f * a));
     batch_.draw_solid(px, 0, panel_w, logical_h_, Color::rgba(0.06f, 0.08f, 0.13f, 0.90f * a));
+    const auto& open_opt_bg = get_icon_tex("opt_bg");
+    if (open_opt_bg.valid()) {
+        batch_.draw_tex(open_opt_bg, px, 0, panel_w, logical_h_, Color::rgba(1, 1, 1, 0.22f * a));
+    }
     batch_.draw_solid(px, 0, 2.0f, logical_h_, Color::rgba(1, 1, 1, 0.28f * a));
 
     int n = static_cast<int>(opt_labels_.size());
@@ -1568,6 +1572,10 @@ void Ps3XmbRenderer::draw_dialog(float /*t*/) {
     float dy = (logical_h_ - dh) * 0.5f;
 
     batch_.draw_rounded_rect(dx, dy, dw, dh, 18.0f, Color::rgba(0.08f, 0.10f, 0.16f, 0.94f * a));
+    const auto& dlg_bg = get_icon_tex("dialog_bg");
+    if (dlg_bg.valid()) {
+        batch_.draw_tex(dlg_bg, dx, dy, dw, dh, Color::rgba(1, 1, 1, 0.16f * a));
+    }
     batch_.draw_rounded_border(dx, dy, dw, dh, 18.0f, 2.0f, Color::rgba(1, 1, 1, 0.30f * a));
     text_.draw_text(batch_, dlg_title_, dx + dw * 0.5f, dy + 54.0f, 32.0f, Color::rgba(1, 1, 1, a), true, 1, dw - 64.0f);
     batch_.draw_solid(dx + 36.0f, dy + 92.0f, dw - 72.0f, 1.5f, Color::rgba(1, 1, 1, 0.22f * a));

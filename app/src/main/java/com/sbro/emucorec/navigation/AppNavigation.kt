@@ -150,7 +150,11 @@ private fun gpuDriverRoute(titleId: String? = null): String =
     titleId?.takeIf(String::isNotBlank)?.let { "$ROUTE_GPU_DRIVER/${Uri.encode(it)}" } ?: ROUTE_GPU_DRIVER
 
 @Composable
-fun AppNavigation(navController: NavHostController = rememberNavController()) {
+fun AppNavigation(
+    navController: NavHostController = rememberNavController(),
+    pendingExternalDestination: String? = null,
+    onExternalDestinationConsumed: () -> Unit = {},
+) {
     val context = LocalContext.current
     val preferences = remember(context) { AppPreferences(context) }
     val installViewModel: SetupInstallViewModel = viewModel()
@@ -173,6 +177,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
     val gameLaunchFailed = stringResource(R.string.game_launch_failed)
     val launchRequiresFirmwareMessage = stringResource(R.string.game_launch_requires_firmware)
     val systemMenuLaunchFailed = stringResource(R.string.system_menu_launch_failed)
+    val ps3ModeRequiresFirmware = stringResource(R.string.ps3_mode_requires_firmware)
     var showInstallChoiceDialog by rememberSaveable { mutableStateOf(false) }
 
     val firmwarePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -234,6 +239,19 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
         }
     }
 
+    LaunchedEffect(pendingExternalDestination) {
+        when (pendingExternalDestination) {
+            com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.DEST_SETUP -> {
+                navController.navigate(ROUTE_SETUP) { launchSingleTop = true }
+                onExternalDestinationConsumed()
+            }
+            com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.DEST_SETTINGS_GENERAL -> {
+                navController.navigate(settingsRoute(SettingsTab.General)) { launchSingleTop = true }
+                onExternalDestinationConsumed()
+            }
+        }
+    }
+
 
     val launchInstalledGame: (String, String) -> Unit = { titleId, installPath ->
         when (Ps3LaunchBridge.launchInstalledTitle(context, titleId, installPath)) {
@@ -247,6 +265,14 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
             Ps3LaunchBridge.LaunchResult.Success -> Unit
             Ps3LaunchBridge.LaunchResult.MissingFirmware -> Toast.makeText(context, launchRequiresFirmwareMessage, Toast.LENGTH_SHORT).show()
             Ps3LaunchBridge.LaunchResult.Failure -> Toast.makeText(context, systemMenuLaunchFailed, Toast.LENGTH_SHORT).show()
+        }
+    }
+    val openPs3Mode: () -> Unit = {
+        if (com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.available(context)) {
+            com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.setSelected(context, true)
+            context.startActivity(com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.intent(context))
+        } else {
+            Toast.makeText(context, ps3ModeRequiresFirmware, Toast.LENGTH_SHORT).show()
         }
     }
     val navigateGameManager: (String?) -> Unit = { titleId ->
@@ -349,6 +375,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     onNavigateProjects = navigateProjects,
                     onBackClick = navigateHome,
                     onLaunchSystemMenu = launchSystemMenu,
+                    onOpenPs3Mode = openPs3Mode,
                     onInstallContent = openInstallChoiceDialog
                 ) {
                     SetupScreen(
@@ -388,6 +415,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     onNavigateHub = navigateHub,
                     onNavigateProjects = navigateProjects,
                     onLaunchSystemMenu = launchSystemMenu,
+                    onOpenPs3Mode = openPs3Mode,
                     onInstallContent = openInstallChoiceDialog
                 ) { openDrawer ->
                     LibraryScreen(
@@ -402,6 +430,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                         onOpenCatalogEntry = { igdbId ->
                             navController.navigate("$ROUTE_CATALOG_DETAIL_PREFIX/$igdbId") { launchSingleTop = true }
                         },
+                        onOpenPs3Mode = openPs3Mode,
                         onMenuClick = openDrawer,
                         onInstallGame = openInstallChoiceDialog
                     )
@@ -443,6 +472,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     onNavigateProjects = navigateProjects,
                     onBackClick = navigateHome,
                     onLaunchSystemMenu = launchSystemMenu,
+                    onOpenPs3Mode = openPs3Mode,
                     onInstallContent = openInstallChoiceDialog
                 ) {
                     CatalogScreen(
@@ -485,6 +515,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     onNavigateProjects = navigateProjects,
                     onBackClick = navigateHome,
                     onLaunchSystemMenu = launchSystemMenu,
+                    onOpenPs3Mode = openPs3Mode,
                     onInstallContent = openInstallChoiceDialog
                 ) {
                     CompositionLocalProvider(
@@ -543,6 +574,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     onNavigateProjects = navigateProjects,
                     onBackClick = navigateHome,
                     onLaunchSystemMenu = launchSystemMenu,
+                    onOpenPs3Mode = openPs3Mode,
                     onInstallContent = openInstallChoiceDialog
                 ) {
                     CompositionLocalProvider(
@@ -631,6 +663,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     onNavigateProjects = navigateProjects,
                     onBackClick = navigateHome,
                     onLaunchSystemMenu = launchSystemMenu,
+                    onOpenPs3Mode = openPs3Mode,
                     onInstallContent = openInstallChoiceDialog
                 ) {
                     SaveStatesScreen(
@@ -673,6 +706,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     onNavigateProjects = navigateProjects,
                     onBackClick = navigateHome,
                     onLaunchSystemMenu = launchSystemMenu,
+                    onOpenPs3Mode = openPs3Mode,
                     onInstallContent = openInstallChoiceDialog
                 ) {
                     SaveDataScreen(
@@ -723,6 +757,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     onNavigateProjects = navigateProjects,
                     onBackClick = navigateHome,
                     onLaunchSystemMenu = launchSystemMenu,
+                    onOpenPs3Mode = openPs3Mode,
                     onInstallContent = openInstallChoiceDialog
                 ) { openDrawer ->
                     PlayTimeScreen(
@@ -767,6 +802,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     onNavigateProjects = navigateProjects,
                     onBackClick = navigateHome,
                     onLaunchSystemMenu = launchSystemMenu,
+                    onOpenPs3Mode = openPs3Mode,
                     onInstallContent = openInstallChoiceDialog
                 ) { openDrawer ->
                     AchievementsScreen(
@@ -825,6 +861,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     onNavigateProjects = navigateProjects,
                     onBackClick = navigateHome,
                     onLaunchSystemMenu = launchSystemMenu,
+                    onOpenPs3Mode = openPs3Mode,
                     onInstallContent = openInstallChoiceDialog
                 ) { openDrawer ->
                     val navigateMyLists = {
@@ -877,6 +914,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     onNavigateProjects = navigateProjects,
                     onBackClick = navigateHome,
                     onLaunchSystemMenu = launchSystemMenu,
+                    onOpenPs3Mode = openPs3Mode,
                     onInstallContent = openInstallChoiceDialog
                 ) { openDrawer ->
                     MyListsScreen(
@@ -1149,6 +1187,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     onNavigateProjects = navigateProjects,
                     onBackClick = navigateHome,
                     onLaunchSystemMenu = launchSystemMenu,
+                    onOpenPs3Mode = openPs3Mode,
                     onInstallContent = openInstallChoiceDialog
                 ) { openDrawer ->
                     GameManagerScreen(
@@ -1218,6 +1257,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     onNavigateProjects = navigateProjects,
                     onBackClick = navigateHome,
                     onLaunchSystemMenu = launchSystemMenu,
+                    onOpenPs3Mode = openPs3Mode,
                     onInstallContent = openInstallChoiceDialog
                 ) { openDrawer ->
                     PatchesScreen(

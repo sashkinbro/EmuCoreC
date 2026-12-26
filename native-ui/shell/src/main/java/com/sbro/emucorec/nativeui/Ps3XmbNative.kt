@@ -81,4 +81,5 @@ object Ps3XmbNative {
     @JvmStatic external fun nativeShowToast(message: String)
     @JvmStatic external fun nativeSetState(cat: Int, item: Int)
     @JvmStatic external fun nativeGetState(): IntArray
+    @JvmStatic external fun nativeDecodeAt3ToWav(at3Path: String, wavPath: String): Boolean
 }

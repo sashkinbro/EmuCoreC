@@ -18,7 +18,20 @@ add_library(emucorec_ps3_shell SHARED
     src/main/cpp/ps3_text_renderer.cpp
     src/main/cpp/ps3_xmb_renderer.cpp
     src/main/cpp/ps3_xmb_jni.cpp
+    src/main/cpp/third_party/at3_standalone/at3_decoder.cpp
+    src/main/cpp/third_party/at3_standalone/at3_compat.cpp
+    src/main/cpp/third_party/at3_standalone/atrac.cpp
+    src/main/cpp/third_party/at3_standalone/atrac3.cpp
+    src/main/cpp/third_party/at3_standalone/atrac3plus.cpp
+    src/main/cpp/third_party/at3_standalone/atrac3plusdec.cpp
+    src/main/cpp/third_party/at3_standalone/atrac3plusdsp.cpp
+    src/main/cpp/third_party/at3_standalone/get_bits.cpp
+    src/main/cpp/third_party/at3_standalone/fft.cpp
 )
-target_include_directories(emucorec_ps3_shell PRIVATE src/main/cpp)
+target_include_directories(emucorec_ps3_shell PRIVATE
+    src/main/cpp
+    src/main/cpp/third_party/at3_standalone
+)
+target_compile_options(emucorec_ps3_shell PRIVATE -Wno-unused-parameter -Wno-sign-compare)
 target_link_libraries(emucorec_ps3_shell PRIVATE GLESv3 EGL android log z)
 target_link_options(emucorec_ps3_shell PRIVATE "-Wl,-z,max-page-size=16384")

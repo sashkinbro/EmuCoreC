@@ -55,6 +55,7 @@ open class MainActivity : AppCompatActivity() {
     private lateinit var customizationPreferences: CustomizationPreferences
     private lateinit var inAppReviewCoordinator: InAppReviewCoordinator
     private var reviewPromptJob: Job? = null
+    private val pendingPs3Destination = androidx.compose.runtime.mutableStateOf<String?>(null)
 
     override fun attachBaseContext(newBase: Context) {
         windowConfiguration = Configuration(newBase.resources.configuration)
@@ -68,6 +69,17 @@ open class MainActivity : AppCompatActivity() {
         preferences.applyAppLanguage()
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        if (intent?.getBooleanExtra(com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.EXIT_NATIVE_LIBRARY, false) == true) {
+            com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.setSelected(this, false)
+            intent.removeExtra(com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.EXIT_NATIVE_LIBRARY)
+            pendingPs3Destination.value = intent.getStringExtra(com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.EXTRA_OPEN_DESTINATION)
+            intent.removeExtra(com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.EXTRA_OPEN_DESTINATION)
+        } else if (savedInstanceState == null &&
+            com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.isSelected(this) &&
+            com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.available(this)
+        ) {
+            startActivity(com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.intent(this))
+        }
         KeyboardMouseManager.ensureInitialized(this)
         UsbPortals.watch(this)
         inAppReviewCoordinator = InAppReviewCoordinator(
@@ -129,7 +141,12 @@ open class MainActivity : AppCompatActivity() {
                     ) {
                         // System back runs through the same path as the in-app back buttons.
                         com.sbro.emucorec.navigation.UniformInAppBack(this@MainActivity) {
-                            TvSupport { AppNavigation() }
+                            TvSupport {
+                                AppNavigation(
+                                    pendingExternalDestination = pendingPs3Destination.value,
+                                    onExternalDestinationConsumed = { pendingPs3Destination.value = null },
+                                )
+                            }
                         }
                     }
                 }
@@ -137,6 +154,17 @@ open class MainActivity : AppCompatActivity() {
             }
         }
         window.decorView.post(::enterImmersiveMode)
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra(com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.EXIT_NATIVE_LIBRARY, false)) {
+            com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.setSelected(this, false)
+            intent.removeExtra(com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.EXIT_NATIVE_LIBRARY)
+            pendingPs3Destination.value = intent.getStringExtra(com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.EXTRA_OPEN_DESTINATION)
+            intent.removeExtra(com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.EXTRA_OPEN_DESTINATION)
+        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

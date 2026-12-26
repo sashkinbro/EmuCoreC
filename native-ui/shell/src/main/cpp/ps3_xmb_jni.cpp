@@ -1,4 +1,5 @@
 #include "ps3_xmb_renderer.h"
+#include "third_party/at3_standalone/at3_decoder.h"
 
 #include <android/log.h>
 #include <jni.h>
@@ -515,6 +516,13 @@ Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeGetState(JNIEnv* env, jclass)
     }
     env->SetIntArrayRegion(out, 0, 2, pair);
     return out;
+}
+
+JNIEXPORT jboolean JNICALL
+Java_com_sbro_emucorec_nativeui_Ps3XmbNative_nativeDecodeAt3ToWav(
+    JNIEnv* env, jclass, jstring at3Path, jstring wavPath) {
+    if (!at3Path || !wavPath) return JNI_FALSE;
+    return xmb::DecodeAt3FileToWavFile(j2s(env, at3Path), j2s(env, wavPath)) ? JNI_TRUE : JNI_FALSE;
 }
 
 }  // extern "C"

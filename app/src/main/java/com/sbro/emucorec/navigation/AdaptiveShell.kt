@@ -48,6 +48,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SettingsEthernet
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.VideogameAsset
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -118,6 +119,7 @@ fun AdaptiveShell(
     onNavigateProjects: () -> Unit = {},
     onBackClick: (() -> Unit)? = null,
     onLaunchSystemMenu: (() -> Unit)? = null,
+    onOpenPs3Mode: (() -> Unit)? = null,
     onInstallContent: (() -> Unit)? = null,
     onRefreshLibrary: (() -> Unit)? = null,
     content: @Composable ((() -> Unit)?) -> Unit
@@ -194,6 +196,7 @@ fun AdaptiveShell(
             onNavigateHub = onNavigateHub,
             onNavigateProjects = onNavigateProjects,
             onLaunchSystemMenu = onLaunchSystemMenu,
+            onOpenPs3Mode = onOpenPs3Mode,
             onInstallContent = onInstallContent,
             onRefreshLibrary = onRefreshLibrary,
             drawerVisualStyle = drawerVisualStyle,
@@ -251,6 +254,7 @@ fun AdaptiveShell(
             onNavigateProjects = onNavigateProjects,
             onBackClick = onBackClick,
             onLaunchSystemMenu = onLaunchSystemMenu,
+            onOpenPs3Mode = onOpenPs3Mode,
             onInstallContent = onInstallContent,
             onRefreshLibrary = onRefreshLibrary,
             drawerVisualStyle = drawerVisualStyle,
@@ -281,6 +285,7 @@ private fun CompactAdaptiveShell(
     onNavigateProjects: () -> Unit,
     onBackClick: (() -> Unit)?,
     onLaunchSystemMenu: (() -> Unit)?,
+    onOpenPs3Mode: (() -> Unit)?,
     onInstallContent: (() -> Unit)?,
     onRefreshLibrary: (() -> Unit)?,
     drawerVisualStyle: DrawerVisualStyle,
@@ -368,6 +373,7 @@ private fun CompactAdaptiveShell(
                     onNavigateHub = onNavigateHub,
                     onNavigateProjects = onNavigateProjects,
                     onLaunchSystemMenu = onLaunchSystemMenu,
+                    onOpenPs3Mode = onOpenPs3Mode,
                     onInstallContent = onInstallContent,
                     onRefreshLibrary = onRefreshLibrary,
                     drawerVisualStyle = drawerVisualStyle,
@@ -406,6 +412,7 @@ private fun SideNavigation(
     onNavigateHub: () -> Unit,
     onNavigateProjects: () -> Unit,
     onLaunchSystemMenu: (() -> Unit)?,
+    onOpenPs3Mode: (() -> Unit)?,
     onInstallContent: (() -> Unit)?,
     onRefreshLibrary: (() -> Unit)?,
     drawerVisualStyle: DrawerVisualStyle,
@@ -492,6 +499,12 @@ private fun SideNavigation(
             it()
         }
     }
+    val openPs3Mode = onOpenPs3Mode?.let {
+        rememberDebouncedClick {
+            onCloseDrawer()
+            it()
+        }
+    }
     val installContent = onInstallContent?.let {
         rememberDebouncedClick {
             onCloseDrawer()
@@ -548,6 +561,13 @@ private fun SideNavigation(
                 selected = selected == PrimaryDestination.Library,
                 onClick = navigateLibrary
             )
+            if (openPs3Mode != null) {
+                ShellAction(
+                    icon = Icons.Rounded.VideogameAsset,
+                    label = stringResource(R.string.nav_ps3_mode),
+                    onClick = openPs3Mode
+                )
+            }
             ShellItem(
                 icon = Icons.Rounded.SettingsEthernet,
                 label = stringResource(R.string.nav_setup),

@@ -47,6 +47,9 @@ object Ps3LaunchBridge {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 putExtra(Emulator.EXTRA_TITLE_ID, titleId)
                 putExtra(Emulator.EXTRA_GAME_PATH, file.absolutePath)
+                if (context is com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.ReturnTarget) {
+                    putExtra(com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.RETURN_TO_NATIVE_LIBRARY, true)
+                }
                 action = ACTION_LAUNCH
             })
             LaunchResult.Success
@@ -74,6 +77,9 @@ object Ps3LaunchBridge {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     putExtra(Emulator.EXTRA_TITLE_ID, titleId)
                     putExtra(Emulator.EXTRA_GAME_PATH, resolvedPath)
+                    if (context is com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.ReturnTarget) {
+                        putExtra(com.sbro.emucorec.core.ps3.Ps3NativeLibraryMode.RETURN_TO_NATIVE_LIBRARY, true)
+                    }
                     action = ACTION_LAUNCH
                 }
             )

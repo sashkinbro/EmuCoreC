@@ -21,6 +21,7 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SortByAlpha
 import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material.icons.rounded.ViewModule
 import androidx.compose.material3.CircularProgressIndicator
 import com.sbro.emucorec.ui.theme.style.DropdownMenu
@@ -58,6 +59,7 @@ internal fun LibraryHeaderActions(
     onToggleLayout: () -> Unit,
     sortOption: LibrarySortOption,
     onSortSelected: (LibrarySortOption) -> Unit,
+    onOpenPs3Mode: (() -> Unit)? = null,
     onRefresh: () -> Unit,
 ) {
     val density = LocalDensity.current
@@ -95,6 +97,10 @@ internal fun LibraryHeaderActions(
                         selected = searchExpanded, onClick = { onOptionsExpandedChange(false); onToggleSearch() })
                     LibraryOptionItem(viewLabel, viewIcon,
                         onClick = { onOptionsExpandedChange(false); onToggleLayout() })
+                    if (onOpenPs3Mode != null) {
+                        LibraryOptionItem(stringResource(R.string.library_view_ps3_mode), Icons.Rounded.ViewCarousel,
+                            onClick = { onOptionsExpandedChange(false); onOpenPs3Mode() })
+                    }
                     LibraryOptionItem(stringResource(R.string.library_refresh), Icons.Rounded.Refresh,
                         emphasized = true, enabled = !refreshing,
                         onClick = { onOptionsExpandedChange(false); onRefresh() })
@@ -128,6 +134,13 @@ internal fun LibraryHeaderActions(
             HeaderActionDivider()
             IconButton(modifier = Modifier.size(42.dp), onClick = onToggleLayout) {
                 Icon(viewIcon, viewLabel, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (onOpenPs3Mode != null) {
+                HeaderActionDivider()
+                IconButton(modifier = Modifier.size(42.dp), onClick = onOpenPs3Mode) {
+                    Icon(Icons.Rounded.ViewCarousel, stringResource(R.string.library_view_ps3_mode),
+                        tint = MaterialTheme.colorScheme.primary)
+                }
             }
         }
     }

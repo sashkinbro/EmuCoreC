@@ -119,6 +119,7 @@ fun LibraryScreen(
     onOpenPlayTime: (String) -> Unit,
     onOpenAchievements: (String) -> Unit,
     onOpenCatalogEntry: (Long) -> Unit,
+    onOpenPs3Mode: (() -> Unit)? = null,
     onMenuClick: (() -> Unit)? = null,
     onInstallGame: (() -> Unit)? = null,
     viewModel: LibraryViewModel = viewModel()
@@ -367,6 +368,7 @@ fun LibraryScreen(
                             sortOption = it
                             optionsPreferences.sortOption = it
                         },
+                        onOpenPs3Mode = onOpenPs3Mode,
                         onRefresh = refreshClick,
                     )
                 }

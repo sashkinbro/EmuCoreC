@@ -118,6 +118,17 @@
             android:theme="@style/Theme.EmuCoreC" />
 
         <activity
+            android:name="com.sbro.emucorec.core.ps3.Ps3NativeShellHostActivity"
+            android:process=":native_shell"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="layoutDirection|locale|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+            android:enableOnBackInvokedCallback="false"
+            tools:targetApi="33" />
+
+        <activity
             android:name="com.sbro.emucorec.core.ps3.Emulator"
             android:alwaysRetainTaskState="true"
             android:configChanges="layoutDirection|locale|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation"
