@@ -109,6 +109,22 @@ namespace rsx
 					break;
 				}
 
+				if (addr == ctx->fw.label_addr + 0x10)
+				{
+					// cellGcmSetWaitFlip. The flip clears this label, not the guest, so the event can still wait
+					// for the commands behind this one.
+					if (RSX(ctx)->display_ctrl().has_flip_event())
+					{
+						vm::_ptr<atomic_t<u128>>(addr)->store(u128{});
+						break;
+					}
+				}
+				else
+				{
+					// The guest may be waiting for the flip before it writes the semaphore
+					RSX(ctx)->display_ctrl().send_flip_event();
+				}
+
 				if (RSX(ctx)->test_stopped())
 				{
 					RSX(ctx)->state += cpu_flag::again;

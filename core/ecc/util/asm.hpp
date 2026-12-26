@@ -199,6 +199,25 @@ namespace utils
 #endif
 	}
 
+#if defined(ARCH_ARM64)
+	// Sleep until another core stores to the address, or until any other event (the event stream at the
+	// latest). Returns true without a wait if the memory does not hold the expected value (as it lies there).
+	inline bool wait_for_change(const void* ptr, u32 expected)
+	{
+		u32 value;
+
+		__asm__ volatile(
+			"ldaxr %w0, [%1]\n\t"
+			"cmp %w0, %w2\n\t"
+			"b.ne 1f\n\t"
+			"wfe\n"
+			"1:"
+			: "=&r"(value) : "r"(ptr), "r"(expected) : "cc", "memory");
+
+		return value != expected;
+	}
+#endif
+
 	// The hardware clock on many arm timers run south of 100mhz
 	// and the busy waits in ECC were written assuming an x86 machine
 	// with hardware timers that run around 3GHz.

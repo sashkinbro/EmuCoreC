@@ -6,6 +6,8 @@
 
 #include "util/types.hpp"
 #include "util/endian.hpp"
+#include "util/atomic.hpp"
+#include "Utilities/mutex.h"
 #include "Emu/RSX/gcm_enums.h"
 
 #include <span>
@@ -151,13 +153,56 @@ namespace rsx
 			flattening_helper flattener;
 		};
 
+		// Notes the first write to PUT from the moment it is started.
+		//
+		// A game with a ring of command buffers may submit twice in a row and move PUT once around, back to where the
+		// puller stands or is about to arrive. A real RSX has started on the first submission long before the second
+		// one. This thread can miss it: it is still at the end of the finished buffer, waiting for the vertical blank,
+		// or has just lost its core. Then the full ring looks empty and both sides wait forever (Spider-Man 3). So the
+		// page of the control registers is write protected before the guest is told that a frame is done, and the
+		// access violation handler notes the first value the guest stores. Costs one fault per flip at most.
+		class put_watch
+		{
+			shared_mutex m_mutex;
+			atomic_t<u32> m_put_addr{0};     // Guest address of PUT while the page is protected
+			atomic_t<u64> m_first{umax};     // First value stored since start()
+
+			void unprotect();
+
+		public:
+			void start(u32 dma_address);
+			void stop();
+			u64 first_value() const { return m_first; }
+			bool armed() const { return m_put_addr != 0; }
+			bool covers(u32 addr) const;
+
+			// Access violation handler: true if the store of the 32-bit value (as it lies in memory) was completed
+			// here. Without a value the page is only unlocked, for the instruction to run again.
+			bool on_write(u32 addr, const u32* value);
+		};
+
+		extern put_watch g_put_watch;
+
 		class FIFO_control
 		{
 		private:
 			mutable rsx::thread* m_thread;
 			RsxDmaControl* m_ctrl = nullptr;
+
+			// The same registers for writing: the guest's view may be protected, see put_watch
+			RsxDmaControl* m_ctrl_host = nullptr;
+			static RsxDmaControl* get_host_ctrl(RsxDmaControl* ctrl);
 			const rsx::rsx_iomap_table* m_iotable;
 			u32 m_fifo_pos = 0;
+			// While PUT is watched, see watch_put_from_label
+			bool m_put_watched = false;
+			bool m_watch_jumped = false;                          // The puller has followed a jump since
+			u32 m_watch_fetches = 0;
+			u32 m_watch_put = 0;                                  // PUT when the watch began
+			std::array<std::pair<u32, u32>, 2> m_watch_passed{};  // Where the puller has been: before and after the jump
+
+			void start_put_watch();
+			bool has_unseen_commands(u32 addr);
 
 			u32 m_memwatch_addr = 0;
 			u32 m_memwatch_cmp = 0;
@@ -228,6 +273,23 @@ namespace rsx
 				return {true, read_from_ptr_unsafe<be_t<u32>>(+m_cache[0], addr - m_cache_addr)};
 			}
 			void invalidate_cache() { m_cache_size = 0; m_hit_size = 0; }
+
+			// Before a label behind a flip is written, until the puller has followed the next jump. The guest may take
+			// the label for permission to submit two frames while the puller still waits for the vertical blank.
+			void watch_put_from_label();
+
+			// Before the guest is told something that lets it submit more, while the ring is empty.
+			// False if it is not empty any more: the guest has submitted since PUT was read.
+			bool watch_put();
+			void stop_put_watch();
+
+			// PUT was read as "put": is there a command at addr, where the puller stands?
+			inline bool has_command(u32 put, u32 addr)
+			{
+				return m_put_watched ? has_command_watched(put, addr) : put != addr;
+			}
+
+			bool has_command_watched(u32 put, u32 addr);
 
 			u32 get_pos() const { return m_fifo_pos; }
 			u32 last_cmd() const { return m_cmd; }

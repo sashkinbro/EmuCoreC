@@ -263,7 +263,22 @@ namespace rsx
 		}
 
 		ensure(_max_index >= _min_index);
-		vertex_range = { _min_index, (_max_index - _min_index) + 1 };
+
+		// Attributes share a block when their offsets are up to a whole stride apart, so one can start in, or run
+		// into, the row after the one it belongs to. Its last vertex then lies past the rows counted above, and the
+		// shader read whatever followed the copy: Ratchet & Clank's spark trails keep the previous and the current
+		// point one stride apart, and drew lines across the screen (GitHub #394).
+		u32 row_end = attribute_stride;
+		for (const auto& attrib : locations)
+		{
+			const auto& info = REGS(ctx)->vertex_arrays_info[attrib.index];
+			const u32 offset_in_row = (info.offset() & 0x7fffffff) - base_offset;
+			row_end = std::max<u32>(row_end, offset_in_row + rsx::get_vertex_type_size_on_host(info.type(), info.size()));
+		}
+
+		const u32 extra_rows = utils::aligned_div(row_end - attribute_stride, u32{attribute_stride});
+
+		vertex_range = { _min_index, (_max_index - _min_index) + 1 + extra_rows };
 		return vertex_range;
 	}
 
@@ -999,6 +1014,8 @@ namespace rsx
 			// Execute FIFO queue
 			run_FIFO();
 		}
+
+		m_display.send_flip_event();
 	}
 
 	void request_device_lost_shutdown(const char* reason)
@@ -1071,6 +1088,11 @@ namespace rsx
 
 		// Deregister violation handler
 		g_access_violation_handler = nullptr;
+
+		if (fifo_ctrl)
+		{
+			fifo_ctrl->stop_put_watch();
+		}
 
 		// Clear any pending flush requests to release threads
 		std::this_thread::sleep_for(10ms);
@@ -2309,7 +2331,9 @@ namespace rsx
 
 	void thread::on_frame_end(context* ctx, u32 buffer, bool forced)
 	{
-		prof::set_enabled(g_cfg.video.rsx_profiler.get());
+		// ECC_RSX_PROFILER=1 in driver_env.txt: on for a test run, whatever the setting says
+		static const bool s_profile = [] { const char* v = std::getenv("ECC_RSX_PROFILER"); return v && v[0] == '1'; }();
+		prof::set_enabled(s_profile || g_cfg.video.rsx_profiler.get());
 		prof::tick_frame();
 
 		bool pause_emulator = false;

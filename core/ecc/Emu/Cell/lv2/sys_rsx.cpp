@@ -774,6 +774,7 @@ error_code sys_rsx_context_free(ppu_thread& ppu, u32 context_id)
 
 	_sys_rsx_close_event_queue(ppu, event_port, queue_id);
 
+	rsx::FIFO::g_put_watch.stop();
 	ensure(vm::get(vm::rsx_context)->dealloc(dma_address));
 
 	return CELL_OK;

@@ -23,6 +23,11 @@ namespace rsx
 			const bool is_flip_sema = (address == (ctx->fw.label_addr + 0x10) || address == (RSX(ctx)->device_addr + 0x30));
 			if (!is_flip_sema)
 			{
+				if (auto& display = RSX(ctx)->display_ctrl(); display.has_flip_event() || display.has_flip_request(display_engine::flip_request::emu_requested))
+				{
+					RSX(ctx)->fifo_ctrl->watch_put_from_label();
+				}
+
 				// First, queue the GPU work. If it flushes the queue for us, the following routines will be faster.
 				const bool handled = RSX(ctx)->get_backend_config().supports_host_gpu_labels && RSX(ctx)->renderer()->release_GCM_label(type, address, data);
 

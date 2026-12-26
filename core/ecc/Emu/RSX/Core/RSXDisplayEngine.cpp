@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "RSXDisplayEngine.h"
 #include "RSXDisplayOutput.h"
+#include "RSXPerfHint.h"
 #include "RSXPowerMgmt.h"
 
 #include "Emu/RSX/RSXThread.h"
@@ -20,9 +21,6 @@
 
 #include "util/asm.hpp"
 
-#ifdef __ANDROID__
-#include <unistd.h> // gettid, for the ADPF feed in flip()
-#endif
 #include "util/serialization.hpp"
 
 extern atomic_t<u32> g_lv2_preempts_taken;
@@ -120,6 +118,40 @@ namespace rsx
 		handle_emu_flip(m_async_flip_request.buffer);
 	}
 
+	// The console flips at the next vertical blank, long after it has run the commands that follow the flip.
+	// Games rely on it. Spider-Man 3 ends each of its two command buffers with a flip, a label with the number of
+	// the shown frame and a jump to the other buffer, and once told of the flip it fills the finished buffer again
+	// and moves PUT back to the start of the other one. If the event overtakes the label, the game counts the frame
+	// as not shown; if it overtakes the jump, GET arrives where PUT already is and a full ring looks empty. Either
+	// way the game stops for good. So the event waits until the commands after the flip have run.
+	void display_engine::send_flip_event()
+	{
+		const u64 count = std::exchange(m_flip_event.count, 0);
+		const u32 context_id = m_flip_event.context_id;
+
+		for (u64 i = 0; i < count; i++)
+		{
+			sys_rsx_context_attribute(context_id, 0xFEC, m_flip_event.buffer, 0, 0, 0);
+
+			if (const context* ctx = m_pump->find_context(context_id); !ctx || ctx->fw.unsent_gcm_events)
+			{
+				// TODO: A proper fix
+				return;
+			}
+		}
+	}
+
+	void display_engine::update_flip_event()
+	{
+		// Counted in commands and not in time: this thread may lose its core right after the flip
+		constexpr u32 max_packets = 32;
+
+		if (has_flip_event() && (m_flip_event.jumped || ++m_flip_event.packets > max_packets))
+		{
+			send_flip_event();
+		}
+	}
+
 	void display_engine::handle_emu_flip(u32 buffer)
 	{
 		if (m_queued_flip.in_progress)
@@ -127,6 +159,9 @@ namespace rsx
 			// Rescursion not allowed!
 			return;
 		}
+
+		// Flips are reported in order
+		send_flip_event();
 
 		if (!m_queued_flip.pop(buffer))
 		{
@@ -220,23 +255,18 @@ namespace rsx
 		flip_status = CELL_GCM_DISPLAY_FLIP_STATUS_DONE;
 		m_queued_flip.in_progress = false;
 
+		if (!m_pump->isHLE)
+		{
+			m_flip_event.count = std::exchange(flip_notification_count, 0);
+			m_flip_event.packets = 0;
+			m_flip_event.jumped = false;
+			m_flip_event.context_id = m_pump->get_context()->id();
+			m_flip_event.buffer = buffer;
+			return;
+		}
+
 		while (flip_notification_count--)
 		{
-			if (!m_pump->isHLE)
-			{
-				// The context that flipped gets the notification
-				context* ctx = m_pump->get_context();
-				sys_rsx_context_attribute(ctx->id(), 0xFEC, buffer, 0, 0, 0);
-
-				if (ctx->fw.unsent_gcm_events)
-				{
-					// TODO: A proper fix
-					return;
-				}
-
-				continue;
-			}
-
 			if (auto ptr = m_pump->flip_handler)
 			{
 				m_pump->intr_thread->cmd_list
@@ -267,24 +297,11 @@ namespace rsx
 		m_pump->eng_interrupt_mask.clear(rsx::display_interrupt);
 
 #ifdef __ANDROID__
-		// ADPF feed: publish this frame's real CPU cost and the presenting thread's OS tid so
-		// the app can drive PerformanceHintManager. Measured at a fixed point each iteration, so
-		// the previous iteration's frame-limiter sleep lands in the idle delta and is excluded.
-		// Advisory only: these go to atomics nothing in the core reads back.
-		// Ported from an earlier Android fork (3d4ba6060).
+		// This frame's length and what this thread worked in it. Taken at a fixed point of each iteration, so
+		// the frame limiter's sleep lands in the idle time.
 		{
 			static thread_local u64 s_last_now = 0;
 			static thread_local u64 s_last_idle = 0;
-			static thread_local s32 s_tid = 0;
-
-			if (s_tid == 0)
-			{
-				s_tid = static_cast<s32>(::gettid());
-			}
-
-			// Republished every flip so a recreated RSX thread overwrites a stale tid, rather
-			// than leaving the app's hint session pointed at a dead thread after a restart.
-			ecc::utils::set_rsx_thread_tid(s_tid);
 
 			const u64 now_us = get_system_time();
 			const u64 idle_us = m_pump->performance_counters.idle_time.load();
@@ -293,21 +310,9 @@ namespace rsx
 			{
 				const u64 wall = now_us - s_last_now;
 
-				// The flip-to-flip deadline. Without it the hint judges a 30fps game against a
-				// 60fps target and over-boosts, which is pure heat.
-				ecc::utils::report_frame_period_ns(wall * 1000);
-
-				// idle_time is reset periodically by get_load(), so a delta that went backwards is
-				// a reset, not a real frame. Idle can also exceed the wall window (it accrues from
-				// FIFO/semaphore paths). Reporting work == wall in either case would feed a bogus
-				// fully-busy sample and over-boost; skipping leaves the last good one in place.
-				if (idle_us >= s_last_idle)
-				{
-					if (const u64 idle_delta = idle_us - s_last_idle; idle_delta < wall)
-					{
-						ecc::utils::report_frame_work_ns((wall - idle_delta) * 1000);
-					}
-				}
+				// get_load() resets idle_time now and then, and it can exceed the frame: the work is unknown then
+				const u64 idle = idle_us >= s_last_idle ? idle_us - s_last_idle : umax;
+				report_frame_to_system(wall, idle < wall ? wall - idle : 0);
 			}
 
 			s_last_now = now_us;

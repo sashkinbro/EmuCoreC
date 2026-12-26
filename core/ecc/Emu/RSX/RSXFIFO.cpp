@@ -14,6 +14,7 @@
 #include "util/sysinfo.hpp"
 #include "NV47/HW/context.h"
 #include "rsx_profiler.h"
+#include "RSXReplay.h"
 
 #include "util/asm.hpp"
 
@@ -31,10 +32,162 @@ namespace rsx
 {
 	namespace FIFO
 	{
+		put_watch g_put_watch;
+
+		void put_watch::unprotect()
+		{
+			utils::memory_protect(vm::base(utils::page_start(m_put_addr.exchange(0))), utils::get_page_size(), utils::protection::rw);
+		}
+
+		void put_watch::start(u32 dma_address)
+		{
+#if defined(ARCH_ARM64) && !defined(__APPLE__)
+			std::lock_guard lock(m_mutex);
+
+			m_first.release(umax);
+			m_put_addr = dma_address + ::offset32(&RsxDmaControl::put);
+			utils::memory_protect(vm::base(utils::page_start(+m_put_addr)), utils::get_page_size(), utils::protection::ro);
+#endif
+		}
+
+		void put_watch::stop()
+		{
+			std::lock_guard lock(m_mutex);
+
+			if (m_put_addr)
+			{
+				unprotect();
+			}
+
+			m_first.release(umax);
+		}
+
+		bool put_watch::covers(u32 addr) const
+		{
+			const u32 put_addr = m_put_addr;
+			return put_addr && utils::page_start(addr) == utils::page_start(put_addr);
+		}
+
+		bool put_watch::on_write(u32 addr, const u32* value)
+		{
+			std::lock_guard lock(m_mutex);
+
+			if (!covers(addr))
+			{
+				return false;
+			}
+
+			const bool done = value && addr == m_put_addr;
+
+			if (done)
+			{
+				// Noted before PUT changes, so the puller cannot leave in between and find it at its next stop
+				m_first = std::bit_cast<be_t<u32>>(*value);
+				reinterpret_cast<atomic_t<u32>*>(vm::g_sudo_addr + addr)->release(*value);
+			}
+
+			unprotect();
+			return done;
+		}
+
+		RsxDmaControl* FIFO_control::get_host_ctrl(RsxDmaControl* ctrl)
+		{
+			return ctrl ? reinterpret_cast<RsxDmaControl*>(vm::g_sudo_addr + (reinterpret_cast<u8*>(ctrl) - vm::g_base_addr)) : nullptr;
+		}
+
+		void FIFO_control::start_put_watch()
+		{
+			g_put_watch.start(m_thread->dma_address);
+
+			// PUT is read with its page already protected: any later change is noted
+			m_put_watched = true;
+			m_watch_jumped = false;
+			m_watch_fetches = 0;
+			m_watch_put = read_put();
+			m_watch_passed[0] = {m_fifo_pos, m_fifo_pos};
+			m_watch_passed[1] = {umax, 0};
+		}
+
+		void FIFO_control::stop_put_watch()
+		{
+			if (std::exchange(m_put_watched, false))
+			{
+				g_put_watch.stop();
+			}
+		}
+
+		void FIFO_control::watch_put_from_label()
+		{
+			if (!m_put_watched && m_ctrl)
+			{
+				start_put_watch();
+			}
+		}
+
+		bool FIFO_control::watch_put()
+		{
+			if (!m_ctrl || (m_put_watched && g_put_watch.armed()))
+			{
+				return true;
+			}
+
+			if (m_put_watched && has_unseen_commands(m_fifo_pos))
+			{
+				return false;
+			}
+
+			start_put_watch();
+
+			// The rest of a packet that is only half written is not a new submission
+			return m_remaining_commands || m_watch_put == m_fifo_pos;
+		}
+
+		bool FIFO_control::has_unseen_commands(u32 addr)
+		{
+			auto& run = m_watch_passed[m_watch_jumped];
+			run.second = std::max(run.second, addr);
+
+			const auto passed = [&](u32 put)
+			{
+				return std::any_of(m_watch_passed.begin(), m_watch_passed.end(), [&](const auto& range)
+				{
+					return put >= range.first && put <= range.second;
+				});
+			};
+
+			const u64 first = g_put_watch.first_value();
+			return !passed(m_watch_put) || (first != umax && !passed(static_cast<u32>(first) & ~3));
+		}
+
+		bool FIFO_control::has_command_watched(u32 put, u32 addr)
+		{
+			if (put == addr)
+			{
+				if (!has_unseen_commands(addr))
+				{
+					return false;
+				}
+
+				// PUT went once around
+				rsx_log.trace("FIFO: the guest filled the ring while the puller was on its way to 0x%x", addr);
+				stop_put_watch();
+				return true;
+			}
+
+			if (m_watch_jumped || ++m_watch_fetches > 32)
+			{
+				// Past the place where a full ring could be mistaken for an empty one
+				stop_put_watch();
+			}
+
+			return true;
+		}
+
 		FIFO_control::FIFO_control(::rsx::thread* pctrl)
 		{
 			m_thread = pctrl;
 			m_ctrl = pctrl->ctrl;
+			m_ctrl_host = get_host_ctrl(m_ctrl);
 			m_iotable = &pctrl->iomap_table;
 		}
 
@@ -66,7 +219,7 @@ namespace rsx
 				return;
 			}
 
-			m_ctrl->get.release(m_published_get = reported_get());
+			m_ctrl_host->get.release(m_published_get = reported_get());
 		}
 
 		u32 FIFO_control::reported_get() const
@@ -102,7 +255,7 @@ namespace rsx
 				return;
 			}
 
-			m_ctrl->get.release(m_published_get = get);
+			m_ctrl_host->get.release(m_published_get = get);
 		}
 
 		std::string FIFO_control::debug_snapshot() const
@@ -125,9 +278,11 @@ namespace rsx
 
 		void FIFO_control::set_channel(RsxDmaControl* ctrl)
 		{
+			stop_put_watch();
 			invalidate_cache();
 
 			m_ctrl = ctrl;
+			m_ctrl_host = get_host_ctrl(ctrl);
 			m_memwatch_addr = 0;
 			m_memwatch_cmp = 0;
 			m_remaining_commands = 0;
@@ -166,7 +321,7 @@ namespace rsx
 					return put;
 				}
 
-				return m_ctrl->put.and_fetch(~3);
+				return m_ctrl_host->put.and_fetch(~3);
 			}
 		}
 
@@ -181,7 +336,7 @@ namespace rsx
 			{
 				const u32 put = read_put();
 
-				if (put == addr)
+				if (!has_command(put, addr))
 				{
 					return {false, FIFO_EMPTY};
 				}
@@ -403,18 +558,26 @@ namespace rsx
 			invalidate_cache();
 
 			m_thread->last_code_jump = m_fifo_pos;
+
+			if (m_put_watched && !m_watch_jumped)
+			{
+				m_watch_passed[0].second = std::max(m_watch_passed[0].second, m_fifo_pos);
+				m_watch_passed[1] = {get, get};
+				m_watch_jumped = true;
+			}
+
 			m_next_cmd_entry = get;
 
 			if (spin_cmd && m_fifo_pos == get)
 			{
 				m_memwatch_addr = get;
 				m_memwatch_cmp = spin_cmd;
-				m_ctrl->get.release(m_published_get = get);
+				m_ctrl_host->get.release(m_published_get = get);
 				return;
 			}
 
 			// Update ctrl registers
-			m_ctrl->get.release(m_published_get = m_fifo_pos = get);
+			m_ctrl_host->get.release(m_published_get = m_fifo_pos = get);
 			m_remaining_commands = 0;
 		}
 
@@ -572,7 +735,7 @@ namespace rsx
 			{
 				const u32 put = read_put();
 
-				if (put == m_fifo_pos)
+				if (!has_command(put, m_fifo_pos))
 				{
 					// Nothing to do
 					data.reg = FIFO_EMPTY;
@@ -873,8 +1036,75 @@ namespace rsx
 		}
 	}
 
+	// RSXReplay.h. Diagnostic: how many draws repeat the method sequence of a recent draw, and the
+	// skip counters, logged every few seconds. Runs only with ECC_RSX_REPLAY=2, on the RSX thread.
+	static void replay_note_command(u32 reg, u32 value)
+	{
+		static u64 s_sequence_hash = 0xcbf29ce484222325ull;
+		static std::array<u64, 256> s_recent_sequences{};
+		static u64 s_last_report_us = 0;
+
+		auto& c = rsx::replay::g_counters;
+		c.commands++;
+		s_sequence_hash = (s_sequence_hash ^ reg) * 0x100000001b3ull;
+
+		if (reg != NV4097_SET_BEGIN_END || value != 0)
+		{
+			return;
+		}
+
+		c.draws++;
+
+		if (u64& slot = s_recent_sequences[(s_sequence_hash ^ (s_sequence_hash >> 29)) & 0xff]; slot == s_sequence_hash)
+		{
+			c.template_hits++;
+		}
+		else
+		{
+			c.template_misses++;
+			slot = s_sequence_hash;
+		}
+
+		s_sequence_hash = 0xcbf29ce484222325ull;
+
+		if ((c.draws & 255) != 0)
+		{
+			return;
+		}
+
+		const u64 now = get_system_time();
+		if (!s_last_report_us)
+		{
+			s_last_report_us = now;
+			return;
+		}
+
+		if (now - s_last_report_us < 5'000'000)
+		{
+			return;
+		}
+
+		const double secs = (now - s_last_report_us) / 1'000'000.;
+		const u64 dispatches = c.handler_calls + c.handler_skips;
+		const u64 dyn_total = c.dyn_calls + c.dyn_skips;
+
+		rsx_log.notice("RSX replay: %.1f s, %llu draws, %llu methods (%.0f per draw). Same method sequence as a recent draw: %llu hits, %llu misses (%.1f%%). "
+			"Handlers skipped for an unchanged value: %llu of %llu (%.1f%%). Vulkan dynamic state calls skipped: %llu of %llu (%.1f%%).",
+			secs, c.draws, c.commands, c.draws ? double(c.commands) / c.draws : 0.,
+			c.template_hits, c.template_misses, c.draws ? 100. * c.template_hits / c.draws : 0.,
+			c.handler_skips, dispatches, dispatches ? 100. * c.handler_skips / dispatches : 0.,
+			c.dyn_skips, dyn_total, dyn_total ? 100. * c.dyn_skips / dyn_total : 0.);
+
+		c = {};
+		s_last_report_us = now;
+	}
+
 	void thread::run_FIFO()
 	{
+		// See RSXReplay.h. Read once.
+		static const bool s_replay = rsx::replay::read_switch();
+		static const bool s_replay_stats = rsx::replay::read_stats_switch();
+
 		// Explicitly empty rather than default-initialised. read() can return without assigning:
 		// when a packet is still in flight it forwards to read_unsafe, which bails out leaving
 		// `data` untouched if the producer has not written the next word yet. The reg was then
@@ -900,6 +1130,7 @@ namespace rsx
 				// Going idle: publish GET now rather than carrying up to seven packets of
 				// lag into a period where the producer may be waiting on ring space.
 				fifo_ctrl->sync_get_force();
+				m_display.send_flip_event();
 				return;
 			}
 			case FIFO::FIFO_EMPTY:
@@ -918,6 +1149,17 @@ namespace rsx
 				// when the packet count is not a multiple of eight as the ring drains, which is
 				// why it is game- and timing-dependent rather than reliable.
 				fifo_ctrl->sync_get_force();
+
+				if (m_display.has_flip_event())
+				{
+					if (!fifo_ctrl->watch_put())
+					{
+						// Fetch the new command first. The event follows it, see update_flip_event.
+						return;
+					}
+
+					m_display.send_flip_event();
+				}
 
 				// Spin budget for the idle wait below. Reset whenever a fresh idle period starts, so
 				// each drain gets its own short hot window before parking.
@@ -999,7 +1241,20 @@ namespace rsx
 					}
 					else if (utils::has_wfe_event_stream())
 					{
-						utils::wait_for_event();
+						// Wakes at the store to PUT. Some cores do not stop with the monitor armed: they get
+						// the plain wait, which ends at the next tick of the event stream (100us).
+						static thread_local u32 s_short_waits = 0;
+
+						if (s_short_waits < 1000)
+						{
+							const u64 before = utils::get_tsc();
+							const bool changed = utils::wait_for_change(&ctrl->put, std::bit_cast<u32>(be_t<u32>{fifo_ctrl->get_pos()}));
+							s_short_waits = changed || utils::get_tsc() - before > 4 ? 0 : s_short_waits + 1;
+						}
+						else
+						{
+							utils::wait_for_event();
+						}
 					}
 					else
 					{
@@ -1048,10 +1303,12 @@ namespace rsx
 					}
 
 					performance_counters.state = FIFO::state::spinning;
+					m_display.send_flip_event();
 				}
 				else
 				{
 					last_known_code_start = offs;
+					m_display.on_fifo_jump();
 				}
 
 				//rsx_log.warning("rsx jump(0x%x) #addr=0x%x, cmd=0x%x, get=0x%x, put=0x%x", offs, m_ioAddress + get, cmd, get, put);
@@ -1109,6 +1366,9 @@ namespace rsx
 			// If we reached here, this is likely an error
 			fmt::throw_exception("Unexpected command 0x%x (last cmd: 0x%x)", cmd, fifo_ctrl->last_cmd());
 		}
+
+		// A command was fetched, so a full ring can no longer be mistaken for an empty one
+		m_display.update_flip_event();
 
 		if (const auto state = performance_counters.state;
 			state != FIFO::state::running)
@@ -1246,11 +1506,33 @@ namespace rsx
 				m_ctx->draw_state.pending |= draw_state_signals[reg];
 			}
 
+			if (s_replay_stats) [[unlikely]]
+			{
+				replay_note_command(reg, value);
+			}
+
 			if (auto method = methods[reg])
 			{
 				{
 					const u32 slot = rsx::prof::g_fifo_ring_pos++ % rsx::prof::fifo_ring_size;
 					rsx::prof::g_fifo_ring[slot] = { reg, value };
+				}
+
+				if (!value_changed && s_replay)
+				{
+					// RSXReplay.h: the handler is proven to do nothing for a value equal to the latch
+					if (const u8 skip = unchanged_write_skip[reg];
+						skip && (skip == unchanged_write_skip_always ||
+							!(m_ctx->textures.fragment_textures_volatile & (1u << (skip & 0xf)))))
+					{
+						rsx::replay::g_counters.handler_skips++;
+						continue;
+					}
+				}
+
+				if (s_replay_stats) [[unlikely]]
+				{
+					rsx::replay::g_counters.handler_calls++;
 				}
 
 				// Splits the handler bodies out of fifo_decode, which is the enclosing scope of

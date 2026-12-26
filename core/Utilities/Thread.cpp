@@ -2196,6 +2196,22 @@ bool handle_access_violation(u32 addr, bool is_writing, bool is_exec, ucontext_t
 		}
 	} spu_protection{cpu};
 
+#if defined(ARCH_ARM64) && !defined(__APPLE__)
+	if (is_writing && !is_exec && rsx::FIFO::g_put_watch.covers(addr))
+	{
+		// RSX control registers, see rsx::FIFO::put_watch
+		const auto [op, mem_size, reg_size, reg_index, reg_signed] = decode_a64_mem_inst(read_from_ptr_unsafe<u32>(reinterpret_cast<u8*>(RIP(context))));
+		const bool is_store32 = op == A64_STORE && mem_size == 4;
+		const u32 value = is_store32 ? static_cast<u32>(get_a64_reg_value(context, reg_index, reg_size)) : 0;
+
+		if (rsx::FIFO::g_put_watch.on_write(addr, is_store32 ? &value : nullptr))
+		{
+			RIP(context) = reinterpret_cast<std::remove_cvref_t<decltype(RIP(context))>>(reinterpret_cast<const char*>(RIP(context)) + 4);
+			return true;
+		}
+	}
+#endif
+
 	if (!is_exec && addr < RAW_SPU_BASE_ADDR && vm::check_addr(addr) && rsx::g_access_violation_handler)
 	{
 		bool state_changed = false;
@@ -2577,6 +2593,33 @@ bool handle_access_violation(u32 addr, bool is_writing, bool is_exec, ucontext_t
 		if (Emu.IsStopped())
 		{
 			utils::memory_protect(vm::base(utils::page_start(addr)), utils::get_page_size(), utils::protection::rw);
+		}
+#endif
+#ifdef __ANDROID__
+		// The guest may access this page, so the fault was someone else's protection, normally gone by the
+		// time the access runs again. If it is not, and nobody claims the fault, the thread would come back
+		// here for good. After thousands of faults in a row, give the page the access the guest has.
+		{
+			static thread_local u32 s_page = umax;
+			static thread_local u32 s_count = 0;
+			static thread_local u64 s_since = 0;
+
+			if (const u32 page = addr / 4096; page != s_page)
+			{
+				s_page = page;
+				s_count = 0;
+			}
+			else if (++s_count == 1)
+			{
+				s_since = get_system_time();
+			}
+			else if (s_count >= 4096 && get_system_time() - s_since >= 100'000)
+			{
+				sig_log.error("Memory 0x%08x stayed protected for %u faults, giving it back (%s)", addr, s_count, is_writing ? "write" : "read");
+				utils::memory_protect(vm::base(utils::page_start(addr)), utils::get_page_size(),
+					vm::check_addr(addr, vm::page_writable) ? utils::protection::rw : utils::protection::ro);
+				s_page = umax;
+			}
 		}
 #endif
 		return true;

@@ -50,6 +50,16 @@ namespace rsx
 		async_flip_request_t m_async_flip_request{};
 		display_flip_info_t m_queued_flip{};
 
+		// Notification of a flip from the command buffer that the guest has not been sent yet
+		struct
+		{
+			u64 count = 0;
+			u32 packets = 0;     // Commands run since the flip
+			bool jumped = false; // The command buffer moved on to another place
+			u32 context_id = 0;
+			u32 buffer = 0;
+		} m_flip_event;
+
 		// Guest-visible flip state
 		u32 flip_status = CELL_GCM_DISPLAY_FLIP_STATUS_DONE;
 		u64 int_flip_index = 0;
@@ -90,6 +100,12 @@ namespace rsx
 
 		// Guest flip of the given context. Flips immediately when called on the RSX thread enqueues it otherwise.
 		bool request_emu_flip(u32 ctx_id, u32 buffer);
+
+		// RSX thread: the flip event of the last flip command, held back until the commands after it have run
+		bool has_flip_event() const { return m_flip_event.count != 0; }
+		void send_flip_event();
+		void update_flip_event();
+		void on_fifo_jump() { m_flip_event.jumped = true; }
 
 		// RSX thread: runs the guest flip queued by request_emu_flip if requested, once its context is bound
 		void handle_pending_flip();
