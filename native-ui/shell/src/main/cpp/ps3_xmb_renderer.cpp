@@ -304,8 +304,8 @@ void Ps3XmbRenderer::rebuild_categories() {
         c.items.push_back({"game_data", tr("game_data_util", "Game Data Utility"), "", "icontex/50n", "", 3, 30});
         c.items.push_back({"savedata", tr("savedata_util", "Saved Data Utility (PS3)"), "", "icontex/49n", "", 3, 31});
         c.items.push_back({"savestates", tr("quick_saves", "Quick Saves"), "", "icontex/65n", "", 3, 32});
-        c.items.push_back({"trophies", tr("trophy_collection", "Trophy Collection"), "", "trophy_default", "", 3, 33});
-        c.items.push_back({"pkg_mgr", tr("package_manager", "Package Manager"), "", "icontex/34n", "", 3, 34});
+        c.items.push_back({"trophies", tr("trophy_collection", "Trophy Collection"), "", "trophy_gold", "", 3, 33});
+        c.items.push_back({"pkg_mgr", tr("package_manager", "Package Manager"), "", "icontex/62n", "", 3, 34});
         for (size_t i = 0; i < games_.size(); ++i) {
             const auto& g = games_[i];
             c.items.push_back({g.title_id, g.title, g.subtitle, "game_default", g.icon_path, 1, static_cast<int>(i)});
@@ -1265,10 +1265,12 @@ void Ps3XmbRenderer::draw_xmb(float t, float /*dt*/) {
         const auto& cat = categories_[i];
         draw_xmb_icon(cat.icontex, cat.theme_icon, cx, bar_y, size, Color::rgba(1, 1, 1, alpha), focus, t);
 
-        // Category label sits cleanly underneath focused/near-focused icons
-        float label_a = (0.28f + 0.72f * focus) * global_a;
-        text_.draw_text(batch_, cat.label, cx, bar_y + size * 0.5f + 28.0f,
-                        24.0f + 4.0f * focus, Color::rgba(1, 1, 1, label_a), focus > 0.5f, 1);
+        // Real PS3 3.00+ only shows the focused category label cleanly (zero overlap on PlayStation™Network)
+        float label_a = smoothstep(0.35f, 0.95f, focus) * global_a;
+        if (label_a > 0.02f) {
+            text_.draw_text(batch_, cat.label, cx, bar_y + size * 0.5f + 28.0f,
+                            24.0f + 4.0f * focus, Color::rgba(1, 1, 1, label_a), focus > 0.5f, 1);
+        }
 
         hits_.push_back({cx - 88.0f, bar_y - 76.0f, 176.0f, 180.0f, 1, i});
     }
@@ -1450,7 +1452,14 @@ void Ps3XmbRenderer::draw_sub_screen(float t, float /*dt*/) {
             const auto& r = sub_rows_[i];
             std::string val = (!r.is_action && r.current >= 0 && r.current < static_cast<int>(r.options.size()))
                 ? r.options[r.current] : "";
-            draw_rect_list_row(content_x, ry, content_w, row_h, r.label, "", get_icon_tex("icontex/23n"), foc, t, val);
+            // Reserve space on the left for the normal-mapped PS3 wrench icon drawn below
+            const auto& wrench = get_icon_tex("icontex/23n");
+            draw_rect_list_row(content_x + 68.0f, ry, content_w - 68.0f, row_h, r.label, "", Texture{}, foc, t, val);
+            if (wrench.valid()) {
+                float iw = 52.0f, ih = 52.0f;
+                batch_.draw_ps3_normal_icon(wrench, content_x + 18.0f, ry + (row_h - ih) * 0.5f, iw, ih,
+                                            Color::rgba(1, 1, 1, (foc ? 1.0f : 0.72f) * a), foc ? 0.6f : 0.0f, t);
+            }
         } else if (screen_ == Screen::TrophyGames) {
             const auto& tg = trophy_games_[i];
             int pct = tg.total > 0 ? (tg.unlocked * 100 / tg.total) : 0;
@@ -1574,12 +1583,11 @@ void Ps3XmbRenderer::draw_dialog(float /*t*/) {
     float dx = (logical_w_ - dw) * 0.5f;
     float dy = (logical_h_ - dh) * 0.5f;
 
-    batch_.draw_rounded_rect(dx, dy, dw, dh, 18.0f, Color::rgba(0.08f, 0.10f, 0.16f, 0.94f * a));
-    const auto& dlg_bg = get_icon_tex("dialog_bg");
-    if (dlg_bg.valid()) {
-        batch_.draw_tex(dlg_bg, dx, dy, dw, dh, Color::rgba(1, 1, 1, 0.16f * a));
-    }
-    batch_.draw_rounded_border(dx, dy, dw, dh, 18.0f, 2.0f, Color::rgba(1, 1, 1, 0.30f * a));
+    batch_.draw_rounded_rect(dx, dy, dw, dh, 18.0f, Color::rgba(0.06f, 0.09f, 0.15f, 0.94f * a));
+    batch_.draw_vgrad(dx + 16.0f, dy + 2.0f, dw - 32.0f, dh * 0.35f,
+                      Color::rgba(1.0f, 1.0f, 1.0f, 0.08f * a),
+                      Color::rgba(1.0f, 1.0f, 1.0f, 0.0f));
+    batch_.draw_rounded_border(dx, dy, dw, dh, 18.0f, 1.8f, Color::rgba(0.85f, 0.92f, 1.0f, 0.34f * a));
     text_.draw_text(batch_, dlg_title_, dx + dw * 0.5f, dy + 54.0f, 32.0f, Color::rgba(1, 1, 1, a), true, 1, dw - 64.0f);
     batch_.draw_solid(dx + 36.0f, dy + 92.0f, dw - 72.0f, 1.5f, Color::rgba(1, 1, 1, 0.22f * a));
 

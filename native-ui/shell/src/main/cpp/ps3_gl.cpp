@@ -92,13 +92,13 @@ void main() {
     float spec2 = pow(max(dot(n, h2), 0.0), 16.0) * 0.45;
     float rim = pow(clamp(1.0 - max(n.z, 0.0), 0.0, 1.0), 2.2) * 0.55;
 
-    // Ambient from ICONS.mnu: (0.74, 0.80, 0.90)
-    vec3 amb = vec3(0.74, 0.80, 0.90) * 0.68;
-    vec3 glass = amb + vec3(0.95, 0.98, 1.0) * (diff1 * 0.42 + diff2 * 0.25 + spec1 + spec2 + rim * 0.45);
+    // Ambient tuned so focused icons preserve rich 3D normal-mapped glass bevel shading
+    vec3 amb = vec3(0.54, 0.60, 0.70) * 0.54;
+    vec3 glass = amb + vec3(0.95, 0.98, 1.0) * (diff1 * 0.44 + diff2 * 0.22 + spec1 * 0.72 + spec2 * 0.32 + rim * 0.42);
 
-    // Subtle sheen when focused
+    // Subtle sheen when focused (never blows out to flat white)
     float pulse = 0.88 + 0.12 * sin(uTime * 3.1);
-    glass += vec3(1.0) * (uGlow * 0.22 * pulse);
+    glass += vec3(0.90, 0.95, 1.0) * (uGlow * 0.11 * pulse);
     glass *= vCol.rgb;
     glass = clamp(glass, 0.0, 1.0);
     fragColor = vec4(glass, alpha * vCol.a);

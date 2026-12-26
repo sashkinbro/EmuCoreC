@@ -134,6 +134,7 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
 
         xmbPrefs = getSharedPreferences("emucorec_ps3_xmb", MODE_PRIVATE)
         returnedFromGame = intent?.getBooleanExtra(Ps3NativeLibraryMode.EXTRA_RETURNED_FROM_GAME, false) == true
+        coldbootPlayed = savedInstanceState?.getBoolean("coldboot_played", false) == true
         audio = Ps3XmbAudio(this)
 
         if (!Ps3XmbNative.load()) {
@@ -149,6 +150,7 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
         glView = createGlSurface()
         val root = FrameLayout(this).apply {
             setBackgroundColor(0xFF050A14.toInt())
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) defaultFocusHighlightEnabled = false
             addView(
                 glView,
                 FrameLayout.LayoutParams(
@@ -241,6 +243,11 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("coldboot_played", coldbootPlayed)
+    }
+
     override fun onPause() {
         savePosition()
         audio.stopBgm()
@@ -290,6 +297,7 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
             preserveEGLContextOnPause = true
             isFocusable = true
             isFocusableInTouchMode = true
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) defaultFocusHighlightEnabled = false
             setRenderer(object : GLSurfaceView.Renderer {
                 override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
                     val existing = packDir
