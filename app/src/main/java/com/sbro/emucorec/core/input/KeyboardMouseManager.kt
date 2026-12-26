@@ -282,9 +282,10 @@ object KeyboardMouseManager {
             }
         }
         if (capture == null) return false
-        if (event.action == KeyEvent.ACTION_UP) return true
+        // Keys that are not for the binding stay whole, press and release: they work the dialog's own buttons.
         if (capture.source != BindingSource.KEYBOARD) return false
         if (isGamepadKeyEvent(event)) return false
+        if (event.action == KeyEvent.ACTION_UP) return true
         if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount != 0) return true
         if (event.keyCode == KeyEvent.KEYCODE_UNKNOWN) return true
         if (event.keyCode in SYSTEM_KEY_CODES) {

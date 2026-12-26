@@ -4,7 +4,7 @@
     <string name="emulation_portal_search">البحث عن المجسمات</string>
     <string name="emulation_portal_real_active">تم توصيل بوابة فعلية.</string>
     <string name="emulation_portal_import_failed">تعذر تحميل المجسم.</string>
-    <string name="emulation_quickbar_home_menu">قائمة RPCS3 الرئيسية</string>
+    <string name="emulation_quickbar_home_menu">قائمة ECC الرئيسية</string>
     <string name="onboarding_storage_title">مساحة تخزين المحاكي</string>
     <string name="onboarding_status_install_firmware">ثبّت برنامج نظام PS3 الرسمي من Sony.</string>
     <string name="onboarding_status_ready">اكتمل الإعداد.</string>
@@ -27,6 +27,8 @@
     <string name="library_search_hint">البحث في الألعاب المثبتة</string>
     <string name="library_empty_title">لم يتم العثور على ألعاب</string>
     <string name="library_empty_body">قم بتثبيت الألعاب من شاشة الألعاب، ثم قم بتحديث المكتبة.</string>
+    <string name="library_folders_empty_body">لا توجد ألعاب مدعومة في المجلدات المختارة. انسخ الألعاب إليها أو اختر مجلدًا آخر.</string>
+    <string name="library_choose_another_folder">اختيار مجلد آخر</string>
     <string name="library_add_shortcut">إضافة اختصار</string>
     <string name="library_shortcut_requested">تم إرسال طلب الاختصار.</string>
     <string name="library_shortcut_unsupported">المشغل الخاص بك لا يدعم الاختصارات المثبتة.</string>
@@ -249,6 +251,9 @@
     <string name="settings_gpu_driver_custom">مخصص</string>
     <string name="settings_gpu_driver_installed">التعريفات المثبتة</string>
     <string name="settings_help_gpu_driver">اختر بين تعريف Vulkan الخاص بالنظام وتعريف مخصص.\n\nاستخدم تعريفاً مخصصاً بشكل أساسي على أجهزة Adreno المتوافقة عندما يحتوي تعريف Vulkan للنظام على أخطاء رسومية أو أداء ضعيف. التزم بتعريف النظام على أجهزة Mali أو PowerVR أو وحدات معالجة الرسومات غير المعروفة، أو عندما يتسبب التعريف المخصص في حدوث أعطال.</string>
+    <string name="settings_display_resolution">دقة العرض</string>
+    <string name="settings_display_resolution_screen">الشاشة</string>
+    <string name="settings_help_display_resolution">يقلل دقة الصورة المرسلة إلى الشاشة، ثم تمدّها الشاشة نفسها إلى الحجم الكامل. يملأ معالج الرسوميات عددًا أقل من البكسلات، لذلك يمكن للأجهزة الضعيفة تشغيل الألعاب بسرعة أكبر وبحرارة أقل واستهلاك أقل للبطارية. «الشاشة» تحافظ على الجودة الكاملة، و1080p قريب منها، و720p حل متوازن، و540p هو الأسرع والأقل حدة. تبقى القوائم وأزرار اللمس حادة.</string>
     <string name="settings_gpu_driver_manage">إدارة التعريفات</string>
     <string name="settings_gpu_driver_manager_title">تعريفات وحدة معالجة الرسومات (GPU)</string>
     <string name="settings_gpu_driver_manager_subtitle">تثبيت، تنزيل، تطبيق، أو إزالة تعريفات Adreno.</string>
@@ -284,7 +289,7 @@
     <string name="settings_gpu_driver_status_broken_desc">البيانات الوصفية للتعريف موجودة، لكن مكتبة Vulkan مفقودة. أعد تثبيت التعريف.</string>
     <string name="settings_about_version">إصدار التطبيق</string>
     <string name="settings_about_version_value">الإصدار %1$s</string>
-    <string name="settings_about_body_extended">يجلب EmuCoreC محاكاة PS3 إلى Android مع واجهة محمولة مخصصة، إدارة مكتبة محلية، ونواة محاكاة مبنية على RPCS3.</string>
+    <string name="settings_about_body_extended">يجلب EmuCoreC محاكاة PS3 إلى Android مع واجهة محمولة مخصصة، إدارة مكتبة محلية، ونواة المحاكاة ECC.</string>
     <string name="settings_about_community_title">المجتمع والدعم</string>
     <string name="settings_about_repository">مستودع EmuCoreC</string>
     <string name="settings_about_repository_desc">عرض الكود المصدري، الإبلاغ عن المشاكل، ومتابعة التطوير على GitHub.</string>
@@ -293,14 +298,12 @@
     <string name="settings_about_support">دعم EmuCoreC</string>
     <string name="settings_about_support_desc">ساعد في استمرار التطوير من خلال عضوية Patreon.</string>
     <string name="settings_emulation_core">نواة المحاكاة</string>
-    <string name="settings_based_on_rpcsx">مبني على RPCS3</string>
     <string name="settings_developer">المطور</string>
     <string name="settings_created_by_sbro">تم الإنشاء بواسطة Sashkin Apps</string>
     <string name="settings_play_store_profile">ملف متجر Play</string>
     <string name="settings_play_store_profile_desc">شاهد المزيد من تطبيقات Android من المطور.</string>
     <string name="settings_core_source_code">الكود المصدري للنواة</string>
-    <string name="settings_core_source_description">يستخدم EmuCoreC واجهة Android الخاصة به. النواة فقط هي المبنية على RPCS3.</string>
-    <string name="settings_rpcsx_repository_desc">فتح مستودع مشروع RPCS3 الأصلي.</string>
+    <string name="settings_core_source_description">ECC هي نواة المحاكاة في EmuCoreC. شيفرتها المصدرية مفتوحة بموجب ترخيص GPL-2.0.</string>
     <string name="settings_updates_version_label">الإصدار</string>
     <string name="settings_updates_open_release">فتح صفحة الإصدار</string>
     <string name="settings_updates_release_notes_title">ما الجديد</string>
@@ -654,7 +657,7 @@
     <string name="home_empty_library_title">لم يتم تثبيت أي ألعاب بعد</string>
     <string name="home_recent_titles_title">تم لعبها مؤخراً</string>
     <string name="onboarding_page_1_title">PlayStation 3 على Android</string>
-    <string name="onboarding_page_1_body">العب ألعاب PS3 الخاصة بك على Android باستخدام نواة RPCS3.</string>
+    <string name="onboarding_page_1_body">العب ألعاب PS3 الخاصة بك على Android باستخدام نواة ECC.</string>
     <string name="onboarding_page_2_title">مكتبة ألعابك</string>
     <string name="onboarding_page_2_body">يتم جمع ألعابك المثبتة في مكتبة واحدة.</string>
     <string name="onboarding_page_3_title">كتالوج مدمج</string>
@@ -678,20 +681,19 @@
     <string name="install_choice_title">تثبيت محتوى PS3</string>
     <string name="install_choice_body">اختر ملفات PKG/ISO أو أرشيفات ZIP/RAR أو ثبّت ترخيص RAP.</string>
     <string name="install_choice_pkg_without_license_note">يمكنك تحديد جميع أجزاء أرشيف ZIP/RAR متعدد الأجزاء معًا. يستخرجه EmuCoreC بأمان، ويعثر على محتوى PS3، ويثبت أجزاء الحزمة بالترتيب الطبيعي، ثم يحذف الملفات المؤقتة.</string>
-    <string name="ps3_core_settings_unavailable">تعذر تحميل نواة RPCS3 أو تهيئتها.</string>
-    <string name="ps3_core_setting_rejected">رفضت نواة RPCS3 الإعداد «%1$s».</string>
+    <string name="ps3_core_settings_unavailable">تعذر تحميل نواة ECC أو تهيئتها.</string>
+    <string name="ps3_core_setting_rejected">رفضت نواة ECC الإعداد «%1$s».</string>
     <string name="ps3_core_setting_default">القيمة الافتراضية للنواة: %1$s</string>
     <string name="ps3_core_setting_reset_game">إعادة هذا الإعداد إلى القيمة العامة</string>
     <string name="catalog_open_for_game">فتح في الكتالوج</string>
     <string name="catalog_serial_not_found">لم يُعثر على رمز PS3 التسلسلي هذا في الكتالوج المحلي.</string>
-    <string name="settings_rpcs3_repository_desc">مستودع محاكي PlayStation 3 الأصلي RPCS3. شكرًا لكل المساهمين في RPCS3 على النواة التي يعتمد عليها هذا المشروع في النهاية.</string>
     <string name="settings_tab_audio">الصوت</string>
     <string name="settings_tab_network">الشبكة</string>
     <string name="settings_tab_advanced">متقدم</string>
     <string name="shell_launch_system_menu">تشغيل PS3</string>
     <string name="system_menu_launch_failed">تعذر تشغيل قائمة نظام PS3.</string>
-    <!-- Core settings: generated from the live RPCS3 config schema. -->
-    <!-- Generated from the live RPCS3 configuration schema. -->
+    <!-- Core settings: generated from the live ECC config schema. -->
+    <!-- Generated from the live ECC configuration schema. -->
     <string name="core_setting_edit">تحرير القيمة</string>
     <string name="core_setting_value">القيمة</string>
     <string name="core_setting_apply">تطبيق</string>
@@ -843,7 +845,7 @@
     <string name="core_label_enter_with_circle">أدخل بالدائرة</string>
     <string name="core_label_enter_with_cross">أدخل بالصليب</string>
     <string name="core_label_exclusive_fullscreen_mode">وضع ملء الشاشة الحصري</string>
-    <string name="core_label_exit_rpcs3_when_process_finishes">قم بالخروج من RPCS3 عند انتهاء العملية</string>
+    <string name="core_label_exit_rpcs3_when_process_finishes">قم بالخروج من ECC عند انتهاء العملية</string>
     <string name="core_label_eyetoy">EyeToy</string>
     <string name="core_label_eye_toy">@string/core_label_eyetoy</string>
     <string name="core_label_fake">وهمية</string>
@@ -952,7 +954,7 @@
     <string name="core_label_pad_handler_sleep_microseconds">سكون معالج الوسادة (ميكروثانية)</string>
     <string name="core_label_paint_move_spheres">طلاء المجالات المتحركة</string>
     <string name="core_label_pause_emulation_during_home_menu">إيقاف المحاكاة مؤقتًا أثناء القائمة الرئيسية</string>
-    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">إيقاف المحاكاة مؤقتًا عند فقدان تركيز RPCS3</string>
+    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">إيقاف المحاكاة مؤقتًا عند فقدان تركيز ECC</string>
     <string name="core_label_performance_overlay">مراقبة الأداء</string>
     <string name="core_label_performance_report_threshold">عتبة تقرير الأداء</string>
     <string name="core_label_play_music_during_boot_sequence">قم بتشغيل الموسيقى أثناء تسلسل التمهيد</string>
@@ -999,8 +1001,8 @@
     <string name="core_label_resolution_scale">مقياس القرار</string>
     <string name="core_label_rocksmith">روكسميث</string>
     <string name="core_label_rpcn">RPCN</string>
-    <string name="core_label_rpcs3_alternative_scheduler">RPCS3 جدولة بديلة</string>
-    <string name="core_label_rpcs3_scheduler">جدولة RPCS3</string>
+    <string name="core_label_rpcs3_alternative_scheduler">ECC جدولة بديلة</string>
+    <string name="core_label_rpcs3_scheduler">جدولة ECC</string>
     <string name="core_label_rsx_fifo_fetch_accuracy">دقة جلب RSX FIFO</string>
     <string name="core_label_rsx_profiler">ملف تعريف RSX</string>
     <string name="core_label_rsxaudio">RSXAudio</string>
@@ -1135,8 +1137,8 @@
     <string name="core_help_audio_rsxaudio_avport" formatted="false">يتحكم في أي منفذ يتم استخدامه لأخذ عينات من البيانات الصوتية.</string>
     <string name="core_help_audio_desired_audio_buffer_duration" formatted="false">مدة المخزن المؤقت الهدف بالمللي ثانية.
 تعمل القيم الأعلى على تسهيل مهمة خوارزمية التخزين المؤقت، ولكنها قد تؤدي إلى زمن وصول ملحوظ للصوت.</string>
-    <string name="core_help_audio_audio_channel_layout" formatted="false">يحدد تنسيق الصوت لـ RPCS3.
-استخدم &quot;تلقائي&quot; للسماح لـ RPCS3 بتحديد التنسيق الأفضل استنادًا إلى جهاز الصوت وتنسيق الصوت الذي تمت محاكاته.</string>
+    <string name="core_help_audio_audio_channel_layout" formatted="false">يحدد تنسيق الصوت لـ ECC.
+استخدم &quot;تلقائي&quot; للسماح لـ ECC بتحديد التنسيق الأفضل استنادًا إلى جهاز الصوت وتنسيق الصوت الذي تمت محاكاته.</string>
     <string name="core_help_audio_audio_device" formatted="false">يتحكم في الجهاز الذي يتم استخدامه بواسطة الواجهة الخلفية الصوتية.</string>
     <string name="core_help_audio_audio_format" formatted="false">يحدد تنسيق الصوت للمضاهاة.
 قم بتكوين هذا الإعداد إذا كنت تريد التبديل بين الصوت الاستريو والصوت المحيطي.
@@ -1225,10 +1227,10 @@
     <string name="core_help_system_enter_button_assignment" formatted="false">الزر المستخدم للدخول/القبول/التأكيد في مربعات حوار النظام.
 قم بتغيير هذا لاستخدام زر الدائرة بدلاً من ذلك، وهو التكوين الافتراضي على الأنظمة اليابانية وفي العديد من الألعاب اليابانية.
 في هذه الحالات، قد يؤدي تعيين الزر المتقاطع في كثير من الأحيان إلى حدوث ارتباك.</string>
-    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">يتحكم في وضع ملء الشاشة الذي يطلبه RPCS3 من برامج التشغيل عند استخدام عارض Vulkan.
+    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">يتحكم في وضع ملء الشاشة الذي يطلبه ECC من برامج التشغيل عند استخدام عارض Vulkan.
 سيسمح الوضع التلقائي للسائق باختيار الوضع المناسب، بينما ستلمح الخيارات الأخرى للسائقين بشأن ما إذا كان يجب عليهم استخدام ملء الشاشة حصريًا أو بلا حدود.
-يمكن أن يساعدك استخدام خيار تفضيل ملء الشاشة بلا حدود إذا كانت لديك مشكلات في بث طريقة لعب RPCS3 أو إذا كان نظامك يقوم بتمكين وضع HDR بشكل غير صحيح عند استخدام ملء الشاشة.</string>
-    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">إغلاق RPCS3 تلقائيًا عند إغلاق اللعبة، أو عندما تغلق اللعبة نفسها.</string>
+يمكن أن يساعدك استخدام خيار تفضيل ملء الشاشة بلا حدود إذا كانت لديك مشكلات في بث طريقة لعب ECC أو إذا كان نظامك يقوم بتمكين وضع HDR بشكل غير صحيح عند استخدام ملء الشاشة.</string>
+    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">إغلاق ECC تلقائيًا عند إغلاق اللعبة، أو عندما تغلق اللعبة نفسها.</string>
     <string name="core_help_core_rsx_fifo_fetch_accuracy" formatted="false">&quot;سريع&quot; هو الإعداد الأقل دقة، ولا يحاكي RSX المخزن المؤقت الذري FIFO.
 يفيد &quot;Atomic&quot; الاستقرار بشكل كبير في العديد من الألعاب مع انخفاض الأداء.
 &quot;Atomic &amp; Orderer&quot; هي الأكثر دقة ولكنها الأبطأ وبدون فائدة كبيرة في الاستقرار في الألعاب.</string>
@@ -1241,7 +1243,7 @@
 إذا لم تكن متأكدًا، فلا تستخدم هذا الخيار.</string>
     <string name="core_help_video_force_hardware_msaa_resolve" formatted="false">يفرض على MSAA استخدام إمكانات حل وحدة معالجة الرسومات المضيفة لجميع عمليات أخذ العينات.
 يؤدي هذا الخيار إلى فرض عقوبات على الأداء بالإضافة إلى مخاطر التشويش المرئي، ولكن يمكن أن ينتج عنه مرئيات أكثر وضوحًا عند تمكين MSAA.</string>
-    <string name="core_help_video_framebuffer_aliasing_heuristic_bias" formatted="false">يتحكم في كيفية قيام RPCS3 بحل أهداف العرض حيث يكون اللون والعمق المستعاران لنفس الذاكرة. يوصى باستخدام الوضع التلقائي لمعظم الألعاب.
+    <string name="core_help_video_framebuffer_aliasing_heuristic_bias" formatted="false">يتحكم في كيفية قيام ECC بحل أهداف العرض حيث يكون اللون والعمق المستعاران لنفس الذاكرة. يوصى باستخدام الوضع التلقائي لمعظم الألعاب.
 · تلقائي هو السلوك الموجود، المتحيز نحو العمق.
 · يحتفظ الخيار Prefer Color بربط اللون عند تمكين الكتابة بالألوان وعدم تمكين الكتابة العميقة. يعمل على إصلاح الشكل الهندسي المفقود في بعض العارضين المؤجلين (مثل Starhawk) على حساب تخطي اختبار العمق لذلك السحب.
 · العمق المفضل هو نفس الوضع التلقائي في الوقت الحالي.</string>
@@ -1256,7 +1258,7 @@
     <string name="core_help_video_handle_rsx_memory_tiling" formatted="false">اتبع تكوين تبليط ذاكرة RSX عند كتابة بيانات وحدة معالجة الرسومات إلى ذاكرة الجهاز الافتراضي.
 يمكن أن يؤدي ذلك إلى إصلاح تلف الرسومات الذي تمت ملاحظته عند تمكين خيارات قراءة اللون أو عمق القراءة.</string>
     <string name="core_help_core_hook_static_functions" formatted="false">يسمح بربط بعض الوظائف مثل &quot;memcpy&quot; واستبدالها بتطبيقات عالية المستوى. قد لا يفعل شيئًا أو يكسر الأشياء. تجريبي.</string>
-    <string name="core_help_net_internet_enabled" formatted="false">إذا تم تعيينه على &quot;متصل&quot;، فسيسمح RPCS3 للبرامج باستخدام اتصالك بالإنترنت.</string>
+    <string name="core_help_net_internet_enabled" formatted="false">إذا تم تعيينه على &quot;متصل&quot;، فسيسمح ECC للبرامج باستخدام اتصالك بالإنترنت.</string>
     <string name="core_help_input_output_io_debug_overlay" formatted="false">يوفر تراكبًا رسوميًا مع قيم إدخال اللوحة للاعب 1.
 يظهر هذا فقط إذا تم تعطيل تراكب تصحيح الأخطاء.
 إذا لم تكن متأكدًا، فلا تستخدم هذا الخيار.</string>
@@ -1340,7 +1342,7 @@
     <string name="core_help_miscellaneous_pause_emulation_during_home_menu" formatted="false">عند التمكين، سيؤدي فتح القائمة الرئيسية أيضًا إلى إيقاف المحاكاة مؤقتًا.
 في حين أن معظم الألعاب تتوقف مؤقتًا أثناء عرض القائمة الرئيسية، فإن بعضها الآخر لا يحدث ذلك.
 في هذه الحالة قد يكون من المفيد إيقاف المحاكاة مؤقتًا عندما تكون القائمة الرئيسية مفتوحة.</string>
-    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">قم بإيقاف المحاكاة مؤقتًا تلقائيًا عندما يفقد RPCS3 تركيزه أو عندما يكون التطبيق غير نشط لتوفير الطاقة وتقليل استخدام وحدة المعالجة المركزية.
+    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">قم بإيقاف المحاكاة مؤقتًا تلقائيًا عندما يفقد ECC تركيزه أو عندما يكون التطبيق غير نشط لتوفير الطاقة وتقليل استخدام وحدة المعالجة المركزية.
 لاحظ أن الإيقاف المؤقت للمحاكاة بشكل عام ليس مثاليًا وقد لا يكون متوافقًا مع جميع الألعاب.
 على الرغم من أنه يقوم أيضًا بإيقاف اللعب مؤقتًا حاليًا، إلا أنه لا يوصى بالاعتماد عليه حيث قد يتم تغيير هذا السلوك في المستقبل وليس هذا هو الغرض من هذا الإعداد.</string>
     <string name="core_help_core_enable_performance_report" formatted="false">قم بقياس أحداث معينة وطباعة مخطط بعد إيقاف المحاكي. لا تقم بالتمكين إذا لم يُطلب منك ذلك.</string>
@@ -1385,8 +1387,8 @@
 يتطلب هذا خدمة org.freedesktop.ScreenSaver D-Bus على Linux.
 سيتم تعطيل هذا الخيار إذا كان النظام الأساسي الحالي لا يدعم التحكم في سكون العرض.</string>
     <string name="core_help_net_psn_country" formatted="false">يغير بلد RPCN.</string>
-    <string name="core_help_net_psn_status" formatted="false">إذا تم التعيين على RPCN، فسيستخدم RPCS3 خادم RPCN كاتصال PSN إذا كانت اللعبة مدعومة.
-إذا تم تعيينه على &quot;محاكاة&quot;، فسيحاول RPCS3 تزييف اتصال PSN، ولكن أي محاولة فعلية لاستخدام وظيفة PSN قد تؤدي إلى حدوث أخطاء أو أعطال.
+    <string name="core_help_net_psn_status" formatted="false">إذا تم التعيين على RPCN، فسيستخدم ECC خادم RPCN كاتصال PSN إذا كانت اللعبة مدعومة.
+إذا تم تعيينه على &quot;محاكاة&quot;، فسيحاول ECC تزييف اتصال PSN، ولكن أي محاولة فعلية لاستخدام وظيفة PSN قد تؤدي إلى حدوث أخطاء أو أعطال.
 المحاكاة متاحة فقط في التكوينات المخصصة.</string>
     <string name="core_help_video_read_color_buffers" formatted="false">يقرأ بيانات اللون من ذاكرة PS3 المحاكاة قبل الرسم. قد يصلح الصور أو التأثيرات المفقودة حين تعدّل اللعبة أهداف الرسم عبر CPU؛ وقد تخفض عمليات النقل الإضافية السرعة.</string>
     <string name="core_help_video_read_depth_buffer" formatted="false">يقرأ بيانات العمق من ذاكرة PS3 المحاكاة قبل الرسم. استخدمه لألعاب بها أخطاء رسومية متعلقة بالعمق؛ وقد تقلل عمليات النقل الإضافية الأداء.</string>
@@ -1396,7 +1398,7 @@
 · الدقة هي الأكثر دقة لسلوك PS3. مطلوب للحصول على صور دقيقة في بعض العناوين مثل Demon\'s Souls وThe Darkness.
 · التقريبية هي طريقة أسرع بكثير لإنشاء بيانات الانسداد التي قد لا تتطابق دائمًا مع ما سيولده PS3. يعمل بشكل جيد مع معظم ألعاب PS3.
 · Relaxed يغير طريقة المزامنة تمامًا ويمكنه تحسين الأداء بشكل كبير في بعض الألعاب أو تعطيل ألعاب أخرى تمامًا.</string>
-    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">يتيح استخدام مخازن OpenGL المؤقتة الكلاسيكية التي تسمح لأدوات الالتقاط بالعمل مع RPCS3، مثل RenderDoc.
+    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">يتيح استخدام مخازن OpenGL المؤقتة الكلاسيكية التي تسمح لأدوات الالتقاط بالعمل مع ECC، مثل RenderDoc.
 يسمح أيضًا لـ Vulkan باستخدام علامات تصحيح الأخطاء لالتقاط صور Renderdoc أجمل.
 إذا لم تكن متأكدًا، فلا تستخدم هذا الخيار.</string>
     <string name="core_help_video_renderer" formatted="false">يُنصح باستخدام Vulkan على Android. يستخدم OpenGL طبقة توافق OpenGL ES وقد يساعد في حل مشكلات الرسومات الخاصة ببعض الألعاب.</string>
@@ -1470,13 +1472,13 @@
 يمكن حل الحالات النادرة لفقدان الرسومات والوميض.
 إذا لم تكن متأكدًا، فلا تستخدم هذا الخيار.</string>
     <string name="core_help_video_strict_texture_flushing" formatted="false">يفرض احمرار النسيج حتى في المواقف التي لا يكون فيها ذلك ضروريًا/صحيحًا. معروف بأنه يتسبب في حدوث مؤثرات بصرية، ولكنه مفيد لتصحيح بعض مشكلات ذاكرة التخزين المؤقت للنسيج.</string>
-    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">عند تشغيل هذا الوضع، يتم إنهاء المحاكاة عند الحفظ ويتم إخفاء ملف حالة الحفظ بعد تحميله، مما يمنع إعادة استخدامه بواسطة RPCS3.
+    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">عند تشغيل هذا الوضع، يتم إنهاء المحاكاة عند الحفظ ويتم إخفاء ملف حالة الحفظ بعد تحميله، مما يمنع إعادة استخدامه بواسطة ECC.
 هذا الوضع يشبه إسبات المحاكاة: إذا كنت لا تريد أن تكون قادرًا على الغش باستخدام حالات الحفظ عند لعب اللعبة، ففكر في استخدام هذا الوضع.
-لاحظ أن ملف savestate لم يختفي تمامًا، بل تم تجاهله بواسطة RPCS3. ويمكنك إعادة تشغيله يدويًا إذا لزم الأمر.</string>
+لاحظ أن ملف savestate لم يختفي تمامًا، بل تم تجاهله بواسطة ECC. ويمكنك إعادة تشغيله يدويًا إذا لزم الأمر.</string>
     <string name="core_help_video_texture_lod_bias_addend" formatted="false">تغيير دقة أخذ عينات النسيج. (التغييرات الصغيرة لها تأثير كبير.)
 تجنب استخدام قيم خارج النطاق من -12 إلى +12 إذا لم تكن متأكدًا.
 -3 إلى +3 يكفي لمعظم حالات الاستخدام</string>
-    <string name="core_help_core_thread_scheduler_mode" formatted="false">التحكم في كيفية استخدام RPCS3 لخيوط نظامك.
+    <string name="core_help_core_thread_scheduler_mode" formatted="false">التحكم في كيفية استخدام ECC لخيوط نظامك.
 يعتمد كل خيار بشكل كبير على اللعبة وعلى وحدة المعالجة المركزية لديك. يوصى بتجربة كل خيار لمعرفة الخيار الأفضل أداءً.
 تغيير جدولة سلسلة المحادثات غير مدعوم على وحدات المعالجة المركزية (CPU) التي تحتوي على أقل من 12 سلسلة رسائل.</string>
     <string name="core_help_system_time_format" formatted="false">حدد تنسيق الوقت لجهاز PS3.</string>
@@ -1498,7 +1500,7 @@
     <string name="core_help_video_vsync_mode" formatted="false">يتيح المزامنة العمودية للقضاء على التمزق.
 الوضع التكيفي - يفضل الحفاظ على الأداء. قد يتخطى الإطارات أو حتى يتمزق لتجنب تقليل معدل إطارات اللعبة.
 الوضع الكامل - لا يسمح بالتمزيق حتى لو انخفض الأداء. سيحد هذا الوضع بشكل افتراضي من معدل الإطارات الخاص بك إلى معدل تحديث الشاشة ما لم يتم تجاوزه في لوحة تحكم برنامج التشغيل.</string>
-    <string name="core_help_video_vulkan_adapter" formatted="false">في أنظمة GPU المتعددة، حدد GPU الذي سيتم استخدامه في RPCS3 عند استخدام Vulkan.
+    <string name="core_help_video_vulkan_adapter" formatted="false">في أنظمة GPU المتعددة، حدد GPU الذي سيتم استخدامه في ECC عند استخدام Vulkan.
 ليس هذا ضروريًا عند استخدام OpenGL.</string>
     <string name="core_help_video_vulkan_asynchronous_queue_scheduler" formatted="false">يحدد كيفية جدولة مهام الحوسبة غير المتزامنة لوحدة معالجة الرسومات عند استخدام الدفق غير المتزامن.
 استخدم الوضع &quot;الآمن&quot; لمزيد من السلوك المتوافق مع المواصفات على حساب بعض الحمل الزائد لوحدة المعالجة المركزية. يعمل هذا الإعداد مع جميع الأجهزة.
@@ -1507,7 +1509,7 @@
 يمكن تحسين الأداء على وحدات معالجة الرسومات الأكثر قوة والتي تحتوي على مساحة رأسية احتياطية.
 يعمل فقط مع عارض Vulkan ويستفيد بشكل كبير من تمكين MTRSX إذا كان لديك وحدة معالجة مركزية قادرة.</string>
     <string name="core_help_miscellaneous_window_title_format" formatted="false">تكوين عنوان نافذة اللعبة.
-قد يؤدي تغيير هذا و/أو إضافة معدل الإطارات إلى عدم ملاحظة وجود أخطاء في برنامج التسجيل القديم أو عدم ملاحظة RPCS3.</string>
+قد يؤدي تغيير هذا و/أو إضافة معدل الإطارات إلى عدم ملاحظة وجود أخطاء في برنامج التسجيل القديم أو عدم ملاحظة ECC.</string>
     <string name="core_help_video_write_color_buffers" formatted="false">قم بتمكين هذا الخيار إذا فقدت الرسومات أو الإضاءة المعطلة في اللعبة.
 قد يؤدي إلى انخفاض الأداء وإحداث التأتأة في بعض الحالات.
 مطلوب لأرواح الشيطان.</string>
@@ -1725,62 +1727,62 @@
     <string name="profile_action_failed">حدث خطأ ما. حاول مرة أخرى.</string>
     <string name="profile_auth_title">حسابك في EmuCoreC</string>
     <string name="profile_backup_done">تم حفظ القوائم</string>
-    <string name="profile_block_player">Block player</string>
-    <string name="profile_blocked_empty">No blocked players.</string>
-    <string name="profile_blocked_title">Blocked players</string>
+    <string name="profile_block_player">حظر اللاعب</string>
+    <string name="profile_blocked_empty">لا يوجد لاعبون محظورون.</string>
+    <string name="profile_blocked_title">اللاعبون المحظورون</string>
     <string name="profile_catalog_game_not_found">%1$s غير متوفرة في كتالوج الألعاب حتى الآن.</string>
-    <string name="profile_cloud_confirm_restore">Confirm restore</string>
-    <string name="profile_cloud_count">Cloud · %1$d</string>
-    <string name="profile_cloud_delete">Delete cloud profile</string>
-    <string name="profile_cloud_deleted">Cloud profile deleted.</string>
+    <string name="profile_cloud_confirm_restore">تأكيد الاستعادة</string>
+    <string name="profile_cloud_count">السحابة · %1$d</string>
+    <string name="profile_cloud_delete">حذف الملف السحابي</string>
+    <string name="profile_cloud_deleted">تم حذف الملف السحابي.</string>
     <string name="profile_cloud_description">احفظ حتى 5 ملفات تعريف مُسمّاة. تتم مزامنة إعدادات المحاكي وإعدادات كل لعبة فقط. تبقى ألعابك والبرامج الثابتة وبيانات الحفظ والكؤوس وبرامج التشغيل المخصصة على هذا الجهاز فقط.</string>
-    <string name="profile_cloud_name">Profile name</string>
-    <string name="profile_cloud_restore">Restore</string>
+    <string name="profile_cloud_name">اسم الملف</string>
+    <string name="profile_cloud_restore">استعادة</string>
     <string name="profile_cloud_restore_warning">سيؤدي هذا إلى استبدال إعدادات المحاكي وإعدادات كل لعبة على هذا الجهاز. لن تتغير ألعابك والبرامج الثابتة وبيانات الحفظ والكؤوس.</string>
-    <string name="profile_cloud_restored">Emulator settings restored. Restart a running game to apply them.</string>
-    <string name="profile_cloud_save_current">Save current settings</string>
-    <string name="profile_cloud_saved">Emulator settings saved to your profile.</string>
-    <string name="profile_cloud_title">Emulator settings in cloud</string>
-    <string name="profile_cloud_version">App %1$s · core %2$s</string>
+    <string name="profile_cloud_restored">تمت استعادة إعدادات المحاكي. أعد تشغيل اللعبة الجارية لتطبيقها.</string>
+    <string name="profile_cloud_save_current">حفظ الإعدادات الحالية</string>
+    <string name="profile_cloud_saved">تم حفظ إعدادات المحاكي في ملفك الشخصي.</string>
+    <string name="profile_cloud_title">إعدادات المحاكي في السحابة</string>
+    <string name="profile_cloud_version">التطبيق %1$s · النواة %2$s</string>
     <string name="profile_create_account">إنشاء حساب</string>
-    <string name="profile_device_android">System</string>
-    <string name="profile_device_app_core">App · core</string>
-    <string name="profile_device_current">This device</string>
+    <string name="profile_device_android">النظام</string>
+    <string name="profile_device_app_core">التطبيق · النواة</string>
+    <string name="profile_device_current">هذا الجهاز</string>
     <string name="profile_device_delete">حذف الجهاز</string>
     <string name="profile_device_deleted">تم حذف الجهاز</string>
-    <string name="profile_device_gpu">Graphics</string>
-    <string name="profile_device_make_private">Hide from profile</string>
-    <string name="profile_device_make_public">Show in profile</string>
-    <string name="profile_device_private_done">Device was hidden from your profile.</string>
-    <string name="profile_device_public_done">Device is visible in your profile.</string>
-    <string name="profile_device_ram">Memory</string>
-    <string name="profile_device_show">Show device</string>
-    <string name="profile_device_soc">Processor</string>
-    <string name="profile_devices_count">Devices · %1$d</string>
-    <string name="profile_devices_description">Device details use a random app identifier, never a hardware ID. You choose whether one device is visible in your public profile.</string>
-    <string name="profile_devices_empty">No registered devices yet.</string>
-    <string name="profile_devices_title">Your devices</string>
+    <string name="profile_device_gpu">الرسوميات</string>
+    <string name="profile_device_make_private">إخفاء من الملف الشخصي</string>
+    <string name="profile_device_make_public">إظهار في الملف الشخصي</string>
+    <string name="profile_device_private_done">تم إخفاء الجهاز من ملفك الشخصي.</string>
+    <string name="profile_device_public_done">أصبح الجهاز ظاهرًا في ملفك الشخصي.</string>
+    <string name="profile_device_ram">الذاكرة</string>
+    <string name="profile_device_show">إظهار الجهاز</string>
+    <string name="profile_device_soc">المعالج</string>
+    <string name="profile_devices_count">الأجهزة · %1$d</string>
+    <string name="profile_devices_description">تستخدم تفاصيل الجهاز معرّفًا عشوائيًا للتطبيق، ولا تستخدم أبدًا معرّف العتاد. أنت تختار ما إذا كان أحد الأجهزة ظاهرًا في ملفك الشخصي العام.</string>
+    <string name="profile_devices_empty">لا توجد أجهزة مسجلة بعد.</string>
+    <string name="profile_devices_title">أجهزتك</string>
     <string name="profile_display_name">اسم العرض</string>
     <string name="profile_done">تم.</string>
     <string name="profile_edit_name">تعديل</string>
     <string name="profile_edit_name_description">اختر الاسم الذي سيراه اللاعبون الآخرون في البحث ولوحات الصدارة.</string>
     <string name="profile_email">البريد الإلكتروني</string>
     <string name="profile_event_achievement">تم فتح كأس في %1$s</string>
-    <string name="profile_features_title">Profile features</string>
-    <string name="profile_friend_accept">Accept request</string>
-    <string name="profile_friend_add">Add friend</string>
-    <string name="profile_friend_added">Friend added.</string>
-    <string name="profile_friend_pending">Request sent</string>
-    <string name="profile_friend_remove">Friends</string>
-    <string name="profile_friend_remove_action">Remove</string>
+    <string name="profile_features_title">ميزات الملف الشخصي</string>
+    <string name="profile_friend_accept">قبول الطلب</string>
+    <string name="profile_friend_add">إضافة صديق</string>
+    <string name="profile_friend_added">تمت إضافة الصديق.</string>
+    <string name="profile_friend_pending">تم إرسال الطلب</string>
+    <string name="profile_friend_remove">الأصدقاء</string>
+    <string name="profile_friend_remove_action">إزالة</string>
     <string name="profile_friend_remove_confirm">هل تريد إزالة %1$s من الأصدقاء؟</string>
     <string name="profile_friend_remove_title">حذف الصديق؟</string>
-    <string name="profile_friend_removed">Friendship removed.</string>
-    <string name="profile_friend_request_sent">Friend request sent.</string>
-    <string name="profile_friend_requests">Friend requests</string>
-    <string name="profile_friend_requests_empty">No incoming requests.</string>
-    <string name="profile_friends_empty">No friends added yet.</string>
-    <string name="profile_friends_title">Friends</string>
+    <string name="profile_friend_removed">تمت إزالة الصداقة.</string>
+    <string name="profile_friend_request_sent">تم إرسال طلب الصداقة.</string>
+    <string name="profile_friend_requests">طلبات الصداقة</string>
+    <string name="profile_friend_requests_empty">لا توجد طلبات واردة.</string>
+    <string name="profile_friends_empty">لم تتم إضافة أصدقاء بعد.</string>
+    <string name="profile_friends_title">الأصدقاء</string>
     <string name="profile_game_last_played_format">آخر لعب %1$s</string>
     <string name="profile_game_sessions_format">%1$d جلسة</string>
     <string name="profile_games_empty">لا توجد ألعاب حتى الآن</string>
@@ -1802,20 +1804,20 @@
     <string name="profile_password">كلمة المرور</string>
     <string name="profile_password_reset_sent">تم إرسال بريد إلكتروني لإعادة تعيين كلمة المرور. تحقق من صندوق الوارد الخاص بك.</string>
     <string name="profile_player">اللاعب</string>
-    <string name="profile_player_blocked">Player blocked.</string>
+    <string name="profile_player_blocked">تم حظر اللاعب.</string>
     <string name="profile_player_card_brand">بطاقة لاعب EmuCoreC</string>
-    <string name="profile_player_card_footer">PS3 memories, tracked by EmuCoreC</string>
+    <string name="profile_player_card_footer">ذكريات PS3 يسجلها EmuCoreC</string>
     <string name="profile_player_card_share">مشاركة بطاقة اللاعب</string>
     <string name="profile_player_card_share_text">اعثر عليّ في EmuCoreC: %1$s</string>
     <string name="profile_player_id_format">معرف اللاعب: %1$s</string>
     <string name="profile_player_not_found">لم يتم العثور على اللاعب</string>
     <string name="profile_player_search_failed">تعذّر البحث عن اللاعبين.</string>
-    <string name="profile_player_unblocked">Player unblocked.</string>
+    <string name="profile_player_unblocked">تم إلغاء حظر اللاعب.</string>
     <string name="profile_pro_badge">PRO</string>
     <string name="profile_pro_updated">تم تحديث ملف Pro.</string>
     <string name="profile_rank">التصنيف</string>
     <string name="profile_rank_insights">المرتبة %1$d من %2$d · ضمن أفضل %3$d%%</string>
-    <string name="profile_recent_events">Recent events</string>
+    <string name="profile_recent_events">الأحداث الأخيرة</string>
     <string name="profile_recently_played">لُعبت مؤخرًا</string>
     <string name="profile_reset_password">إعادة تعيين كلمة المرور</string>
     <string name="profile_restore">استعادة</string>
@@ -1825,7 +1827,7 @@
     <string name="profile_sign_out">تسجيل الخروج</string>
     <string name="profile_signed_in">تم تسجيل الدخول.</string>
     <string name="profile_signed_out">تم تسجيل الخروج.</string>
-    <string name="profile_social_center_title">Friends and notifications</string>
+    <string name="profile_social_center_title">الأصدقاء والإشعارات</string>
     <string name="profile_stats_activity">النشاط</string>
     <string name="profile_stats_best_streak">أفضل سلسلة لعب</string>
     <string name="profile_stats_current_streak">سلسلة اللعب الحالية</string>
@@ -1856,7 +1858,7 @@
     <string name="profile_trophy_filter_completed">مكتمل</string>
     <string name="profile_trophy_filter_in_progress">قيد التقدم</string>
     <string name="profile_trophy_progress_format">تم فتح %1$d من %2$d</string>
-    <string name="profile_unblock_player">Unblock</string>
+    <string name="profile_unblock_player">إلغاء الحظر</string>
     <string name="save">حفظ</string>
     <string name="settings_ra_points_label">النقاط</string>
     <string name="core_update_reset_title">تحديث النواة</string>
@@ -2138,7 +2140,7 @@
     <string name="projects_open_failed">تعذّر فتح الرابط</string>
     <string name="projects_desc_x">مكتبة ومشغّل ومحاكي PlayStation 2 بنواة مبنية على PCSX2 ومكيّفة لنظام Android.</string>
     <string name="projects_desc_a">مكتبة ومشغّل ومحاكي PSP بنواة PPSSPP مدمجة وعرض عبر Vulkan أو OpenGL ES.</string>
-    <string name="projects_desc_c">محاكي PlayStation 3 تجريبي بنواة مبنية على RPCS3 مع مكتبة ألعاب وأدوات تثبيت وكؤوس.</string>
+    <string name="projects_desc_c">محاكي PlayStation 3 تجريبي بنواة ECC مع مكتبة ألعاب وأدوات تثبيت وكؤوس.</string>
     <string name="projects_desc_d">واجهة لعشر عائلات من أجهزة Nintendo: 3DS وDS وN64 وGameCube وWii وGame Boy وGBA وNES وSNES.</string>
     <string name="projects_desc_h">واجهة Sega بنوى مدمجة لـ Dreamcast وألعاب الأركيد وMega Drive وMaster System وSaturn وModel 3.</string>
     <string name="projects_desc_r">محاكي ومكتبة PlayStation 1 بنواة ECR ومترجم JIT لمعمارية ARM64 وواجهة BIOS أصلية.</string>

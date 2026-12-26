@@ -5,9 +5,13 @@
 
 package com.sbro.emucorec.ui.emulation
 
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import com.sbro.emucorec.core.InterfaceScale
 import com.sbro.emucorec.core.inOwnSize
 import com.sbro.emucorec.core.ownSizeDensity
+import com.sbro.emucorec.ui.common.LocalControlSkin
 import com.sbro.emucorec.ui.settings.touchSettingsShown
 import com.sbro.emucorec.ui.common.steadyBarsPadding
 import androidx.compose.runtime.SideEffect
@@ -164,7 +168,8 @@ private data class SaveRequest(val action: SaveAction, val slot: Int)
 @Composable
 fun EmulationOverlayHost(
     activity: Emulator,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    controlSkinLoaded: Boolean = true
 ) {
     // Read currentGameId as Compose State — recomposes automatically when the
     // native core calls setCurrentGameId() after the SDL surface is ready.
@@ -180,6 +185,17 @@ fun EmulationOverlayHost(
     )
     val customization by customizationPreferences.settings.collectAsState()
     val overlayBridge = remember(activity) { activity.getmOverlay() }
+    // Both sets of touch controls, on the game's screen and on the second one, press through this.
+    val touchButtons = remember(overlayBridge) {
+        val handler = Handler(Looper.getMainLooper())
+        MinimumPressFilter(
+            clock = SystemClock::uptimeMillis,
+            postDelayed = { delay, release -> handler.postDelayed(release, delay) },
+            removeCallbacks = handler::removeCallbacks,
+            send = { button, pressed -> overlayBridge.setButton(button, pressed) }
+        )
+    }
+    DisposableEffect(touchButtons) { onDispose { touchButtons.flush() } }
     var config by remember(activity, gameId) { mutableStateOf(repository.loadEffective(gameId)) }
     var controlLayout by remember(activity, gameId) { mutableStateOf(controlLayoutRepository.load(gameId)) }
     var controlsEditMode by remember { mutableStateOf(false) }
@@ -203,6 +219,8 @@ fun EmulationOverlayHost(
     var saveRequestDeleting by remember { mutableStateOf(false) }
     var saveSlotsLoaded by remember(gameId) { mutableStateOf(false) }
     var launchingSaveState by remember(activity) { mutableStateOf(activity.isSaveStateLaunch()) }
+    // The first picture after a load is not the game's own yet: the cover stays until there is one.
+    var awaitingLoadedPicture by remember(activity) { mutableStateOf(false) }
     var selectedSaveSlot by remember(gameId) { mutableIntStateOf(0) }
     var showKeyboardMouseSettings by remember { mutableStateOf(false) }
     val guide = remember { GameGuide() }
@@ -373,12 +391,22 @@ fun EmulationOverlayHost(
         if (launchingSaveState) {
             while (true) {
                 when (Ps3Runtime.state()) {
-                    EmulatorState.Running -> break
+                    EmulatorState.Running -> { awaitingLoadedPicture = true; break }
                     EmulatorState.Paused -> { userPaused = true; break }
                     else -> kotlinx.coroutines.delay(50)
                 }
             }
             launchingSaveState = false
+        }
+    }
+
+    LaunchedEffect(awaitingLoadedPicture) {
+        if (awaitingLoadedPicture) {
+            try {
+                awaitPictureAfterLoad { secondDisplaySession.gameplaySurface }
+            } finally {
+                awaitingLoadedPicture = false
+            }
         }
     }
 
@@ -434,6 +462,7 @@ fun EmulationOverlayHost(
                 if (outcome == SaveStateOutcome.Success && request.action == SaveAction.Load) {
                     menuOpen = false
                     userPaused = false
+                    awaitingLoadedPicture = true
                 }
                 val message = if (outcome == SaveStateOutcome.Empty) R.string.emulation_savestate_empty
                 else if (outcome != SaveStateOutcome.Success) R.string.emulation_savestate_failed_toast else when (request.action) {
@@ -650,7 +679,8 @@ fun EmulationOverlayHost(
     }
 
     Box(modifier = modifier.fillMaxSize().closeQuickDockOnOutsideTap(quickDockTapGuard)) {
-        if (showTouchControls) {
+        // Until the skin is known nothing is drawn, or the ordinary controls would show for a moment first.
+        if (showTouchControls && controlSkinLoaded) {
           CompositionLocalProvider(LocalTouchStickFeel provides touchStickFeel) {
             OnScreenControls(
                 modifier = Modifier.fillMaxSize().then(overlayActivity),
@@ -679,7 +709,7 @@ fun EmulationOverlayHost(
                     editorProfileRevision++
                     persistConfig { it.copy(overlayScale = 0.9f, overlayOpacity = 100) }
                 },
-                onButtonChange = { button, pressed -> overlayBridge.setButton(button, pressed) },
+                onButtonChange = touchButtons::input,
                 onAxisChange = { axis, value -> overlayBridge.setAxis(axis, value) }
             )
           }
@@ -735,6 +765,10 @@ fun EmulationOverlayHost(
             onTouchHaptics = { enabled -> persistConfig { it.copy(touchHaptics = enabled) } },
             onTouchHapticsPreset = { value -> persistConfig { it.copy(touchHapticsPreset = value) } },
             onTouchHapticsStrength = { value -> persistConfig { it.copy(touchHapticsStrength = value) } },
+            onDisplayResolution = { value ->
+                persistConfig { it.copy(displayResolution = value) }
+                activity.applyDisplayResolution(config)
+            },
             onGyroMode = { value -> persistConfig { it.copy(gyroMode = value) } },
             onGyroSensitivity = { value -> persistConfig { it.copy(gyroSensitivity = value) } },
             onGyroSmoothing = { value -> persistConfig { it.copy(gyroSmoothing = value) } },
@@ -831,7 +865,7 @@ fun EmulationOverlayHost(
                         onLayoutChange = {},
                         onEditDone = {},
                         onEditReset = {},
-                        onButtonChange = { button, pressed -> overlayBridge.setButton(button, pressed) },
+                        onButtonChange = touchButtons::input,
                         onAxisChange = { axis, value -> overlayBridge.setAxis(axis, value) }
                     )
                 }
@@ -1047,11 +1081,10 @@ fun EmulationOverlayHost(
         // savestate launches, which genuinely restart emulation and take time.
         LaunchStateLoadingOverlay(
             state = LaunchStateLoadingState(
-                launchingSaveState ||
+                launchingSaveState || awaitingLoadedPicture ||
                     (!saveRequestSaving && !saveRequestDeleting && (saveRequesting || saveStateBusy))
             ),
             indeterminate = true,
-            scrimAlpha = if (launchingSaveState) 1f else 0.78f,
             messageRes = R.string.emulation_savestate_startup_loading,
         )
 
@@ -2018,7 +2051,11 @@ private fun TouchControlCanvasItem(
                     if (element.analogMode == TouchAnalogMode.TouchArea) {
                         StaticAnalogTouchArea(alpha = alpha, visualStyle = visualStyle)
                     } else {
-                        StaticAnalogStick(alpha = alpha, visualStyle = visualStyle)
+                        StaticAnalogStick(
+                            size = with(density) { minOf(widthPx, heightPx).toDp() },
+                            alpha = alpha,
+                            visualStyle = visualStyle
+                        )
                     }
                 } else if (element.analogMode == TouchAnalogMode.TouchArea) {
                     AnalogTouchArea(
@@ -2095,7 +2132,13 @@ private fun StaticAnalogTouchArea(alpha: Float, visualStyle: TouchControlVisualS
 }
 
 @Composable
-private fun StaticAnalogStick(alpha: Float, visualStyle: TouchControlVisualStyle) {
+private fun StaticAnalogStick(size: Dp, alpha: Float, visualStyle: TouchControlVisualStyle) {
+    val skin = LocalControlSkin.current?.images
+    if (skin != null && ("analog_base" in skin || "analog_stick" in skin)) {
+        // With a Hub skin the editor shows the stick the game will show.
+        VectorAnalogStick(analogSize = size, alpha = alpha, interactive = false, visualStyle = visualStyle)
+        return
+    }
     val palette = touchVisualPalette(visualStyle)
     Box(
         modifier = Modifier

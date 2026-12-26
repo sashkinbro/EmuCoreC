@@ -10,7 +10,7 @@ import com.sbro.emucorec.nativeui.Ps3FirmwarePack
 
 /**
  * Controls entry, persistence, and game-return routing for EmuCoreC's standalone
- * native C++ PS3 XMB mode (isolated :native_shell process, zero RPCS3 core load).
+ * native C++ PS3 XMB mode (isolated :native_shell process, zero ECC core load).
  */
 object Ps3NativeLibraryMode {
     const val RETURN_TO_NATIVE_LIBRARY = "return_to_ps3_native_library"

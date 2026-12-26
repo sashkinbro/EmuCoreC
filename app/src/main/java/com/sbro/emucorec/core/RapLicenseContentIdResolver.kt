@@ -7,7 +7,7 @@ import com.sbro.emucorec.data.InstalledPs3Game
 import java.io.File
 import java.nio.charset.StandardCharsets
 
-/** Resolves the NPDRM content id that RPCS3 requires as a RAP filename. */
+/** Resolves the NPDRM content id that ECC requires as a RAP filename. */
 internal object RapLicenseContentIdResolver {
     private const val CONTENT_ID_LENGTH = 36
     private const val SCAN_CHUNK_SIZE = 64 * 1024

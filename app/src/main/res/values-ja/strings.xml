@@ -5,7 +5,7 @@
     <string name="emulation_portal_search">フィギュアを検索</string>
     <string name="emulation_portal_real_active">実物のポータルが接続されています。</string>
     <string name="emulation_portal_import_failed">フィギュアを読み込めませんでした。</string>
-    <string name="emulation_quickbar_home_menu">RPCS3ホームメニュー</string>
+    <string name="emulation_quickbar_home_menu">ECCホームメニュー</string>
     <string name="onboarding_storage_title">エミュレーターストレージ</string>
     <string name="onboarding_storage_choose_title">エミュレーターストレージを選択</string>
     <string name="onboarding_storage_only_default">現在、Androidが公開しているアプリストレージの場所は1つだけです。エミュレーターファイルに利用できる場合は、カスタムフォルダも選択できます。</string>
@@ -32,6 +32,8 @@
     <string name="library_search_hint">インストール済みゲームを検索</string>
     <string name="library_empty_title">ゲームが見つかりません</string>
     <string name="library_empty_body">ゲーム画面でゲームをインストールしてから、ライブラリを更新してください。</string>
+    <string name="library_folders_empty_body">選択したフォルダに対応するゲームがありません。ゲームをコピーするか、別のフォルダを選択してください。</string>
+    <string name="library_choose_another_folder">別のフォルダを選択</string>
     <string name="library_add_shortcut">ショートカットを追加</string>
     <string name="library_shortcut_requested">ショートカットのリクエストを送信しました。</string>
     <string name="library_shortcut_unsupported">このランチャーは固定ショートカットに対応していません。</string>
@@ -340,6 +342,9 @@
     <string name="settings_gpu_driver_custom">カスタム</string>
     <string name="settings_gpu_driver_installed">インストール済みドライバー</string>
     <string name="settings_help_gpu_driver">システムのVulkanドライバーとカスタムドライバーを選択します。\n\nシステムのVulkanドライバーにグラフィックの不具合や低いパフォーマンスがある場合は、主に対応するAdrenoデバイスでカスタムドライバーを使用します。Mali、PowerVR、不明なGPU、またはカスタムドライバーがクラッシュを引き起こす場合は、システムドライバーを使用してください。</string>
+    <string name="settings_display_resolution">ディスプレイ解像度</string>
+    <string name="settings_display_resolution_screen">画面</string>
+    <string name="settings_help_display_resolution">画面に送る映像の解像度を下げ、ディスプレイ側で画面全体に引き伸ばします。GPU が描くピクセルが減るため、性能の低い端末でもゲームが速く動き、発熱や電池の消費が減る場合があります。「画面」は最高画質、1080p はそれに近く、720p はバランス型、540p は最も速い代わりに最もぼやけます。メニューとタッチ操作ボタンは鮮明なままです。</string>
     <string name="settings_gpu_driver_manage">ドライバーを管理</string>
     <string name="settings_gpu_driver_manager_title">GPUドライバー</string>
     <string name="settings_gpu_driver_game_title">ゲームのGPUドライバー</string>
@@ -381,7 +386,7 @@
     <string name="settings_gpu_driver_status_broken_desc">ドライバーのメタデータは存在しますが、Vulkanライブラリがありません。ドライバーを再インストールしてください。</string>
     <string name="settings_about_version">アプリのバージョン</string>
     <string name="settings_about_version_value">バージョン %1$s</string>
-    <string name="settings_about_body_extended">EmuCoreCは、モバイル向けのシンプルなインターフェース、ローカルライブラリ管理、RPCS3ベースのエミュレーションコアで、Android上でのPS3エミュレーションを実現します。</string>
+    <string name="settings_about_body_extended">EmuCoreCは、モバイル向けのシンプルなインターフェース、ローカルライブラリ管理、ECCエミュレーションコアで、Android上でのPS3エミュレーションを実現します。</string>
     <string name="settings_about_community_title">コミュニティとサポート</string>
     <string name="settings_about_website">公式ウェブサイト</string>
     <string name="settings_about_website_desc">ダウンロード、ニュース、プロジェクトのリンクについては、EmuCoreCのウェブサイトを開いてください。</string>
@@ -392,14 +397,12 @@
     <string name="settings_about_support">EmuCoreCを支援</string>
     <string name="settings_about_support_desc">Patreonメンバーシップを通じて開発の継続を支援します。</string>
     <string name="settings_emulation_core">エミュレーションコア</string>
-    <string name="settings_based_on_rpcsx">RPCS3ベース</string>
     <string name="settings_developer">開発者</string>
     <string name="settings_created_by_sbro">Sashkin Appsが開発</string>
     <string name="settings_play_store_profile">Playストアプロフィール</string>
     <string name="settings_play_store_profile_desc">開発者による他のAndroidアプリを見る。</string>
     <string name="settings_core_source_code">コアのソースコード</string>
-    <string name="settings_core_source_description">EmuCoreCは独自のAndroidインターフェースを使用しています。RPCS3ベースなのはエミュレーションコアのみです。</string>
-    <string name="settings_rpcsx_repository_desc">本家RPCS3プロジェクトのリポジトリを開きます。</string>
+    <string name="settings_core_source_description">ECCはEmuCoreCのエミュレーションコアです。ソースコードはGPL-2.0ライセンスで公開されています。</string>
     <string name="settings_updates_version_label">バージョン</string>
     <string name="settings_updates_open_release">リリースページを開く</string>
     <string name="settings_updates_release_notes_title">新着情報</string>
@@ -651,7 +654,7 @@
     <string name="home_empty_library_title">インストール済みゲームがありません</string>
     <string name="home_recent_titles_title">最近プレイしたゲーム</string>
     <string name="onboarding_page_1_title">AndroidでPlayStation 3</string>
-    <string name="onboarding_page_1_body">RPCS3コアでPS3ゲームをAndroidでプレイできます。</string>
+    <string name="onboarding_page_1_body">ECCコアでPS3ゲームをAndroidでプレイできます。</string>
     <string name="onboarding_page_2_title">ゲームライブラリ</string>
     <string name="onboarding_page_2_body">インストールしたゲームは1つのライブラリにまとめられます。</string>
     <string name="onboarding_page_3_title">内蔵カタログ</string>
@@ -675,13 +678,12 @@
     <string name="install_choice_title">PS3コンテンツをインストール</string>
     <string name="install_choice_body">PKG/ISOファイル、ZIP/RARアーカイブを選択するか、RAPライセンスをインストールしてください。</string>
     <string name="install_choice_pkg_without_license_note">分割ZIP/RARアーカイブは、すべてのパートをまとめて選択できます。EmuCoreCが安全に展開してPS3コンテンツを検出し、分割パッケージを番号順にインストールしてから、一時ファイルを削除します。</string>
-    <string name="ps3_core_settings_unavailable">RPCS3コアを読み込み、または初期化できませんでした。</string>
-    <string name="ps3_core_setting_rejected">RPCS3コアが「%1$s」を受け付けませんでした。</string>
+    <string name="ps3_core_settings_unavailable">ECCコアを読み込み、または初期化できませんでした。</string>
+    <string name="ps3_core_setting_rejected">ECCコアが「%1$s」を受け付けませんでした。</string>
     <string name="ps3_core_setting_default">コアの初期値: %1$s</string>
     <string name="ps3_core_setting_reset_game">この設定を全体設定の値に戻す</string>
     <string name="catalog_open_for_game">カタログで開く</string>
     <string name="catalog_serial_not_found">このPS3シリアル番号はローカルカタログに見つかりませんでした。</string>
-    <string name="settings_rpcs3_repository_desc">本家RPCS3 PlayStation 3エミュレーターのリポジトリ。このプロジェクトの基盤となるコアを支えてくださる、RPCS3のすべての貢献者に感謝します。</string>
     <string name="settings_tab_audio">オーディオ</string>
     <string name="settings_tab_network">ネットワーク</string>
     <string name="settings_tab_advanced">詳細設定</string>
@@ -838,7 +840,7 @@
     <string name="core_label_enter_with_circle">○ボタンで決定</string>
     <string name="core_label_enter_with_cross">×ボタンで決定</string>
     <string name="core_label_exclusive_fullscreen_mode">排他的なフルスクリーン モード</string>
-    <string name="core_label_exit_rpcs3_when_process_finishes">プロセスが終了したら RPCS3 を終了します</string>
+    <string name="core_label_exit_rpcs3_when_process_finishes">プロセスが終了したら ECC を終了します</string>
     <string name="core_label_eyetoy">EyeToy</string>
     <string name="core_label_eye_toy">@string/core_label_eyetoy</string>
     <string name="core_label_fake">エミュレーション</string>
@@ -947,7 +949,7 @@
     <string name="core_label_pad_handler_sleep_microseconds">パッド ハンドラーのスリープ (マイクロ秒)</string>
     <string name="core_label_paint_move_spheres">PS Moveの球体を描画</string>
     <string name="core_label_pause_emulation_during_home_menu">ホームメニュー中にエミュレーションを一時停止する</string>
-    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">RPCS3 フォーカス損失時のエミュレーションを一時停止する</string>
+    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">ECC フォーカス損失時のエミュレーションを一時停止する</string>
     <string name="core_label_performance_overlay">パフォーマンスの監視</string>
     <string name="core_label_performance_report_threshold">パフォーマンスレポートのしきい値</string>
     <string name="core_label_play_music_during_boot_sequence">起動シーケンス中に音楽を再生する</string>
@@ -994,8 +996,8 @@
     <string name="core_label_resolution_scale">解像度倍率</string>
     <string name="core_label_rocksmith">Rocksmith</string>
     <string name="core_label_rpcn">RPCN</string>
-    <string name="core_label_rpcs3_alternative_scheduler">RPCS3 代替スケジューラ</string>
-    <string name="core_label_rpcs3_scheduler">RPCS3 スケジューラ</string>
+    <string name="core_label_rpcs3_alternative_scheduler">ECC 代替スケジューラ</string>
+    <string name="core_label_rpcs3_scheduler">ECC スケジューラ</string>
     <string name="core_label_rsx_fifo_fetch_accuracy">RSX FIFO フェッチ精度</string>
     <string name="core_label_rsx_profiler">RSX プロファイラー</string>
     <string name="core_label_rsxaudio">RSXAudio</string>
@@ -1124,7 +1126,7 @@
     <string name="core_help_video_aspect_ratio" formatted="false">ゲーム画像の縦横比を選びます。通常は16:9など、そのゲームが対応する比率を使用します。異なる比率では画像が歪む場合があります。画面全体への引き伸ばしは別の設定です。</string>
     <string name="core_help_audio_rsxaudio_avport" formatted="false">オーディオ データのサンプリングにどの avport を使用するかを制御します。</string>
     <string name="core_help_audio_desired_audio_buffer_duration" formatted="false">目標とするバッファ長をミリ秒で指定します。\n値を大きくするとバッファリング処理が安定しやすくなりますが、音声の遅延が目立つ場合があります。</string>
-    <string name="core_help_audio_audio_channel_layout" formatted="false">RPCS3の音声出力形式を指定します。\n「自動」では、オーディオデバイスとエミュレートする音声形式に基づき、RPCS3が最適な形式を選択します。</string>
+    <string name="core_help_audio_audio_channel_layout" formatted="false">ECCの音声出力形式を指定します。\n「自動」では、オーディオデバイスとエミュレートする音声形式に基づき、ECCが最適な形式を選択します。</string>
     <string name="core_help_audio_audio_device" formatted="false">オーディオ バックエンドで使用されるデバイスを制御します。</string>
     <string name="core_help_audio_audio_format" formatted="false">エミュレーションのサウンド形式を決定します。
 ステレオとサラウンド サウンドを切り替えたい場合は、この設定を構成します。
@@ -1194,8 +1196,8 @@
 パチパチ音や途切れ音はさらに軽減されますが、低速な CPU ではオーディオ品質が著しく低下する可能性があります。</string>
     <string name="core_help_net_upnp_enabled" formatted="false">UPNPを有効にします。\nルーターでUPNPが有効になっていれば、0.0.0.0にバインドされたポートを自動で転送します。</string>
     <string name="core_help_system_enter_button_assignment" formatted="false">システムダイアログで決定・承認・確認に使うボタンを指定します。\n日本向け本体や多くの日本製ゲームで標準の○ボタンに変更できます。\nこれらの環境で×ボタンを決定に割り当てると、操作がわかりにくくなる場合があります。</string>
-    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">Vulkanレンダラーで、RPCS3がドライバーに要求する全画面モードを指定します。\n「自動」ではドライバーが適切なモードを選択します。ほかの選択肢では、排他全画面とボーダーレス全画面のどちらを使うかをドライバーに指定します。\nプレイ動画の配信に問題がある場合や、全画面時にシステムが誤ってHDRを有効にする場合は、ボーダーレス全画面を優先すると改善することがあります。</string>
-    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">ゲームを終了するとき、またはゲーム自体が終了するときに、RPCS3 を自動的に終了します。</string>
+    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">Vulkanレンダラーで、ECCがドライバーに要求する全画面モードを指定します。\n「自動」ではドライバーが適切なモードを選択します。ほかの選択肢では、排他全画面とボーダーレス全画面のどちらを使うかをドライバーに指定します。\nプレイ動画の配信に問題がある場合や、全画面時にシステムが誤ってHDRを有効にする場合は、ボーダーレス全画面を優先すると改善することがあります。</string>
+    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">ゲームを終了するとき、またはゲーム自体が終了するときに、ECC を自動的に終了します。</string>
     <string name="core_help_core_rsx_fifo_fetch_accuracy" formatted="false">「高速」は精度が最も低く、RSXのアトミックなFIFOバッファをエミュレートしません。\n「アトミック」は、ほとんど性能を落とさずに多くのゲームの安定性を大きく向上させます。\n「順序保証・アトミック」は最も正確ですが、最も遅く、ゲームの安定性はあまり向上しません。</string>
     <string name="core_help_video_force_cpu_blit" formatted="false">すべてのブリットと画像操作をCPUでエミュレートします。\nグラフィックの欠けを避けるため、通常は「カラーバッファの書き込み」も有効にする必要があります。\n性能は大幅に低下しますが、一部の処理はより正確になります。\nこの設定は「GPUテクスチャスケーリング」より優先されます。</string>
     <string name="core_help_video_force_high_precision_z_buffer" formatted="false">GPUハードウェア間の違いをデバッグする場合にのみ役立ちます。\n通常の使用には必要ありません。\nよくわからない場合は使用しないでください。</string>
@@ -1209,7 +1211,7 @@
     <string name="core_help_video_handle_rsx_memory_tiling" formatted="false">GPU データを VM メモリに書き込むときは、RSX メモリ タイル構成に従います。
 これにより、[色の読み取り] または [深度の読み取り] オプションが有効になっているときに発生するグラフィックの破損を修正できます。</string>
     <string name="core_help_core_hook_static_functions" formatted="false">memcpyなどの一部の関数をフックし、高水準の実装に置き換えます。効果がない場合や不具合を起こす場合がある、実験的な機能です。</string>
-    <string name="core_help_net_internet_enabled" formatted="false">「接続済み」に設定すると、RPCS3 はプログラムによるインターネット接続の使用を許可します。</string>
+    <string name="core_help_net_internet_enabled" formatted="false">「接続済み」に設定すると、ECC はプログラムによるインターネット接続の使用を許可します。</string>
     <string name="core_help_input_output_io_debug_overlay" formatted="false">プレイヤー1のコントローラー入力値を画面上に重ねて表示します。\nデバッグオーバーレイが無効な場合にのみ表示されます。\nよくわからない場合は使用しないでください。</string>
     <string name="core_help_net_ip_swap_list" formatted="false">DNSスワップリスト。
 カスタム構成でのみ使用できます。</string>
@@ -1269,7 +1271,7 @@ FidelityFX は視覚的なアーティファクトを引き起こす可能性が
     <string name="core_help_miscellaneous_pause_emulation_during_home_menu" formatted="false">有効にすると、ホーム メニューを開くとエミュレーションも一時停止されます。
 ほとんどのゲームはホーム メニューが表示されている間自動的に一時停止しますが、一時停止しないゲームもあります。
 その場合、ホーム メニューが開いているときは常にエミュレーションを一時停止すると便利です。</string>
-    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">RPCS3 がフォーカスを失った場合、またはアプリケーションが非アクティブになった場合、電力を節約して CPU 使用率を削減するために、エミュレーションを自動的に一時停止します。
+    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">ECC がフォーカスを失った場合、またはアプリケーションが非アクティブになった場合、電力を節約して CPU 使用率を削減するために、エミュレーションを自動的に一時停止します。
 一般にエミュレーションの一時停止は完璧ではなく、すべてのゲームと互換性があるわけではないことに注意してください。
 現在はゲームプレイも一時停止しますが、この動作は将来変更される可能性があり、この設定の目的ではないため、これに依存することはお勧めできません。</string>
     <string name="core_help_core_enable_performance_report" formatted="false">特定のイベントを計測し、エミュレーター停止後にグラフを出力します。指示がない限り有効にしないでください。</string>
@@ -1308,14 +1310,14 @@ FidelityFX は視覚的なアーティファクトを引き起こす可能性が
 これには、Linux 上の org.freedesktop.ScreenSaver D-Bus サービスが必要です。
 現在のプラットフォームがディスプレイのスリープ制御をサポートしていない場合、このオプションは無効になります。</string>
     <string name="core_help_net_psn_country" formatted="false">RPCN の国を変更します。</string>
-    <string name="core_help_net_psn_status" formatted="false">RPCN に設定すると、ゲームがサポートされている場合、RPCS3 は PSN 接続として RPCN サーバーを使用します。
-シミュレーション に設定すると、RPCS3 は PSN 接続を偽装しようとしますが、実際に PSN 機能を使用しようとすると、エラーまたはクラッシュが発生する可能性があります。
+    <string name="core_help_net_psn_status" formatted="false">RPCN に設定すると、ゲームがサポートされている場合、ECC は PSN 接続として RPCN サーバーを使用します。
+シミュレーション に設定すると、ECC は PSN 接続を偽装しようとしますが、実際に PSN 機能を使用しようとすると、エラーまたはクラッシュが発生する可能性があります。
 シミュレートはカスタム構成でのみ使用できます。</string>
     <string name="core_help_video_read_color_buffers" formatted="false">描画前にエミュレートされたPS3メモリーから色データを読み込みます。CPUが描画先を書き換えるゲームで、画像やエフェクトの欠落を修正する場合があります。追加転送により速度が低下することがあります。</string>
     <string name="core_help_video_read_depth_buffer" formatted="false">描画前にエミュレートされたPS3メモリーから深度データを読み込みます。深度に関連する表示不具合があるゲーム向けです。追加転送により性能が低下する場合があります。</string>
     <string name="core_help_video_record_with_overlays" formatted="false">オーバーレイを含めて録画します。\nスクリーンショットにも適用されます。</string>
     <string name="core_help_video_relaxed_zcull_sync" formatted="false">ZCULLレポートの同期方法を変更します。ゲームに適した設定を試してください。通常は「近似」を推奨します。\n・高精度: PS3の動作を最も正確に再現します。Demon’s SoulsやThe Darknessなどで正確な描画を行うために必要です。\n・近似: PS3と完全には一致しない場合もありますが、オクルージョンデータをより高速に生成します。ほとんどのPS3ゲームで良好に動作します。\n・緩和: 同期方法を全面的に変更します。一部のゲームでは性能が大幅に向上しますが、ほかのゲームでは動作しなくなる場合があります。</string>
-    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">従来のOpenGLバッファを有効にし、RenderDocなどのキャプチャーツールをRPCS3で使えるようにします。\nVulkanではデバッグマーカーも有効になり、RenderDocでのキャプチャーがわかりやすくなります。\nよくわからない場合は使用しないでください。</string>
+    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">従来のOpenGLバッファを有効にし、RenderDocなどのキャプチャーツールをECCで使えるようにします。\nVulkanではデバッグマーカーも有効になり、RenderDocでのキャプチャーがわかりやすくなります。\nよくわからない場合は使用しないでください。</string>
     <string name="core_help_video_renderer" formatted="false">Android では Vulkan が推奨されます。 OpenGL は OpenGL ES 互換性バックエンドを使用し、ゲーム固有のグラフィックス問題の解決に役立ちます。</string>
     <string name="core_help_video_resolution" formatted="false">解像度スケールが 100% 以外に設定されている場合、この設定は無視されます。
 これを 1280x720 のままにしておきます。すべての PS3 ゲームはこの解像度と互換性があります。
@@ -1369,9 +1371,9 @@ FidelityFX は視覚的なアーティファクトを引き起こす可能性が
     <string name="core_help_video_stretch_to_display_area" formatted="false">アスペクト比をオーバーライドし、画像を表示領域全体に引き伸ばします。</string>
     <string name="core_help_video_strict_rendering_mode" formatted="false">API仕様への厳密な準拠を強制します。\n一部のゲームで性能が低下する場合があります。\nまれに発生するグラフィックの欠けやちらつきを解消できる場合があります。\nよくわからない場合は使用しないでください。</string>
     <string name="core_help_video_strict_texture_flushing" formatted="false">テクスチャのフラッシュが必要でない/正しくない状況でも強制的にテクスチャをフラッシュします。視覚的なアーチファクトを引き起こすことが知られていますが、特定のテクスチャ キャッシュの問題をデバッグするのに役立ちます。</string>
-    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">有効にすると、セーブステート作成時にエミュレーションを終了します。保存ファイルは読み込み後に非表示扱いとなり、RPCS3から再利用できなくなります。\nエミュレーションの休止状態に相当するモードです。ゲーム中にセーブステートを繰り返し使いたくない場合に利用してください。\nファイル自体は削除されず、RPCS3に無視されるだけです。必要であれば手動で再度起動できます。</string>
+    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">有効にすると、セーブステート作成時にエミュレーションを終了します。保存ファイルは読み込み後に非表示扱いとなり、ECCから再利用できなくなります。\nエミュレーションの休止状態に相当するモードです。ゲーム中にセーブステートを繰り返し使いたくない場合に利用してください。\nファイル自体は削除されず、ECCに無視されるだけです。必要であれば手動で再度起動できます。</string>
     <string name="core_help_video_texture_lod_bias_addend" formatted="false">テクスチャサンプリングの精度を変更します。小さな変更でも大きく影響します。\nよくわからない場合は、-12～+12の範囲外の値を使用しないでください。\nほとんどの場合は-3～+3で十分です。</string>
-    <string name="core_help_core_thread_scheduler_mode" formatted="false">RPCS3によるシステムスレッドの利用方法を指定します。\n効果はゲームとCPUに大きく依存するため、各設定を試して最適なものを選ぶことを推奨します。\n12スレッド未満のCPUではスレッドスケジューラーの変更に対応していません。</string>
+    <string name="core_help_core_thread_scheduler_mode" formatted="false">ECCによるシステムスレッドの利用方法を指定します。\n効果はゲームとCPUに大きく依存するため、各設定を試して最適なものを選ぶことを推奨します。\n12スレッド未満のCPUではスレッドスケジューラーの変更に対応していません。</string>
     <string name="core_help_system_time_format" formatted="false">PS3の時刻形式を選択します。</string>
     <string name="core_help_audio_time_stretching_threshold" formatted="false">バッファの使用率がこの値（%）を下回ると、タイムストレッチを開始します。</string>
     <string name="core_help_input_output_turntable_emulated_controller" formatted="false">DJ Heroのターンテーブルコントローラーに対応します。\nゲームでこのコントローラーが必要で、実物を持っていない場合は「コントローラー1台」または「コントローラー2台」を選択してください。\nゲームがDualShockに対応している場合や、実物のターンテーブルコントローラーを使う場合は「なし」を選択してください。\n実物とエミュレートしたターンテーブルコントローラーは同時に使用できます。</string>
@@ -1386,12 +1388,12 @@ FidelityFX は視覚的なアーティファクトを引き起こす可能性が
     <string name="core_help_video_vblank_rate" formatted="false">エミュレータが送信する垂直ブランキング信号の周波数を調整します。
 これらの信号に依存するイベントのタイミングに影響します。</string>
     <string name="core_help_video_vsync_mode" formatted="false">垂直同期を有効にし、ティアリングを抑えます。\nアダプティブ: 性能を優先します。ゲームのフレームレートを保つため、フレームのスキップやティアリングを許容する場合があります。\n完全: 性能が低下してもティアリングを許容しません。ドライバーの設定で上書きしない限り、フレームレートはディスプレイのリフレッシュレートに制限されます。</string>
-    <string name="core_help_video_vulkan_adapter" formatted="false">マルチ GPU システムでは、Vulkan を使用するときに RPCS3 でどの GPU を使用するかを選択します。
+    <string name="core_help_video_vulkan_adapter" formatted="false">マルチ GPU システムでは、Vulkan を使用するときに ECC でどの GPU を使用するかを選択します。
 OpenGL を使用する場合、これは必要ありません。</string>
     <string name="core_help_video_vulkan_asynchronous_queue_scheduler" formatted="false">非同期ストリーミング時に、GPUの非同期コンピュート処理をどのようにスケジュールするかを指定します。\n「安全」はCPUの負荷が少し増えますが、仕様により忠実で、すべてのデバイスで動作します。\n「高速」は速度を優先した簡略化処理を使用します。GPUが応答しなくなる問題があるため、NVIDIA製GPUでは内部的に無効化されます。</string>
     <string name="core_help_video_vulkan_asynchronous_texture_streaming" formatted="false">非同期コンピュートを利用し、3D描画と並行してテクスチャをGPUに転送します。\n処理能力に余裕のある高性能GPUでは、性能が向上する場合があります。\nVulkanレンダラー専用です。十分な性能のCPUを使用している場合、「マルチスレッドRSX」を有効にすると、さらに効果があります。</string>
     <string name="core_help_miscellaneous_window_title_format" formatted="false">ゲームウィンドウのタイトルを設定します。
-これを変更したりフレームレートを追加すると、バグのある録画ソフトウェアや古い録画ソフトウェアが RPCS3 に気づかなくなる可能性があります。</string>
+これを変更したりフレームレートを追加すると、バグのある録画ソフトウェアや古い録画ソフトウェアが ECC に気づかなくなる可能性があります。</string>
     <string name="core_help_video_write_color_buffers" formatted="false">ゲーム内でグラフィックが欠けたり、ライティングが乱れたりする場合に有効にしてください。\n性能が低下し、途切れが発生する場合があります。\nDemon’s Soulsでは必須です。</string>
     <string name="core_help_video_write_depth_buffer" formatted="false">描画した深度をエミュレートされたPS3メモリーに書き戻します。一部のゲームのエフェクトや可視性判定に必要です。GPUからの読み戻しは高負荷になり得るため、特定の表示問題がある場合に有効にしてください。</string>
     <string name="core_help_core_spu_xfloat_accuracy" formatted="false">SPUの浮動小数点ベクトル処理の精度を調整します。\n性能と引き換えに、さまざまなゲームの不具合を修正します。\nSPUデコーダーが動的インタープリターまたはLLVMに設定されている場合にのみ適用されます。</string>
@@ -2006,7 +2008,7 @@ OpenGL を使用する場合、これは必要ありません。</string>
     <string name="projects_open_failed">リンクを開けませんでした</string>
     <string name="projects_desc_x">Android向けに調整したPCSX2ベースのコアを搭載した、PlayStation 2のライブラリ、ランチャー、エミュレーター。</string>
     <string name="projects_desc_a">PPSSPPコアを内蔵し、VulkanまたはOpenGL ESで描画するPSPのライブラリ、ランチャー、エミュレーター。</string>
-    <string name="projects_desc_c">RPCS3ベースのコア、ゲームライブラリ、インストーラー、トロフィーを備えた実験的なPlayStation 3エミュレーター。</string>
+    <string name="projects_desc_c">ECCコア、ゲームライブラリ、インストーラー、トロフィーを備えた実験的なPlayStation 3エミュレーター。</string>
     <string name="projects_desc_d">3DS、DS、N64、GameCube、Wii、Game Boy、GBA、NES、SNESの10系統に対応するNintendo向けフロントエンド。</string>
     <string name="projects_desc_h">Dreamcast、アーケード、Mega Drive、Master System、Saturn、Model 3向けのコアを内蔵したSega向けフロントエンド。</string>
     <string name="projects_desc_r">ECRコア、ARM64 JIT、ネイティブBIOSシェルを備えたPlayStation 1のエミュレーターとライブラリ。</string>

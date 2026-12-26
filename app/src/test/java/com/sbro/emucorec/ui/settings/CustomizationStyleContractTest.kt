@@ -110,7 +110,11 @@ class CustomizationStyleContractTest {
         val renderer = sourceRoot().resolve("ui/common/VectorTouchControls.kt").readText()
         val analog = renderer.substringAfter("fun VectorAnalogStick(")
         assertFalse("Analog stick touches must not animate its size", "animatedPressScale(" in analog)
-        assertFalse("Analog stick touches must not scale its visual layer", "scaleX =" in analog || "scaleY =" in analog)
+        // The ring and the thumb are drawn at a fixed scale; a touch may only move the thumb.
+        val layerScales = Regex("""scale[XY] = (\w+)""").findAll(analog).map { it.groupValues[1] }.toSet()
+        assertEquals("Analog stick touches must not scale its visual layer", setOf("stickVisualScale", "thumbScale"), layerScales)
+        assertTrue("The ring scale must be fixed", "val stickVisualScale = if (surfaceOnly) 1f else STICK_VISUAL_SCALE" in analog)
+        assertTrue("The thumb scale must be fixed", "val thumbScale = if (surfaceOnly) 1f else STICK_THUMB_SCALE / STICK_VISUAL_SCALE" in analog)
         com.sbro.emucorec.data.TouchControlPressEffect.entries.forEach { effect ->
             assertTrue("Missing press effect $effect", "TouchControlPressEffect.$effect ->" in renderer)
         }

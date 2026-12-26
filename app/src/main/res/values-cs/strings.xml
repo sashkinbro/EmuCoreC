@@ -5,7 +5,7 @@
     <string name="emulation_portal_search">Hledat figurky</string>
     <string name="emulation_portal_real_active">Je připojen fyzický portál.</string>
     <string name="emulation_portal_import_failed">Figurku se nepodařilo načíst.</string>
-    <string name="emulation_quickbar_home_menu">Hlavní nabídka RPCS3</string>
+    <string name="emulation_quickbar_home_menu">Hlavní nabídka ECC</string>
     <string name="onboarding_storage_title">Úložiště emulátoru</string>
     <string name="onboarding_storage_choose_title">Vybrat úložiště emulátoru</string>
     <string name="onboarding_storage_only_default">Android nyní zpřístupňuje pouze jedno umístění úložiště aplikace. Můžete také vybrat vlastní složku, pokud je pro soubory emulátoru dostupná.</string>
@@ -32,6 +32,8 @@
     <string name="library_search_hint">Hledat nainstalované hry</string>
     <string name="library_empty_title">Nenalezeny žádné hry</string>
     <string name="library_empty_body">Nainstalujte hry na obrazovce Hry a poté obnovte knihovnu.</string>
+    <string name="library_folders_empty_body">Ve vybraných složkách nejsou žádné podporované hry. Zkopírujte tam hry nebo vyberte jinou složku.</string>
+    <string name="library_choose_another_folder">Vybrat jinou složku</string>
     <string name="library_add_shortcut">Přidat zástupce</string>
     <string name="library_shortcut_requested">Požadavek na zástupce byl odeslán.</string>
     <string name="library_shortcut_unsupported">Tento launcher nepodporuje připnuté zástupce.</string>
@@ -340,6 +342,9 @@
     <string name="settings_gpu_driver_custom">Vlastní</string>
     <string name="settings_gpu_driver_installed">Nainstalované ovladače</string>
     <string name="settings_help_gpu_driver">Zvolte mezi systémovým ovladačem Vulkan a vlastním ovladačem.\n\nVlastní ovladač používejte hlavně na kompatibilních zařízeních Adreno, když má systémový ovladač Vulkan grafické chyby nebo slabý výkon. Na Mali, PowerVR, neznámých GPU nebo vždy, když vlastní ovladač způsobuje pády, zůstaňte u systémového ovladače.</string>
+    <string name="settings_display_resolution">Rozlišení displeje</string>
+    <string name="settings_display_resolution_screen">Obrazovka</string>
+    <string name="settings_help_display_resolution">Sníží rozlišení obrazu posílaného na obrazovku a displej ho sám roztáhne na plnou velikost. Grafický čip vyplňuje méně pixelů, takže slabší zařízení mohou hry spouštět rychleji, méně se zahřívat a šetřit baterii. „Obrazovka“ zachová plnou kvalitu, 1080p se jí blíží, 720p je kompromis a 540p je nejrychlejší, ale nejméně ostré. Nabídky a dotykové ovládání zůstanou ostré.</string>
     <string name="settings_gpu_driver_manage">Spravovat ovladače</string>
     <string name="settings_gpu_driver_manager_title">Ovladače GPU</string>
     <string name="settings_gpu_driver_game_title">Ovladač GPU pro hru</string>
@@ -381,7 +386,7 @@
     <string name="settings_gpu_driver_status_broken_desc">Metadata ovladače existují, ale chybí knihovna Vulkan. Přeinstalujte ovladač.</string>
     <string name="settings_about_version">Verze aplikace</string>
     <string name="settings_about_version_value">Verze %1$s</string>
-    <string name="settings_about_body_extended">EmuCoreC přináší emulaci PS3 na Android s přehledným mobilním rozhraním, správou místní knihovny a emulačním jádrem založeným na RPCS3.</string>
+    <string name="settings_about_body_extended">EmuCoreC přináší emulaci PS3 na Android s přehledným mobilním rozhraním, správou místní knihovny a emulačním jádrem ECC.</string>
     <string name="settings_about_community_title">Komunita a podpora</string>
     <string name="settings_about_website">Oficiální web</string>
     <string name="settings_about_website_desc">Otevřete web EmuCoreC pro stažení, novinky a odkazy k projektu.</string>
@@ -392,14 +397,12 @@
     <string name="settings_about_support">Podpořte EmuCoreC</string>
     <string name="settings_about_support_desc">Pomozte pokračovat vývoji členstvím na Patreonu.</string>
     <string name="settings_emulation_core">Emulační jádro</string>
-    <string name="settings_based_on_rpcsx">Založeno na RPCS3</string>
     <string name="settings_developer">Vývojář</string>
     <string name="settings_created_by_sbro">Vytvořil Sashkin Apps</string>
     <string name="settings_play_store_profile">Profil na Play Store</string>
     <string name="settings_play_store_profile_desc">Zobrazte další aplikace pro Android od vývojáře.</string>
     <string name="settings_core_source_code">Zdrojový kód jádra</string>
-    <string name="settings_core_source_description">EmuCoreC používá vlastní rozhraní pro Android. Na RPCS3 je založeno pouze emulační jádro.</string>
-    <string name="settings_rpcsx_repository_desc">Otevřete původní úložiště projektu RPCS3.</string>
+    <string name="settings_core_source_description">ECC je emulační jádro EmuCoreC. Jeho zdrojový kód je otevřený pod licencí GPL-2.0.</string>
     <string name="settings_updates_version_label">Verze</string>
     <string name="settings_updates_open_release">Otevřít stránku vydání</string>
     <string name="settings_updates_release_notes_title">Co je nového</string>
@@ -651,7 +654,7 @@
     <string name="home_empty_library_title">Zatím nejsou nainstalované žádné hry</string>
     <string name="home_recent_titles_title">Naposledy hráno</string>
     <string name="onboarding_page_1_title">PlayStation 3 na Androidu</string>
-    <string name="onboarding_page_1_body">Hrajte své hry pro PS3 na Androidu s jádrem RPCS3.</string>
+    <string name="onboarding_page_1_body">Hrajte své hry pro PS3 na Androidu s jádrem ECC.</string>
     <string name="onboarding_page_2_title">Vaše knihovna her</string>
     <string name="onboarding_page_2_body">Vaše nainstalované hry jsou shromážděny v jedné knihovně.</string>
     <string name="onboarding_page_3_title">Vestavěný katalog</string>
@@ -675,13 +678,12 @@
     <string name="install_choice_title">Nainstalujte obsah PS3</string>
     <string name="install_choice_body">Vyberte soubory PKG/ISO, archivy ZIP/RAR nebo nainstalujte licenci RAP.</string>
     <string name="install_choice_pkg_without_license_note">Všechny svazky vícedílného archivu ZIP/RAR můžete vybrat společně. EmuCoreC jej bezpečně rozbalí, najde obsah PS3, nainstaluje rozdělené balíčky v přirozeném pořadí a odstraní dočasné soubory.</string>
-    <string name="ps3_core_settings_unavailable">Jádro RPCS3 nelze načíst nebo inicializovat.</string>
-    <string name="ps3_core_setting_rejected">Jádro RPCS3 odmítlo „%1$s“.</string>
+    <string name="ps3_core_settings_unavailable">Jádro ECC nelze načíst nebo inicializovat.</string>
+    <string name="ps3_core_setting_rejected">Jádro ECC odmítlo „%1$s“.</string>
     <string name="ps3_core_setting_default">Výchozí hodnota jádra: %1$s</string>
     <string name="ps3_core_setting_reset_game">Obnovit toto nastavení na globální hodnotu</string>
     <string name="catalog_open_for_game">Otevřít v katalogu</string>
     <string name="catalog_serial_not_found">Tento identifikátor hry PS3 nebyl v místním katalogu nalezen.</string>
-    <string name="settings_rpcs3_repository_desc">Původní repozitář emulátoru PlayStation 3 RPCS3. Děkujeme všem přispěvatelům RPCS3 za jádro, na kterém tento projekt stojí.</string>
     <string name="settings_tab_audio">Zvuk</string>
     <string name="settings_tab_network">Síť</string>
     <string name="settings_tab_advanced">Pokročilé</string>
@@ -838,7 +840,7 @@
     <string name="core_label_enter_with_circle">Potvrzovat kolečkem</string>
     <string name="core_label_enter_with_cross">Potvrzovat křížkem</string>
     <string name="core_label_exclusive_fullscreen_mode">Exkluzivní režim celé obrazovky</string>
-    <string name="core_label_exit_rpcs3_when_process_finishes">Po dokončení procesu ukončete RPCS3</string>
+    <string name="core_label_exit_rpcs3_when_process_finishes">Po dokončení procesu ukončete ECC</string>
     <string name="core_label_eyetoy">EyeToy</string>
     <string name="core_label_eye_toy">@string/core_label_eyetoy</string>
     <string name="core_label_fake">Emulovaný</string>
@@ -947,7 +949,7 @@
     <string name="core_label_pad_handler_sleep_microseconds">Prodleva obsluhy ovladačů (µs)</string>
     <string name="core_label_paint_move_spheres">Zobrazovat koule PS Move</string>
     <string name="core_label_pause_emulation_during_home_menu">Pozastavit emulaci v hlavní nabídce</string>
-    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">Pozastavit emulaci při ztrátě zaměření RPCS3</string>
+    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">Pozastavit emulaci při ztrátě zaměření ECC</string>
     <string name="core_label_performance_overlay">Sledování výkonu</string>
     <string name="core_label_performance_report_threshold">Práh pro hlášení výkonu</string>
     <string name="core_label_play_music_during_boot_sequence">Přehrávat hudbu během spouštění</string>
@@ -994,8 +996,8 @@
     <string name="core_label_resolution_scale">Měřítko rozlišení</string>
     <string name="core_label_rocksmith">Rocksmith</string>
     <string name="core_label_rpcn">RPCN</string>
-    <string name="core_label_rpcs3_alternative_scheduler">Alternativní plánovač RPCS3</string>
-    <string name="core_label_rpcs3_scheduler">Plánovač RPCS3</string>
+    <string name="core_label_rpcs3_alternative_scheduler">Alternativní plánovač ECC</string>
+    <string name="core_label_rpcs3_scheduler">Plánovač ECC</string>
     <string name="core_label_rsx_fifo_fetch_accuracy">Přesnost načítání FIFO v RSX</string>
     <string name="core_label_rsx_profiler">Profiler RSX</string>
     <string name="core_label_rsxaudio">RSXAudio</string>
@@ -1127,8 +1129,8 @@ Nechte toto na Automaticky, pokud chcete použít původní nastavení používa
     <string name="core_help_audio_rsxaudio_avport" formatted="false">Určuje, který avport se používá k vzorkování zvukových dat.</string>
     <string name="core_help_audio_desired_audio_buffer_duration" formatted="false">Cílová doba trvání vyrovnávací paměti v milisekundách.
 Vyšší hodnoty usnadňují práci algoritmu ukládání do vyrovnávací paměti, ale mohou způsobit znatelné zpoždění zvuku.</string>
-    <string name="core_help_audio_audio_channel_layout" formatted="false">Určuje formát zvuku RPCS3.
-Pomocí „Auto“ nechte RPCS3 rozhodnout o nejlepším formátu na základě zvukového zařízení a emulovaného zvukového formátu.</string>
+    <string name="core_help_audio_audio_channel_layout" formatted="false">Určuje formát zvuku ECC.
+Pomocí „Auto“ nechte ECC rozhodnout o nejlepším formátu na základě zvukového zařízení a emulovaného zvukového formátu.</string>
     <string name="core_help_audio_audio_device" formatted="false">Určuje zařízení používané zvukovým backendem.</string>
     <string name="core_help_audio_audio_format" formatted="false">Určuje zvukový formát emulace.
 Toto nastavení nakonfigurujte, pokud chcete přepínat mezi stereo a prostorovým zvukem.
@@ -1202,8 +1204,8 @@ To automaticky přepošle porty vázané na 0.0.0.0, pokud má váš router povo
     <string name="core_help_system_enter_button_assignment" formatted="false">Tlačítko používané pro enter/accept/confirm v systémových dialozích.
 Změňte toto, chcete-li místo toho používat tlačítko Kruh, což je výchozí konfigurace na japonských systémech a v mnoha japonských hrách.
 V těchto případech může přiřazení křížového tlačítka často vést k nejasnostem.</string>
-    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">Určuje režim celé obrazovky, který RPCS3 požaduje od ovladače při použití Vulkanu. Automatický režim nechá rozhodnout ovladač; ostatní možnosti doporučí výhradní režim nebo režim bez okrajů. Upřednostnění režimu bez okrajů může pomoci s potížemi při streamování hry nebo s nesprávným zapínáním HDR systémem.</string>
-    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">Automaticky zavřít RPCS3 při zavření hry nebo když se hra sama zavře.</string>
+    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">Určuje režim celé obrazovky, který ECC požaduje od ovladače při použití Vulkanu. Automatický režim nechá rozhodnout ovladač; ostatní možnosti doporučí výhradní režim nebo režim bez okrajů. Upřednostnění režimu bez okrajů může pomoci s potížemi při streamování hry nebo s nesprávným zapínáním HDR systémem.</string>
+    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">Automaticky zavřít ECC při zavření hry nebo když se hra sama zavře.</string>
     <string name="core_help_core_rsx_fifo_fetch_accuracy" formatted="false">\"Rychlý\" je nejméně přesné nastavení, RSX neemuluje atomový buffer FIFO.
 \"Atomický\" výrazně prospívá stabilitě v mnoha hrách s malým omezením výkonu.
 \"Atomický &amp; Ordered\" je nejpřesnější, ale je nejpomalejší a bez větších výhod stability ve hrách.</string>
@@ -1215,7 +1217,7 @@ Toto nastavení přepíše možnost \'GPU textury škálování\'.</string>
 Pro běžné uživatele to není nutné.
 Pokud si nejste jisti, tuto možnost nepoužívejte.</string>
     <string name="core_help_video_force_hardware_msaa_resolve" formatted="false">Vynutí použití hardwarového slučování vzorků MSAA na hostitelském GPU. Snižuje výkon a může způsobit grafické chyby, ale se zapnutým MSAA může nabídnout ostřejší obraz.</string>
-    <string name="core_help_video_framebuffer_aliasing_heuristic_bias" formatted="false">Řídí, jak RPCS3 řeší cíle vykreslení, kde je barva a hloubka alias stejná paměť. Auto se doporučuje pro většinu her.
+    <string name="core_help_video_framebuffer_aliasing_heuristic_bias" formatted="false">Řídí, jak ECC řeší cíle vykreslení, kde je barva a hloubka alias stejná paměť. Auto se doporučuje pro většinu her.
 · Auto je stávající chování, zaujaté směrem k hloubce.
 · Upřednostnit barvu zachová barevnou vazbu, když je povolen barevný zápis a hloubkový zápis není. Opravuje chybějící geometrii v některých odložených rendererech (např. Starhawk) za cenu vynechání testu hloubky pro dané kreslení.
 · Upřednostnit hloubku je prozatím stejný jako Auto.</string>
@@ -1230,7 +1232,7 @@ V některých případech může způsobit poškození textury.</string>
     <string name="core_help_video_handle_rsx_memory_tiling" formatted="false">Při zápisu dat GPU do paměti vm dodržujte konfiguraci rozložení paměti RSX.
 To může opravit poškození grafiky pozorované, když jsou povoleny možnosti Číst barvu nebo Hloubku čtení.</string>
     <string name="core_help_core_hook_static_functions" formatted="false">Zachytává některé funkce, například memcpy, a nahrazuje je implementacemi na vyšší úrovni. Experimentální; nemusí mít účinek nebo může narušit chod hry.</string>
-    <string name="core_help_net_internet_enabled" formatted="false">Pokud je nastaveno na Připojeno, RPCS3 umožní programům používat vaše internetové připojení.</string>
+    <string name="core_help_net_internet_enabled" formatted="false">Pokud je nastaveno na Připojeno, ECC umožní programům používat vaše internetové připojení.</string>
     <string name="core_help_input_output_io_debug_overlay" formatted="false">Zobrazí grafický překryv s hodnotami vstupu ovladače prvního hráče. Je viditelný pouze při vypnutém ladicím překryvu. Pokud si nejste jisti, tuto možnost nepoužívejte.</string>
     <string name="core_help_net_ip_swap_list" formatted="false">Seznam výměny DNS.
 K dispozici pouze ve vlastních konfiguracích.</string>
@@ -1297,7 +1299,7 @@ Upozornění: Změna této hodnoty zneplatní kompilovanou mezipaměť PPU/SPU. 
     <string name="core_help_miscellaneous_pause_emulation_during_home_menu" formatted="false">Je-li povoleno, otevření domovské nabídky také pozastaví emulaci.
 Zatímco většina her se při zobrazení domovské nabídky pozastaví, některé nikoli.
 V takovém případě může být užitečné pozastavit emulaci, kdykoli je otevřena domovská nabídka.</string>
-    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">Automaticky pozastavit emulaci, když RPCS3 ztratí pozornost nebo je aplikace neaktivní, aby se šetřila energie a snížilo využití procesoru.
+    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">Automaticky pozastavit emulaci, když ECC ztratí pozornost nebo je aplikace neaktivní, aby se šetřila energie a snížilo využití procesoru.
 Pamatujte, že pozastavení emulace obecně není dokonalé a nemusí být kompatibilní se všemi hrami.
 Přestože v současné době také pozastavuje hraní, nedoporučuje se na něj spoléhat, protože toto chování se může v budoucnu změnit a není účelem tohoto nastavení.</string>
     <string name="core_help_core_enable_performance_report" formatted="false">Po zastavení emulátoru změřte určité události a vytiskněte graf. Nepovolujte, pokud k tomu nebudete vyzváni.</string>
@@ -1332,12 +1334,12 @@ Toto nikdy nepoužívejte.</string>
     <string name="core_help_core_preferred_spu_threads" formatted="false">Některé fáze SPU jsou citlivé na souběh vláken. Omezení jejich počtu může zmírnit čekání, zlepšit výkon a omezit zadrhávání v některých hrách. Pokud nižší hodnota výkon zhorší, ponechte automatickou volbu.</string>
     <string name="core_help_miscellaneous_prevent_display_sleep_while_running_games" formatted="false">Zabraňte spánku displeje, když je spuštěna hra. To vyžaduje službu org.freedesktop.ScreenSaver D-Bus v systému Linux. Tato možnost bude deaktivována, pokud aktuální platforma nepodporuje ovládání spánku displeje.</string>
     <string name="core_help_net_psn_country" formatted="false">Změní zemi RPCN.</string>
-    <string name="core_help_net_psn_status" formatted="false">Pokud je nastaveno na RPCN, RPCS3 použije server RPCN jako připojení PSN, pokud je hra podporována. Pokud je nastaveno na Simulované, RPCS3 se pokusí zfalšovat připojení PSN, ale jakýkoli skutečný pokus o použití funkce PSN může vést k chybám nebo selhání. Simulace je k dispozici pouze ve vlastních konfiguracích.</string>
+    <string name="core_help_net_psn_status" formatted="false">Pokud je nastaveno na RPCN, ECC použije server RPCN jako připojení PSN, pokud je hra podporována. Pokud je nastaveno na Simulované, ECC se pokusí zfalšovat připojení PSN, ale jakýkoli skutečný pokus o použití funkce PSN může vést k chybám nebo selhání. Simulace je k dispozici pouze ve vlastních konfiguracích.</string>
     <string name="core_help_video_read_color_buffers" formatted="false">Před vykreslením čte barvy z emulované paměti PS3. Může opravit chybějící obraz či efekty, pokud hra mění vykreslovací cíle přes CPU; další přenosy mohou snížit rychlost.</string>
     <string name="core_help_video_read_depth_buffer" formatted="false">Před vykreslením čte hloubku z emulované paměti PS3. Použijte u her s chybami hloubky; dodatečné přenosy mohou snížit výkon.</string>
     <string name="core_help_video_record_with_overlays" formatted="false">Umožňuje nahrávání s překryvy. To má vliv i na snímky obrazovky.</string>
     <string name="core_help_video_relaxed_zcull_sync" formatted="false">Změní chování synchronizace sestavy ZCULL. Experimentujte, abyste našli nejlepší možnost pro vaši hru. Pro většinu her se doporučuje přibližný režim. · Přesnost je nejpřesnější pro chování PS3. Vyžadováno pro přesné zobrazení v některých titulech, jako jsou Demon\'s Souls a The Darkness. · Přibližný je mnohem rychlejší způsob generování okluzních dat, která se nemusí vždy shodovat s tím, co by generoval PS3. Funguje dobře s většinou her PS3. · Volnější úplně změní metodu synchronizace a může výrazně zlepšit výkon v některých hrách nebo úplně zlomit jiné.</string>
-    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">Umožňuje použití klasických vyrovnávacích pamětí OpenGL, které umožňují nástrojům pro zachycení pracovat se RPCS3, např. RenderDoc. Také umožňuje Vulkan používat značky ladění pro hezčí zachycení Renderdocu. Pokud si nejste jisti, tuto možnost nepoužívejte.</string>
+    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">Umožňuje použití klasických vyrovnávacích pamětí OpenGL, které umožňují nástrojům pro zachycení pracovat se ECC, např. RenderDoc. Také umožňuje Vulkan používat značky ladění pro hezčí zachycení Renderdocu. Pokud si nejste jisti, tuto možnost nepoužívejte.</string>
     <string name="core_help_video_renderer" formatted="false">Vulkan se doporučuje pro Android. OpenGL používá backend kompatibility OpenGL ES a může pomoci s grafickými problémy specifickými pro hry.</string>
     <string name="core_help_video_resolution" formatted="false">Toto nastavení bude ignorováno, pokud je Měřítko rozlišení nastaveno na cokoliv jiného než 100 %! Nechte to na 1280x720. Každá hra PS3 je kompatibilní s tímto rozlišením. 1920x1080 používejte pouze v případě, že to hra podporuje. Zřídka kvůli chybám emulace se některé hry vykreslí pouze v nízkém rozlišení, jako je 480p.</string>
     <string name="core_help_video_resolution_scale" formatted="false">Změní rozlišení hry o dané procento. Základní rozlišení je vždy 1280x720. Pokud chcete použít normální možnosti rozlišení, nastavte tuto hodnotu na 100 %. Hodnoty pod 100 % obvykle výkon nezlepší.</string>
@@ -1377,9 +1379,9 @@ Toto nikdy nepoužívejte.</string>
     <string name="core_help_video_stretch_to_display_area" formatted="false">Přepíše poměr stran a roztáhne obraz na celou plochu zobrazení.</string>
     <string name="core_help_video_strict_rendering_mode" formatted="false">Vynucuje přísnou shodu se specifikací API. V některých hrách může dojít ke snížení výkonu. Dokáže vyřešit vzácné případy chybějící grafiky a blikání. Pokud si nejste jisti, tuto možnost nepoužívejte.</string>
     <string name="core_help_video_strict_texture_flushing" formatted="false">Vynutí vyprazdňování textur i tehdy, kdy není nutné nebo správné. Může způsobit grafické artefakty, ale pomáhá při ladění některých problémů s mezipamětí textur.</string>
-    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">Když je tento režim zapnutý, emulace se při ukládání ukončí a soubor savestate je po načtení skryt, což zabraňuje opětovnému použití RPCS3. Tento režim je jako hibernace emulace: pokud nechcete při hraní hry podvádět pomocí savestates, zvažte použití tohoto režimu. Všimněte si, že soubor savestate nezmizel úplně, jen jej RPCS3 ignoruje. V případě potřeby jej můžete ručně znovu spustit.</string>
+    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">Když je tento režim zapnutý, emulace se při ukládání ukončí a soubor savestate je po načtení skryt, což zabraňuje opětovnému použití ECC. Tento režim je jako hibernace emulace: pokud nechcete při hraní hry podvádět pomocí savestates, zvažte použití tohoto režimu. Všimněte si, že soubor savestate nezmizel úplně, jen jej ECC ignoruje. V případě potřeby jej můžete ručně znovu spustit.</string>
     <string name="core_help_video_texture_lod_bias_addend" formatted="false">Mění přesnost vzorkování textury. (Malé změny mají velký účinek.) Pokud si nejste jisti, nepoužívejte hodnoty mimo rozsah -12 až +12. -3 až +3 je dost pro většinu případů použití</string>
-    <string name="core_help_core_thread_scheduler_mode" formatted="false">Kontrolujte, jak RPCS3 využívá vlákna vašeho systému. Každá možnost silně závisí na hře a na vašem CPU. Doporučuje se vyzkoušet každou možnost, abyste zjistili, která funguje nejlépe. Změna plánovače vláken není podporována u procesorů s méně než 12 vlákny.</string>
+    <string name="core_help_core_thread_scheduler_mode" formatted="false">Kontrolujte, jak ECC využívá vlákna vašeho systému. Každá možnost silně závisí na hře a na vašem CPU. Doporučuje se vyzkoušet každou možnost, abyste zjistili, která funguje nejlépe. Změna plánovače vláken není podporována u procesorů s méně než 12 vlákny.</string>
     <string name="core_help_system_time_format" formatted="false">Vyberte formát času PS3.</string>
     <string name="core_help_audio_time_stretching_threshold" formatted="false">Práh naplnění zvukové vyrovnávací paměti v procentech. Pod touto hodnotou se spustí časové roztažení zvuku.</string>
     <string name="core_help_input_output_turntable_emulated_controller" formatted="false">Podpora gramofonových ovladačů DJ Hero. Pokud je hra vyžaduje a nemáte fyzické ovladače, vyberte 1 nebo 2 ovladače. Pokud hra podporuje DualShock nebo máte fyzické ovladače, vyberte Žádný. Fyzický gramofonový ovladač lze používat současně s emulovaným.</string>
@@ -1389,10 +1391,10 @@ Toto nikdy nepoužívejte.</string>
     <string name="core_help_video_vblank_ntsc_fixup" formatted="false">Vynásobí rychlost VBLANK 1000/1001 pro hodnoty jako 59,94 Hz. Je známo, že opravuje rytmickou hru Space Channel 5 Part 2</string>
     <string name="core_help_video_vblank_rate" formatted="false">Nastavuje frekvenci vertikálních zatemňovacích signálů, které emulátor vysílá. Ovlivňuje načasování událostí, které závisí na těchto signálech.</string>
     <string name="core_help_video_vsync_mode" formatted="false">Umožňuje vertikální synchronizaci pro eliminaci trhání. Adaptivní režim – Preferuje udržení výkonu. Může přeskakovat snímky nebo dokonce trhat, aby nedošlo ke snížení snímkové frekvence hry. Plný režim – Žádné trhání není povoleno, i když je snížený výkon. Tento režim ve výchozím nastavení omezí vaši snímkovou frekvenci na obnovovací frekvenci displeje, pokud nebude přepsána na ovládacím panelu ovladače.</string>
-    <string name="core_help_video_vulkan_adapter" formatted="false">Na systémech s více GPU vyberte, který GPU se má použít v RPCS3, když používáte Vulkan. Při použití OpenGL to není potřeba.</string>
+    <string name="core_help_video_vulkan_adapter" formatted="false">Na systémech s více GPU vyberte, který GPU se má použít v ECC, když používáte Vulkan. Při použití OpenGL to není potřeba.</string>
     <string name="core_help_video_vulkan_asynchronous_queue_scheduler" formatted="false">Určuje plánování asynchronních výpočtů GPU při asynchronním streamování. Bezpečný režim lépe dodržuje specifikace za cenu určité zátěže CPU a funguje na všech zařízeních. Rychlý režim používá rychlejší, ale méně standardní řešení. Na GPU NVIDIA je interně vypnutý, protože způsobuje zatuhnutí GPU.</string>
     <string name="core_help_video_vulkan_asynchronous_texture_streaming" formatted="false">Přenáší textury do GPU souběžně s 3D vykreslováním pomocí asynchronních výpočtů. Může zrychlit výkonnější GPU s volnou kapacitou. Funguje jen s Vulkanem a při dostatečně výkonném CPU výrazně těží ze zapnutého MTRSX.</string>
-    <string name="core_help_miscellaneous_window_title_format" formatted="false">Nastaví název okna hry. Změna názvu nebo přidání snímkové frekvence může způsobit, že chybný či zastaralý nahrávací software RPCS3 nerozpozná.</string>
+    <string name="core_help_miscellaneous_window_title_format" formatted="false">Nastaví název okna hry. Změna názvu nebo přidání snímkové frekvence může způsobit, že chybný či zastaralý nahrávací software ECC nerozpozná.</string>
     <string name="core_help_video_write_color_buffers" formatted="false">Zapněte při chybějící grafice nebo rozbitém osvětlení ve hře. V některých případech sníží výkon a způsobí zadrhávání. Vyžadováno pro Demon’s Souls.</string>
     <string name="core_help_video_write_depth_buffer" formatted="false">Zapisuje vypočtenou hloubku zpět do emulované paměti PS3. Některé hry ji potřebují pro efekty a testy viditelnosti. Zapínejte kvůli konkrétní grafické chybě, protože čtení z GPU může být náročné.</string>
     <string name="core_help_core_spu_xfloat_accuracy" formatted="false">Určuje přesnost zpracování vektorů s plovoucí řádovou čárkou v SPU. Opravuje chyby v různých hrách za cenu výkonu. Platí jen při dekodéru SPU nastaveném na Dynamický nebo LLVM.</string>
@@ -2011,7 +2013,7 @@ Toto nikdy nepoužívejte.</string>
     <string name="projects_open_failed">Odkaz se nepodařilo otevřít</string>
     <string name="projects_desc_x">Knihovna, launcher a emulátor PlayStation 2 s jádrem založeným na PCSX2 upraveným pro Android.</string>
     <string name="projects_desc_a">Knihovna, launcher a emulátor PSP s integrovaným jádrem PPSSPP a vykreslováním přes Vulkan nebo OpenGL ES.</string>
-    <string name="projects_desc_c">Experimentální emulátor PlayStation 3 s jádrem založeným na RPCS3, knihovnou her, instalátory a trofejemi.</string>
+    <string name="projects_desc_c">Experimentální emulátor PlayStation 3 s jádrem ECC, knihovnou her, instalátory a trofejemi.</string>
     <string name="projects_desc_d">Rozhraní pro deset rodin konzolí Nintendo: 3DS, DS, N64, GameCube, Wii, Game Boy, GBA, NES a SNES.</string>
     <string name="projects_desc_h">Rozhraní Sega s integrovanými jádry pro Dreamcast, arkády, Mega Drive, Master System, Saturn a Model 3.</string>
     <string name="projects_desc_r">Emulátor a knihovna PlayStation 1 s jádrem ECR, JIT pro ARM64 a nativním shellem BIOSu.</string>

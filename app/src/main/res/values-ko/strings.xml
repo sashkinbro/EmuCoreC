@@ -5,7 +5,7 @@
     <string name="emulation_portal_search">피규어 검색</string>
     <string name="emulation_portal_real_active">실제 포털이 연결되었습니다.</string>
     <string name="emulation_portal_import_failed">피규어를 불러오지 못했습니다.</string>
-    <string name="emulation_quickbar_home_menu">RPCS3 홈 메뉴</string>
+    <string name="emulation_quickbar_home_menu">ECC 홈 메뉴</string>
     <string name="onboarding_storage_title">에뮬레이터 저장 공간</string>
     <string name="onboarding_storage_choose_title">에뮬레이터 저장 공간 선택</string>
     <string name="onboarding_storage_only_default">현재 Android에서 사용할 수 있는 앱 저장 공간이 하나뿐입니다. 에뮬레이터 파일용으로 사용 가능한 경우 사용자 지정 폴더를 선택할 수도 있습니다.</string>
@@ -32,6 +32,8 @@
     <string name="library_search_hint">설치된 게임 검색</string>
     <string name="library_empty_title">게임을 찾을 수 없습니다</string>
     <string name="library_empty_body">게임 화면에서 게임을 설치한 뒤 라이브러리를 새로 고침하세요.</string>
+    <string name="library_folders_empty_body">선택한 폴더에 지원되는 게임이 없습니다. 게임을 복사해 넣거나 다른 폴더를 선택하세요.</string>
+    <string name="library_choose_another_folder">다른 폴더 선택</string>
     <string name="library_add_shortcut">바로가기 추가</string>
     <string name="library_shortcut_requested">바로가기 요청을 보냈습니다.</string>
     <string name="library_shortcut_unsupported">이 런처는 고정 바로가기를 지원하지 않습니다.</string>
@@ -340,6 +342,9 @@
     <string name="settings_gpu_driver_custom">사용자 지정</string>
     <string name="settings_gpu_driver_installed">설치된 드라이버</string>
     <string name="settings_help_gpu_driver">시스템 Vulkan 드라이버와 사용자 지정 드라이버 중에서 선택합니다.\n\n시스템 Vulkan 드라이버에 그래픽 버그가 있거나 성능이 약할 때 호환되는 Adreno 기기에서 주로 사용자 지정 드라이버를 사용하세요. Mali, PowerVR, 알 수 없는 GPU 또는 사용자 지정 드라이버로 충돌이 발생할 때는 시스템 드라이버를 유지하세요.</string>
+    <string name="settings_display_resolution">디스플레이 해상도</string>
+    <string name="settings_display_resolution_screen">화면</string>
+    <string name="settings_help_display_resolution">화면으로 보내는 영상의 해상도를 낮추고, 디스플레이가 직접 전체 크기로 늘립니다. GPU가 채우는 픽셀이 줄어 성능이 낮은 기기에서 게임이 더 빨라지고 발열과 배터리 소모가 줄어들 수 있습니다. ‘화면’은 전체 화질을 유지하고, 1080p는 그에 가깝고, 720p는 균형형이며, 540p는 가장 빠르지만 가장 흐릿합니다. 메뉴와 터치 버튼은 선명하게 유지됩니다.</string>
     <string name="settings_gpu_driver_manage">드라이버 관리</string>
     <string name="settings_gpu_driver_manager_title">GPU 드라이버</string>
     <string name="settings_gpu_driver_game_title">게임 GPU 드라이버</string>
@@ -381,7 +386,7 @@
     <string name="settings_gpu_driver_status_broken_desc">드라이버 메타데이터는 있지만 Vulkan 라이브러리가 없습니다. 드라이버를 다시 설치하세요.</string>
     <string name="settings_about_version">앱 버전</string>
     <string name="settings_about_version_value">버전 %1$s</string>
-    <string name="settings_about_body_extended">EmuCoreC는 모바일에 맞춘 인터페이스, 로컬 라이브러리 관리, RPCS3 기반 에뮬레이션 코어를 통해 Android에서 PS3 에뮬레이션을 제공합니다.</string>
+    <string name="settings_about_body_extended">EmuCoreC는 모바일에 맞춘 인터페이스, 로컬 라이브러리 관리, ECC 에뮬레이션 코어를 통해 Android에서 PS3 에뮬레이션을 제공합니다.</string>
     <string name="settings_about_community_title">커뮤니티 및 지원</string>
     <string name="settings_about_website">공식 웹사이트</string>
     <string name="settings_about_website_desc">다운로드, 뉴스, 프로젝트 링크를 보려면 EmuCoreC 웹사이트를 여세요.</string>
@@ -392,14 +397,12 @@
     <string name="settings_about_support">EmuCoreC 후원</string>
     <string name="settings_about_support_desc">Patreon 멤버십을 통해 개발이 계속될 수 있도록 도와주세요.</string>
     <string name="settings_emulation_core">에뮬레이션 코어</string>
-    <string name="settings_based_on_rpcsx">RPCS3 기반</string>
     <string name="settings_developer">개발자</string>
     <string name="settings_created_by_sbro">Sashkin Apps 제작</string>
     <string name="settings_play_store_profile">Play Store 프로필</string>
     <string name="settings_play_store_profile_desc">개발자의 다른 Android 앱을 확인하세요.</string>
     <string name="settings_core_source_code">코어 소스 코드</string>
-    <string name="settings_core_source_description">EmuCoreC는 자체 Android 인터페이스를 사용합니다. 에뮬레이션 코어만 RPCS3를 기반으로 합니다.</string>
-    <string name="settings_rpcsx_repository_desc">원본 RPCS3 프로젝트 저장소를 엽니다.</string>
+    <string name="settings_core_source_description">ECC는 EmuCoreC의 에뮬레이션 코어입니다. 소스 코드는 GPL-2.0 라이선스로 공개되어 있습니다.</string>
     <string name="settings_updates_version_label">버전</string>
     <string name="settings_updates_open_release">릴리스 페이지 열기</string>
     <string name="settings_updates_release_notes_title">새로운 기능</string>
@@ -651,7 +654,7 @@
     <string name="home_empty_library_title">아직 설치된 게임이 없습니다</string>
     <string name="home_recent_titles_title">최근 플레이</string>
     <string name="onboarding_page_1_title">Android에서 즐기는 PlayStation 3</string>
-    <string name="onboarding_page_1_body">RPCS3 코어로 Android에서 PS3 게임을 플레이하세요.</string>
+    <string name="onboarding_page_1_body">ECC 코어로 Android에서 PS3 게임을 플레이하세요.</string>
     <string name="onboarding_page_2_title">나의 게임 라이브러리</string>
     <string name="onboarding_page_2_body">설치된 게임이 하나의 라이브러리에 모입니다.</string>
     <string name="onboarding_page_3_title">내장 카탈로그</string>
@@ -675,13 +678,12 @@
     <string name="install_choice_title">PS3 콘텐츠 설치</string>
     <string name="install_choice_body">PKG/ISO 파일이나 ZIP/RAR 압축 파일을 선택하거나 RAP 라이선스를 설치하세요.</string>
     <string name="install_choice_pkg_without_license_note">분할 ZIP/RAR 압축 파일의 모든 부분을 한 번에 선택할 수 있습니다. EmuCoreC가 안전하게 압축을 풀고 PS3 콘텐츠를 찾아 분할 패키지를 번호 순서대로 설치한 다음 임시 파일을 삭제합니다.</string>
-    <string name="ps3_core_settings_unavailable">RPCS3 코어를 불러오거나 초기화하지 못했습니다.</string>
-    <string name="ps3_core_setting_rejected">RPCS3 코어가 ‘%1$s’을(를) 거부했습니다.</string>
+    <string name="ps3_core_settings_unavailable">ECC 코어를 불러오거나 초기화하지 못했습니다.</string>
+    <string name="ps3_core_setting_rejected">ECC 코어가 ‘%1$s’을(를) 거부했습니다.</string>
     <string name="ps3_core_setting_default">코어 기본값: %1$s</string>
     <string name="ps3_core_setting_reset_game">이 설정을 전역 설정값으로 재설정</string>
     <string name="catalog_open_for_game">카탈로그에서 열기</string>
     <string name="catalog_serial_not_found">로컬 카탈로그에서 이 PS3 시리얼 번호를 찾을 수 없습니다.</string>
-    <string name="settings_rpcs3_repository_desc">원본 RPCS3 PlayStation 3 에뮬레이터 저장소입니다. 이 프로젝트의 기반이 되는 코어에 기여해 주신 모든 RPCS3 기여자분께 감사드립니다.</string>
     <string name="settings_tab_audio">오디오</string>
     <string name="settings_tab_network">네트워크</string>
     <string name="settings_tab_advanced">고급</string>
@@ -838,7 +840,7 @@
     <string name="core_label_enter_with_circle">○ 버튼으로 확인</string>
     <string name="core_label_enter_with_cross">× 버튼으로 확인</string>
     <string name="core_label_exclusive_fullscreen_mode">독점 전체 화면 모드</string>
-    <string name="core_label_exit_rpcs3_when_process_finishes">프로세스가 완료되면 RPCS3 종료</string>
+    <string name="core_label_exit_rpcs3_when_process_finishes">프로세스가 완료되면 ECC 종료</string>
     <string name="core_label_eyetoy">EyeToy</string>
     <string name="core_label_eye_toy">@string/core_label_eyetoy</string>
     <string name="core_label_fake">에뮬레이션</string>
@@ -947,7 +949,7 @@
     <string name="core_label_pad_handler_sleep_microseconds">패드 핸들러 절전(마이크로초)</string>
     <string name="core_label_paint_move_spheres">PS Move 구체 그리기</string>
     <string name="core_label_pause_emulation_during_home_menu">홈 메뉴에서 에뮬레이션 일시 중지</string>
-    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">RPCS3 포커스 손실 시 에뮬레이션 일시 중지</string>
+    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">ECC 포커스 손실 시 에뮬레이션 일시 중지</string>
     <string name="core_label_performance_overlay">성능 모니터링</string>
     <string name="core_label_performance_report_threshold">성능 보고서 임계값</string>
     <string name="core_label_play_music_during_boot_sequence">부팅 시퀀스 중 음악 재생</string>
@@ -994,8 +996,8 @@
     <string name="core_label_resolution_scale">해상도 배율</string>
     <string name="core_label_rocksmith">Rocksmith</string>
     <string name="core_label_rpcn">RPCN</string>
-    <string name="core_label_rpcs3_alternative_scheduler">RPCS3 대체 스케줄러</string>
-    <string name="core_label_rpcs3_scheduler">RPCS3 스케줄러</string>
+    <string name="core_label_rpcs3_alternative_scheduler">ECC 대체 스케줄러</string>
+    <string name="core_label_rpcs3_scheduler">ECC 스케줄러</string>
     <string name="core_label_rsx_fifo_fetch_accuracy">RSX FIFO 가져오기 정확도</string>
     <string name="core_label_rsx_profiler">RSX 프로파일러</string>
     <string name="core_label_rsxaudio">RSXAudio</string>
@@ -1124,7 +1126,7 @@
     <string name="core_help_video_aspect_ratio" formatted="false">게임 이미지의 화면 비율을 선택합니다. 일반적으로 16:9처럼 게임이 지원하는 비율을 사용하세요. 다른 비율은 이미지를 왜곡할 수 있습니다. 디스플레이에 늘리기는 별도로 설정합니다.</string>
     <string name="core_help_audio_rsxaudio_avport" formatted="false">오디오 데이터를 샘플링하는 데 사용되는 avport를 제어합니다.</string>
     <string name="core_help_audio_desired_audio_buffer_duration" formatted="false">목표 버퍼 길이를 밀리초 단위로 지정합니다.\n값이 클수록 버퍼링 알고리즘이 안정적으로 작동하기 쉬워지지만 오디오 지연이 두드러질 수 있습니다.</string>
-    <string name="core_help_audio_audio_channel_layout" formatted="false">RPCS3의 사운드 형식을 지정합니다.\n‘자동’을 선택하면 오디오 장치와 에뮬레이션하는 오디오 형식에 맞춰 RPCS3가 가장 적합한 형식을 선택합니다.</string>
+    <string name="core_help_audio_audio_channel_layout" formatted="false">ECC의 사운드 형식을 지정합니다.\n‘자동’을 선택하면 오디오 장치와 에뮬레이션하는 오디오 형식에 맞춰 ECC가 가장 적합한 형식을 선택합니다.</string>
     <string name="core_help_audio_audio_device" formatted="false">오디오 백엔드에서 사용되는 장치를 제어합니다.</string>
     <string name="core_help_audio_audio_format" formatted="false">에뮬레이션의 사운드 형식을 결정합니다.
 스테레오와 서라운드 사운드 간에 전환하려면 이 설정을 구성하십시오.
@@ -1194,8 +1196,8 @@
 딱딱거리는 소리/끊김 현상이 더욱 줄어들지만 느린 CPU에서는 오디오 품질이 눈에 띄게 저하될 수 있습니다.</string>
     <string name="core_help_net_upnp_enabled" formatted="false">UPNP를 활성화합니다.\n라우터에서 UPNP가 활성화되어 있으면 0.0.0.0에 바인딩된 포트를 자동으로 전달합니다.</string>
     <string name="core_help_system_enter_button_assignment" formatted="false">시스템 대화상자에서 입력, 수락, 확인에 사용할 버튼입니다.\n일본판 시스템과 많은 일본 게임의 기본 설정인 ○ 버튼으로 변경할 수 있습니다.\n이러한 경우 × 버튼을 할당하면 혼란을 줄 수 있습니다.</string>
-    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">Vulkan 렌더러를 사용할 때 RPCS3가 드라이버에 요청하는 전체 화면 모드를 지정합니다.\n‘자동’에서는 드라이버가 적절한 모드를 선택합니다. 다른 옵션은 독점 전체 화면과 테두리 없는 전체 화면 중 어느 방식을 사용할지 드라이버에 알립니다.\nRPCS3 게임 방송에 문제가 있거나 전체 화면에서 시스템이 HDR 모드를 잘못 활성화하는 경우, 테두리 없는 전체 화면을 우선하면 도움이 될 수 있습니다.</string>
-    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">게임을 닫거나 게임 자체를 닫을 때 RPCS3을 자동으로 닫습니다.</string>
+    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">Vulkan 렌더러를 사용할 때 ECC가 드라이버에 요청하는 전체 화면 모드를 지정합니다.\n‘자동’에서는 드라이버가 적절한 모드를 선택합니다. 다른 옵션은 독점 전체 화면과 테두리 없는 전체 화면 중 어느 방식을 사용할지 드라이버에 알립니다.\nECC 게임 방송에 문제가 있거나 전체 화면에서 시스템이 HDR 모드를 잘못 활성화하는 경우, 테두리 없는 전체 화면을 우선하면 도움이 될 수 있습니다.</string>
+    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">게임을 닫거나 게임 자체를 닫을 때 ECC을 자동으로 닫습니다.</string>
     <string name="core_help_core_rsx_fifo_fetch_accuracy" formatted="false">‘빠름’은 정밀도가 가장 낮으며 RSX의 원자적 FIFO 버퍼를 에뮬레이션하지 않습니다.\n‘원자적’은 성능 저하가 적으면서 많은 게임의 안정성을 크게 높입니다.\n‘순서 보장 및 원자적’은 가장 정확하지만 가장 느리며, 게임 안정성에 추가로 주는 이점은 적습니다.</string>
     <string name="core_help_video_force_cpu_blit" formatted="false">모든 블릿 및 이미지 처리 연산을 CPU에서 에뮬레이션합니다.\n대부분의 경우 그래픽 누락을 방지하려면 ‘색상 버퍼 쓰기’도 활성화해야 합니다.\n성능이 크게 저하되지만 일부 경우에는 더 정확하게 처리됩니다.\n이 설정은 ‘GPU 텍스처 스케일링’ 옵션보다 우선합니다.</string>
     <string name="core_help_video_force_high_precision_z_buffer" formatted="false">GPU 하드웨어 간의 차이를 디버깅할 때만 유용합니다.\n일반 사용자에게는 필요하지 않습니다.\n잘 모르면 사용하지 마세요.</string>
@@ -1209,7 +1211,7 @@
     <string name="core_help_video_handle_rsx_memory_tiling" formatted="false">GPU 데이터를 VM 메모리에 쓸 때 RSX 메모리 타일링 구성을 따르세요.
 이는 색상 읽기 또는 깊이 읽기 옵션이 활성화되었을 때 관찰되는 그래픽 손상을 수정할 수 있습니다.</string>
     <string name="core_help_core_hook_static_functions" formatted="false">memcpy 같은 일부 함수를 후킹하여 고수준 구현으로 대체합니다. 효과가 없거나 문제를 일으킬 수 있는 실험적 기능입니다.</string>
-    <string name="core_help_net_internet_enabled" formatted="false">연결됨으로 설정되면 RPCS3는 프로그램이 인터넷 연결을 사용할 수 있도록 허용합니다.</string>
+    <string name="core_help_net_internet_enabled" formatted="false">연결됨으로 설정되면 ECC는 프로그램이 인터넷 연결을 사용할 수 있도록 허용합니다.</string>
     <string name="core_help_input_output_io_debug_overlay" formatted="false">플레이어 1의 컨트롤러 입력값을 화면에 오버레이로 표시합니다.\n디버그 오버레이가 비활성화되어 있을 때만 표시됩니다.\n잘 모르면 사용하지 마세요.</string>
     <string name="core_help_net_ip_swap_list" formatted="false">DNS 스왑 목록.
 사용자 정의 구성에서만 사용할 수 있습니다.</string>
@@ -1269,7 +1271,7 @@ FidelityFX는 현재 스테레오 3D 출력에서 작동하지 않습니다.</st
     <string name="core_help_miscellaneous_pause_emulation_during_home_menu" formatted="false">활성화되면 홈 메뉴를 열면 에뮬레이션도 일시 중지됩니다.
 대부분의 게임은 홈 메뉴가 표시되는 동안 일시 중지되지만 일부 게임은 그렇지 않습니다.
 이 경우 홈 메뉴가 열릴 때마다 에뮬레이션을 일시 중지하는 것이 도움이 될 수 있습니다.</string>
-    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">RPCS3가 포커스를 잃거나 애플리케이션이 비활성화되면 전원을 절약하고 CPU 사용량을 줄이기 위해 에뮬레이션을 자동으로 일시 중지합니다.
+    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">ECC가 포커스를 잃거나 애플리케이션이 비활성화되면 전원을 절약하고 CPU 사용량을 줄이기 위해 에뮬레이션을 자동으로 일시 중지합니다.
 일반적으로 에뮬레이션 일시 중지는 완벽하지 않으며 모든 게임과 호환되지 않을 수 있습니다.
 현재는 게임 플레이도 일시 중지하지만 이 동작은 향후 변경될 수 있고 이 설정의 목적이 아니므로 의존하지 않는 것이 좋습니다.</string>
     <string name="core_help_core_enable_performance_report" formatted="false">특정 이벤트를 측정하여 에뮬레이터가 중지된 후 차트를 출력합니다. 요청받지 않았다면 활성화하지 마세요.</string>
@@ -1308,14 +1310,14 @@ FidelityFX는 현재 스테레오 3D 출력에서 작동하지 않습니다.</st
 이를 위해서는 Linux의 org.freedesktop.ScreenSaver D-Bus 서비스가 필요합니다.
 현재 플랫폼이 디스플레이 절전 제어를 지원하지 않는 경우 이 옵션은 비활성화됩니다.</string>
     <string name="core_help_net_psn_country" formatted="false">RPCN 국가를 변경합니다.</string>
-    <string name="core_help_net_psn_status" formatted="false">RPCN으로 설정된 경우 게임이 지원되면 RPCS3는 RPCN 서버를 PSN 연결로 사용합니다.
-시뮬레이션로 설정된 경우 RPCS3는 PSN 연결을 위조하려고 시도하지만 PSN 기능을 실제로 사용하려고 시도하면 오류나 충돌이 발생할 수 있습니다.
+    <string name="core_help_net_psn_status" formatted="false">RPCN으로 설정된 경우 게임이 지원되면 ECC는 RPCN 서버를 PSN 연결로 사용합니다.
+시뮬레이션로 설정된 경우 ECC는 PSN 연결을 위조하려고 시도하지만 PSN 기능을 실제로 사용하려고 시도하면 오류나 충돌이 발생할 수 있습니다.
 시뮬레이션은 사용자 정의 구성에서만 사용할 수 있습니다.</string>
     <string name="core_help_video_read_color_buffers" formatted="false">그리기 전에 에뮬레이션된 PS3 메모리에서 색상 데이터를 읽습니다. CPU가 렌더 대상을 바꾸는 게임에서 누락된 화면이나 효과를 고칠 수 있습니다. 추가 전송으로 속도가 낮아질 수 있습니다.</string>
     <string name="core_help_video_read_depth_buffer" formatted="false">그리기 전에 에뮬레이션된 PS3 메모리에서 깊이 데이터를 읽습니다. 깊이 관련 그래픽 오류가 있는 게임용입니다. 추가 전송으로 성능이 낮아질 수 있습니다.</string>
     <string name="core_help_video_record_with_overlays" formatted="false">오버레이를 포함하여 녹화합니다.\n스크린샷에도 적용됩니다.</string>
     <string name="core_help_video_relaxed_zcull_sync" formatted="false">ZCULL 보고서 동기화 방식을 변경합니다. 게임에 가장 적합한 설정을 시험해 보세요. 대부분의 게임에는 ‘근사’를 권장합니다.\n・정확: PS3 동작을 가장 정확하게 재현합니다. Demon’s Souls, The Darkness 등의 정확한 화면 표현에 필요합니다.\n・근사: PS3가 생성하는 결과와 완전히 일치하지 않을 수 있지만 오클루전 데이터를 훨씬 빠르게 생성합니다. 대부분의 PS3 게임에서 잘 작동합니다.\n・완화: 동기화 방식을 완전히 변경합니다. 일부 게임은 성능이 크게 향상되지만 다른 게임은 전혀 작동하지 않을 수 있습니다.</string>
-    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">기존 방식의 OpenGL 버퍼를 활성화하여 RenderDoc 같은 캡처 도구를 RPCS3와 함께 사용할 수 있게 합니다.\nVulkan에서는 디버그 마커도 활성화되어 RenderDoc 캡처를 더 쉽게 분석할 수 있습니다.\n잘 모르면 사용하지 마세요.</string>
+    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">기존 방식의 OpenGL 버퍼를 활성화하여 RenderDoc 같은 캡처 도구를 ECC와 함께 사용할 수 있게 합니다.\nVulkan에서는 디버그 마커도 활성화되어 RenderDoc 캡처를 더 쉽게 분석할 수 있습니다.\n잘 모르면 사용하지 마세요.</string>
     <string name="core_help_video_renderer" formatted="false">Vulkan은 Android에서 권장됩니다. OpenGL은 OpenGL ES 호환성 백엔드를 사용하며 게임 관련 그래픽 문제를 해결하는 데 도움을 줄 수 있습니다.</string>
     <string name="core_help_video_resolution" formatted="false">해상도 스케일이 100%가 아닌 다른 값으로 설정된 경우 이 설정은 무시됩니다!
 1280x720에 그대로 두세요. 모든 PS3 게임은 이 해상도와 호환됩니다.
@@ -1369,9 +1371,9 @@ FidelityFX는 현재 스테레오 3D 출력에서 작동하지 않습니다.</st
     <string name="core_help_video_stretch_to_display_area" formatted="false">종횡비를 재정의하고 이미지를 전체 표시 영역으로 늘립니다.</string>
     <string name="core_help_video_strict_rendering_mode" formatted="false">API 사양을 엄격히 준수하도록 합니다.\n일부 게임에서 성능이 저하될 수 있습니다.\n드물게 발생하는 그래픽 누락이나 깜박임을 해결할 수 있습니다.\n잘 모르면 사용하지 마세요.</string>
     <string name="core_help_video_strict_texture_flushing" formatted="false">필요하지 않거나 올바르지 않은 상황에서도 텍스처 플러싱을 강제합니다. 시각적 아티팩트를 유발하는 것으로 알려져 있지만 특정 텍스처 캐시 문제를 디버깅하는 데 유용합니다.</string>
-    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">활성화하면 상태 저장 시 에뮬레이션이 종료되며, 저장 파일은 불러온 후 숨김 처리되어 RPCS3에서 다시 사용할 수 없게 됩니다.\n에뮬레이션의 최대 절전 모드와 비슷합니다. 플레이 중 상태 저장을 반복 이용하는 것을 방지하고 싶다면 이 모드를 사용하세요.\n파일 자체가 삭제되지는 않으며 RPCS3가 무시할 뿐입니다. 필요한 경우 수동으로 다시 실행할 수 있습니다.</string>
+    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">활성화하면 상태 저장 시 에뮬레이션이 종료되며, 저장 파일은 불러온 후 숨김 처리되어 ECC에서 다시 사용할 수 없게 됩니다.\n에뮬레이션의 최대 절전 모드와 비슷합니다. 플레이 중 상태 저장을 반복 이용하는 것을 방지하고 싶다면 이 모드를 사용하세요.\n파일 자체가 삭제되지는 않으며 ECC가 무시할 뿐입니다. 필요한 경우 수동으로 다시 실행할 수 있습니다.</string>
     <string name="core_help_video_texture_lod_bias_addend" formatted="false">텍스처 샘플링 정밀도를 변경합니다. 작은 변화도 큰 영향을 줍니다.\n잘 모르면 -12~+12 범위를 벗어난 값은 사용하지 마세요.\n대부분의 경우 -3~+3이면 충분합니다.</string>
-    <string name="core_help_core_thread_scheduler_mode" formatted="false">RPCS3가 시스템 스레드를 활용하는 방식을 지정합니다.\n각 옵션의 효과는 게임과 CPU에 따라 크게 달라지므로 하나씩 시험하여 가장 적합한 옵션을 찾는 것이 좋습니다.\n스레드가 12개 미만인 CPU에서는 스레드 스케줄러 변경을 지원하지 않습니다.</string>
+    <string name="core_help_core_thread_scheduler_mode" formatted="false">ECC가 시스템 스레드를 활용하는 방식을 지정합니다.\n각 옵션의 효과는 게임과 CPU에 따라 크게 달라지므로 하나씩 시험하여 가장 적합한 옵션을 찾는 것이 좋습니다.\n스레드가 12개 미만인 CPU에서는 스레드 스케줄러 변경을 지원하지 않습니다.</string>
     <string name="core_help_system_time_format" formatted="false">PS3의 시간 표시 형식을 선택합니다.</string>
     <string name="core_help_audio_time_stretching_threshold" formatted="false">버퍼에 채워진 데이터 비율이 이 값(%)보다 낮아지면 타임 스트레칭을 시작합니다.</string>
     <string name="core_help_input_output_turntable_emulated_controller" formatted="false">DJ Hero 턴테이블 컨트롤러를 지원합니다.\n게임에 이 컨트롤러가 필요하지만 실제 컨트롤러가 없다면 ‘컨트롤러 1개’ 또는 ‘컨트롤러 2개’를 선택하세요.\n게임이 DualShock을 지원하거나 실제 턴테이블 컨트롤러가 있다면 ‘없음’을 선택하세요.\n실제 턴테이블 컨트롤러와 에뮬레이션한 컨트롤러를 동시에 사용할 수 있습니다.</string>
@@ -1386,12 +1388,12 @@ FidelityFX는 현재 스테레오 3D 출력에서 작동하지 않습니다.</st
     <string name="core_help_video_vblank_rate" formatted="false">에뮬레이터가 보내는 수직 귀선소거 신호의 주파수를 조정합니다.
 이러한 신호에 의존하는 이벤트 타이밍에 영향을 미칩니다.</string>
     <string name="core_help_video_vsync_mode" formatted="false">수직 동기화를 활성화하여 화면 찢어짐을 방지합니다.\n적응형: 성능 유지를 우선합니다. 게임의 프레임 속도를 유지하기 위해 프레임을 건너뛰거나 화면 찢어짐을 허용할 수 있습니다.\n전체: 성능이 저하되더라도 화면 찢어짐을 허용하지 않습니다. 드라이버 설정에서 재정의하지 않는 한 프레임 속도를 디스플레이 주사율로 제한합니다.</string>
-    <string name="core_help_video_vulkan_adapter" formatted="false">다중 GPU 시스템에서 Vulkan을 사용할 때 RPCS3에서 사용할 GPU를 선택하세요.
+    <string name="core_help_video_vulkan_adapter" formatted="false">다중 GPU 시스템에서 Vulkan을 사용할 때 ECC에서 사용할 GPU를 선택하세요.
 OpenGL을 사용하는 경우에는 필요하지 않습니다.</string>
     <string name="core_help_video_vulkan_asynchronous_queue_scheduler" formatted="false">비동기 스트리밍 시 GPU 비동기 컴퓨트 작업의 스케줄링 방식을 지정합니다.\n‘안전’은 CPU 오버헤드가 약간 늘지만 사양을 더 충실히 따르며 모든 장치에서 작동합니다.\n‘빠름’은 속도를 우선한 우회 방식을 사용합니다. GPU가 멈추는 문제 때문에 NVIDIA GPU에서는 내부적으로 비활성화됩니다.</string>
     <string name="core_help_video_vulkan_asynchronous_texture_streaming" formatted="false">비동기 컴퓨트를 사용하여 3D 렌더링과 병렬로 텍스처를 GPU에 전송합니다.\n처리 여유가 있는 고성능 GPU에서 성능이 향상될 수 있습니다.\nVulkan 렌더러에서만 작동합니다. CPU 성능이 충분하다면 ‘멀티스레드 RSX’를 활성화할 때 효과가 더 큽니다.</string>
     <string name="core_help_miscellaneous_window_title_format" formatted="false">게임 창 제목을 구성합니다.
-이를 변경하거나 프레임 속도를 추가하면 버그가 있거나 오래된 녹화 소프트웨어가 RPCS3를 인식하지 못할 수 있습니다.</string>
+이를 변경하거나 프레임 속도를 추가하면 버그가 있거나 오래된 녹화 소프트웨어가 ECC를 인식하지 못할 수 있습니다.</string>
     <string name="core_help_video_write_color_buffers" formatted="false">게임에서 그래픽이 누락되거나 조명이 깨지는 경우 활성화하세요.\n성능 저하와 끊김 현상이 발생할 수 있습니다.\nDemon’s Souls에는 필수입니다.</string>
     <string name="core_help_video_write_depth_buffer" formatted="false">렌더링한 깊이를 에뮬레이션된 PS3 메모리에 다시 씁니다. 일부 게임의 효과나 가시성 검사에 필요합니다. GPU 읽기 비용이 클 수 있으므로 특정 그래픽 문제를 해결할 때 켜세요.</string>
     <string name="core_help_core_spu_xfloat_accuracy" formatted="false">SPU 부동 소수점 벡터 처리의 정확도를 조절합니다.\n성능을 희생하는 대신 여러 게임의 오류를 해결합니다.\nSPU 디코더가 동적 인터프리터 또는 LLVM으로 설정된 경우에만 적용됩니다.</string>
@@ -2006,7 +2008,7 @@ OpenGL을 사용하는 경우에는 필요하지 않습니다.</string>
     <string name="projects_open_failed">링크를 열 수 없습니다</string>
     <string name="projects_desc_x">Android에 맞게 조정한 PCSX2 기반 코어를 사용하는 PlayStation 2 라이브러리, 런처, 에뮬레이터입니다.</string>
     <string name="projects_desc_a">PPSSPP 코어를 내장하고 Vulkan 또는 OpenGL ES 렌더링을 지원하는 PSP 라이브러리, 런처, 에뮬레이터입니다.</string>
-    <string name="projects_desc_c">RPCS3 기반 코어, 게임 라이브러리, 설치 도구, 트로피를 갖춘 실험적인 PlayStation 3 에뮬레이터입니다.</string>
+    <string name="projects_desc_c">ECC 코어, 게임 라이브러리, 설치 도구, 트로피를 갖춘 실험적인 PlayStation 3 에뮬레이터입니다.</string>
     <string name="projects_desc_d">3DS, DS, N64, GameCube, Wii, Game Boy, GBA, NES, SNES 등 닌텐도 10개 계열을 위한 프런트엔드입니다.</string>
     <string name="projects_desc_h">Dreamcast, 아케이드, Mega Drive, Master System, Saturn, Model 3용 코어를 내장한 세가 프런트엔드입니다.</string>
     <string name="projects_desc_r">ECR 코어, ARM64 JIT, 네이티브 BIOS 셸을 갖춘 PlayStation 1 에뮬레이터와 라이브러리입니다.</string>

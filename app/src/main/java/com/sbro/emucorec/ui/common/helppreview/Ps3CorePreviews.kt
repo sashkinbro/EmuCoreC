@@ -4,7 +4,7 @@
 package com.sbro.emucorec.ui.common.helppreview
 
 /**
- * Help previews for the RPCS3 core options outside the video section: PPU/SPU decoders and threads,
+ * Help previews for the ECC core options outside the video section: PPU/SPU decoders and threads,
  * accuracy, timing, savestates, audio, network, input and devices, system and the miscellaneous options.
  * The drawings live in the Ps3*Previews.kt files, one family per file.
  */

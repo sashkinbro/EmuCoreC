@@ -30,7 +30,7 @@ data class PreparedPs3Content(
     val temporaryRoot: File?,
 )
 
-/** Safely expands ZIP/RAR selections and returns only content understood by RPCS3. */
+/** Safely expands ZIP/RAR selections and returns only content understood by ECC. */
 object ArchiveContentInstaller {
     private const val MAX_ARCHIVE_ENTRIES = 20_000
     private const val STORAGE_HEADROOM = 512L * 1024L * 1024L

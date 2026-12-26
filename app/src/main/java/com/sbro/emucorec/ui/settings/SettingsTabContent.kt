@@ -3,6 +3,7 @@
 
 package com.sbro.emucorec.ui.settings
 
+import com.sbro.emucorec.core.DisplayResolution
 import com.sbro.emucorec.core.LocalTvUiEnvironment
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.FocusRequester
@@ -90,6 +91,7 @@ import com.sbro.emucorec.core.Ps3CoreConfig
 import com.sbro.emucorec.core.Ps3StorageLocation
 import com.sbro.emucorec.core.input.InputDeviceClassifier
 import com.sbro.emucorec.data.AppLanguage
+import com.sbro.emucorec.data.ProfileDeviceInfoProvider
 import com.sbro.emucorec.ui.common.SectionCard
 import com.sbro.emucorec.ui.theme.ScreenHorizontalPadding
 import kotlin.math.roundToInt
@@ -105,7 +107,7 @@ private const val EmuCoreRepositoryUrl = "https://github.com/sashkinbro/EmuCoreC
 private const val EmuCoreWebsiteUrl = "https://emucorec.web.app"
 private const val EmuCoreSupportUrl = "https://www.patreon.com/c/emucore/membership"
 private const val SashkinAppsPlayStoreUrl = "https://play.google.com/store/apps/dev?id=7136622298887775989"
-private const val RPCS3RepositoryUrl = "https://github.com/RPCS3/rpcs3"
+private const val EccSourceUrl = "$EmuCoreRepositoryUrl/tree/master/core"
 private const val PrivacyPolicyUrl = "https://emucorec.web.app/privacy.html"
 
 @Composable
@@ -263,6 +265,15 @@ private fun GraphicsTab(uiState: SettingsUiState, defaults: Ps3CoreConfig, viewM
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = SettingsSectionRowPadding)
         )
+        Chips(
+            title = stringResource(R.string.settings_display_resolution),
+            description = stringResource(R.string.settings_help_display_resolution),
+            onResetDefault = { viewModel.updateCoreSettings { it.copy(displayResolution = defaults.displayResolution) } }
+        ) {
+            DisplayResolution.options(stringResource(R.string.settings_display_resolution_screen)).forEach { (value, label) ->
+                IntChip(value, label, uiState.coreConfig.displayResolution, viewModel) { config, chosen -> config.copy(displayResolution = chosen) }
+            }
+        }
     }
 }
 
@@ -1055,8 +1066,8 @@ private fun AboutTab() {
             LinkItem(
                 icon = Icons.Rounded.Memory,
                 title = stringResource(R.string.settings_emulation_core),
-                subtitle = stringResource(R.string.settings_based_on_rpcsx),
-                onClick = { uriHandler.openUri(RPCS3RepositoryUrl) }
+                subtitle = ProfileDeviceInfoProvider.CORE_VERSION,
+                enabled = false,
             )
             Text(
                 text = stringResource(R.string.settings_about_body_extended),
@@ -1126,9 +1137,9 @@ private fun AboutTab() {
             )
             LinkItem(
                 icon = Icons.Rounded.Link,
-                title = "RPCS3",
-                subtitle = stringResource(R.string.settings_rpcs3_repository_desc),
-                onClick = { uriHandler.openUri(RPCS3RepositoryUrl) }
+                title = "ECC",
+                subtitle = stringResource(R.string.settings_about_repository_desc),
+                onClick = { uriHandler.openUri(EccSourceUrl) }
             )
         }
     }

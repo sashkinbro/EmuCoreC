@@ -3,6 +3,9 @@
 
 package com.sbro.emucorec.ui.settings
 
+import androidx.compose.runtime.CompositionLocalProvider
+import com.sbro.emucorec.ui.common.LocalControlSkin
+import com.sbro.emucorec.ui.common.rememberAppliedControlSkin
 import com.sbro.emucorec.ui.common.tvFocusGroup
 import com.sbro.emucorec.ui.common.tvChosen
 import com.sbro.emucorec.ui.common.FadingLazyRow
@@ -49,14 +52,19 @@ internal fun TouchControlStyleSection(
     onStyleSelected: (TouchControlVisualStyle) -> Unit,
     onPressEffectSelected: (TouchControlPressEffect) -> Unit
 ) {
+    val controlSkin = rememberAppliedControlSkin()
+    // An applied Store skin replaces the built-in styles; picking a style switches back to it.
+    val skinApplied = controlSkin.bitmaps != null
     SectionCard(
         title = stringResource(R.string.settings_customization_touch_controls_section),
         contentPadding = PaddingValues(vertical = 14.dp)
     ) {
-        TouchControlsPreview(
-            style = settings.touchControlVisualStyle,
-            pressEffect = settings.touchControlPressEffect
-        )
+        CompositionLocalProvider(LocalControlSkin provides controlSkin.bitmaps) {
+            TouchControlsPreview(
+                style = settings.touchControlVisualStyle,
+                pressEffect = settings.touchControlPressEffect
+            )
+        }
         Text(
             text = stringResource(R.string.settings_customization_touch_controls_style),
             modifier = Modifier.padding(horizontal = 14.dp),
@@ -67,9 +75,19 @@ internal fun TouchControlStyleSection(
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            if (skinApplied) {
+                item(key = "store") {
+                    FilterChip(modifier = Modifier.tvChosen(true), colors = appFilterChipColors(), shape = neonChipShape(),
+                        selected = true,
+                        onClick = {},
+                        label = { Text(stringResource(R.string.game_menu_store_item)) }
+                    )
+                }
+            }
             items(TouchControlVisualStyle.entries, key = { it.name }) { style ->
-                FilterChip(modifier = Modifier.tvChosen(settings.touchControlVisualStyle == style), colors = appFilterChipColors(), shape = neonChipShape(),
-                    selected = settings.touchControlVisualStyle == style,
+                val selected = !skinApplied && settings.touchControlVisualStyle == style
+                FilterChip(modifier = Modifier.tvChosen(selected), colors = appFilterChipColors(), shape = neonChipShape(),
+                    selected = selected,
                     onClick = { onStyleSelected(style) },
                     label = { Text(touchStyleLabel(style)) }
                 )

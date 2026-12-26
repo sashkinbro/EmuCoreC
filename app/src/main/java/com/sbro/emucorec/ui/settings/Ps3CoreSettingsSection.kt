@@ -210,7 +210,7 @@ internal fun preloadCoreSettings(context: Context) {
     if (Ps3Core.initialized) CoreSettingsUiCache.load(context.applicationContext, Ps3CoreSettingsScope.Global, null)
 }
 
-/** Renders one logical slice of the live RPCS3 config tree inside EmuCoreC's own tabs. */
+/** Renders one logical slice of the live ECC config tree inside EmuCoreC's own tabs. */
 @Composable
 fun Ps3CoreSettingsSection(
     category: Ps3CoreSettingsCategory,
@@ -555,7 +555,7 @@ private val GAME_PROFILE_NETWORK_KEYS = setOf(
     "core_help_net_clans_enabled",
 )
 
-// Ranges for RPCS3 numeric settings whose min/max are not exposed by the core
+// Ranges for ECC numeric settings whose min/max are not exposed by the core
 // JSON; lets the app render them as sliders instead of free-text inputs.
 private val CORE_NUMERIC_RANGES: Map<String, Pair<Double, Double>> = mapOf(
     "Core@@PPU Threads" to (1.0 to 8.0),
@@ -826,7 +826,7 @@ private fun localizedCoreHelp(path: String): String {
             resources.getIdentifier(resourceName, "string", context.packageName)
         }
     }
-    check(resourceId != 0) { "Missing localized RPCS3 help for $path" }
+    check(resourceId != 0) { "Missing localized ECC help for $path" }
     return stringResource(resourceId)
 }
 

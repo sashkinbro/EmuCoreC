@@ -5,7 +5,7 @@
     <string name="emulation_portal_search">Cari figur</string>
     <string name="emulation_portal_real_active">Portal fisik terhubung.</string>
     <string name="emulation_portal_import_failed">Figur tidak dapat dimuat.</string>
-    <string name="emulation_quickbar_home_menu">Menu utama RPCS3</string>
+    <string name="emulation_quickbar_home_menu">Menu utama ECC</string>
     <string name="onboarding_storage_title">Penyimpanan emulator</string>
     <string name="onboarding_storage_choose_title">Pilih penyimpanan emulator</string>
     <string name="onboarding_storage_only_default">Android saat ini hanya menampilkan satu lokasi penyimpanan aplikasi. Anda juga dapat memilih folder khusus jika tersedia untuk file emulator.</string>
@@ -32,6 +32,8 @@
     <string name="library_search_hint">Cari game terpasang</string>
     <string name="library_empty_title">Game tidak ditemukan</string>
     <string name="library_empty_body">Pasang game di layar Game, lalu segarkan pustaka.</string>
+    <string name="library_folders_empty_body">Tidak ada game yang didukung di folder yang dipilih. Salin game ke sana atau pilih folder lain.</string>
+    <string name="library_choose_another_folder">Pilih folder lain</string>
     <string name="library_add_shortcut">Tambah pintasan</string>
     <string name="library_shortcut_requested">Permintaan pintasan terkirim.</string>
     <string name="library_shortcut_unsupported">Peluncur ini tidak mendukung pintasan yang disematkan.</string>
@@ -177,7 +179,7 @@
     <string name="catalog_filters_title">Filter</string>
     <string name="catalog_filter_genre">Genre</string>
     <string name="catalog_filter_year">Tahun</string>
-    <string name="catalog_filter_rating">Rating</string>
+    <string name="catalog_filter_rating">Peringkat</string>
     <string name="catalog_filter_all_genres">Semua genre</string>
     <string name="catalog_filter_all_years">Semua tahun</string>
     <string name="catalog_filter_any_rating">Rating apa pun</string>
@@ -340,6 +342,9 @@
     <string name="settings_gpu_driver_custom">Kustom</string>
     <string name="settings_gpu_driver_installed">Driver terpasang</string>
     <string name="settings_help_gpu_driver">Pilih antara driver Vulkan sistem dan driver kustom.\n\nGunakan driver kustom terutama pada perangkat Adreno yang kompatibel saat driver Vulkan sistem memiliki bug grafis atau performa lemah. Tetap gunakan driver sistem pada Mali, PowerVR, GPU tidak dikenal, atau kapan pun driver kustom menyebabkan crash.</string>
+    <string name="settings_display_resolution">Resolusi layar</string>
+    <string name="settings_display_resolution_screen">Layar</string>
+    <string name="settings_help_display_resolution">Menurunkan resolusi gambar yang dikirim ke layar, lalu layar sendiri yang merentangkannya ke ukuran penuh. GPU mengisi lebih sedikit piksel, sehingga perangkat lemah bisa menjalankan game lebih cepat, tidak terlalu panas, dan lebih hemat baterai. “Layar” mempertahankan kualitas penuh, 1080p mendekatinya, 720p seimbang, dan 540p paling cepat tetapi paling kurang tajam. Menu dan kontrol sentuh tetap tajam.</string>
     <string name="settings_gpu_driver_manage">Kelola driver</string>
     <string name="settings_gpu_driver_manager_title">Driver GPU</string>
     <string name="settings_gpu_driver_game_title">Driver GPU game</string>
@@ -381,7 +386,7 @@
     <string name="settings_gpu_driver_status_broken_desc">Metadata driver ada, tetapi pustaka Vulkan tidak ditemukan. Pasang ulang driver.</string>
     <string name="settings_about_version">Versi aplikasi</string>
     <string name="settings_about_version_value">Versi %1$s</string>
-    <string name="settings_about_body_extended">EmuCoreC menghadirkan emulasi PS3 di Android dengan antarmuka yang dirancang untuk ponsel, pengelolaan pustaka lokal, dan inti emulasi berbasis RPCS3.</string>
+    <string name="settings_about_body_extended">EmuCoreC menghadirkan emulasi PS3 di Android dengan antarmuka yang dirancang untuk ponsel, pengelolaan pustaka lokal, dan inti emulasi ECC.</string>
     <string name="settings_about_community_title">Komunitas dan dukungan</string>
     <string name="settings_about_website">Situs web resmi</string>
     <string name="settings_about_website_desc">Buka situs web EmuCoreC untuk unduhan, berita, dan tautan proyek.</string>
@@ -392,14 +397,12 @@
     <string name="settings_about_support">Dukung EmuCoreC</string>
     <string name="settings_about_support_desc">Bantu pengembangan berlanjut melalui keanggotaan Patreon.</string>
     <string name="settings_emulation_core">Inti Emulasi</string>
-    <string name="settings_based_on_rpcsx">Berbasis RPCS3</string>
     <string name="settings_developer">Pengembang</string>
     <string name="settings_created_by_sbro">Dibuat oleh Sashkin Apps</string>
     <string name="settings_play_store_profile">Profil Play Store</string>
     <string name="settings_play_store_profile_desc">Lihat lebih banyak aplikasi Android dari pengembang.</string>
     <string name="settings_core_source_code">Kode Sumber Inti</string>
-    <string name="settings_core_source_description">EmuCoreC menggunakan antarmuka Android miliknya sendiri. Hanya inti emulasi yang berbasis RPCS3.</string>
-    <string name="settings_rpcsx_repository_desc">Buka repositori proyek RPCS3 asli.</string>
+    <string name="settings_core_source_description">ECC adalah inti emulasi EmuCoreC. Kode sumbernya terbuka di bawah lisensi GPL-2.0.</string>
     <string name="settings_updates_version_label">Versi</string>
     <string name="settings_updates_open_release">Buka halaman rilis</string>
     <string name="settings_updates_release_notes_title">Yang baru</string>
@@ -651,7 +654,7 @@
     <string name="home_empty_library_title">Belum ada game terpasang</string>
     <string name="home_recent_titles_title">Baru saja dimainkan</string>
     <string name="onboarding_page_1_title">PlayStation 3 di Android</string>
-    <string name="onboarding_page_1_body">Mainkan game PS3 Anda di Android dengan inti RPCS3.</string>
+    <string name="onboarding_page_1_body">Mainkan game PS3 Anda di Android dengan inti ECC.</string>
     <string name="onboarding_page_2_title">Pustaka game Anda</string>
     <string name="onboarding_page_2_body">Game terpasang Anda dikumpulkan dalam satu pustaka.</string>
     <string name="onboarding_page_3_title">Katalog bawaan</string>
@@ -675,13 +678,12 @@
     <string name="install_choice_title">Instal konten PS3</string>
     <string name="install_choice_body">Pilih file PKG/ISO, arsip ZIP/RAR, atau instal lisensi RAP.</string>
     <string name="install_choice_pkg_without_license_note">Anda dapat memilih semua volume arsip ZIP/RAR multibagian secara bersamaan. EmuCoreC mengekstraknya dengan aman, menemukan konten PS3, menginstal paket terpisah dalam urutan alami, dan menghapus file sementara.</string>
-    <string name="ps3_core_settings_unavailable">Inti RPCS3 tidak dapat dimuat atau diinisialisasi.</string>
-    <string name="ps3_core_setting_rejected">Inti RPCS3 menolak “%1$s”.</string>
+    <string name="ps3_core_settings_unavailable">Inti ECC tidak dapat dimuat atau diinisialisasi.</string>
+    <string name="ps3_core_setting_rejected">Inti ECC menolak “%1$s”.</string>
     <string name="ps3_core_setting_default">Nilai bawaan inti: %1$s</string>
     <string name="ps3_core_setting_reset_game">Reset pengaturan ini ke nilai global</string>
     <string name="catalog_open_for_game">Buka di katalog</string>
     <string name="catalog_serial_not_found">ID game PS3 ini tidak ditemukan di katalog lokal.</string>
-    <string name="settings_rpcs3_repository_desc">Repositori asli emulator PlayStation 3 RPCS3. Terima kasih kepada seluruh kontributor RPCS3 atas inti yang menjadi fondasi proyek ini.</string>
     <string name="settings_tab_audio">Audio</string>
     <string name="settings_tab_network">Jaringan</string>
     <string name="settings_tab_advanced">Lanjutan</string>
@@ -838,7 +840,7 @@
     <string name="core_label_enter_with_circle">Konfirmasi dengan Lingkaran</string>
     <string name="core_label_enter_with_cross">Konfirmasi dengan Silang</string>
     <string name="core_label_exclusive_fullscreen_mode">Mode Layar Penuh Eksklusif</string>
-    <string name="core_label_exit_rpcs3_when_process_finishes">Keluar dari RPCS3 setelah proses selesai</string>
+    <string name="core_label_exit_rpcs3_when_process_finishes">Keluar dari ECC setelah proses selesai</string>
     <string name="core_label_eyetoy">EyeToy</string>
     <string name="core_label_eye_toy">@string/core_label_eyetoy</string>
     <string name="core_label_fake">Diemulasi</string>
@@ -947,7 +949,7 @@
     <string name="core_label_pad_handler_sleep_microseconds">Jeda penangan pengontrol (mikrodetik)</string>
     <string name="core_label_paint_move_spheres">Gambar bola PS Move</string>
     <string name="core_label_pause_emulation_during_home_menu">Jeda emulasi saat menu utama terbuka</string>
-    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">Jeda emulasi saat RPCS3 kehilangan fokus</string>
+    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">Jeda emulasi saat ECC kehilangan fokus</string>
     <string name="core_label_performance_overlay">Pemantauan kinerja</string>
     <string name="core_label_performance_report_threshold">Ambang laporan kinerja</string>
     <string name="core_label_play_music_during_boot_sequence">Putar musik saat proses boot</string>
@@ -994,8 +996,8 @@
     <string name="core_label_resolution_scale">Skala resolusi</string>
     <string name="core_label_rocksmith">Rocksmith</string>
     <string name="core_label_rpcn">RPCN</string>
-    <string name="core_label_rpcs3_alternative_scheduler">Penjadwal alternatif RPCS3</string>
-    <string name="core_label_rpcs3_scheduler">Penjadwal RPCS3</string>
+    <string name="core_label_rpcs3_alternative_scheduler">Penjadwal alternatif ECC</string>
+    <string name="core_label_rpcs3_scheduler">Penjadwal ECC</string>
     <string name="core_label_rsx_fifo_fetch_accuracy">Akurasi pengambilan FIFO RSX</string>
     <string name="core_label_rsx_profiler">Profiler RSX</string>
     <string name="core_label_rsxaudio">RSXAudio</string>
@@ -1119,7 +1121,7 @@
     <string name="core_help_video_aspect_ratio" formatted="false">Memilih rasio aspek gambar game. Gunakan rasio yang didukung game, biasanya 16:9. Rasio berbeda dapat meregangkan gambar; peregangan ke layar diatur terpisah.</string>
     <string name="core_help_audio_rsxaudio_avport" formatted="false">Mengontrol avport mana yang digunakan untuk mengambil sampel data audio.</string>
     <string name="core_help_audio_desired_audio_buffer_duration" formatted="false">Targetkan durasi buffer dalam milidetik. Nilai yang lebih tinggi membuat pekerjaan algoritma buffering lebih mudah, namun dapat menimbulkan latensi audio yang nyata.</string>
-    <string name="core_help_audio_audio_channel_layout" formatted="false">Menentukan format suara RPCS3. Gunakan \'Otomatis\' agar RPCS3 menentukan format terbaik berdasarkan perangkat audio dan format audio yang diemulasi.</string>
+    <string name="core_help_audio_audio_channel_layout" formatted="false">Menentukan format suara ECC. Gunakan \'Otomatis\' agar ECC menentukan format terbaik berdasarkan perangkat audio dan format audio yang diemulasi.</string>
     <string name="core_help_audio_audio_device" formatted="false">Menentukan perangkat yang digunakan backend audio.</string>
     <string name="core_help_audio_audio_format" formatted="false">Menentukan format suara emulasi. Konfigurasikan pengaturan ini jika Anda ingin beralih antara suara stereo dan surround. Mengubah nilai-nilai ini memerlukan restart permainan. Pengaturan manual akan menggunakan format pilihan Anda sedangkan pengaturan otomatis akan membiarkan permainan memilih dari semua format yang tersedia.</string>
     <string name="core_help_audio_audio_formats" formatted="false">Menentukan format suara emulasi. Konfigurasikan pengaturan ini jika Anda ingin beralih antara suara stereo dan surround. Mengubah nilai-nilai ini memerlukan restart permainan. Pengaturan manual akan menggunakan format pilihan Anda sedangkan pengaturan otomatis akan membiarkan permainan memilih dari semua format yang tersedia.</string>
@@ -1166,20 +1168,20 @@
     <string name="core_help_audio_enable_time_stretching" formatted="false">Mengaktifkan peregangan waktu audio; buffering harus aktif. Mengurangi suara berderak dan terputus-putus lebih lanjut, tetapi dapat menurunkan kualitas audio secara nyata pada CPU lambat.</string>
     <string name="core_help_net_upnp_enabled" formatted="false">Aktifkan UPNP. Ini secara otomatis akan meneruskan port yang terikat pada 0.0.0.0 jika router Anda mengaktifkan UPNP.</string>
     <string name="core_help_system_enter_button_assignment" formatted="false">Tombol yang digunakan untuk enter/accept/confirm dalam dialog sistem. Ubah ini untuk menggunakan tombol Lingkaran, yang merupakan konfigurasi default pada sistem Jepang dan di banyak game Jepang. Dalam kasus ini, menetapkan tombol silang sering kali dapat menimbulkan kebingungan.</string>
-    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">Menentukan mode layar penuh yang diminta RPCS3 kepada driver saat menggunakan Vulkan. Otomatis membiarkan driver memilih; opsi lain mengarahkan driver ke mode eksklusif atau tanpa bingkai. Utamakan layar penuh tanpa bingkai dapat membantu masalah streaming game atau sistem yang keliru mengaktifkan HDR.</string>
-    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">Secara otomatis menutup RPCS3 saat menutup game, atau saat game menutup sendiri.</string>
+    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">Menentukan mode layar penuh yang diminta ECC kepada driver saat menggunakan Vulkan. Otomatis membiarkan driver memilih; opsi lain mengarahkan driver ke mode eksklusif atau tanpa bingkai. Utamakan layar penuh tanpa bingkai dapat membantu masalah streaming game atau sistem yang keliru mengaktifkan HDR.</string>
+    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">Secara otomatis menutup ECC saat menutup game, atau saat game menutup sendiri.</string>
     <string name="core_help_core_rsx_fifo_fetch_accuracy" formatted="false">\"Cepat\" adalah pengaturan yang paling tidak akurat, RSX tidak mengemulasi buffer atomik FIFO. \"Atomik\" sangat menguntungkan stabilitas di banyak game dengan sedikit penalti performa. \"Atomik &amp; Ordered\" adalah yang paling akurat tetapi paling lambat dan tanpa banyak manfaat stabilitas dalam game.</string>
     <string name="core_help_video_force_cpu_blit" formatted="false">Memaksa emulasi semua operasi blit dan manipulasi gambar pada CPU. Membutuhkan opsi \'Tulis Buffer Warna\' untuk juga diaktifkan dalam banyak kasus untuk menghindari hilangnya grafik. Secara signifikan menurunkan kinerja namun lebih akurat dalam beberapa kasus. Pengaturan ini mengesampingkan opsi \'penskalaan tekstur GPU\'.</string>
     <string name="core_help_video_force_high_precision_z_buffer" formatted="false">Hanya berguna saat men-debug perbedaan pada perangkat keras GPU. Tidak diperlukan untuk pengguna rata-rata. Jika tidak yakin, jangan gunakan opsi ini.</string>
     <string name="core_help_video_force_hardware_msaa_resolve" formatted="false">Memaksa MSAA memakai kemampuan resolve sampel GPU host untuk seluruh operasi sampling. Menambah beban kinerja dan risiko artefak visual, tetapi dapat menghasilkan gambar lebih tajam saat MSAA aktif.</string>
-    <string name="core_help_video_framebuffer_aliasing_heuristic_bias" formatted="false">Mengontrol bagaimana RPCS3 menyelesaikan target render dengan warna dan kedalaman alias memori yang sama. Otomatis direkomendasikan untuk sebagian besar game. · Otomatis adalah perilaku yang ada, bias terhadap kedalaman. · Utamakan warna menjaga pengikatan warna ketika penulisan warna diaktifkan dan penulisan kedalaman tidak. Memperbaiki geometri yang hilang di beberapa perender yang ditangguhkan (misalnya Starhawk) dengan mengorbankan uji kedalaman untuk gambar tersebut. · Utamakan kedalaman sama dengan Otomatis untuk saat ini.</string>
+    <string name="core_help_video_framebuffer_aliasing_heuristic_bias" formatted="false">Mengontrol bagaimana ECC menyelesaikan target render dengan warna dan kedalaman alias memori yang sama. Otomatis direkomendasikan untuk sebagian besar game. · Otomatis adalah perilaku yang ada, bias terhadap kedalaman. · Utamakan warna menjaga pengikatan warna ketika penulisan warna diaktifkan dan penulisan kedalaman tidak. Memperbaiki geometri yang hilang di beberapa perender yang ditangguhkan (misalnya Starhawk) dengan mengorbankan uji kedalaman untuk gambar tersebut. · Utamakan kedalaman sama dengan Otomatis untuk saat ini.</string>
     <string name="core_help_video_frame_limit" formatted="false">Membatasi bingkai game per detik. PS3 Native mengikuti waktu konsol; nilai tetap dapat mengubah kecepatan atau fisika game. Tanpa batas, panas dapat meningkat atau game yang mengharapkan batas bisa bermasalah.</string>
     <string name="core_help_video_fidelityfx_cas_sharpening_intensity" formatted="false">Mengatur kekuatan penajaman FidelityFX Super Resolusi. Nilai lebih tinggi memberi keluaran lebih tajam, tetapi dapat menimbulkan artefak.</string>
     <string name="core_help_input_output_ghltar_emulated_controller" formatted="false">Guitar Hero Live (GHL) Dukungan pengontrol gitar. Pilih 1 atau 2 pengontrol jika game memerlukan pengontrol Gitar GHL dan Anda tidak memiliki pengontrol gitar asli. Pilih Tidak ada jika game tersebut mendukung DualShock atau jika Anda memiliki pengontrol gitar asli. Pengontrol gitar asli dapat digunakan bersamaan dengan pengontrol gitar yang diemulasi.</string>
     <string name="core_help_video_use_gpu_texture_scaling" formatted="false">Memaksa semua operasi transfer tekstur, penskalaan, dan konversi pada GPU. Dapat menyebabkan kerusakan tekstur dalam beberapa kasus.</string>
     <string name="core_help_video_handle_rsx_memory_tiling" formatted="false">Patuhi konfigurasi ubin memori RSX saat menulis data GPU ke memori vm. Ini dapat memperbaiki kerusakan grafis yang diamati ketika opsi Baca Warna atau Kedalaman Baca diaktifkan.</string>
     <string name="core_help_core_hook_static_functions" formatted="false">Mencegat fungsi seperti memcpy dan menggantinya dengan implementasi tingkat tinggi. Eksperimental; dapat tidak berpengaruh atau menyebabkan masalah.</string>
-    <string name="core_help_net_internet_enabled" formatted="false">Jika diatur ke Terhubung, RPCS3 akan mengizinkan program menggunakan koneksi internet Anda.</string>
+    <string name="core_help_net_internet_enabled" formatted="false">Jika diatur ke Terhubung, ECC akan mengizinkan program menggunakan koneksi internet Anda.</string>
     <string name="core_help_input_output_io_debug_overlay" formatted="false">Menampilkan overlay grafis berisi nilai input pengontrol pemain 1. Hanya muncul saat overlay debug nonaktif. Jika tidak yakin, jangan gunakan opsi ini.</string>
     <string name="core_help_net_ip_swap_list" formatted="false">Daftar Tukar DNS . Hanya tersedia dalam konfigurasi khusus.</string>
     <string name="core_help_input_output_keyboard" formatted="false">Beberapa game mendukung input keyboard asli. Dasar akan berfungsi dalam kasus ini.</string>
@@ -1213,7 +1215,7 @@
     <string name="core_help_input_output_keep_pads_connected" formatted="false">Menampilkan semua pad yang dikonfigurasi sebagai selalu terhubung dalam game meskipun secara fisik terputus.</string>
     <string name="core_help_input_output_pad_handler_mode" formatted="false">Utas tunggal: semua penangan pengontrol berjalan berurutan pada satu utas. Multiutas: setiap penangan memiliki utas sendiri. Gunakan multiutas hanya jika tersedia cukup utas CPU tambahan.</string>
     <string name="core_help_miscellaneous_pause_emulation_during_home_menu" formatted="false">Saat diaktifkan, membuka menu beranda juga akan menjeda emulasi. Meskipun sebagian besar game menjeda dirinya sendiri saat menu beranda ditampilkan, ada pula yang tidak. Dalam hal ini akan sangat membantu untuk menjeda emulasi setiap kali menu beranda terbuka.</string>
-    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">Secara otomatis menjeda emulasi ketika RPCS3 kehilangan fokusnya atau aplikasi tidak aktif untuk menghemat daya dan mengurangi penggunaan CPU. Perlu diperhatikan bahwa jeda emulasi secara umum tidaklah sempurna dan mungkin tidak kompatibel dengan semua game. Meskipun saat ini juga menjeda gameplay, tidak disarankan untuk mengandalkannya karena perilaku ini dapat diubah di masa mendatang dan ini bukan tujuan pengaturan ini.</string>
+    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">Secara otomatis menjeda emulasi ketika ECC kehilangan fokusnya atau aplikasi tidak aktif untuk menghemat daya dan mengurangi penggunaan CPU. Perlu diperhatikan bahwa jeda emulasi secara umum tidaklah sempurna dan mungkin tidak kompatibel dengan semua game. Meskipun saat ini juga menjeda gameplay, tidak disarankan untuk mengandalkannya karena perilaku ini dapat diubah di masa mendatang dan ini bukan tujuan pengaturan ini.</string>
     <string name="core_help_core_enable_performance_report" formatted="false">Mengukur kejadian tertentu dan mencetak diagram setelah emulator dihentikan. Jangan aktifkan jika tidak diminta.</string>
     <string name="core_help_video_performance_overlay_center_horizontally" formatted="false">Memusatkan overlay kinerja secara horizontal dan mengesampingkan margin horizontal.</string>
     <string name="core_help_video_performance_overlay_center_vertically" formatted="false">Memusatkan overlay kinerja secara vertikal dan mengesampingkan margin vertikal.</string>
@@ -1242,12 +1244,12 @@
     <string name="core_help_core_preferred_spu_threads" formatted="false">Beberapa tahap SPU sensitif terhadap race condition. Membatasi jumlah yang berjalan bersamaan dapat mengurangi hambatan kinerja. Nilai lebih kecil dapat meningkatkan kinerja dan mengurangi tersendat pada beberapa game. Gunakan Otomatis jika nilai kecil justru menurunkan kinerja.</string>
     <string name="core_help_miscellaneous_prevent_display_sleep_while_running_games" formatted="false">Mencegah tampilan tertidur saat game sedang berjalan. Ini memerlukan layanan D-Bus org.freedesktop.ScreenSaver di Linux. Opsi ini akan dinonaktifkan jika platform saat ini tidak mendukung kontrol tampilan tidur.</string>
     <string name="core_help_net_psn_country" formatted="false">Mengubah negara RPCN.</string>
-    <string name="core_help_net_psn_status" formatted="false">Jika diatur ke RPCN, RPCS3 akan menggunakan server RPCN sebagai koneksi PSN jika game tersebut didukung. Jika diatur ke Simulasi, RPCS3 akan mencoba memalsukan koneksi PSN, namun upaya aktual apa pun dalam menggunakan fungsionalitas PSN dapat mengakibatkan kesalahan atau crash. Simulasi hanya tersedia dalam konfigurasi khusus.</string>
+    <string name="core_help_net_psn_status" formatted="false">Jika diatur ke RPCN, ECC akan menggunakan server RPCN sebagai koneksi PSN jika game tersebut didukung. Jika diatur ke Simulasi, ECC akan mencoba memalsukan koneksi PSN, namun upaya aktual apa pun dalam menggunakan fungsionalitas PSN dapat mengakibatkan kesalahan atau crash. Simulasi hanya tersedia dalam konfigurasi khusus.</string>
     <string name="core_help_video_read_color_buffers" formatted="false">Membaca data warna dari memori PS3 emulasi sebelum menggambar. Dapat memperbaiki gambar atau efek hilang jika game mengubah target rendering lewat CPU; transfer tambahan dapat menurunkan kecepatan.</string>
     <string name="core_help_video_read_depth_buffer" formatted="false">Membaca data kedalaman dari memori PS3 emulasi sebelum menggambar. Gunakan untuk game dengan kesalahan grafis kedalaman; transfer tambahan dapat mengurangi kinerja.</string>
     <string name="core_help_video_record_with_overlays" formatted="false">Memungkinkan perekaman dengan overlay. Ini juga mempengaruhi tangkapan layar.</string>
     <string name="core_help_video_relaxed_zcull_sync" formatted="false">Mengubah perilaku sinkronisasi laporan ZCULL. Bereksperimenlah untuk menemukan opsi terbaik untuk game Anda. Mode perkiraan direkomendasikan untuk sebagian besar game. · Tepat adalah yang paling akurat untuk perilaku PS3. Diperlukan untuk visual yang akurat di beberapa judul seperti Demon\'s Souls dan The Darkness. · Perkiraan adalah cara yang jauh lebih cepat untuk menghasilkan data oklusi yang mungkin tidak selalu cocok dengan apa yang dihasilkan PS3. Bekerja dengan baik dengan sebagian besar game PS3. · Santai mengubah metode sinkronisasi sepenuhnya dan dapat sangat meningkatkan kinerja di beberapa game atau merusak game lainnya.</string>
-    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">Memungkinkan penggunaan buffer OpenGL klasik yang memungkinkan alat pengambilan bekerja dengan RPCS3 misalnya RenderDoc. Juga memungkinkan Vulkan menggunakan penanda debug untuk pengambilan Renderdoc yang lebih bagus. Jika tidak yakin, jangan gunakan opsi ini.</string>
+    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">Memungkinkan penggunaan buffer OpenGL klasik yang memungkinkan alat pengambilan bekerja dengan ECC misalnya RenderDoc. Juga memungkinkan Vulkan menggunakan penanda debug untuk pengambilan Renderdoc yang lebih bagus. Jika tidak yakin, jangan gunakan opsi ini.</string>
     <string name="core_help_video_renderer" formatted="false">Vulkan direkomendasikan di Android. OpenGL menggunakan backend kompatibilitas OpenGL ES dan dapat membantu mengatasi masalah grafis khusus game.</string>
     <string name="core_help_video_resolution" formatted="false">Pengaturan ini akan diabaikan jika Skala Resolusi diatur ke selain 100%! Biarkan ini pada 1280x720. Setiap game PS3 kompatibel dengan resolusi ini. Hanya gunakan 1920x1080 jika game mendukungnya. Jarang karena bug emulasi, beberapa game hanya ditampilkan pada resolusi rendah seperti 480p.</string>
     <string name="core_help_video_resolution_scale" formatted="false">Menskalakan resolusi game dengan persentase tertentu. Resolusi dasar selalu 1280x720. Tetapkan nilai ini menjadi 100% jika Anda ingin menggunakan opsi Resolusi normal. Nilai di bawah 100% biasanya tidak akan meningkatkan kinerja.</string>
@@ -1287,9 +1289,9 @@
     <string name="core_help_video_stretch_to_display_area" formatted="false">Mengganti rasio aspek dan memperluas gambar ke area tampilan penuh.</string>
     <string name="core_help_video_strict_rendering_mode" formatted="false">Menerapkan kepatuhan ketat terhadap spesifikasi API. Mungkin mengakibatkan penurunan kinerja di beberapa game. Dapat mengatasi kasus yang jarang terjadi yaitu gambar hilang dan berkedip-kedip. Jika tidak yakin, jangan gunakan opsi ini.</string>
     <string name="core_help_video_strict_texture_flushing" formatted="false">Memaksa flushing tekstur meskipun tidak diperlukan atau tidak tepat. Dapat menimbulkan artefak visual, tetapi berguna untuk men-debug masalah cache tekstur tertentu.</string>
-    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">Saat mode ini aktif, emulasi keluar saat menyimpan dan file savestate disembunyikan setelah dimuat, mencegah penggunaan kembali oleh RPCS3. Mode ini seperti hibernasi emulasi: jika Anda tidak ingin melakukan cheat menggunakan savestates saat bermain game, pertimbangkan untuk menggunakan mode ini. Perlu diperhatikan bahwa file savestate tidak hilang seluruhnya, hanya diabaikan oleh RPCS3. Anda dapat meluncurkannya kembali secara manual jika diperlukan.</string>
+    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">Saat mode ini aktif, emulasi keluar saat menyimpan dan file savestate disembunyikan setelah dimuat, mencegah penggunaan kembali oleh ECC. Mode ini seperti hibernasi emulasi: jika Anda tidak ingin melakukan cheat menggunakan savestates saat bermain game, pertimbangkan untuk menggunakan mode ini. Perlu diperhatikan bahwa file savestate tidak hilang seluruhnya, hanya diabaikan oleh ECC. Anda dapat meluncurkannya kembali secara manual jika diperlukan.</string>
     <string name="core_help_video_texture_lod_bias_addend" formatted="false">Mengubah akurasi pengambilan sampel tekstur. (Perubahan kecil mempunyai pengaruh yang besar.) Hindari menggunakan nilai di luar rentang -12 hingga +12 jika Anda tidak yakin. -3 hingga +3 sudah cukup untuk sebagian besar kasus penggunaan</string>
-    <string name="core_help_core_thread_scheduler_mode" formatted="false">Kontrol bagaimana RPCS3 memanfaatkan thread sistem Anda. Setiap opsi sangat bergantung pada game dan CPU Anda. Disarankan untuk mencoba setiap opsi untuk mengetahui mana yang berkinerja terbaik. Mengubah penjadwal thread tidak didukung pada CPU dengan kurang dari 12 thread.</string>
+    <string name="core_help_core_thread_scheduler_mode" formatted="false">Kontrol bagaimana ECC memanfaatkan thread sistem Anda. Setiap opsi sangat bergantung pada game dan CPU Anda. Disarankan untuk mencoba setiap opsi untuk mengetahui mana yang berkinerja terbaik. Mengubah penjadwal thread tidak didukung pada CPU dengan kurang dari 12 thread.</string>
     <string name="core_help_system_time_format" formatted="false">Pilih format waktu PS3.</string>
     <string name="core_help_audio_time_stretching_threshold" formatted="false">Persentase isi buffer yang menjadi ambang dimulainya peregangan waktu audio saat isi buffer turun di bawahnya.</string>
     <string name="core_help_input_output_turntable_emulated_controller" formatted="false">Dukungan pengontrol turntable DJ Hero. Pilih 1 atau 2 pengontrol jika diperlukan game dan Anda tidak memiliki perangkat fisiknya. Pilih Tidak ada jika game mendukung DualShock atau Anda memiliki turntable fisik. Pengontrol turntable fisik dapat dipakai bersamaan dengan yang diemulasi.</string>
@@ -1299,10 +1301,10 @@
     <string name="core_help_video_vblank_ntsc_fixup" formatted="false">Mengalikan laju VBLANK dengan 1000/1001 untuk nilai seperti 59,94Hz. Dikenal untuk memperbaiki ritme permainan Space Channel 5 Part 2</string>
     <string name="core_help_video_vblank_rate" formatted="false">Menyesuaikan frekuensi sinyal pengosongan vertikal yang dikirimkan emulator. Mempengaruhi waktu kejadian yang mengandalkan sinyal-sinyal ini.</string>
     <string name="core_help_video_vsync_mode" formatted="false">Memungkinkan sinkronisasi vertikal untuk menghilangkan robekan. Mode Adaptif - Lebih memilih menjaga kinerja. Ini mungkin melewatkan frame atau bahkan robek untuk menghindari penurunan framerate game. Mode Penuh - Tidak ada robekan yang diperbolehkan meskipun kinerja berkurang. Mode ini secara default akan membatasi framerate Anda ke kecepatan refresh tampilan kecuali diganti di panel kontrol driver.</string>
-    <string name="core_help_video_vulkan_adapter" formatted="false">Pada sistem multi GPU pilih GPU mana yang akan digunakan di RPCS3 saat menggunakan Vulkan. Ini tidak diperlukan saat menggunakan OpenGL.</string>
+    <string name="core_help_video_vulkan_adapter" formatted="false">Pada sistem multi GPU pilih GPU mana yang akan digunakan di ECC saat menggunakan Vulkan. Ini tidak diperlukan saat menggunakan OpenGL.</string>
     <string name="core_help_video_vulkan_asynchronous_queue_scheduler" formatted="false">Menentukan penjadwalan komputasi asinkron GPU saat streaming asinkron. Aman lebih sesuai spesifikasi dengan sedikit tambahan beban CPU dan bekerja pada semua perangkat. Cepat memakai cara lebih cepat tetapi kurang standar. Mode ini dinonaktifkan secara internal pada GPU NVIDIA karena menyebabkan GPU macet.</string>
     <string name="core_help_video_vulkan_asynchronous_texture_streaming" formatted="false">Mentransfer tekstur ke GPU bersamaan dengan rendering 3D lewat komputasi asinkron. Dapat meningkatkan kinerja GPU kuat yang masih memiliki kapasitas luang. Hanya bekerja dengan Vulkan dan sangat terbantu oleh MTRSX aktif jika CPU memadai.</string>
-    <string name="core_help_miscellaneous_window_title_format" formatted="false">Mengatur judul jendela game. Mengubah judul atau menambahkan laju frame dapat membuat perangkat lunak perekaman lama atau bermasalah gagal mendeteksi RPCS3.</string>
+    <string name="core_help_miscellaneous_window_title_format" formatted="false">Mengatur judul jendela game. Mengubah judul atau menambahkan laju frame dapat membuat perangkat lunak perekaman lama atau bermasalah gagal mendeteksi ECC.</string>
     <string name="core_help_video_write_color_buffers" formatted="false">Aktifkan jika grafis hilang atau pencahayaan game rusak. Dapat menurunkan kinerja dan menyebabkan tersendat. Diperlukan untuk Demon’s Souls.</string>
     <string name="core_help_video_write_depth_buffer" formatted="false">Menulis kedalaman hasil rendering ke memori PS3 emulasi. Sebagian game memerlukannya untuk efek atau pemeriksaan visibilitas. Aktifkan untuk masalah grafis tertentu karena pembacaan balik GPU dapat mahal.</string>
     <string name="core_help_core_spu_xfloat_accuracy" formatted="false">Mengatur akurasi pemrosesan vektor floating point SPU. Memperbaiki bug pada berbagai game dengan mengorbankan kinerja. Hanya berlaku saat dekoder SPU diatur ke Dinamis atau LLVM.</string>
@@ -1498,7 +1500,7 @@
     <string name="profile_accent_crimson">Merah tua</string>
     <string name="profile_accent_emerald">Zamrud</string>
     <string name="profile_accent_gold">Emas</string>
-    <string name="profile_accent_violet">Violet</string>
+    <string name="profile_accent_violet">Ungu</string>
     <string name="profile_account_created">Akun dibuat.</string>
     <string name="profile_action_failed">Terjadi kesalahan. Silakan coba lagi.</string>
     <string name="profile_auth_title">Akun EmuCoreC Anda</string>
@@ -1915,7 +1917,7 @@
     <string name="projects_open_failed">Tidak dapat membuka tautan</string>
     <string name="projects_desc_x">Pustaka, peluncur, dan emulator PlayStation 2 dengan inti berbasis PCSX2 yang disesuaikan untuk Android.</string>
     <string name="projects_desc_a">Pustaka, peluncur, dan emulator PSP dengan inti PPSSPP bawaan serta rendering Vulkan atau OpenGL ES.</string>
-    <string name="projects_desc_c">Emulator PlayStation 3 eksperimental dengan inti berbasis RPCS3, pustaka game, penginstal, dan trofi.</string>
+    <string name="projects_desc_c">Emulator PlayStation 3 eksperimental dengan inti ECC, pustaka game, penginstal, dan trofi.</string>
     <string name="projects_desc_d">Antarmuka untuk sepuluh keluarga konsol Nintendo: 3DS, DS, N64, GameCube, Wii, Game Boy, GBA, NES, dan SNES.</string>
     <string name="projects_desc_h">Antarmuka Sega dengan inti bawaan untuk Dreamcast, arkade, Mega Drive, Master System, Saturn, dan Model 3.</string>
     <string name="projects_desc_r">Emulator dan pustaka PlayStation 1 dengan inti ECR, JIT ARM64, dan shell BIOS native.</string>

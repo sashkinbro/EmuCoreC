@@ -66,12 +66,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.ScaleFactor
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -82,6 +84,8 @@ import com.sbro.emucorec.data.TouchControlPressEffect
 import com.sbro.emucorec.data.TouchControlVisualStyle
 import com.sbro.emucorec.data.store.StoreControlSkins
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -161,6 +165,10 @@ class ControlSkinBitmaps(
     val tintFilter: ColorFilter?,
     val pressEffect: TouchControlPressEffect?
 )
+
+/** The applied skin, or that it is not known yet: until [loaded] nothing should be drawn, not the built-in art. */
+@Immutable
+class AppliedControlSkin(val loaded: Boolean, val bitmaps: ControlSkinBitmaps?)
 
 /** Applied skin for the emulation overlay; null (default) keeps the built-in style art. */
 val LocalControlSkin = staticCompositionLocalOf<ControlSkinBitmaps?> { null }
@@ -284,55 +292,60 @@ internal fun fitSkinArtwork(normal: Bitmap, pressed: Bitmap?): Pair<Bitmap, Bitm
     return crop(normal, normalBounds) to pressedArtwork
 }
 
-/** Loads the applied Store controls skin once per pack id (and density) on Dispatchers.IO. */
+/**
+ * Loads the applied Store controls skin once per pack id (and density) off the main thread. While
+ * another skin is being loaded the previous one stays.
+ */
 @Composable
-fun rememberAppliedControlSkin(): ControlSkinBitmaps? {
+fun rememberAppliedControlSkin(): AppliedControlSkin {
     val context = LocalContext.current.applicationContext
     val density = LocalDensity.current.density
     val packId by remember(context) { AppPreferences(context) }.let { preferences ->
         preferences.touchControlSkinPackFlow.collectAsState(initial = preferences.touchControlSkinPack)
     }
-    val skin by produceState<ControlSkinBitmaps?>(initialValue = null, packId, density) {
+    val skin by produceState(AppliedControlSkin(loaded = packId == null, bitmaps = null), packId, density) {
         val id = packId
-        value = if (id == null) {
-            null
-        } else {
-            withContext(Dispatchers.IO) {
-                val pack = StoreControlSkins.load(context, id) ?: return@withContext null
-                val controlPx = (200f * density).roundToInt().coerceIn(64, 512)
-                val analogPx = (320f * density).roundToInt().coerceIn(64, 512)
-                val images = HashMap<String, ImageBitmap>()
-                val pressedImages = HashMap<String, ImageBitmap>()
-                for (controlId in pack.images.keys + pack.pressed.keys) {
-                    val isAnalog = controlId == "analog_base" || controlId == "analog_stick"
-                    if (!isAnalog && controlId !in SkinControlIds) continue
-                    val targetPx = if (isAnalog) analogPx else controlPx
-                    val normal = pack.images[controlId]?.let { decodeSkinBitmap(it, targetPx) }
-                    val pressed = pack.pressed[controlId]?.let { decodeSkinBitmap(it, targetPx) }
-                    if (normal != null) {
-                        val (normalArt, pressedArt) = fitSkinArtwork(normal, pressed)
-                        images[controlId] = normalArt.asImageBitmap()
-                        if (pressedArt != null) pressedImages[controlId] = pressedArt.asImageBitmap()
-                    } else if (pressed != null) {
-                        pressedImages[controlId] = fitSkinArtwork(pressed, null).first.asImageBitmap()
-                    }
-                }
-                if (images.isEmpty()) {
-                    null
-                } else {
-                    ControlSkinBitmaps(
-                        images = images,
-                        pressed = pressedImages,
-                        opacity = pack.opacity,
-                        tintFilter = pack.tint?.let { ColorFilter.tint(Color(it), BlendMode.Modulate) },
-                        pressEffect = pack.pressEffect
-                    )
-                }
-            }
-        }
+        value = AppliedControlSkin(loaded = true, bitmaps = id?.let { loadControlSkin(context, it, density) })
     }
     return skin
 }
+
+private suspend fun loadControlSkin(context: Context, packId: String, density: Float): ControlSkinBitmaps? =
+    withContext(Dispatchers.IO) {
+        val pack = StoreControlSkins.load(context, packId) ?: return@withContext null
+        val controlPx = (200f * density).roundToInt().coerceIn(64, 512)
+        val analogPx = (320f * density).roundToInt().coerceIn(64, 512)
+        // Each control on its own thread: one after another the pictures take about half a second.
+        val controls = (pack.images.keys + pack.pressed.keys).mapNotNull { controlId ->
+            val isAnalog = controlId == "analog_base" || controlId == "analog_stick"
+            if (!isAnalog && controlId !in SkinControlIds) return@mapNotNull null
+            val targetPx = if (isAnalog) analogPx else controlPx
+            async(Dispatchers.Default) {
+                val normal = pack.images[controlId]?.let { decodeSkinBitmap(it, targetPx) }
+                val pressed = pack.pressed[controlId]?.let { decodeSkinBitmap(it, targetPx) }
+                val art: Pair<Bitmap?, Bitmap?> = when {
+                    normal != null -> fitSkinArtwork(normal, pressed)
+                    pressed != null -> null to fitSkinArtwork(pressed, null).first
+                    else -> null to null
+                }
+                Triple(controlId, art.first?.asImageBitmap(), art.second?.asImageBitmap())
+            }
+        }.awaitAll()
+        val images = HashMap<String, ImageBitmap>()
+        val pressedImages = HashMap<String, ImageBitmap>()
+        for ((controlId, normal, pressed) in controls) {
+            if (normal != null) images[controlId] = normal
+            if (pressed != null) pressedImages[controlId] = pressed
+        }
+        if (images.isEmpty()) return@withContext null
+        ControlSkinBitmaps(
+            images = images,
+            pressed = pressedImages,
+            opacity = pack.opacity,
+            tintFilter = pack.tint?.let { ColorFilter.tint(Color(it), BlendMode.Modulate) },
+            pressEffect = pack.pressEffect
+        )
+    }
 
 @Composable
 fun VectorOverlayButton(
@@ -839,6 +852,17 @@ fun VectorDpadCluster(
 internal const val STICK_VISUAL_SCALE = 0.86f
 /** The thumb keeps its size while the ring tightens around it (about a 0.6 thumb-to-ring ratio). */
 internal const val STICK_THUMB_SCALE = 1f
+/** Room around the stick for its thumb, which at full tilt reaches past the ring, as a part of the stick's size. */
+private const val STICK_LAYER_ROOM = 0.3f
+
+/** Lays the content out [room] larger on every side without taking more place itself. */
+private fun Modifier.outset(room: Dp): Modifier = layout { measurable, constraints ->
+    val extra = room.roundToPx()
+    val width = constraints.maxWidth
+    val height = constraints.maxHeight
+    val placeable = measurable.measure(Constraints.fixed(width + extra * 2, height + extra * 2))
+    layout(width, height) { placeable.place(-extra, -extra) }
+}
 
 @Composable
 fun VectorAnalogStick(
@@ -1009,10 +1033,15 @@ fun VectorAnalogStick(
         label = "vector_analog_stick_glow"
     )
 
+    // A see-through layer is drawn into a picture of its own size: without room the thumb is cut off at full tilt.
+    val layerRoom = if (surfaceOnly) 0.dp else minOf(analogWidth, analogHeight) * STICK_LAYER_ROOM
+
     Box(
         modifier = modifier
             .size(width = analogWidth, height = analogHeight)
+            .outset(layerRoom)
             .graphicsLayer(alpha = alpha)
+            .padding(layerRoom)
             .then(
                 if (glowProgress > 0.01f) {
                     Modifier.border(

@@ -58,7 +58,14 @@ data class PublicPlayerDevice(
 object ProfileDeviceInfoProvider {
     private const val PREFS = "profile_device"
     private const val DEVICE_ID = "device_id"
-    const val CORE_VERSION = "RPCS3"
+    const val CORE_VERSION = "ECC 0.3"
+
+    /** Name stored by app versions released before the core was called ECC. */
+    private const val LEGACY_CORE_VERSION = "RPCS3"
+
+    /** Backups made with the core before it was renamed hold the same data. */
+    fun isCompatibleCore(version: String): Boolean =
+        version == CORE_VERSION || version == LEGACY_CORE_VERSION
 
     fun current(context: Context, isPublic: Boolean = false): PlayerDevice {
         val appContext = context.applicationContext

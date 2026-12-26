@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -22,6 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.sbro.emucorec.core.Ps3CoreConfigRepository
 import com.sbro.emucorec.core.Ps3GameSettingsRepository
+import com.sbro.emucorec.ui.common.LocalControlSkin
+import com.sbro.emucorec.ui.common.rememberAppliedControlSkin
 import com.sbro.emucorec.ui.theme.LocalCustomizationSettings
 import com.sbro.emucorec.ui.emulation.OnScreenControls
 import com.sbro.emucorec.ui.emulation.TouchControlLayoutRepository
@@ -72,34 +75,40 @@ fun TouchControlsEditorScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        key(titleId, editorRevision) {
-            OnScreenControls(
-                overlayScale = config.overlayScale,
-                overlayOpacity = config.overlayOpacity,
-                visualStyle = customization.touchControlVisualStyle,
-                pressEffect = customization.touchControlPressEffect,
-                touchHaptics = false,
-                touchHapticsPreset = config.touchHapticsPreset,
-                touchHapticsStrength = config.touchHapticsStrength,
-                editMode = true,
-                savedLayout = layout,
-                onLayoutChange = { updated ->
-                    layout = updated
-                    layoutRepository.save(titleId, updated)
-                },
-                onEditDone = onExit,
-                onEditReset = {
-                    layoutRepository.reset(titleId)
-                    val resetConfig = config.copy(overlayScale = 0.9f, overlayOpacity = 100)
-                    if (titleId.isNullOrBlank()) configRepository.save(resetConfig)
-                    else gameSettingsRepository.savePreservingDriverOverride(titleId, resetConfig)
-                    config = resetConfig
-                    layout = layoutRepository.load(titleId)
-                    editorRevision++
-                },
-                onButtonChange = { _, _ -> },
-                onAxisChange = { _, _ -> }
-            )
+        val controlSkin = rememberAppliedControlSkin()
+        // Until the skin is known nothing is drawn, or the ordinary controls would show for a moment first.
+        if (controlSkin.loaded) {
+            CompositionLocalProvider(LocalControlSkin provides controlSkin.bitmaps) {
+                key(titleId, editorRevision) {
+                    OnScreenControls(
+                        overlayScale = config.overlayScale,
+                        overlayOpacity = config.overlayOpacity,
+                        visualStyle = customization.touchControlVisualStyle,
+                        pressEffect = customization.touchControlPressEffect,
+                        touchHaptics = false,
+                        touchHapticsPreset = config.touchHapticsPreset,
+                        touchHapticsStrength = config.touchHapticsStrength,
+                        editMode = true,
+                        savedLayout = layout,
+                        onLayoutChange = { updated ->
+                            layout = updated
+                            layoutRepository.save(titleId, updated)
+                        },
+                        onEditDone = onExit,
+                        onEditReset = {
+                            layoutRepository.reset(titleId)
+                            val resetConfig = config.copy(overlayScale = 0.9f, overlayOpacity = 100)
+                            if (titleId.isNullOrBlank()) configRepository.save(resetConfig)
+                            else gameSettingsRepository.savePreservingDriverOverride(titleId, resetConfig)
+                            config = resetConfig
+                            layout = layoutRepository.load(titleId)
+                            editorRevision++
+                        },
+                        onButtonChange = { _, _ -> },
+                        onAxisChange = { _, _ -> }
+                    )
+                }
+            }
         }
     }
 }

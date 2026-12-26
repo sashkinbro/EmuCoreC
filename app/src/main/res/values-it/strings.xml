@@ -4,7 +4,7 @@
     <string name="emulation_portal_search">Cerca figure</string>
     <string name="emulation_portal_real_active">È collegato un portale fisico.</string>
     <string name="emulation_portal_import_failed">Impossibile caricare la figura.</string>
-    <string name="emulation_quickbar_home_menu">Menu principale RPCS3</string>
+    <string name="emulation_quickbar_home_menu">Menu principale ECC</string>
     <string name="onboarding_storage_title">Memoria dell\'emulatore</string>
     <string name="onboarding_status_install_firmware">Installa il software di sistema PS3 ufficiale di Sony.</string>
     <string name="onboarding_status_ready">Configurazione completata.</string>
@@ -23,6 +23,8 @@
     <string name="library_search_hint">Cerca giochi installati</string>
     <string name="library_empty_title">Nessun gioco trovato</string>
     <string name="library_empty_body">Installa i giochi nella schermata Giochi, quindi aggiorna la libreria.</string>
+    <string name="library_folders_empty_body">Nelle cartelle scelte non ci sono giochi supportati. Copiaci dei giochi o scegli un\'altra cartella.</string>
+    <string name="library_choose_another_folder">Scegli un\'altra cartella</string>
     <string name="detail_launch">Avvia gioco</string>
     <string name="detail_delete_game">Elimina gioco</string>
     <string name="detail_delete_game_confirm_title">Eliminare il gioco installato?</string>
@@ -118,6 +120,9 @@
     <string name="settings_gpu_driver_custom">Personalizzato</string>
     <string name="settings_gpu_driver_installed">Driver installati</string>
     <string name="settings_help_gpu_driver">Scegli tra il driver Vulkan di sistema e un driver personalizzato.\n\nUn driver personalizzato è utile soprattutto su Adreno compatibili quando il driver Vulkan di sistema ha bug grafici o prestazioni deboli. Usa il driver di sistema su Mali, PowerVR, GPU sconosciute o se il driver personalizzato causa crash.</string>
+    <string name="settings_display_resolution">Risoluzione schermo</string>
+    <string name="settings_display_resolution_screen">Schermo</string>
+    <string name="settings_help_display_resolution">Riduce la risoluzione dell\'immagine inviata allo schermo, che la ingrandisce da solo a dimensione piena. La GPU riempie meno pixel, quindi i dispositivi meno potenti possono eseguire i giochi più velocemente, scaldarsi meno e consumare meno batteria. «Schermo» mantiene la qualità piena, 1080p ci si avvicina, 720p è un compromesso e 540p è la scelta più veloce ma meno nitida. I menu e i controlli touch restano nitidi.</string>
     <string name="settings_gpu_driver_remove">Rimuovi driver</string>
     <string name="settings_gpu_driver_none_installed">Nessun driver GPU personalizzato ancora installato.</string>
     <string name="settings_gpu_driver_install_failed">Installazione driver GPU non riuscita.</string>
@@ -131,12 +136,11 @@
     <string name="settings_gpu_driver_status_broken">Archivio driver incompleto: %1$s non trovato</string>
     <string name="settings_gpu_driver_status_broken_desc">I metadati del driver esistono, ma manca la libreria Vulkan. Reinstalla il driver.</string>
     <string name="settings_emulation_core">Core di emulazione</string>
-    <string name="settings_based_on_rpcsx">Basato su RPCS3</string>
     <string name="settings_developer">Sviluppatore</string>
     <string name="settings_created_by_sbro">Creato da Sashkin Apps</string>
     <string name="settings_play_store_profile">Profilo Play Store</string>
     <string name="settings_core_source_code">Codice sorgente del core</string>
-    <string name="settings_core_source_description">EmuCoreC utilizza la propria interfaccia Android. Solo il core di emulazione è basato su RPCS3.</string>
+    <string name="settings_core_source_description">ECC è il core di emulazione di EmuCoreC. Il suo codice sorgente è aperto con licenza GPL-2.0.</string>
     <string name="shell_setup_section">Installazione</string>
     <string name="shell_library_section">Libreria</string>
     <string name="shell_tools_section">Strumenti</string>
@@ -250,7 +254,7 @@
     <string name="settings_tab_updates">Aggiornamenti</string>
     <string name="settings_about_version">Versione app</string>
     <string name="settings_about_version_value">Versione %1$s</string>
-    <string name="settings_about_body_extended">EmuCoreC porta l\'emulazione PS3 su Android con un\'interfaccia mobile mirata, gestione della libreria locale e un core di emulazione basato su RPCS3.</string>
+    <string name="settings_about_body_extended">EmuCoreC porta l\'emulazione PS3 su Android con un\'interfaccia mobile mirata, gestione della libreria locale e il core di emulazione ECC.</string>
     <string name="settings_about_community_title">Community e supporto</string>
     <string name="settings_about_repository">Repository EmuCoreC</string>
     <string name="settings_about_repository_desc">Visualizza il codice sorgente, segnala problemi e segui lo sviluppo su GitHub.</string>
@@ -259,7 +263,6 @@
     <string name="settings_about_support">Supporta EmuCoreC</string>
     <string name="settings_about_support_desc">Aiuta lo sviluppo a continuare attraverso l\'abbonamento Patreon.</string>
     <string name="settings_play_store_profile_desc">Vedi altre app Android dello sviluppatore.</string>
-    <string name="settings_rpcsx_repository_desc">Apri il repository del progetto RPCS3 originale.</string>
     <string name="settings_updates_version_label">Versione</string>
     <string name="settings_updates_open_release">Apri la pagina della release</string>
     <string name="settings_updates_release_notes_title">Novità</string>
@@ -651,7 +654,7 @@
     <string name="home_empty_library_title">Nessun gioco ancora installato</string>
     <string name="home_recent_titles_title">Giocati di recente</string>
     <string name="onboarding_page_1_title">PlayStation 3 su Android</string>
-    <string name="onboarding_page_1_body">Gioca ai tuoi giochi PS3 su Android con il core RPCS3.</string>
+    <string name="onboarding_page_1_body">Gioca ai tuoi giochi PS3 su Android con il core ECC.</string>
     <string name="onboarding_page_2_title">La tua libreria di giochi</string>
     <string name="onboarding_page_2_body">I tuoi giochi installati sono raccolti in un\'unica libreria.</string>
     <string name="onboarding_page_3_title">Catalogo integrato</string>
@@ -675,20 +678,19 @@
     <string name="install_choice_title">Installa contenuto PS3</string>
     <string name="install_choice_body">Scegli file PKG/ISO, archivi ZIP/RAR oppure installa una licenza RAP.</string>
     <string name="install_choice_pkg_without_license_note">Puoi selezionare insieme tutti i volumi di un ZIP/RAR diviso. EmuCoreC lo estrae in sicurezza, trova i contenuti PS3, installa le parti in ordine naturale ed elimina i file temporanei.</string>
-    <string name="ps3_core_settings_unavailable">Non è stato possibile caricare o inizializzare il core RPCS3.</string>
-    <string name="ps3_core_setting_rejected">Il core RPCS3 ha rifiutato «%1$s».</string>
+    <string name="ps3_core_settings_unavailable">Non è stato possibile caricare o inizializzare il core ECC.</string>
+    <string name="ps3_core_setting_rejected">Il core ECC ha rifiutato «%1$s».</string>
     <string name="ps3_core_setting_default">Valore predefinito del core: %1$s</string>
     <string name="ps3_core_setting_reset_game">Ripristina questa impostazione al valore globale</string>
     <string name="catalog_open_for_game">Apri nel catalogo</string>
     <string name="catalog_serial_not_found">Questo codice seriale PS3 non è presente nel catalogo locale.</string>
-    <string name="settings_rpcs3_repository_desc">Repository dell’emulatore PlayStation 3 originale RPCS3. Grazie a tutti i collaboratori per il core su cui questo progetto si basa.</string>
     <string name="settings_tab_audio">Audio</string>
     <string name="settings_tab_network">Rete</string>
     <string name="settings_tab_advanced">Avanzate</string>
     <string name="shell_launch_system_menu">Avvia PS3</string>
     <string name="system_menu_launch_failed">Impossibile avviare il menu di sistema PS3.</string>
-    <!-- Core settings: generated from the live RPCS3 config schema. -->
-    <!-- Generated from the live RPCS3 configuration schema. -->
+    <!-- Core settings: generated from the live ECC config schema. -->
+    <!-- Generated from the live ECC configuration schema. -->
     <string name="core_setting_edit">Modifica valore</string>
     <string name="core_setting_value">Valore</string>
     <string name="core_setting_apply">Applicare</string>
@@ -840,7 +842,7 @@
     <string name="core_label_enter_with_circle">Entra con il cerchio</string>
     <string name="core_label_enter_with_cross">Entra con la croce</string>
     <string name="core_label_exclusive_fullscreen_mode">Modalità a schermo intero esclusiva</string>
-    <string name="core_label_exit_rpcs3_when_process_finishes">Uscire da RPCS3 al termine del processo</string>
+    <string name="core_label_exit_rpcs3_when_process_finishes">Uscire da ECC al termine del processo</string>
     <string name="core_label_eyetoy">EyeToy</string>
     <string name="core_label_eye_toy">@string/core_label_eyetoy</string>
     <string name="core_label_fake">Falso</string>
@@ -949,7 +951,7 @@
     <string name="core_label_pad_handler_sleep_microseconds">Sospensione del gestore del pad (microsecondi)</string>
     <string name="core_label_paint_move_spheres">Dipingi le sfere mobili</string>
     <string name="core_label_pause_emulation_during_home_menu">Sospendi l\'emulazione durante il menu Home</string>
-    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">Sospende l\'emulazione in caso di perdita del focus RPCS3</string>
+    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">Sospende l\'emulazione in caso di perdita del focus ECC</string>
     <string name="core_label_performance_overlay">Monitoraggio delle prestazioni</string>
     <string name="core_label_performance_report_threshold">Soglia del rapporto sulle prestazioni</string>
     <string name="core_label_play_music_during_boot_sequence">Riproduci musica durante la sequenza di avvio</string>
@@ -996,8 +998,8 @@
     <string name="core_label_resolution_scale">Scala di risoluzione</string>
     <string name="core_label_rocksmith">Fabbro delle rocce</string>
     <string name="core_label_rpcn">RPCN</string>
-    <string name="core_label_rpcs3_alternative_scheduler">Programmatore alternativo RPCS3</string>
-    <string name="core_label_rpcs3_scheduler">Programmatore RPCS3</string>
+    <string name="core_label_rpcs3_alternative_scheduler">Programmatore alternativo ECC</string>
+    <string name="core_label_rpcs3_scheduler">Programmatore ECC</string>
     <string name="core_label_rsx_fifo_fetch_accuracy">Precisione di recupero RSX FIFO</string>
     <string name="core_label_rsx_profiler">Profilo RSX</string>
     <string name="core_label_rsxaudio">RSXAudio</string>
@@ -1132,8 +1134,8 @@ Mantienilo su Automatico se desideri utilizzare l\'impostazione originale utiliz
     <string name="core_help_audio_rsxaudio_avport" formatted="false">Controlla da quale AVPORT viene utilizzato per campionare i dati audio.</string>
     <string name="core_help_audio_desired_audio_buffer_duration" formatted="false">Durata del buffer target in millisecondi.
 Valori più alti semplificano il lavoro dell\'algoritmo di buffering, ma possono introdurre una notevole latenza audio.</string>
-    <string name="core_help_audio_audio_channel_layout" formatted="false">Determina il formato audio di RPCS3.
-Utilizzare \'Auto\' per consentire a RPCS3 di decidere il formato migliore in base al dispositivo audio e al formato audio emulato.</string>
+    <string name="core_help_audio_audio_channel_layout" formatted="false">Determina il formato audio di ECC.
+Utilizzare \'Auto\' per consentire a ECC di decidere il formato migliore in base al dispositivo audio e al formato audio emulato.</string>
     <string name="core_help_audio_audio_device" formatted="false">Controlla quale dispositivo viene utilizzato dal backend audio.</string>
     <string name="core_help_audio_audio_format" formatted="false">Determina il formato audio dell\'emulazione.
 Configura questa impostazione se desideri passare dall\'audio stereo a quello surround.
@@ -1222,10 +1224,10 @@ Questo inoltrerà automaticamente le porte legate a 0.0.0.0 se il tuo router ha 
     <string name="core_help_system_enter_button_assignment" formatted="false">Il pulsante utilizzato per accedere/accettare/confermare nelle finestre di dialogo del sistema.
 Modificalo per utilizzare invece il pulsante Cerchio, che è la configurazione predefinita sui sistemi giapponesi e in molti giochi giapponesi.
 In questi casi avere il pulsante croce assegnato può spesso creare confusione.</string>
-    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">Controlla la modalità a schermo intero richiesta da RPCS3 ai driver quando si utilizza il renderer Vulkan.
+    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">Controlla la modalità a schermo intero richiesta da ECC ai driver quando si utilizza il renderer Vulkan.
 La modalità automatica consentirà al conducente di scegliere una modalità appropriata, mentre le altre opzioni suggeriranno ai conducenti se utilizzare lo schermo intero esclusivo o senza bordi.
-L\'utilizzo dell\'opzione Preferisci schermo intero senza bordi può essere utile se riscontri problemi con lo streaming del gameplay RPCS3 o se il tuo sistema abilita erroneamente la modalità HDR quando utilizzi lo schermo intero.</string>
-    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">Chiudi automaticamente RPCS3 quando chiudi un gioco o quando un gioco si chiude da solo.</string>
+L\'utilizzo dell\'opzione Preferisci schermo intero senza bordi può essere utile se riscontri problemi con lo streaming del gameplay ECC o se il tuo sistema abilita erroneamente la modalità HDR quando utilizzi lo schermo intero.</string>
+    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">Chiudi automaticamente ECC quando chiudi un gioco o quando un gioco si chiude da solo.</string>
     <string name="core_help_core_rsx_fifo_fetch_accuracy" formatted="false">&quot;Veloce&quot; è l\'impostazione meno precisa, RSX non emula il buffer FIFO atomico.
 &quot;Atomic&quot; migliora notevolmente la stabilità in molti giochi con una minima penalizzazione delle prestazioni.
 &quot;Atomic &amp; Ordered&quot; è il più accurato ma è il più lento e senza grandi vantaggi in termini di stabilità nei giochi.</string>
@@ -1238,7 +1240,7 @@ Non necessario per gli utenti medi.
 In caso di dubbi, non utilizzare questa opzione.</string>
     <string name="core_help_video_force_hardware_msaa_resolve" formatted="false">Forza MSAA a utilizzare le funzionalità di risoluzione della GPU host per tutte le operazioni di campionamento.
 Questa opzione comporta una riduzione delle prestazioni e il rischio di artefatti visivi, ma può produrre immagini più nitide quando MSAA è abilitato.</string>
-    <string name="core_help_video_framebuffer_aliasing_heuristic_bias" formatted="false">Controlla il modo in cui RPCS3 risolve le destinazioni di rendering in cui colore e profondità creano alias la stessa memoria. La modalità automatica è consigliata per la maggior parte dei giochi.
+    <string name="core_help_video_framebuffer_aliasing_heuristic_bias" formatted="false">Controlla il modo in cui ECC risolve le destinazioni di rendering in cui colore e profondità creano alias la stessa memoria. La modalità automatica è consigliata per la maggior parte dei giochi.
 · Auto è il comportamento esistente, sbilanciato verso la profondità.
 · Preferisci colore mantiene la rilegatura del colore quando la scrittura a colori è abilitata e la scrittura in profondità no. Risolve la geometria mancante in alcuni renderer differiti (ad esempio Starhawk) a costo di saltare il test di profondità per quel disegno.
 Per il momento Profondità preferita è la stessa di Auto.</string>
@@ -1253,7 +1255,7 @@ In alcuni casi può causare la corruzione della trama.</string>
     <string name="core_help_video_handle_rsx_memory_tiling" formatted="false">Rispettare la configurazione di affiancamento della memoria RSX durante la scrittura dei dati GPU nella memoria VM.
 Ciò può correggere il danneggiamento della grafica osservato quando sono abilitate le opzioni Leggi colore o Profondità lettura.</string>
     <string name="core_help_core_hook_static_functions" formatted="false">Permette di agganciare alcune funzioni come \'memcpy\' sostituendole con implementazioni di alto livello. Può non fare nulla o rompere le cose. Sperimentale.</string>
-    <string name="core_help_net_internet_enabled" formatted="false">Se impostato su Connesso, RPCS3 consentirà ai programmi di utilizzare la connessione Internet.</string>
+    <string name="core_help_net_internet_enabled" formatted="false">Se impostato su Connesso, ECC consentirà ai programmi di utilizzare la connessione Internet.</string>
     <string name="core_help_input_output_io_debug_overlay" formatted="false">Fornisce una sovrapposizione grafica con i valori di input del pad per il giocatore 1.
 Questo viene mostrato solo se l\'overlay di debug è disabilitato.
 In caso di dubbi, non utilizzare questa opzione.</string>
@@ -1337,7 +1339,7 @@ Utilizza il multi-thread solo se puoi risparmiare i thread extra.</string>
     <string name="core_help_miscellaneous_pause_emulation_during_home_menu" formatted="false">Se abilitato, anche l\'apertura del menu Home metterà in pausa l\'emulazione.
 Sebbene la maggior parte dei giochi si metta in pausa mentre viene visualizzato il menu principale, altri no.
 In tal caso può essere utile mettere in pausa l\'emulazione ogni volta che è aperto il menu principale.</string>
-    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">Sospendi automaticamente l\'emulazione quando RPCS3 perde il focus o l\'applicazione è inattiva per risparmiare energia e ridurre l\'utilizzo della CPU.
+    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">Sospendi automaticamente l\'emulazione quando ECC perde il focus o l\'applicazione è inattiva per risparmiare energia e ridurre l\'utilizzo della CPU.
 Tieni presente che la pausa dell\'emulazione in generale non è perfetta e potrebbe non essere compatibile con tutti i giochi.
 Sebbene attualmente metta in pausa anche il gioco, non è consigliabile fare affidamento su di esso poiché questo comportamento potrebbe essere modificato in futuro e non è lo scopo di questa impostazione.</string>
     <string name="core_help_core_enable_performance_report" formatted="false">Misura determinati eventi e stampa un grafico dopo l\'arresto dell\'emulatore. Non abilitare se non richiesto.</string>
@@ -1382,8 +1384,8 @@ Lasciarlo su automatico se le prestazioni vengono influenzate negativamente quan
 Ciò richiede il servizio D-Bus org.freedesktop.ScreenSaver su Linux.
 Questa opzione sarà disabilitata se la piattaforma attuale non supporta il controllo della sospensione del display.</string>
     <string name="core_help_net_psn_country" formatted="false">Cambia il paese RPCN.</string>
-    <string name="core_help_net_psn_status" formatted="false">Se impostato su RPCN, RPCS3 utilizzerà il server RPCN come connessione PSN se il gioco è supportato.
-Se impostato su Simulato, RPCS3 proverà a simulare la connessione PSN, ma qualsiasi tentativo effettivo di utilizzare la funzionalità PSN potrebbe causare errori o arresti anomali.
+    <string name="core_help_net_psn_status" formatted="false">Se impostato su RPCN, ECC utilizzerà il server RPCN come connessione PSN se il gioco è supportato.
+Se impostato su Simulato, ECC proverà a simulare la connessione PSN, ma qualsiasi tentativo effettivo di utilizzare la funzionalità PSN potrebbe causare errori o arresti anomali.
 La simulazione è disponibile solo nelle configurazioni personalizzate.</string>
     <string name="core_help_video_read_color_buffers" formatted="false">Legge i colori dalla memoria PS3 emulata prima del disegno. Può correggere immagini o effetti mancanti se il gioco modifica le destinazioni di rendering tramite CPU; i trasferimenti aggiuntivi possono ridurre la velocità.</string>
     <string name="core_help_video_read_depth_buffer" formatted="false">Legge i dati di profondità dalla memoria PS3 emulata prima del disegno. Utile per giochi con errori grafici di profondità; i trasferimenti aggiuntivi possono ridurre le prestazioni.</string>
@@ -1393,7 +1395,7 @@ Ciò influisce anche sugli screenshot.</string>
 · Preciso è il comportamento più accurato su PS3. Necessario per immagini accurate in alcuni titoli come Demon\'s Souls e The Darkness.
 · Approssimato è un modo molto più veloce per generare dati di occlusione che potrebbero non corrispondere sempre a quelli generati dalla PS3. Funziona bene con la maggior parte dei giochi PS3.
 · Relaxed cambia completamente il metodo di sincronizzazione e può migliorare notevolmente le prestazioni in alcuni giochi o interromperne completamente altri.</string>
-    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">Consente l\'uso dei classici buffer OpenGL che consentono agli strumenti di acquisizione di funzionare con RPCS3, ad esempio RenderDoc.
+    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">Consente l\'uso dei classici buffer OpenGL che consentono agli strumenti di acquisizione di funzionare con ECC, ad esempio RenderDoc.
 Consente inoltre a Vulkan di utilizzare marcatori di debug per acquisizioni Renderdoc più belle.
 In caso di dubbi, non utilizzare questa opzione.</string>
     <string name="core_help_video_renderer" formatted="false">Vulkan è consigliato su Android. OpenGL usa il livello di compatibilità OpenGL ES e può aiutare con problemi grafici specifici di alcuni giochi.</string>
@@ -1467,13 +1469,13 @@ Potrebbe comportare un peggioramento delle prestazioni in alcuni giochi.
 Può risolvere rari casi di grafica mancante e sfarfallio.
 In caso di dubbi, non utilizzare questa opzione.</string>
     <string name="core_help_video_strict_texture_flushing" formatted="false">Forza lo svuotamento delle texture anche nelle situazioni in cui non è necessario/corretto. Noto per causare artefatti visivi, ma utile per il debug di alcuni problemi della cache delle texture.</string>
-    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">Quando questa modalità è attiva, l\'emulazione termina durante il salvataggio e il file di stato di salvataggio viene nascosto dopo il caricamento, impedendone il riutilizzo da parte di RPCS3.
+    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">Quando questa modalità è attiva, l\'emulazione termina durante il salvataggio e il file di stato di salvataggio viene nascosto dopo il caricamento, impedendone il riutilizzo da parte di ECC.
 Questa modalità è come l\'ibernazione dell\'emulazione: se non vuoi poter imbrogliare utilizzando i salvataggi durante il gioco, considera l\'utilizzo di questa modalità.
-Tieni presente che il file di salvataggio non è scomparso completamente, ma semplicemente ignorato da RPCS3. Se necessario, puoi riavviarlo manualmente.</string>
+Tieni presente che il file di salvataggio non è scomparso completamente, ma semplicemente ignorato da ECC. Se necessario, puoi riavviarlo manualmente.</string>
     <string name="core_help_video_texture_lod_bias_addend" formatted="false">Modifica la precisione del campionamento delle texture. (Piccoli cambiamenti hanno un grande effetto.)
 Se non sei sicuro, evita di utilizzare valori non compresi nell\'intervallo compreso tra -12 e +12.
 Da -3 a +3 è sufficiente per la maggior parte dei casi d\'uso</string>
-    <string name="core_help_core_thread_scheduler_mode" formatted="false">Controlla il modo in cui RPCS3 utilizza i thread del tuo sistema.
+    <string name="core_help_core_thread_scheduler_mode" formatted="false">Controlla il modo in cui ECC utilizza i thread del tuo sistema.
 Ogni opzione dipende fortemente dal gioco e dalla CPU. Si consiglia di provare ciascuna opzione per scoprire quale offre le migliori prestazioni.
 La modifica dello scheduler dei thread non è supportata sulle CPU con meno di 12 thread.</string>
     <string name="core_help_system_time_format" formatted="false">Seleziona il formato dell\'ora della PS3.</string>
@@ -1495,7 +1497,7 @@ Influisce sulla tempistica degli eventi che si basano su questi segnali.</string
     <string name="core_help_video_vsync_mode" formatted="false">Consente la sincronizzazione verticale per eliminare lo strappo.
 Modalità adattiva: preferisce mantenere le prestazioni. Potrebbe saltare fotogrammi o addirittura strapparsi per evitare di ridurre il framerate del gioco.
 Modalità completa: non è consentito lo strappo anche se le prestazioni sono ridotte. Questa modalità limiterà per impostazione predefinita il framerate alla frequenza di aggiornamento del display, a meno che non venga ignorata nel pannello di controllo del driver.</string>
-    <string name="core_help_video_vulkan_adapter" formatted="false">Sui sistemi multi GPU seleziona quale GPU utilizzare in RPCS3 quando si utilizza Vulkan.
+    <string name="core_help_video_vulkan_adapter" formatted="false">Sui sistemi multi GPU seleziona quale GPU utilizzare in ECC quando si utilizza Vulkan.
 Ciò non è necessario quando si utilizza OpenGL.</string>
     <string name="core_help_video_vulkan_asynchronous_queue_scheduler" formatted="false">Determina come pianificare i processi di calcolo asincrono della GPU quando si utilizza lo streaming asincrono.
 Utilizzare la modalità \'Sicura\' per un comportamento più conforme alle specifiche al costo di un sovraccarico della CPU. Questa impostazione funziona con tutti i dispositivi.
@@ -1504,7 +1506,7 @@ Utilizza &quot;Veloce&quot; per utilizzare una versione più veloce ma complicat
 Può migliorare le prestazioni su GPU più potenti che dispongono di margine di riserva.
 Funziona solo con il renderer Vulkan e trae grandi vantaggi dall\'avere MTRSX abilitato se disponi di una CPU capace.</string>
     <string name="core_help_miscellaneous_window_title_format" formatted="false">Configura il titolo della finestra di gioco.
-La modifica di questo valore e/o l\'aggiunta del framerate potrebbe far sì che il software di registrazione difettoso o obsoleto non si accorga di RPCS3.</string>
+La modifica di questo valore e/o l\'aggiunta del framerate potrebbe far sì che il software di registrazione difettoso o obsoleto non si accorga di ECC.</string>
     <string name="core_help_video_write_color_buffers" formatted="false">Abilita questa opzione se ti manca la grafica o l\'illuminazione non funziona nel gioco.
 Potrebbe peggiorare le prestazioni e introdurre balbuzie in alcuni casi.
 Richiesto per Anime del demone.</string>
@@ -1716,62 +1718,62 @@ Questa impostazione viene applicata solo quando il decodificatore SPU è imposta
     <string name="profile_action_failed">Qualcosa è andato storto. Riprova.</string>
     <string name="profile_auth_title">Il tuo account EmuCoreC</string>
     <string name="profile_backup_done">Liste salvate</string>
-    <string name="profile_block_player">Block player</string>
-    <string name="profile_blocked_empty">No blocked players.</string>
-    <string name="profile_blocked_title">Blocked players</string>
+    <string name="profile_block_player">Blocca giocatore</string>
+    <string name="profile_blocked_empty">Nessun giocatore bloccato.</string>
+    <string name="profile_blocked_title">Giocatori bloccati</string>
     <string name="profile_catalog_game_not_found">%1$s non è ancora disponibile nel catalogo.</string>
-    <string name="profile_cloud_confirm_restore">Confirm restore</string>
+    <string name="profile_cloud_confirm_restore">Conferma ripristino</string>
     <string name="profile_cloud_count">Cloud · %1$d</string>
-    <string name="profile_cloud_delete">Delete cloud profile</string>
-    <string name="profile_cloud_deleted">Cloud profile deleted.</string>
+    <string name="profile_cloud_delete">Elimina profilo cloud</string>
+    <string name="profile_cloud_deleted">Profilo cloud eliminato.</string>
     <string name="profile_cloud_description">Salva fino a 5 profili con nome. Vengono sincronizzate solo le impostazioni dell\'emulatore e per gioco. Giochi, firmware, dati di salvataggio, trofei e driver personalizzati restano solo su questo dispositivo.</string>
-    <string name="profile_cloud_name">Profile name</string>
-    <string name="profile_cloud_restore">Restore</string>
+    <string name="profile_cloud_name">Nome del profilo</string>
+    <string name="profile_cloud_restore">Ripristina</string>
     <string name="profile_cloud_restore_warning">Questo sostituisce le impostazioni dell\'emulatore e per gioco su questo dispositivo. Giochi, firmware, dati di salvataggio e trofei non verranno modificati.</string>
-    <string name="profile_cloud_restored">Emulator settings restored. Restart a running game to apply them.</string>
-    <string name="profile_cloud_save_current">Save current settings</string>
-    <string name="profile_cloud_saved">Emulator settings saved to your profile.</string>
-    <string name="profile_cloud_title">Emulator settings in cloud</string>
+    <string name="profile_cloud_restored">Impostazioni dell\'emulatore ripristinate. Riavvia il gioco in esecuzione per applicarle.</string>
+    <string name="profile_cloud_save_current">Salva impostazioni attuali</string>
+    <string name="profile_cloud_saved">Impostazioni dell\'emulatore salvate nel tuo profilo.</string>
+    <string name="profile_cloud_title">Impostazioni dell\'emulatore nel cloud</string>
     <string name="profile_cloud_version">App %1$s · core %2$s</string>
     <string name="profile_create_account">Crea account</string>
-    <string name="profile_device_android">System</string>
+    <string name="profile_device_android">Sistema</string>
     <string name="profile_device_app_core">App · core</string>
-    <string name="profile_device_current">This device</string>
+    <string name="profile_device_current">Questo dispositivo</string>
     <string name="profile_device_delete">Elimina dispositivo</string>
     <string name="profile_device_deleted">Dispositivo rimosso</string>
-    <string name="profile_device_gpu">Graphics</string>
-    <string name="profile_device_make_private">Hide from profile</string>
-    <string name="profile_device_make_public">Show in profile</string>
-    <string name="profile_device_private_done">Device was hidden from your profile.</string>
-    <string name="profile_device_public_done">Device is visible in your profile.</string>
-    <string name="profile_device_ram">Memory</string>
-    <string name="profile_device_show">Show device</string>
-    <string name="profile_device_soc">Processor</string>
-    <string name="profile_devices_count">Devices · %1$d</string>
-    <string name="profile_devices_description">Device details use a random app identifier, never a hardware ID. You choose whether one device is visible in your public profile.</string>
-    <string name="profile_devices_empty">No registered devices yet.</string>
-    <string name="profile_devices_title">Your devices</string>
+    <string name="profile_device_gpu">Grafica</string>
+    <string name="profile_device_make_private">Nascondi dal profilo</string>
+    <string name="profile_device_make_public">Mostra nel profilo</string>
+    <string name="profile_device_private_done">Il dispositivo è stato nascosto dal tuo profilo.</string>
+    <string name="profile_device_public_done">Il dispositivo è visibile nel tuo profilo.</string>
+    <string name="profile_device_ram">Memoria</string>
+    <string name="profile_device_show">Mostra dispositivo</string>
+    <string name="profile_device_soc">Processore</string>
+    <string name="profile_devices_count">Dispositivi · %1$d</string>
+    <string name="profile_devices_description">I dettagli del dispositivo usano un identificatore casuale dell\'app, mai un ID hardware. Scegli tu se rendere visibile un dispositivo nel tuo profilo pubblico.</string>
+    <string name="profile_devices_empty">Nessun dispositivo registrato.</string>
+    <string name="profile_devices_title">I tuoi dispositivi</string>
     <string name="profile_display_name">Nome visualizzato</string>
     <string name="profile_done">Fatto.</string>
     <string name="profile_edit_name">Modifica</string>
     <string name="profile_edit_name_description">Scegli il nome che gli altri giocatori vedranno nella ricerca e nelle classifiche.</string>
     <string name="profile_email">E-mail</string>
     <string name="profile_event_achievement">Trofeo sbloccato in %1$s</string>
-    <string name="profile_features_title">Profile features</string>
-    <string name="profile_friend_accept">Accept request</string>
-    <string name="profile_friend_add">Add friend</string>
-    <string name="profile_friend_added">Friend added.</string>
-    <string name="profile_friend_pending">Request sent</string>
-    <string name="profile_friend_remove">Friends</string>
-    <string name="profile_friend_remove_action">Remove</string>
+    <string name="profile_features_title">Funzioni del profilo</string>
+    <string name="profile_friend_accept">Accetta richiesta</string>
+    <string name="profile_friend_add">Aggiungi amico</string>
+    <string name="profile_friend_added">Amico aggiunto.</string>
+    <string name="profile_friend_pending">Richiesta inviata</string>
+    <string name="profile_friend_remove">Amici</string>
+    <string name="profile_friend_remove_action">Rimuovi</string>
     <string name="profile_friend_remove_confirm">Rimuovere %1$s dagli amici?</string>
     <string name="profile_friend_remove_title">Rimuovere amico?</string>
-    <string name="profile_friend_removed">Friendship removed.</string>
-    <string name="profile_friend_request_sent">Friend request sent.</string>
-    <string name="profile_friend_requests">Friend requests</string>
-    <string name="profile_friend_requests_empty">No incoming requests.</string>
-    <string name="profile_friends_empty">No friends added yet.</string>
-    <string name="profile_friends_title">Friends</string>
+    <string name="profile_friend_removed">Amicizia rimossa.</string>
+    <string name="profile_friend_request_sent">Richiesta di amicizia inviata.</string>
+    <string name="profile_friend_requests">Richieste di amicizia</string>
+    <string name="profile_friend_requests_empty">Nessuna richiesta in arrivo.</string>
+    <string name="profile_friends_empty">Nessun amico aggiunto.</string>
+    <string name="profile_friends_title">Amici</string>
     <string name="profile_game_last_played_format">Ultima partita %1$s</string>
     <string name="profile_game_sessions_format">%1$d sessioni</string>
     <string name="profile_games_empty">Nessun gioco ancora</string>
@@ -1793,20 +1795,20 @@ Questa impostazione viene applicata solo quando il decodificatore SPU è imposta
     <string name="profile_password">Password</string>
     <string name="profile_password_reset_sent">Email di reimpostazione della password inviata. Controlla la tua casella di posta.</string>
     <string name="profile_player">Giocatore</string>
-    <string name="profile_player_blocked">Player blocked.</string>
+    <string name="profile_player_blocked">Giocatore bloccato.</string>
     <string name="profile_player_card_brand">SCHEDA GIOCATORE EmuCoreC</string>
-    <string name="profile_player_card_footer">PS3 memories, tracked by EmuCoreC</string>
+    <string name="profile_player_card_footer">Ricordi PS3, raccolti da EmuCoreC</string>
     <string name="profile_player_card_share">Condividi Scheda Giocatore</string>
     <string name="profile_player_card_share_text">Trovami su EmuCoreC: %1$s</string>
     <string name="profile_player_id_format">ID Giocatore: %1$s</string>
     <string name="profile_player_not_found">Giocatore non trovato</string>
     <string name="profile_player_search_failed">Impossibile cercare i giocatori.</string>
-    <string name="profile_player_unblocked">Player unblocked.</string>
+    <string name="profile_player_unblocked">Giocatore sbloccato.</string>
     <string name="profile_pro_badge">PRO</string>
     <string name="profile_pro_updated">Profilo Pro aggiornato.</string>
     <string name="profile_rank">Grado</string>
     <string name="profile_rank_insights">Posizione n. %1$d di %2$d · Top %3$d%%</string>
-    <string name="profile_recent_events">Recent events</string>
+    <string name="profile_recent_events">Eventi recenti</string>
     <string name="profile_recently_played">Giocati di recente</string>
     <string name="profile_reset_password">Reimposta password</string>
     <string name="profile_restore">Ripristina</string>
@@ -1816,7 +1818,7 @@ Questa impostazione viene applicata solo quando il decodificatore SPU è imposta
     <string name="profile_sign_out">Esci</string>
     <string name="profile_signed_in">Accesso effettuato.</string>
     <string name="profile_signed_out">Disconnesso.</string>
-    <string name="profile_social_center_title">Friends and notifications</string>
+    <string name="profile_social_center_title">Amici e notifiche</string>
     <string name="profile_stats_activity">Attività</string>
     <string name="profile_stats_best_streak">Miglior serie</string>
     <string name="profile_stats_current_streak">Serie attuale</string>
@@ -1847,7 +1849,7 @@ Questa impostazione viene applicata solo quando il decodificatore SPU è imposta
     <string name="profile_trophy_filter_completed">Completato</string>
     <string name="profile_trophy_filter_in_progress">In corso</string>
     <string name="profile_trophy_progress_format">%1$d di %2$d sbloccati</string>
-    <string name="profile_unblock_player">Unblock</string>
+    <string name="profile_unblock_player">Sblocca</string>
     <string name="save">Salva</string>
     <string name="settings_ra_points_label">Punti</string>
     <string name="core_update_reset_title">Aggiornamento del core</string>
@@ -2129,7 +2131,7 @@ Questa impostazione viene applicata solo quando il decodificatore SPU è imposta
     <string name="projects_open_failed">Impossibile aprire il link</string>
     <string name="projects_desc_x">Libreria, launcher ed emulatore PlayStation 2 con un core basato su PCSX2 adattato ad Android.</string>
     <string name="projects_desc_a">Libreria, launcher ed emulatore PSP con core PPSSPP integrato e rendering Vulkan o OpenGL ES.</string>
-    <string name="projects_desc_c">Emulatore PlayStation 3 sperimentale con core basato su RPCS3, libreria giochi, installer e trofei.</string>
+    <string name="projects_desc_c">Emulatore PlayStation 3 sperimentale con core ECC, libreria giochi, installer e trofei.</string>
     <string name="projects_desc_d">Interfaccia per dieci famiglie di console Nintendo: 3DS, DS, N64, GameCube, Wii, Game Boy, GBA, NES e SNES.</string>
     <string name="projects_desc_h">Interfaccia Sega con core integrati per Dreamcast, arcade, Mega Drive, Master System, Saturn e Model 3.</string>
     <string name="projects_desc_r">Emulatore e libreria PlayStation 1 con il core ECR, JIT ARM64 e shell BIOS nativa.</string>

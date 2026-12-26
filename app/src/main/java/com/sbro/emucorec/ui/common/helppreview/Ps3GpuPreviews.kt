@@ -9,7 +9,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /*
- * Help previews for the RPCS3 renderer options: the graphics API, resolution, RSX hacks and accuracy,
+ * Help previews for the ECC renderer options: the graphics API, resolution, RSX hacks and accuracy,
  * buffer read/write, shader building, Vulkan scheduling and the diagnostic switches. Pictures that change
  * the game image are drawn on the miniature game; the rest are diagrams of what moves where.
  */

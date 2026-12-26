@@ -4,7 +4,7 @@
     <string name="emulation_portal_search">Figür ara</string>
     <string name="emulation_portal_real_active">Fiziksel bir portal bağlı.</string>
     <string name="emulation_portal_import_failed">Figür yüklenemedi.</string>
-    <string name="emulation_quickbar_home_menu">RPCS3 ana menüsü</string>
+    <string name="emulation_quickbar_home_menu">ECC ana menüsü</string>
     <string name="onboarding_storage_title">Emülatör depolama alanı</string>
     <string name="onboarding_status_install_firmware">Sony\'nin resmi PS3 sistem yazılımını yükleyin.</string>
     <string name="onboarding_status_ready">Kurulum tamamlandı.</string>
@@ -23,6 +23,8 @@
     <string name="library_search_hint">Yüklü oyunları ara</string>
     <string name="library_empty_title">Oyun bulunamadı</string>
     <string name="library_empty_body">Oyunlar ekranından oyunları yükleyin, ardından kütüphaneyi yenileyin.</string>
+    <string name="library_folders_empty_body">Seçilen klasörlerde desteklenen oyun yok. Oyunları oraya kopyalayın veya başka bir klasör seçin.</string>
+    <string name="library_choose_another_folder">Başka klasör seç</string>
     <string name="detail_launch">Oyunu başlat</string>
     <string name="detail_delete_game">Oyunu sil</string>
     <string name="detail_delete_game_confirm_title">Yüklü oyun silinsin mi?</string>
@@ -125,6 +127,9 @@
     <string name="settings_gpu_driver_custom">Özel</string>
     <string name="settings_gpu_driver_installed">Yüklü sürücüler</string>
     <string name="settings_help_gpu_driver">Sistem Vulkan sürücüsü ile özel bir sürücü arasında seçim yapın.\n\nÖzel sürücü çoğunlukla uyumlu Adreno cihazlarda, sistem Vulkan sürücüsü grafik hataları veya düşük performans verdiğinde yararlıdır. Mali, PowerVR, bilinmeyen GPU’lar veya özel sürücü çökme yapıyorsa sistem sürücüsünde kalın.</string>
+    <string name="settings_display_resolution">Ekran çözünürlüğü</string>
+    <string name="settings_display_resolution_screen">Ekran</string>
+    <string name="settings_help_display_resolution">Ekrana gönderilen görüntünün çözünürlüğünü düşürür; ekran da görüntüyü kendisi tam boyuta büyütür. GPU daha az piksel doldurur, böylece zayıf cihazlar oyunları daha hızlı çalıştırabilir, daha az ısınabilir ve daha az pil harcayabilir. “Ekran” tam kaliteyi korur, 1080p buna yakındır, 720p dengelidir, 540p ise en hızlı ama en az keskin olanıdır. Menüler ve dokunmatik kontroller keskin kalır.</string>
     <string name="settings_gpu_driver_manage">Sürücüleri yönet</string>
     <string name="settings_gpu_driver_manager_title">GPU sürücüleri</string>
     <string name="settings_gpu_driver_manager_subtitle">Adreno sürücülerini yükleyin, indirin, uygulayın veya kaldırın.</string>
@@ -159,12 +164,11 @@
     <string name="settings_gpu_driver_status_broken">Sürücü arşivi eksik: %1$s bulunamadı</string>
     <string name="settings_gpu_driver_status_broken_desc">Sürücü meta verileri mevcut, ancak Vulkan kütüphanesi eksik. Sürücüyü yeniden yükleyin.</string>
     <string name="settings_emulation_core">Emülasyon Çekirdeği</string>
-    <string name="settings_based_on_rpcsx">RPCS3 tabanlıdır</string>
     <string name="settings_developer">Geliştirici</string>
     <string name="settings_created_by_sbro">Sashkin Apps tarafından oluşturulmuştur</string>
     <string name="settings_play_store_profile">Play Store Profili</string>
     <string name="settings_core_source_code">Çekirdek Kaynak Kodu</string>
-    <string name="settings_core_source_description">EmuCoreC kendi Android arayüzünü kullanır. Yalnızca emülasyon çekirdeği RPCS3 tabanlıdır.</string>
+    <string name="settings_core_source_description">ECC, EmuCoreC\'nin emülasyon çekirdeğidir. Kaynak kodu GPL-2.0 lisansıyla açıktır.</string>
     <string name="shell_setup_section">Yükleme</string>
     <string name="shell_library_section">Kütüphane</string>
     <string name="shell_tools_section">Araçlar</string>
@@ -250,7 +254,7 @@
     <string name="settings_tab_updates">Güncellemeler</string>
     <string name="settings_about_version">Uygulama sürümü</string>
     <string name="settings_about_version_value">Sürüm %1$s</string>
-    <string name="settings_about_body_extended">EmuCoreC, odaklanmış bir mobil arayüz, yerel kütüphane yönetimi ve RPCS3 tabanlı bir emülasyon çekirdeği ile PS3 emülasyonunu Android\'e getiriyor.</string>
+    <string name="settings_about_body_extended">EmuCoreC, odaklanmış bir mobil arayüz, yerel kütüphane yönetimi ve ECC emülasyon çekirdeği ile PS3 emülasyonunu Android\'e getiriyor.</string>
     <string name="settings_about_community_title">Topluluk ve destek</string>
     <string name="settings_about_repository">EmuCoreC deposu</string>
     <string name="settings_about_repository_desc">Kaynak kodunu görüntüleyin, sorunları bildirin ve GitHub\'daki geliştirmeleri takip edin.</string>
@@ -259,7 +263,6 @@
     <string name="settings_about_support">EmuCoreC\'yi Destekleyin</string>
     <string name="settings_about_support_desc">Patreon üyeliği ile geliştirmenin devam etmesine yardımcı olun.</string>
     <string name="settings_play_store_profile_desc">Geliştiricinin diğer Android uygulamalarını görün.</string>
-    <string name="settings_rpcsx_repository_desc">Orijinal RPCS3 proje deposunu açın.</string>
     <string name="settings_updates_version_label">Sürüm</string>
     <string name="settings_updates_open_release">Sürüm sayfasını aç</string>
     <string name="settings_updates_release_notes_title">Yenilikler</string>
@@ -650,7 +653,7 @@
     <string name="home_empty_library_title">Henüz oyun yüklenmedi</string>
     <string name="home_recent_titles_title">Son oynananlar</string>
     <string name="onboarding_page_1_title">Android\'de PlayStation 3</string>
-    <string name="onboarding_page_1_body">RPCS3 çekirdeği ile PS3 oyunlarınızı Android\'de oynayın.</string>
+    <string name="onboarding_page_1_body">ECC çekirdeği ile PS3 oyunlarınızı Android\'de oynayın.</string>
     <string name="onboarding_page_2_title">Oyun kütüphaneniz</string>
     <string name="onboarding_page_2_body">Yüklü oyunlarınız tek bir kütüphanede toplanır.</string>
     <string name="onboarding_page_3_title">Yerleşik katalog</string>
@@ -674,20 +677,19 @@
     <string name="install_choice_title">PS3 içeriği yükle</string>
     <string name="install_choice_body">PKG/ISO dosyalarını, ZIP/RAR arşivlerini seçin veya RAP lisansı yükleyin.</string>
     <string name="install_choice_pkg_without_license_note">Çok parçalı bir ZIP/RAR arşivinin tüm ciltlerini birlikte seçebilirsiniz. EmuCoreC güvenle çıkarır, PS3 içeriğini bulur, paket parçalarını doğal sırayla yükler ve geçici dosyaları siler.</string>
-    <string name="ps3_core_settings_unavailable">RPCS3 çekirdeği yüklenemedi veya başlatılamadı.</string>
-    <string name="ps3_core_setting_rejected">RPCS3 çekirdeği “%1$s” ayarını reddetti.</string>
+    <string name="ps3_core_settings_unavailable">ECC çekirdeği yüklenemedi veya başlatılamadı.</string>
+    <string name="ps3_core_setting_rejected">ECC çekirdeği “%1$s” ayarını reddetti.</string>
     <string name="ps3_core_setting_default">Çekirdek varsayılanı: %1$s</string>
     <string name="ps3_core_setting_reset_game">Bu ayarı genel değere sıfırla</string>
     <string name="catalog_open_for_game">Katalogda aç</string>
     <string name="catalog_serial_not_found">Bu PS3 seri kodu yerel katalogda bulunamadı.</string>
-    <string name="settings_rpcs3_repository_desc">Özgün PlayStation 3 emülatörü RPCS3 deposu. Bu projenin dayandığı çekirdek için tüm RPCS3 katkıcılarına teşekkürler.</string>
     <string name="settings_tab_audio">Ses</string>
     <string name="settings_tab_network">Ağ</string>
     <string name="settings_tab_advanced">Gelişmiş</string>
     <string name="shell_launch_system_menu">PS3’ü başlat</string>
     <string name="system_menu_launch_failed">PS3 sistem menüsü başlatılamadı.</string>
-    <!-- Core settings: generated from the live RPCS3 config schema. -->
-    <!-- Generated from the live RPCS3 configuration schema. -->
+    <!-- Core settings: generated from the live ECC config schema. -->
+    <!-- Generated from the live ECC configuration schema. -->
     <string name="core_setting_edit">Değeri düzenle</string>
     <string name="core_setting_value">Değer</string>
     <string name="core_setting_apply">Uygula</string>
@@ -839,7 +841,7 @@
     <string name="core_label_enter_with_circle">Daire ile girin</string>
     <string name="core_label_enter_with_cross">Çapraz ile girin</string>
     <string name="core_label_exclusive_fullscreen_mode">Özel Tam Ekran Modu</string>
-    <string name="core_label_exit_rpcs3_when_process_finishes">İşlem bittiğinde RPCS3\'ten çıkın</string>
+    <string name="core_label_exit_rpcs3_when_process_finishes">İşlem bittiğinde ECC\'ten çıkın</string>
     <string name="core_label_eyetoy">GözOyuncak</string>
     <string name="core_label_eye_toy">@string/core_label_eyetoy</string>
     <string name="core_label_fake">Sahte</string>
@@ -948,7 +950,7 @@
     <string name="core_label_pad_handler_sleep_microseconds">Ped işleyici uyku (mikrosaniye)</string>
     <string name="core_label_paint_move_spheres">Hareket eden küreleri boya</string>
     <string name="core_label_pause_emulation_during_home_menu">Ana Menü Sırasında Emülasyonu Duraklat</string>
-    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">RPCS3 odak kaybında emülasyonu duraklatın</string>
+    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">ECC odak kaybında emülasyonu duraklatın</string>
     <string name="core_label_performance_overlay">Performans İzleme</string>
     <string name="core_label_performance_report_threshold">Performans Raporu Eşiği</string>
     <string name="core_label_play_music_during_boot_sequence">Önyükleme sırasında müzik çal</string>
@@ -995,8 +997,8 @@
     <string name="core_label_resolution_scale">Çözünürlük Ölçeği</string>
     <string name="core_label_rocksmith">Kaya ustası</string>
     <string name="core_label_rpcn">RPCN</string>
-    <string name="core_label_rpcs3_alternative_scheduler">RPCS3 Alternatif Zamanlayıcı</string>
-    <string name="core_label_rpcs3_scheduler">RPCS3 Zamanlayıcı</string>
+    <string name="core_label_rpcs3_alternative_scheduler">ECC Alternatif Zamanlayıcı</string>
+    <string name="core_label_rpcs3_scheduler">ECC Zamanlayıcı</string>
     <string name="core_label_rsx_fifo_fetch_accuracy">RSX FIFO Alma Doğruluğu</string>
     <string name="core_label_rsx_profiler">RSX Profilcisi</string>
     <string name="core_label_rsxaudio">RSXAudio</string>
@@ -1131,8 +1133,8 @@ Gerçek bir PS3 tarafından kullanılan orijinal ayarı kullanmak istiyorsanız 
     <string name="core_help_audio_rsxaudio_avport" formatted="false">Ses verilerini örneklemek için hangi avport\'un kullanıldığını kontrol eder.</string>
     <string name="core_help_audio_desired_audio_buffer_duration" formatted="false">Milisaniye cinsinden hedef arabellek süresi.
 Daha yüksek değerler ara belleğe alma algoritmasının işini kolaylaştırır ancak fark edilebilir ses gecikmesine neden olabilir.</string>
-    <string name="core_help_audio_audio_channel_layout" formatted="false">RPCS3\'ün ses formatını belirler.
-RPCS3\'ün ses cihazına ve benzetilmiş ses formatına göre en iyi formata karar vermesine izin vermek için \'Otomatik\'i kullanın.</string>
+    <string name="core_help_audio_audio_channel_layout" formatted="false">ECC\'ün ses formatını belirler.
+ECC\'ün ses cihazına ve benzetilmiş ses formatına göre en iyi formata karar vermesine izin vermek için \'Otomatik\'i kullanın.</string>
     <string name="core_help_audio_audio_device" formatted="false">Ses arka ucu tarafından hangi cihazın kullanıldığını kontrol eder.</string>
     <string name="core_help_audio_audio_format" formatted="false">Öykünmenin ses biçimini belirler.
 Stereo ve surround ses arasında geçiş yapmak istiyorsanız bu ayarı yapılandırın.
@@ -1221,10 +1223,10 @@ Bu, yönlendiricinizde UPNP etkinse 0.0.0.0\'a bağlı bağlantı noktalarını 
     <string name="core_help_system_enter_button_assignment" formatted="false">Sistem diyaloglarında giriş/kabul/onayla için kullanılan düğme.
 Bunu, Japon sistemlerinde ve birçok Japon oyununda varsayılan yapılandırma olan Daire düğmesini kullanacak şekilde değiştirin.
 Bu durumlarda çapraz butonun atanması çoğu zaman kafa karışıklığına neden olabilir.</string>
-    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">Vulkan oluşturucuyu kullanırken RPCS3\'ün sürücülerden hangi tam ekran modunu istediğini kontrol eder.
+    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">Vulkan oluşturucuyu kullanırken ECC\'ün sürücülerden hangi tam ekran modunu istediğini kontrol eder.
 Otomatik, sürücünün uygun modu seçmesine izin verirken, diğer seçenekler sürücülere özel tam ekranı mı yoksa kenarlıksız tam ekranı mı kullanmaları gerektiği konusunda ipucu verecektir.
-RPCS3 oyununun akışıyla ilgili sorun yaşıyorsanız veya sisteminiz tam ekran kullanırken HDR modunu hatalı şekilde etkinleştiriyorsa Kenarlıksız tam ekranı tercih et seçeneğini kullanmak yardımcı olabilir.</string>
-    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">Bir oyunu kapatırken veya oyun kendi kendine kapandığında RPCS3\'ü otomatik olarak kapatın.</string>
+ECC oyununun akışıyla ilgili sorun yaşıyorsanız veya sisteminiz tam ekran kullanırken HDR modunu hatalı şekilde etkinleştiriyorsa Kenarlıksız tam ekranı tercih et seçeneğini kullanmak yardımcı olabilir.</string>
+    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">Bir oyunu kapatırken veya oyun kendi kendine kapandığında ECC\'ü otomatik olarak kapatın.</string>
     <string name="core_help_core_rsx_fifo_fetch_accuracy" formatted="false">&quot;Hızlı&quot; en az doğru ayardır; RSX atomik FIFO arabelleğini taklit etmez.
 &quot;Atomic&quot;, pek çok oyunda çok az performans kaybıyla istikrara büyük fayda sağlar.
 &quot;Atomic &amp; Ordered&quot; en doğru olanıdır ancak oyunlardaki en yavaş ve fazla stabilite avantajı olmayandır.</string>
@@ -1237,7 +1239,7 @@ Ortalama kullanıcılar için gerekli değildir.
 Emin değilseniz bu seçeneği kullanmayın.</string>
     <string name="core_help_video_force_hardware_msaa_resolve" formatted="false">MSAA\'yı tüm örnekleme işlemleri için ana bilgisayar GPU\'sunun çözümleme yeteneklerini kullanmaya zorlar.
 Bu seçenek, performans kaybının yanı sıra görsel bozulma riskini de beraberinde getirir ancak MSAA etkinleştirildiğinde daha net görseller sağlayabilir.</string>
-    <string name="core_help_video_framebuffer_aliasing_heuristic_bias" formatted="false">RPCS3\'ün, renk ve derinliğin aynı bellekte olduğu işleme hedeflerini nasıl çözdüğünü kontrol eder. Çoğu oyun için Otomatik önerilir.
+    <string name="core_help_video_framebuffer_aliasing_heuristic_bias" formatted="false">ECC\'ün, renk ve derinliğin aynı bellekte olduğu işleme hedeflerini nasıl çözdüğünü kontrol eder. Çoğu oyun için Otomatik önerilir.
 · Otomatik, derinliğe yönelik mevcut davranıştır.
 · Renk Tercih Et, renkli yazma etkinleştirildiğinde ve derinlemesine yazma etkinleştirilmediğinde renk bağlamayı korur. Bazı ertelenmiş oluşturuculardaki (örn. Starhawk) eksik geometriyi, o çizim için derinlik testini atlama pahasına düzeltir.
 · Derinlik Tercihi şimdilik Otomatik ile aynıdır.</string>
@@ -1252,7 +1254,7 @@ Bazı durumlarda doku bozulmasına neden olabilir.</string>
     <string name="core_help_video_handle_rsx_memory_tiling" formatted="false">GPU verilerini vm belleğine yazarken RSX bellek döşeme yapılandırmasına uyun.
 Bu, Okuma Rengi veya Okuma Derinliği seçenekleri etkinleştirildiğinde gözlemlenen grafik bozulmalarını düzeltebilir.</string>
     <string name="core_help_core_hook_static_functions" formatted="false">\'Memcpy\' gibi bazı işlevlerin üst düzey uygulamalarla değiştirilmesine izin verir. Hiçbir şey yapmayabilir veya bir şeyleri bozabilir. Deneysel.</string>
-    <string name="core_help_net_internet_enabled" formatted="false">Bağlı olarak ayarlanırsa, RPCS3 programların internet bağlantınızı kullanmasına izin verecektir.</string>
+    <string name="core_help_net_internet_enabled" formatted="false">Bağlı olarak ayarlanırsa, ECC programların internet bağlantınızı kullanmasına izin verecektir.</string>
     <string name="core_help_input_output_io_debug_overlay" formatted="false">Oyuncu 1 için ped giriş değerlerine sahip grafiksel bir katman sağlar.
 Bu yalnızca hata ayıklama katmanı devre dışı bırakıldığında gösterilir.
 Emin değilseniz bu seçeneği kullanmayın.</string>
@@ -1336,7 +1338,7 @@ Yalnızca fazladan iş parçacıklarını ayırabiliyorsanız çok iş parçacı
     <string name="core_help_miscellaneous_pause_emulation_during_home_menu" formatted="false">Etkinleştirildiğinde, ana menünün açılması öykünmeyi de duraklatacaktır.
 Ana menü gösterilirken çoğu oyun kendini duraklatır, bazıları ise duraklatmaz.
 Bu durumda, ana menü her açıldığında öykünmeyi duraklatmak yararlı olabilir.</string>
-    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">Güç tasarrufu yapmak ve CPU kullanımını azaltmak için RPCS3 odağını kaybettiğinde veya uygulama etkin olmadığında emülasyonu otomatik olarak duraklatın.
+    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">Güç tasarrufu yapmak ve CPU kullanımını azaltmak için ECC odağını kaybettiğinde veya uygulama etkin olmadığında emülasyonu otomatik olarak duraklatın.
 Öykünme duraklatmanın genel olarak mükemmel olmadığını ve tüm oyunlarla uyumlu olmayabileceğini unutmayın.
 Şu anda oyunu da duraklatsa da, bu davranışın gelecekte değişebileceği ve bu ayarın amacı olmadığı için buna güvenilmesi önerilmez.</string>
     <string name="core_help_core_enable_performance_report" formatted="false">Emülatör durdurulduktan sonra belirli olayları ölçün ve bir grafik yazdırın. İstenmediği takdirde etkinleştirmeyin.</string>
@@ -1381,8 +1383,8 @@ Küçük bir değer ayarlarken performansın olumsuz etkilenmesi durumunda bunu 
 Bu, Linux\'ta org.freedesktop.ScreenSaver D-Bus hizmetini gerektirir.
 Mevcut platform ekran uyku kontrolünü desteklemiyorsa bu seçenek devre dışı bırakılacaktır.</string>
     <string name="core_help_net_psn_country" formatted="false">RPCN ülkesini değiştirir.</string>
-    <string name="core_help_net_psn_status" formatted="false">RPCN olarak ayarlanırsa RPCS3, oyun destekleniyorsa PSN bağlantısı olarak RPCN sunucusunu kullanacaktır.
-Simüle edilmiş olarak ayarlanırsa, RPCS3 PSN bağlantısını taklit etmeye çalışacaktır ancak PSN işlevini kullanmaya yönelik herhangi bir fiili girişim, hatalara veya çökmelere neden olabilir.
+    <string name="core_help_net_psn_status" formatted="false">RPCN olarak ayarlanırsa ECC, oyun destekleniyorsa PSN bağlantısı olarak RPCN sunucusunu kullanacaktır.
+Simüle edilmiş olarak ayarlanırsa, ECC PSN bağlantısını taklit etmeye çalışacaktır ancak PSN işlevini kullanmaya yönelik herhangi bir fiili girişim, hatalara veya çökmelere neden olabilir.
 Simüle edilmiş yalnızca özel yapılandırmalarda kullanılabilir.</string>
     <string name="core_help_video_read_color_buffers" formatted="false">Çizimden önce benzetilen PS3 belleğinden renk verilerini okur. Oyun, işleme hedeflerini CPU ile değiştiriyorsa eksik görüntü veya efektleri düzeltebilir; ek aktarımlar hızı düşürebilir.</string>
     <string name="core_help_video_read_depth_buffer" formatted="false">Çizimden önce benzetilen PS3 belleğinden derinlik verilerini okur. Derinlikle ilgili grafik hataları olan oyunlarda kullanın; ek aktarımlar performansı düşürebilir.</string>
@@ -1392,7 +1394,7 @@ Bu aynı zamanda ekran görüntülerini de etkiler.</string>
 · Hassas, PS3 davranışına en uygun olanıdır. Demon\'s Souls ve The Darkness gibi bazı oyunlarda doğru görseller için gereklidir.
 Yaklaşık, PS3\'ün oluşturacağı verilerle her zaman eşleşmeyebilecek tıkanma verilerini oluşturmanın çok daha hızlı bir yoludur. Çoğu PS3 oyunuyla iyi çalışır.
 · Relaxed, senkronizasyon yöntemini tamamen değiştirir ve bazı oyunlarda performansı büyük ölçüde artırabilir veya diğerlerini tamamen bozabilir.</string>
-    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">Yakalama araçlarının RPCS3 (ör. RenderDoc) ile çalışmasına olanak tanıyan klasik OpenGL arabelleklerinin kullanımına olanak tanır.
+    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">Yakalama araçlarının ECC (ör. RenderDoc) ile çalışmasına olanak tanıyan klasik OpenGL arabelleklerinin kullanımına olanak tanır.
 Ayrıca Vulkan\'ın daha güzel Renderdoc yakalamaları için hata ayıklama işaretçilerini kullanmasına olanak tanır.
 Emin değilseniz bu seçeneği kullanmayın.</string>
     <string name="core_help_video_renderer" formatted="false">Android’de Vulkan önerilir. OpenGL, OpenGL ES uyumluluk katmanını kullanır ve bazı oyunlara özgü grafik sorunlarında yardımcı olabilir.</string>
@@ -1466,13 +1468,13 @@ Bazı oyunlarda performansın düşmesine neden olabilir.
 Nadir görülen eksik grafik ve titreme durumlarını çözebilir.
 Emin değilseniz bu seçeneği kullanmayın.</string>
     <string name="core_help_video_strict_texture_flushing" formatted="false">Gerekmediği/doğru olmadığı durumlarda bile doku temizlemeyi zorlar. Görsel bozulmalara neden olduğu biliniyor ancak belirli doku önbellek sorunlarını ayıklamak için kullanışlıdır.</string>
-    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">Bu mod açıkken, kaydederken emülasyondan çıkar ve kaydetme durumu dosyası yüklendikten sonra gizlenerek RPCS3 tarafından yeniden kullanılması engellenir.
+    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">Bu mod açıkken, kaydederken emülasyondan çıkar ve kaydetme durumu dosyası yüklendikten sonra gizlenerek ECC tarafından yeniden kullanılması engellenir.
 Bu mod öykünmenin hazırda bekletme moduna benzer: Oyunu oynarken kaydetme durumlarını kullanarak hile yapmak istemiyorsanız bu modu kullanmayı düşünün.
-Kayıt durumu dosyasının tamamen kaybolmadığını, yalnızca RPCS3 tarafından göz ardı edildiğini unutmayın. Gerekirse manuel olarak yeniden başlatabilirsiniz.</string>
+Kayıt durumu dosyasının tamamen kaybolmadığını, yalnızca ECC tarafından göz ardı edildiğini unutmayın. Gerekirse manuel olarak yeniden başlatabilirsiniz.</string>
     <string name="core_help_video_texture_lod_bias_addend" formatted="false">Doku örnekleme doğruluğunu değiştirir. (Küçük değişikliklerin büyük etkileri olur.)
 Emin değilseniz -12 ila +12 aralığının dışındaki değerleri kullanmaktan kaçının.
 Çoğu kullanım için -3 ila +3 yeterlidir</string>
-    <string name="core_help_core_thread_scheduler_mode" formatted="false">RPCS3\'ün sisteminizin iş parçacıklarını nasıl kullandığını kontrol edin.
+    <string name="core_help_core_thread_scheduler_mode" formatted="false">ECC\'ün sisteminizin iş parçacıklarını nasıl kullandığını kontrol edin.
 Her seçenek büyük ölçüde oyuna ve CPU\'nuza bağlıdır. Hangisinin en iyi performansı gösterdiğini bulmak için her seçeneği denemeniz önerilir.
 İş parçacığı zamanlayıcısının değiştirilmesi, 12 iş parçacığından daha az iş parçacığına sahip CPU\'larda desteklenmez.</string>
     <string name="core_help_system_time_format" formatted="false">PS3\'ün saat formatını seçin.</string>
@@ -1494,7 +1496,7 @@ Bu sinyallere dayanan olayların zamanlamasını etkiler.</string>
     <string name="core_help_video_vsync_mode" formatted="false">Yırtılmayı ortadan kaldırmak için dikey senkronizasyonu etkinleştirir.
 Uyarlanabilir Mod - Performansı korumayı tercih eder. Oyunun kare hızının azaltılmasını önlemek için kareleri atlayabilir veya hatta yırtılabilir.
 Tam Mod - Performans azalsa bile yırtılmaya izin verilmez. Bu mod, sürücü kontrol panelinde geçersiz kılınmadığı sürece, varsayılan olarak kare hızınızı ekranın yenileme hızıyla sınırlayacaktır.</string>
-    <string name="core_help_video_vulkan_adapter" formatted="false">Çoklu GPU sistemlerinde, Vulkan kullanılırken RPCS3\'te hangi GPU\'nun kullanılacağını seçin.
+    <string name="core_help_video_vulkan_adapter" formatted="false">Çoklu GPU sistemlerinde, Vulkan kullanılırken ECC\'te hangi GPU\'nun kullanılacağını seçin.
 OpenGL kullanırken buna gerek yoktur.</string>
     <string name="core_help_video_vulkan_asynchronous_queue_scheduler" formatted="false">Eşzamansız akış kullanılırken GPU eşzamansız hesaplama işlerinin nasıl planlanacağını belirler.
 Bir miktar CPU ek yükü pahasına spesifikasyonlara daha uygun davranış için \'Güvenli\' modunu kullanın. Bu ayar tüm cihazlarda çalışır.
@@ -1503,7 +1505,7 @@ Daha hızlı ama hileli bir sürüm kullanmak için \'Hızlı\'yı kullanın. Bu
 Yedek boşluk payına sahip daha güçlü GPU\'larda performansı artırabilir.
 Yalnızca Vulkan oluşturucuyla çalışır ve yetenekli bir CPU\'nuz varsa MTRSX\'in etkinleştirilmesinden büyük fayda sağlar.</string>
     <string name="core_help_miscellaneous_window_title_format" formatted="false">Oyun penceresi başlığını yapılandırın.
-Bunu değiştirmek ve/veya kare hızını eklemek hatalı veya güncel olmayan kayıt yazılımının RPCS3\'ü fark etmemesine neden olabilir.</string>
+Bunu değiştirmek ve/veya kare hızını eklemek hatalı veya güncel olmayan kayıt yazılımının ECC\'ü fark etmemesine neden olabilir.</string>
     <string name="core_help_video_write_color_buffers" formatted="false">Oyun içinde eksik grafikler veya bozuk aydınlatmayla karşılaşırsanız bu seçeneği etkinleştirin.
 Performansı düşürebilir ve bazı durumlarda kekemeliğe neden olabilir.
 Demon\'s Souls için gereklidir.</string>
@@ -1715,62 +1717,62 @@ Bu ayar yalnızca SPU Kod Çözücü Dinamik veya LLVM olarak ayarlandığında 
     <string name="profile_action_failed">Bir şeyler ters gitti. Lütfen tekrar deneyin.</string>
     <string name="profile_auth_title">EmuCoreC hesabın</string>
     <string name="profile_backup_done">Listeler kaydedildi</string>
-    <string name="profile_block_player">Block player</string>
-    <string name="profile_blocked_empty">No blocked players.</string>
-    <string name="profile_blocked_title">Blocked players</string>
+    <string name="profile_block_player">Oyuncuyu engelle</string>
+    <string name="profile_blocked_empty">Engellenen oyuncu yok.</string>
+    <string name="profile_blocked_title">Engellenen oyuncular</string>
     <string name="profile_catalog_game_not_found">%1$s henüz oyun kataloğunda mevcut değil.</string>
-    <string name="profile_cloud_confirm_restore">Confirm restore</string>
-    <string name="profile_cloud_count">Cloud · %1$d</string>
-    <string name="profile_cloud_delete">Delete cloud profile</string>
-    <string name="profile_cloud_deleted">Cloud profile deleted.</string>
+    <string name="profile_cloud_confirm_restore">Geri yüklemeyi onayla</string>
+    <string name="profile_cloud_count">Bulut · %1$d</string>
+    <string name="profile_cloud_delete">Bulut profilini sil</string>
+    <string name="profile_cloud_deleted">Bulut profili silindi.</string>
     <string name="profile_cloud_description">5 adede kadar adlandırılmış profil kaydedin. Yalnızca emülatör ve oyun başına ayarlar eşitlenir. Oyunlarınız, firmware, kayıt verileri, trofeler ve özel sürücüler yalnızca bu cihazda kalır.</string>
-    <string name="profile_cloud_name">Profile name</string>
-    <string name="profile_cloud_restore">Restore</string>
+    <string name="profile_cloud_name">Profil adı</string>
+    <string name="profile_cloud_restore">Geri yükle</string>
     <string name="profile_cloud_restore_warning">Bu, bu cihazdaki emülatör ve oyun başına ayarları değiştirir. Oyunlarınız, firmware, kayıt verileri ve trofeler değişmez.</string>
-    <string name="profile_cloud_restored">Emulator settings restored. Restart a running game to apply them.</string>
-    <string name="profile_cloud_save_current">Save current settings</string>
-    <string name="profile_cloud_saved">Emulator settings saved to your profile.</string>
-    <string name="profile_cloud_title">Emulator settings in cloud</string>
-    <string name="profile_cloud_version">App %1$s · core %2$s</string>
+    <string name="profile_cloud_restored">Emülatör ayarları geri yüklendi. Uygulanmaları için çalışan oyunu yeniden başlatın.</string>
+    <string name="profile_cloud_save_current">Geçerli ayarları kaydet</string>
+    <string name="profile_cloud_saved">Emülatör ayarları profilinize kaydedildi.</string>
+    <string name="profile_cloud_title">Buluttaki emülatör ayarları</string>
+    <string name="profile_cloud_version">Uygulama %1$s · çekirdek %2$s</string>
     <string name="profile_create_account">Hesap oluştur</string>
-    <string name="profile_device_android">System</string>
-    <string name="profile_device_app_core">App · core</string>
-    <string name="profile_device_current">This device</string>
+    <string name="profile_device_android">Sistem</string>
+    <string name="profile_device_app_core">Uygulama · çekirdek</string>
+    <string name="profile_device_current">Bu cihaz</string>
     <string name="profile_device_delete">Cihazı sil</string>
     <string name="profile_device_deleted">Cihaz silindi</string>
-    <string name="profile_device_gpu">Graphics</string>
-    <string name="profile_device_make_private">Hide from profile</string>
-    <string name="profile_device_make_public">Show in profile</string>
-    <string name="profile_device_private_done">Device was hidden from your profile.</string>
-    <string name="profile_device_public_done">Device is visible in your profile.</string>
-    <string name="profile_device_ram">Memory</string>
-    <string name="profile_device_show">Show device</string>
-    <string name="profile_device_soc">Processor</string>
-    <string name="profile_devices_count">Devices · %1$d</string>
-    <string name="profile_devices_description">Device details use a random app identifier, never a hardware ID. You choose whether one device is visible in your public profile.</string>
-    <string name="profile_devices_empty">No registered devices yet.</string>
-    <string name="profile_devices_title">Your devices</string>
+    <string name="profile_device_gpu">Grafik</string>
+    <string name="profile_device_make_private">Profilden gizle</string>
+    <string name="profile_device_make_public">Profilde göster</string>
+    <string name="profile_device_private_done">Cihaz profilinizden gizlendi.</string>
+    <string name="profile_device_public_done">Cihaz profilinizde görünüyor.</string>
+    <string name="profile_device_ram">Bellek</string>
+    <string name="profile_device_show">Cihazı göster</string>
+    <string name="profile_device_soc">İşlemci</string>
+    <string name="profile_devices_count">Cihazlar · %1$d</string>
+    <string name="profile_devices_description">Cihaz bilgileri rastgele bir uygulama tanımlayıcısı kullanır, asla donanım kimliği kullanmaz. Bir cihazın herkese açık profilinizde görünüp görünmeyeceğini siz seçersiniz.</string>
+    <string name="profile_devices_empty">Henüz kayıtlı cihaz yok.</string>
+    <string name="profile_devices_title">Cihazlarınız</string>
     <string name="profile_display_name">Görünen ad</string>
     <string name="profile_done">Bitti.</string>
     <string name="profile_edit_name">Düzenle</string>
     <string name="profile_edit_name_description">Diğer oyuncuların arama ve liderlik tablolarında göreceği adı seçin.</string>
     <string name="profile_email">E-posta</string>
     <string name="profile_event_achievement">%1$s oyununda trofe kazanıldı</string>
-    <string name="profile_features_title">Profile features</string>
-    <string name="profile_friend_accept">Accept request</string>
-    <string name="profile_friend_add">Add friend</string>
-    <string name="profile_friend_added">Friend added.</string>
-    <string name="profile_friend_pending">Request sent</string>
-    <string name="profile_friend_remove">Friends</string>
-    <string name="profile_friend_remove_action">Remove</string>
+    <string name="profile_features_title">Profil özellikleri</string>
+    <string name="profile_friend_accept">İsteği kabul et</string>
+    <string name="profile_friend_add">Arkadaş ekle</string>
+    <string name="profile_friend_added">Arkadaş eklendi.</string>
+    <string name="profile_friend_pending">İstek gönderildi</string>
+    <string name="profile_friend_remove">Arkadaşlar</string>
+    <string name="profile_friend_remove_action">Kaldır</string>
     <string name="profile_friend_remove_confirm">%1$s adlı kişiyi arkadaşlardan sil?</string>
     <string name="profile_friend_remove_title">Arkadaşı sil?</string>
-    <string name="profile_friend_removed">Friendship removed.</string>
-    <string name="profile_friend_request_sent">Friend request sent.</string>
-    <string name="profile_friend_requests">Friend requests</string>
-    <string name="profile_friend_requests_empty">No incoming requests.</string>
-    <string name="profile_friends_empty">No friends added yet.</string>
-    <string name="profile_friends_title">Friends</string>
+    <string name="profile_friend_removed">Arkadaşlık kaldırıldı.</string>
+    <string name="profile_friend_request_sent">Arkadaşlık isteği gönderildi.</string>
+    <string name="profile_friend_requests">Arkadaşlık istekleri</string>
+    <string name="profile_friend_requests_empty">Gelen istek yok.</string>
+    <string name="profile_friends_empty">Henüz arkadaş eklenmedi.</string>
+    <string name="profile_friends_title">Arkadaşlar</string>
     <string name="profile_game_last_played_format">Son oynama %1$s</string>
     <string name="profile_game_sessions_format">%1$d oturum</string>
     <string name="profile_games_empty">Henüz oyun yok</string>
@@ -1792,20 +1794,20 @@ Bu ayar yalnızca SPU Kod Çözücü Dinamik veya LLVM olarak ayarlandığında 
     <string name="profile_password">Şifre</string>
     <string name="profile_password_reset_sent">Şifre sıfırlama e-postası gönderildi. Gelen kutunuzu kontrol edin.</string>
     <string name="profile_player">Oyuncu</string>
-    <string name="profile_player_blocked">Player blocked.</string>
+    <string name="profile_player_blocked">Oyuncu engellendi.</string>
     <string name="profile_player_card_brand">EmuCoreC OYUNCU KARTI</string>
-    <string name="profile_player_card_footer">PS3 memories, tracked by EmuCoreC</string>
+    <string name="profile_player_card_footer">PS3 anıları, EmuCoreC ile kayıt altında</string>
     <string name="profile_player_card_share">Oyuncu Kartını Paylaş</string>
     <string name="profile_player_card_share_text">Beni EmuCoreC\'de bul: %1$s</string>
     <string name="profile_player_id_format">Oyuncu Kimliği: %1$s</string>
     <string name="profile_player_not_found">Oyuncu bulunamadı</string>
     <string name="profile_player_search_failed">Oyuncular aranamadı.</string>
-    <string name="profile_player_unblocked">Player unblocked.</string>
+    <string name="profile_player_unblocked">Oyuncunun engeli kaldırıldı.</string>
     <string name="profile_pro_badge">PRO</string>
     <string name="profile_pro_updated">Pro profil güncellendi.</string>
     <string name="profile_rank">Rütbe</string>
     <string name="profile_rank_insights">%2$d oyuncu arasında %1$d. sıra · İlk %3$d%%</string>
-    <string name="profile_recent_events">Recent events</string>
+    <string name="profile_recent_events">Son etkinlikler</string>
     <string name="profile_recently_played">Son oynananlar</string>
     <string name="profile_reset_password">Şifreyi sıfırla</string>
     <string name="profile_restore">Geri yükle</string>
@@ -1815,7 +1817,7 @@ Bu ayar yalnızca SPU Kod Çözücü Dinamik veya LLVM olarak ayarlandığında 
     <string name="profile_sign_out">Çıkış yap</string>
     <string name="profile_signed_in">Giriş yapıldı.</string>
     <string name="profile_signed_out">Çıkış yapıldı.</string>
-    <string name="profile_social_center_title">Friends and notifications</string>
+    <string name="profile_social_center_title">Arkadaşlar ve bildirimler</string>
     <string name="profile_stats_activity">Etkinlik</string>
     <string name="profile_stats_best_streak">En iyi seri</string>
     <string name="profile_stats_current_streak">Mevcut seri</string>
@@ -1846,7 +1848,7 @@ Bu ayar yalnızca SPU Kod Çözücü Dinamik veya LLVM olarak ayarlandığında 
     <string name="profile_trophy_filter_completed">Tamamlandı</string>
     <string name="profile_trophy_filter_in_progress">Devam ediyor</string>
     <string name="profile_trophy_progress_format">%1$d/%2$d açıldı</string>
-    <string name="profile_unblock_player">Unblock</string>
+    <string name="profile_unblock_player">Engeli kaldır</string>
     <string name="save">Kaydet</string>
     <string name="settings_ra_points_label">Puanlar</string>
     <string name="core_update_reset_title">Çekirdek güncellemesi</string>
@@ -2128,7 +2130,7 @@ Bu ayar yalnızca SPU Kod Çözücü Dinamik veya LLVM olarak ayarlandığında 
     <string name="projects_open_failed">Bağlantı açılamadı</string>
     <string name="projects_desc_x">Android için uyarlanmış, PCSX2 tabanlı çekirdeğe sahip PlayStation 2 kütüphanesi, başlatıcısı ve emülatörü.</string>
     <string name="projects_desc_a">Yerleşik PPSSPP çekirdeği ile Vulkan veya OpenGL ES işlemeli PSP kütüphanesi, başlatıcısı ve emülatörü.</string>
-    <string name="projects_desc_c">RPCS3 tabanlı çekirdek, oyun kütüphanesi, yükleyiciler ve kupalarla deneysel PlayStation 3 emülatörü.</string>
+    <string name="projects_desc_c">ECC çekirdeği, oyun kütüphanesi, yükleyiciler ve kupalarla deneysel PlayStation 3 emülatörü.</string>
     <string name="projects_desc_d">On Nintendo konsol ailesi için arayüz: 3DS, DS, N64, GameCube, Wii, Game Boy, GBA, NES ve SNES.</string>
     <string name="projects_desc_h">Dreamcast, arcade, Mega Drive, Master System, Saturn ve Model 3 için yerleşik çekirdeklere sahip Sega arayüzü.</string>
     <string name="projects_desc_r">ECR çekirdeği, ARM64 JIT ve yerel BIOS kabuğuyla PlayStation 1 emülatörü ve kütüphanesi.</string>

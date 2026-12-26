@@ -191,7 +191,7 @@ class TrophyRepository {
         )
     }
 
-    /** RPCS3 stores each trophy set under dev_hdd0/home/<user>/trophy/<NPWR...>. */
+    /** ECC stores each trophy set under dev_hdd0/home/<user>/trophy/<NPWR...>. */
     internal fun trophyRoots(context: Context): List<File> {
         val roots = mutableListOf<File>()
         val baseDirs = mutableListOf<File>()

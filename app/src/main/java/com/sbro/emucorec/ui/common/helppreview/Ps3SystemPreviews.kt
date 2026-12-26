@@ -10,7 +10,7 @@ import kotlin.math.max
 import kotlin.math.sin
 
 /*
- * Help previews for the RPCS3 system settings (language, region, date, time, buttons), the virtual file
+ * Help previews for the ECC system settings (language, region, date, time, buttons), the virtual file
  * system and disk cache, and the miscellaneous options: window behaviour, pausing, music, scanning, the
  * native overlay hints and the popups.
  */

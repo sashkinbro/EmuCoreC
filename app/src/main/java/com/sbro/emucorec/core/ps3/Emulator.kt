@@ -6,6 +6,7 @@ package com.sbro.emucorec.core.ps3
 import android.content.Context
 import android.content.res.Configuration
 import com.sbro.emucorec.core.InterfaceScale
+import com.sbro.emucorec.core.input.GamepadLayout
 import com.sbro.emucorec.tv.TvSupport
 import com.sbro.emucorec.ui.common.ShoulderButtons
 import com.sbro.emucorec.ui.emulation.dispatchMenuKey
@@ -75,7 +76,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 import kotlin.math.roundToInt
 
-/** PS3 emulation activity: RPCS3 surface, RPCS3 lifecycle, and the existing EmuCoreC overlay. */
+/** PS3 emulation activity: ECC surface, ECC lifecycle, and the existing EmuCoreC overlay. */
 @android.annotation.SuppressLint("RestrictedApi")
 class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
     var preparingGame by mutableStateOf(true)
@@ -371,8 +372,8 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
                 currentGameTitle = metadata?.title.orEmpty().ifBlank { requestedId }
                 currentGameIconPath = metadata?.iconPath
                 currentGameCoverUrl = metadata?.catalogCoverUrl
-                val width = surfaceView.width.coerceAtLeast(1)
-                val height = surfaceView.height.coerceAtLeast(1)
+                val width = surfaceView.holder.surfaceFrame.width().coerceAtLeast(1)
+                val height = surfaceView.holder.surfaceFrame.height().coerceAtLeast(1)
                 Ps3Runtime.attachSurface(
                     surfaceView.holder.surface,
                     width,
@@ -454,12 +455,13 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
                 val tvMode by preferences.tvInterfaceModeFlow.collectAsState(initial = preferences.tvInterfaceMode)
                 val tvUi = remember(tvMode) { TvUiPolicy.resolve(applicationContext, tvMode, TvEntry.of(this@Emulator)) }
                 androidx.compose.runtime.SideEffect { tvUiEnabled = tvUi.enabled }
+                val controlSkin = com.sbro.emucorec.ui.common.rememberAppliedControlSkin()
                 androidx.compose.runtime.CompositionLocalProvider(
                     LocalTvUiEnvironment provides tvUi,
-                    com.sbro.emucorec.ui.common.LocalControlSkin provides com.sbro.emucorec.ui.common.rememberAppliedControlSkin()
+                    com.sbro.emucorec.ui.common.LocalControlSkin provides controlSkin.bitmaps
                 ) {
                     // The toy portal picks its figures over the game.
-                    TvSupport { EmulationOverlayHost(activity = this@Emulator) }
+                    TvSupport { EmulationOverlayHost(activity = this@Emulator, controlSkinLoaded = controlSkin.loaded) }
                 }
             }
         }
@@ -515,7 +517,7 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
     @Keep
     fun setControllerOverlayOpacity(opacity: Int) = inputOverlay.setOpacity(opacity)
 
-    /** Opens the native RPCS3 home menu exposed by the RPCS3 Android bridge. */
+    /** Opens the native ECC home menu exposed by the ECC Android bridge. */
     fun openCoreHomeMenu(): Boolean = runCatching {
         if (!Ps3Core.initialized) return false
         Ps3Core.instance.openHomeMenu()
@@ -550,6 +552,11 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
         inputOverlay.synchronizeConfig(config)
     }
 
+    /** Also called from the core's threads, when it reports the game. */
+    fun applyDisplayResolution(config: Ps3CoreConfig) = runOnUiThread {
+        surfaceView.applyDisplayResolution(config.displayResolution)
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (KeyboardMouseManager.handleKeyBindingCapture(event)) return true
         if (tvUiEnabled) {
@@ -557,7 +564,7 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
                 if (ShoulderButtons.handle(event)) return true
                 val toMenu: (KeyEvent) -> Boolean = { super.dispatchKeyEvent(it) }
                 if (dispatchMenuKey(event, toMenu) { overlayBackHandler?.invoke() == true }) return true
-            } else if (event.source and GAMEPAD_SOURCES != 0 && event.repeatCount == 0 && keyCodeToControl(event.keyCode) != null) {
+            } else if (event.source and GAMEPAD_SOURCES != 0 && event.repeatCount == 0 && controlOf(event) != null) {
                 // Past the overlay: what is on it over a running game is not for the directions of a gamepad.
                 return if (event.action == KeyEvent.ACTION_DOWN) onKeyDown(event.keyCode, event) else onKeyUp(event.keyCode, event)
             }
@@ -601,13 +608,13 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
         if (event == null || (event.source and GAMEPAD_SOURCES) == 0 || event.repeatCount != 0) {
             return super.onKeyDown(keyCode, event)
         }
-        val control = keyCodeToControl(keyCode) ?: return super.onKeyDown(keyCode, event)
+        val control = controlOf(event) ?: return super.onKeyDown(keyCode, event)
         if (control == InputOverlay.ControlId.select) {
             selectHeldKeys += keyCode
         } else if (tryFireHotkey(keyCode, control)) {
             return true
         }
-        inputOverlay.setPhysicalButton(control, true)
+        if (!repeatsTriggerAxis(event, control)) inputOverlay.setPhysicalButton(control, true)
         return true
     }
 
@@ -648,12 +655,29 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
         if (event == null || (event.source and GAMEPAD_SOURCES) == 0) {
             return super.onKeyUp(keyCode, event)
         }
-        val control = keyCodeToControl(keyCode) ?: return super.onKeyUp(keyCode, event)
+        val control = controlOf(event) ?: return super.onKeyUp(keyCode, event)
         // The partner of a fired hotkey never reached the game; swallow its release too.
         if (hotkeyHeldKeys.remove(keyCode) != null) return true
         if (control == InputOverlay.ControlId.select) selectHeldKeys -= keyCode
-        inputOverlay.setPhysicalButton(control, false)
+        if (!repeatsTriggerAxis(event, control)) inputOverlay.setPhysicalButton(control, false)
         return true
+    }
+
+    /** What the axes and keys of each connected pad mean; main thread only. */
+    private val gamepadLayouts = HashMap<Int, GamepadLayout>()
+
+    private fun layoutOf(device: InputDevice?): GamepadLayout? =
+        device?.let { gamepadLayouts.getOrPut(it.id) { GamepadLayout.of(it) } }
+
+    /** The control by what is printed on the button: plain HID pads send the kernel's names in a row. */
+    private fun controlOf(event: KeyEvent): Int? =
+        keyCodeToControl(layoutOf(event.device)?.standardKeyCode(event.keyCode) ?: event.keyCode)
+
+    /** A trigger whose axis works also sends a key; the axis alone decides, by the trigger threshold. */
+    private fun repeatsTriggerAxis(event: KeyEvent, control: Int): Boolean = when (control) {
+        InputOverlay.ControlId.l2 -> layoutOf(event.device)?.hasMoved(left = true) == true
+        InputOverlay.ControlId.r2 -> layoutOf(event.device)?.hasMoved(left = false) == true
+        else -> false
     }
 
     private fun releaseSticks() {
@@ -678,10 +702,20 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
 
         inputOverlay.setPhysicalAxis(InputOverlay.ControlId.axis_left_x, event.axisAsShort(MotionEvent.AXIS_X))
         inputOverlay.setPhysicalAxis(InputOverlay.ControlId.axis_left_y, event.axisAsShort(MotionEvent.AXIS_Y))
-        inputOverlay.setPhysicalAxis(InputOverlay.ControlId.axis_right_x, event.axisAsShort(MotionEvent.AXIS_Z))
-        inputOverlay.setPhysicalAxis(InputOverlay.ControlId.axis_right_y, event.axisAsShort(MotionEvent.AXIS_RZ))
-        inputOverlay.setPhysicalTrigger(InputOverlay.ControlId.l2, event.getAxisValue(MotionEvent.AXIS_LTRIGGER))
-        inputOverlay.setPhysicalTrigger(InputOverlay.ControlId.r2, event.getAxisValue(MotionEvent.AXIS_RTRIGGER))
+        val layout = layoutOf(event.device)
+        if (layout != null) {
+            layout.read(event)
+            inputOverlay.setPhysicalAxis(InputOverlay.ControlId.axis_right_x, layout.rightX.asAxisShort())
+            inputOverlay.setPhysicalAxis(InputOverlay.ControlId.axis_right_y, layout.rightY.asAxisShort())
+            // Until its axis has moved, a trigger may exist only as a key: a stick must not let go of it.
+            if (layout.hasMoved(left = true)) inputOverlay.setPhysicalTrigger(InputOverlay.ControlId.l2, layout.leftTrigger)
+            if (layout.hasMoved(left = false)) inputOverlay.setPhysicalTrigger(InputOverlay.ControlId.r2, layout.rightTrigger)
+        } else {
+            inputOverlay.setPhysicalAxis(InputOverlay.ControlId.axis_right_x, event.axisAsShort(MotionEvent.AXIS_Z))
+            inputOverlay.setPhysicalAxis(InputOverlay.ControlId.axis_right_y, event.axisAsShort(MotionEvent.AXIS_RZ))
+            inputOverlay.setPhysicalTrigger(InputOverlay.ControlId.l2, event.getAxisValue(MotionEvent.AXIS_LTRIGGER))
+            inputOverlay.setPhysicalTrigger(InputOverlay.ControlId.r2, event.getAxisValue(MotionEvent.AXIS_RTRIGGER))
+        }
 
         val hatX = event.getAxisValue(MotionEvent.AXIS_HAT_X)
         val hatY = event.getAxisValue(MotionEvent.AXIS_HAT_Y)
@@ -692,8 +726,10 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
         return true
     }
 
-    private fun MotionEvent.axisAsShort(axis: Int): Short =
-        (getAxisValue(axis).coerceIn(-1f, 1f) * Short.MAX_VALUE)
+    private fun MotionEvent.axisAsShort(axis: Int): Short = getAxisValue(axis).asAxisShort()
+
+    private fun Float.asAxisShort(): Short =
+        (coerceIn(-1f, 1f) * Short.MAX_VALUE)
             .roundToInt()
             .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
             .toShort()
@@ -721,16 +757,19 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
 
     override fun onInputDeviceAdded(deviceId: Int) {
         InputDeviceClassifier.invalidateDevice(deviceId)
+        gamepadLayouts.remove(deviceId)
         refreshPhysicalGamepadState()
     }
 
     override fun onInputDeviceRemoved(deviceId: Int) {
         InputDeviceClassifier.invalidateDevice(deviceId)
+        gamepadLayouts.remove(deviceId)
         refreshPhysicalGamepadState()
     }
 
     override fun onInputDeviceChanged(deviceId: Int) {
         InputDeviceClassifier.invalidateDevice(deviceId)
+        gamepadLayouts.remove(deviceId)
         refreshPhysicalGamepadState()
     }
 
@@ -749,6 +788,7 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
             Ps3CoreConfigRepository(this).load()
         }
         updateGamepadRuntimeInputSettings(config)
+        applyDisplayResolution(config)
     }
 
     private fun refreshKeyboardMouseRuntimeSettings() {

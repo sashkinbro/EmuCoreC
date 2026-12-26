@@ -1,19 +1,17 @@
-# Getting Started
+# Getting started
 
-Before getting started using the emulator, read the [Quickstart Guide](https://rpcs3.net/quickstart). After reading it, if you need support, check out [How to ask for Support](https://github.com/RPCS3/rpcs3/wiki/How-to-ask-for-Support).
+If you need support, ask on our [Discord server](https://discord.gg/c5EBeNRpz2).
 
-# Issue Reporting
+# Issue reporting
 
-**The GitHub Issue Tracker is not the place to ask for support or to submit [Game Compatibility](https://rpcs3.net/compatibility) reports.** Requests for support or incorrect reports will be closed. If you are not sure whether the issue you want to report is an actual issue that is not yet known, please use the forums to submit such report.
+**The GitHub issue tracker is not the place to ask for support.** If you are not sure whether something is a new issue, ask on Discord first.
 
 **Before reporting an issue:**
-- Check if your system matches all the minimum requirements listed in the [Quickstart Guide](https://rpcs3.net/quickstart);
-- Search older issues/forum threads to see if your issue was already submitted;
+- Check that your device meets the requirements in the [README](../README.md#requirements);
+- Search older issues to see if it was already reported;
 - Use understandable English. It doesn't need to be perfect, but clear enough to understand your message;
-- While reporting issues, please follow the template for the type of issue you've selected (Regression Report, Bug Report or Feature Request), which is prefilled on the issue's textbox.
-
-Submitting your test results for Commercial Games must be done on our forums. Please read the [Game Compatibility](https://github.com/RPCS3/rpcs3/wiki/Game-Compatibility) wiki page before doing so.
+- Follow the template for the type of issue you selected.
 
 # Contributing
 
-Check the [Coding Style Guidelines](https://github.com/RPCS3/rpcs3/wiki/Coding-Style) and [Developer Information](https://github.com/RPCS3/rpcs3/wiki/Developer-Information). If you have any questions, hit us up on our [Discord Server](https://discord.gg/rpcs3) in the **#development** channel.
+The build steps and project structure are described in the [README](../README.md#building). ECC, the emulator core, lives under `core/`; the Android layer is in `android/` and the application in `app/`. Keep existing copyright and license notices in the files you change. If you have questions, ask on our [Discord server](https://discord.gg/c5EBeNRpz2).

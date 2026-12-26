@@ -10,8 +10,8 @@ import org.json.JSONObject
 /**
  * EmuCoreC-owned Android UI and controller preferences.
  *
- * RPCS3/RPCS3 emulator settings intentionally do not live here: the app reads and writes
- * the complete native settings tree through RPCS3.settingsGet/settingsSet instead.
+ * ECC emulator settings intentionally do not live here: the app reads and writes
+ * the complete native settings tree through ECC.settingsGet/settingsSet instead.
  */
 data class Ps3CoreConfig(
     val customDriverName: String = "",
@@ -46,6 +46,8 @@ data class Ps3CoreConfig(
     val stickTuning: GamepadStickTuning = GamepadStickTuning(),
     /** On-screen stick feel and idle dimming of the touch controls. */
     val touchFeel: TouchFeelConfig = TouchFeelConfig(),
+    /** Pixels of the game surface, one of the [DisplayResolution] choices. */
+    val displayResolution: Int = DisplayResolution.SCREEN,
 ) {
     companion object {
         const val GAMEPAD_PROFILE_STANDARD = "standard"
@@ -169,6 +171,7 @@ internal fun Ps3CoreConfig.normalized(): Ps3CoreConfig = copy(
     remap = remap.sanitized(),
     stickTuning = stickTuning.sanitized(),
     touchFeel = touchFeel.sanitized(),
+    displayResolution = DisplayResolution.coerce(displayResolution),
 )
 
 internal fun Ps3CoreConfig.toJsonObject(): JSONObject = JSONObject()
@@ -200,6 +203,7 @@ internal fun Ps3CoreConfig.toJsonObject(): JSONObject = JSONObject()
     .put("remap", remap.toJsonObject())
     .put("stickTuning", stickTuning.toJsonObject())
     .put("touchFeel", touchFeel.toJsonObject())
+    .put("displayResolution", displayResolution)
 
 internal fun JSONObject.toPs3CoreConfig(defaults: Ps3CoreConfig): Ps3CoreConfig = Ps3CoreConfig(
     customDriverName = optString("customDriverName", defaults.customDriverName),
@@ -230,4 +234,5 @@ internal fun JSONObject.toPs3CoreConfig(defaults: Ps3CoreConfig): Ps3CoreConfig 
     remap = optJSONObject("remap")?.let(PadRemapProfile::fromJson) ?: defaults.remap,
     stickTuning = optJSONObject("stickTuning")?.let(GamepadStickTuning::fromJson) ?: defaults.stickTuning,
     touchFeel = optJSONObject("touchFeel")?.let(TouchFeelConfig::fromJson) ?: defaults.touchFeel,
+    displayResolution = optInt("displayResolution", defaults.displayResolution),
 ).normalized()

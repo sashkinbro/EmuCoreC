@@ -8,9 +8,10 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import com.sbro.emucorec.core.DisplayResolution
 import com.sbro.emucorec.core.Ps3Runtime
 
-/** Native rendering target used by the RPCS3 core. */
+/** Native rendering target used by the ECC core. */
 class EmuSurface(context: Context) : SurfaceView(context), SurfaceHolder.Callback {
     private val emulator = context as? Emulator
     private val doubleTapDetector = GestureDetector(
@@ -22,10 +23,34 @@ class EmuSurface(context: Context) : SurfaceView(context), SurfaceHolder.Callbac
         },
     ).apply { setIsLongpressEnabled(false) }
 
+    private var displayResolution = DisplayResolution.SCREEN
+    private var fixedSurfaceSize: Pair<Int, Int>? = null
+
     init {
         holder.addCallback(this)
         isFocusable = true
         isFocusableInTouchMode = true
+    }
+
+    /** Gives the game surface fewer pixels than the view covers; the display stretches it to the view. */
+    fun applyDisplayResolution(value: Int) {
+        if (displayResolution == value) return
+        displayResolution = value
+        resizeSurface()
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        resizeSurface()
+    }
+
+    private fun resizeSurface() {
+        // Not laid out yet: onSizeChanged comes back here.
+        if (width <= 0 || height <= 0) return
+        val size = DisplayResolution.surfaceSize(displayResolution, width, height)
+        if (size == fixedSurfaceSize) return
+        fixedSurfaceSize = size
+        if (size == null) holder.setSizeFromLayout() else holder.setFixedSize(size.first, size.second)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -40,8 +65,10 @@ class EmuSurface(context: Context) : SurfaceView(context), SurfaceHolder.Callbac
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
-        if (width > 1 && height > 1) {
-            Ps3Runtime.attachSurface(holder.surface, width, height, currentRefreshRate())
+        // The surface's own size, not the view's: the display resolution can make it smaller.
+        val frame = holder.surfaceFrame
+        if (frame.width() > 1 && frame.height() > 1) {
+            Ps3Runtime.attachSurface(holder.surface, frame.width(), frame.height(), currentRefreshRate())
             emulator?.onEmulationSurfaceReady()
         }
     }

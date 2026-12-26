@@ -277,7 +277,7 @@ internal fun DriveBackupPanel(viewModel: DriveBackupViewModel = sharedDriveViewM
             text = {
                 Column(Modifier.fadingVerticalScroll(rememberScrollState())) {
                     Text(stringResource(R.string.drive_restore_warning))
-                    if (copy.coreVersion != ProfileDeviceInfoProvider.CORE_VERSION) Text(stringResource(R.string.drive_core_warning), color = MaterialTheme.colorScheme.error)
+                    if (!ProfileDeviceInfoProvider.isCompatibleCore(copy.coreVersion)) Text(stringResource(R.string.drive_core_warning), color = MaterialTheme.colorScheme.error)
                     listOf("settings" to R.string.drive_category_settings, "customization" to R.string.drive_category_style,
                         "save-data" to R.string.drive_category_save_data, "trophies" to R.string.drive_category_states,
                         "per-game" to R.string.drive_category_patches, "cheats" to R.string.drive_category_cheats).forEach { (key, label) ->

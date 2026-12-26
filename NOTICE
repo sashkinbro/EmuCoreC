@@ -16,6 +16,20 @@ Attribution & Copyleft Notice:
   derivative work must be accompanied by its complete corresponding source
   code under the same license.
 
+ECC (EmuCoreC Core), in core/ and android/:
+- ECC is a modified version of RPCS3 (https://github.com/RPCS3/rpcs3),
+  Copyright (C) the RPCS3 contributors, licensed under the GNU General Public
+  License v2.0 (SPDX-License-Identifier: GPL-2.0-only). It has been changed,
+  renamed and extended by the EmuCore Team since 2026. "The original authors"
+  in ECC file headers means the RPCS3 contributors and the authors of any other
+  code named in this file or in the file itself.
+- Parts of the Android and ARM64 support were adapted from ARMSX3
+  (https://github.com/ARMSX2/ARMSX3), Copyright (C) the ARMSX3 contributors,
+  under the same license.
+- Copyright, SPDX and permission notices already present in individual files
+  stay in force and are kept unchanged.
+- The full history of the original code is available in the repositories above.
+
 Upstream Cores & Third-Party Components:
 - Emulation cores and bundled third-party libraries remain the property of
   their respective copyright holders and remain subject to their original

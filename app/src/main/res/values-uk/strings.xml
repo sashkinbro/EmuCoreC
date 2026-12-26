@@ -6,7 +6,7 @@
     <string name="emulation_portal_search">Пошук фігурок</string>
     <string name="emulation_portal_real_active">Підключено фізичний портал.</string>
     <string name="emulation_portal_import_failed">Не вдалося завантажити фігурку.</string>
-    <string name="emulation_quickbar_home_menu">Домашнє меню RPCS3</string>
+    <string name="emulation_quickbar_home_menu">Домашнє меню ECC</string>
     <string name="onboarding_storage_title">Сховище емулятора</string>
     <string name="onboarding_status_install_firmware">Встановіть офіційне системне програмне забезпечення PS3 від Sony.</string>
     <string name="onboarding_status_ready">Налаштування завершено.</string>
@@ -25,6 +25,8 @@
     <string name="library_search_hint">Пошук встановлених ігор</string>
     <string name="library_empty_title">Ігри не знайдено</string>
     <string name="library_empty_body">Встановіть ігри на екрані «Ігри», а потім оновіть бібліотеку.</string>
+    <string name="library_folders_empty_body">У вибраних папках немає підтримуваних ігор. Скопіюйте ігри туди або виберіть іншу папку.</string>
+    <string name="library_choose_another_folder">Вибрати іншу папку</string>
     <string name="detail_launch">Запустити гру</string>
     <string name="detail_delete_game">Видалити гру</string>
     <string name="detail_delete_game_confirm_title">Видалити встановлену гру?</string>
@@ -120,6 +122,9 @@
     <string name="settings_gpu_driver_custom">Власний</string>
     <string name="settings_gpu_driver_installed">Встановлені драйвери</string>
     <string name="settings_help_gpu_driver">Виберіть між системним драйвером Vulkan та власним драйвером.\n\nКористувацький драйвер має сенс переважно на сумісних Adreno, коли системний Vulkan дає графічні помилки або слабку швидкість. Залишайте системний драйвер для Mali, PowerVR, невідомих GPU або якщо кастомний драйвер викликає вильоти.</string>
+    <string name="settings_display_resolution">Роздільність дисплея</string>
+    <string name="settings_display_resolution_screen">Екран</string>
+    <string name="settings_help_display_resolution">Зменшує роздільність картинки, яка йде на екран, а до повного розміру її розтягує сам дисплей. Відеочип заповнює менше пікселів, тому слабкі пристрої можуть тягнути ігри швидше, менше грітися й довше тримати заряд. «Екран» залишає повну якість, 1080p близько до неї, 720p — баланс, а 540p — найшвидше, але й найм\'якше зображення. Меню й екранні кнопки залишаються чіткими.</string>
     <string name="settings_gpu_driver_remove">Видалити драйвер</string>
     <string name="settings_gpu_driver_none_installed">Власні драйвери GPU ще не встановлені.</string>
     <string name="settings_gpu_driver_install_failed">Не вдалося встановити драйвер GPU.</string>
@@ -133,12 +138,11 @@
     <string name="settings_gpu_driver_status_broken">Архів драйвера неповний: %1$s не знайдено</string>
     <string name="settings_gpu_driver_status_broken_desc">Метадані драйвера існують, але бібліотека Vulkan відсутня. Перевстановіть драйвер.</string>
     <string name="settings_emulation_core">Ядро емуляції</string>
-    <string name="settings_based_on_rpcsx">На базі RPCS3</string>
     <string name="settings_developer">Розробник</string>
     <string name="settings_created_by_sbro">Створено Sashkin Apps</string>
     <string name="settings_play_store_profile">Профіль Play Маркет</string>
     <string name="settings_core_source_code">Вихідний код ядра</string>
-    <string name="settings_core_source_description">EmuCoreC використовує власний інтерфейс Android. На RPCS3 базується тільки емуляційне ядро.</string>
+    <string name="settings_core_source_description">ECC — ядро емуляції EmuCoreC. Його вихідний код відкритий за ліцензією GPL-2.0.</string>
     <string name="shell_setup_section">Встановлення</string>
     <string name="shell_library_section">Бібліотека</string>
     <string name="shell_tools_section">Інструменти</string>
@@ -252,7 +256,7 @@
     <string name="settings_tab_updates">Оновлення</string>
     <string name="settings_about_version">Версія додатка</string>
     <string name="settings_about_version_value">Версія %1$s</string>
-    <string name="settings_about_body_extended">EmuCoreC переносить емуляцію PS3 на Android, пропонуючи зручний мобільний інтерфейс, керування локальною бібліотекою та ядро емуляції на базі RPCS3.</string>
+    <string name="settings_about_body_extended">EmuCoreC переносить емуляцію PS3 на Android, пропонуючи зручний мобільний інтерфейс, керування локальною бібліотекою та ядро емуляції ECC.</string>
     <string name="settings_about_community_title">Спільнота та підтримка</string>
     <string name="settings_about_repository">Репозиторій EmuCoreC</string>
     <string name="settings_about_repository_desc">Переглядайте вихідний код, повідомляйте про помилки та слідкуйте за розробкою на GitHub.</string>
@@ -261,7 +265,6 @@
     <string name="settings_about_support">Підтримайте EmuCoreC</string>
     <string name="settings_about_support_desc">Допоможіть продовжити розробку, оформивши підписку на Patreon.</string>
     <string name="settings_play_store_profile_desc">Переглянути інші Android-додатки від розробника.</string>
-    <string name="settings_rpcsx_repository_desc">Відкрити репозиторій оригінального проєкту RPCS3.</string>
     <string name="settings_updates_version_label">Версія</string>
     <string name="settings_updates_open_release">Відкрити сторінку релізу</string>
     <string name="settings_updates_release_notes_title">Що нового</string>
@@ -654,7 +657,7 @@
     <string name="home_empty_library_title">Ігри ще не встановлені</string>
     <string name="home_recent_titles_title">Нещодавно запущені</string>
     <string name="onboarding_page_1_title">PlayStation 3 на Android</string>
-    <string name="onboarding_page_1_body">Грайте в ігри PS3 на Android за допомогою ядра RPCS3.</string>
+    <string name="onboarding_page_1_body">Грайте в ігри PS3 на Android за допомогою ядра ECC.</string>
     <string name="onboarding_page_2_title">Ваша бібліотека ігор</string>
     <string name="onboarding_page_2_body">Ваші встановлені ігри зібрані в одній бібліотеці.</string>
     <string name="onboarding_page_3_title">Вбудований каталог</string>
@@ -678,20 +681,19 @@
     <string name="install_choice_title">Встановити вміст PS3</string>
     <string name="install_choice_body">Виберіть файли PKG/ISO, архіви ZIP/RAR або встановіть ліцензію RAP.</string>
     <string name="install_choice_pkg_without_license_note">Можна одночасно вибрати всі томи багаточастинного ZIP/RAR. EmuCoreC безпечно розпакує архів, знайде вміст PS3, встановить частини пакетів у природному порядку та видалить тимчасові файли.</string>
-    <string name="ps3_core_settings_unavailable">Не вдалося завантажити або ініціалізувати ядро RPCS3.</string>
-    <string name="ps3_core_setting_rejected">Ядро RPCS3 відхилило «%1$s».</string>
+    <string name="ps3_core_settings_unavailable">Не вдалося завантажити або ініціалізувати ядро ECC.</string>
+    <string name="ps3_core_setting_rejected">Ядро ECC відхилило «%1$s».</string>
     <string name="ps3_core_setting_default">Типове значення ядра: %1$s</string>
     <string name="ps3_core_setting_reset_game">Скинути це налаштування до глобального значення</string>
     <string name="catalog_open_for_game">Відкрити в каталозі</string>
     <string name="catalog_serial_not_found">Цей серійний код PS3 не знайдено в локальному каталозі.</string>
-    <string name="settings_rpcs3_repository_desc">Репозиторій оригінального емулятора PlayStation 3 RPCS3. Дякуємо всім учасникам RPCS3 за ядро, на якому зрештою працює цей проєкт.</string>
     <string name="settings_tab_audio">Аудіо</string>
     <string name="settings_tab_network">Мережа</string>
     <string name="settings_tab_advanced">Розширені</string>
     <string name="shell_launch_system_menu">Запустити PS3</string>
     <string name="system_menu_launch_failed">Не вдалося запустити системне меню PS3.</string>
-    <!-- Core settings: generated from the live RPCS3 config schema. -->
-    <!-- Generated from the live RPCS3 configuration schema. -->
+    <!-- Core settings: generated from the live ECC config schema. -->
+    <!-- Generated from the live ECC configuration schema. -->
     <string name="core_setting_edit">Редагувати значення</string>
     <string name="core_setting_value">Значення</string>
     <string name="core_setting_apply">Застосувати</string>
@@ -843,7 +845,7 @@
     <string name="core_label_enter_with_circle">Введіть коло</string>
     <string name="core_label_enter_with_cross">Вхід з хрестом</string>
     <string name="core_label_exclusive_fullscreen_mode">Ексклюзивний повноекранний режим</string>
-    <string name="core_label_exit_rpcs3_when_process_finishes">Вийдіть із RPCS3, коли процес завершиться</string>
+    <string name="core_label_exit_rpcs3_when_process_finishes">Вийдіть із ECC, коли процес завершиться</string>
     <string name="core_label_eyetoy">EyeToy</string>
     <string name="core_label_eye_toy">@string/core_label_eyetoy</string>
     <string name="core_label_fake">Підробка</string>
@@ -952,7 +954,7 @@
     <string name="core_label_pad_handler_sleep_microseconds">Сон обробника геймпада (мікросекунди)</string>
     <string name="core_label_paint_move_spheres">Фарба рух сфери</string>
     <string name="core_label_pause_emulation_during_home_menu">Призупинити емуляцію під час головного меню</string>
-    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">Призупинити емуляцію при втраті фокусу RPCS3</string>
+    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">Призупинити емуляцію при втраті фокусу ECC</string>
     <string name="core_label_performance_overlay">Моніторинг продуктивності</string>
     <string name="core_label_performance_report_threshold">Порогове значення звіту про ефективність</string>
     <string name="core_label_play_music_during_boot_sequence">Відтворення музики під час послідовності завантаження</string>
@@ -999,8 +1001,8 @@
     <string name="core_label_resolution_scale">Шкала роздільної здатності</string>
     <string name="core_label_rocksmith">Скеляр</string>
     <string name="core_label_rpcn">RPCN</string>
-    <string name="core_label_rpcs3_alternative_scheduler">Альтернативний планувальник RPCS3</string>
-    <string name="core_label_rpcs3_scheduler">Планувальник RPCS3</string>
+    <string name="core_label_rpcs3_alternative_scheduler">Альтернативний планувальник ECC</string>
+    <string name="core_label_rpcs3_scheduler">Планувальник ECC</string>
     <string name="core_label_rsx_fifo_fetch_accuracy">Точність вибірки RSX FIFO</string>
     <string name="core_label_rsx_profiler">Профайлер RSX</string>
     <string name="core_label_rsxaudio">RSXAudio</string>
@@ -1135,8 +1137,8 @@
     <string name="core_help_audio_rsxaudio_avport" formatted="false">Контролює, з якого порту використовується вибірка аудіоданих.</string>
     <string name="core_help_audio_desired_audio_buffer_duration" formatted="false">Тривалість цільового буфера в мілісекундах.
 Вищі значення полегшують роботу алгоритму буферизації, але можуть викликати помітну затримку звуку.</string>
-    <string name="core_help_audio_audio_channel_layout" formatted="false">Визначає звуковий формат RPCS3.
-Використовуйте «Авто», щоб дозволити RPCS3 вибрати найкращий формат на основі аудіопристрою та емульованого аудіоформату.</string>
+    <string name="core_help_audio_audio_channel_layout" formatted="false">Визначає звуковий формат ECC.
+Використовуйте «Авто», щоб дозволити ECC вибрати найкращий формат на основі аудіопристрою та емульованого аудіоформату.</string>
     <string name="core_help_audio_audio_device" formatted="false">Контролює, який пристрій використовується аудіосистемою.</string>
     <string name="core_help_audio_audio_format" formatted="false">Визначає звуковий формат емуляції.
 Налаштуйте цей параметр, якщо ви хочете переключатися між стереозвуком і об’ємним звуком.
@@ -1225,10 +1227,10 @@
     <string name="core_help_system_enter_button_assignment" formatted="false">Кнопка для входу, прийняття або підтвердження в системних діалогах.
 Виберіть кнопку «Коло», якщо потрібна стандартна конфігурація японських систем і багатьох японських ігор.
 Призначення кнопки «Хрест» у таких випадках може спричиняти плутанину.</string>
-    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">Контролює, який повноекранний режим запитує RPCS3 у драйверів під час використання рендерера Vulkan.
+    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">Контролює, який повноекранний режим запитує ECC у драйверів під час використання рендерера Vulkan.
 Автоматично дозволить водієві вибрати відповідний режим, тоді як інші параметри підкажуть водіям, чи варто їм використовувати ексклюзивний або безрамковий повноекранний режим.
-Використання опції «Віддавати перевагу безрамковому повноекранному режиму» може допомогти, якщо у вас виникають проблеми з потоковою трансляцією гри RPCS3 або якщо ваша система неправильно вмикає режим HDR під час повноекранного режиму.</string>
-    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">Автоматично закривати RPCS3 під час закриття гри або коли гра закривається сама.</string>
+Використання опції «Віддавати перевагу безрамковому повноекранному режиму» може допомогти, якщо у вас виникають проблеми з потоковою трансляцією гри ECC або якщо ваша система неправильно вмикає режим HDR під час повноекранного режиму.</string>
+    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">Автоматично закривати ECC під час закриття гри або коли гра закривається сама.</string>
     <string name="core_help_core_rsx_fifo_fetch_accuracy" formatted="false">«Швидкий» є найменш точним параметром, RSX не емулює атомарний буфер FIFO.
 &quot;Atomic&quot; значно покращує стабільність у багатьох іграх з невеликим погіршенням продуктивності.
 &quot;Atomic &amp; Ordered&quot; є найточнішим, але найповільнішим і без особливих переваг у стабільності в іграх.</string>
@@ -1241,7 +1243,7 @@
 Якщо не впевнені, не використовуйте цю опцію.</string>
     <string name="core_help_video_force_hardware_msaa_resolve" formatted="false">Змушує MSAA використовувати можливості вирішення головного графічного процесора для всіх операцій вибірки.
 Цей параметр призводить до зниження продуктивності, а також до ризику візуальних артефактів, але може давати чіткіші візуальні ефекти, якщо ввімкнено MSAA.</string>
-    <string name="core_help_video_framebuffer_aliasing_heuristic_bias" formatted="false">Керує тим, як RPCS3 розпізнає цілі візуалізації, де колір і глибина є псевдонімами тієї самої пам’яті. Авто рекомендовано для більшості ігор.
+    <string name="core_help_video_framebuffer_aliasing_heuristic_bias" formatted="false">Керує тим, як ECC розпізнає цілі візуалізації, де колір і глибина є псевдонімами тієї самої пам’яті. Авто рекомендовано для більшості ігор.
 · Авто — це існуюча поведінка, упереджена в бік глибини.
 · Prefer Color зберігає прив’язку кольорів, коли кольоровий запис увімкнено, а глибинний запис — ні. Виправляє відсутню геометрію в деяких відкладених рендерерах (наприклад, Starhawk) за рахунок пропуску перевірки глибини для цього малюнка.
 · Переважна глибина наразі така сама, як Авто.</string>
@@ -1256,7 +1258,7 @@
     <string name="core_help_video_handle_rsx_memory_tiling" formatted="false">Дотримуйтеся конфігурації мозаїки пам’яті RSX під час запису даних GPU у пам’ять vm.
 Це може виправити пошкодження графіки, які спостерігаються, коли ввімкнено параметри Read Color або Read Depth.</string>
     <string name="core_help_core_hook_static_functions" formatted="false">Дозволяє підключити деякі функції, такі як \'memcpy\', замінюючи їх реалізаціями високого рівня. Може нічого не робити або щось ламати. Експериментальний.</string>
-    <string name="core_help_net_internet_enabled" formatted="false">Якщо встановлено значення Connected, RPCS3 дозволить програмам використовувати ваше підключення до Інтернету.</string>
+    <string name="core_help_net_internet_enabled" formatted="false">Якщо встановлено значення Connected, ECC дозволить програмам використовувати ваше підключення до Інтернету.</string>
     <string name="core_help_input_output_io_debug_overlay" formatted="false">Забезпечує графічне накладання зі значеннями введення для гравця 1.
 Це відображається, лише якщо накладення налагодження вимкнено.
 Якщо не впевнені, не використовуйте цю опцію.</string>
@@ -1340,7 +1342,7 @@ FidelityFX наразі не працює зі стереозвуком 3D.</str
     <string name="core_help_miscellaneous_pause_emulation_during_home_menu" formatted="false">Якщо ввімкнено, відкриття головного меню призведе до призупинення емуляції.
 У той час як більшість ігор призупиняються самі, поки відображається головне меню, деякі цього не роблять.
 У цьому випадку може бути корисно призупиняти емуляцію кожного разу, коли відкрито головне меню.</string>
-    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">Автоматично призупиняти емуляцію, коли RPCS3 втрачає фокус або програма неактивна, щоб заощадити енергію та зменшити використання ЦП.
+    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">Автоматично призупиняти емуляцію, коли ECC втрачає фокус або програма неактивна, щоб заощадити енергію та зменшити використання ЦП.
 Зверніть увагу, що призупинення емуляції загалом не є ідеальним і може бути несумісним з усіма іграми.
 Хоча зараз він також призупиняє ігровий процес, не рекомендується покладатися на нього, оскільки така поведінка може змінитися в майбутньому, і це не є метою цього налаштування.</string>
     <string name="core_help_core_enable_performance_report" formatted="false">Вимірюйте певні події та роздрукуйте діаграму після зупинки емулятора. Не вмикати, якщо не буде запропоновано.</string>
@@ -1385,8 +1387,8 @@ FidelityFX наразі не працює зі стереозвуком 3D.</str
 Для цього потрібна служба D-Bus org.freedesktop.ScreenSaver у Linux.
 Цей параметр буде вимкнено, якщо поточна платформа не підтримує контроль сну дисплея.</string>
     <string name="core_help_net_psn_country" formatted="false">Змінює країну RPCN.</string>
-    <string name="core_help_net_psn_status" formatted="false">Якщо встановлено RPCN, RPCS3 використовуватиме сервер RPCN як з’єднання PSN, якщо гра підтримується.
-Якщо встановлено Симуляція, RPCS3 намагатиметься підробити з’єднання PSN, але будь-яка фактична спроба використання функцій PSN може призвести до помилок або збоїв.
+    <string name="core_help_net_psn_status" formatted="false">Якщо встановлено RPCN, ECC використовуватиме сервер RPCN як з’єднання PSN, якщо гра підтримується.
+Якщо встановлено Симуляція, ECC намагатиметься підробити з’єднання PSN, але будь-яка фактична спроба використання функцій PSN може призвести до помилок або збоїв.
 Симуляція доступна лише в настроюваних конфігураціях.</string>
     <string name="core_help_video_read_color_buffers" formatted="false">Читає дані кольору з емульованої пам’яті PS3 перед малюванням. Може виправити відсутні зображення або ефекти, коли гра змінює цілі відтворення через CPU; додаткові передавання можуть знизити швидкість.</string>
     <string name="core_help_video_read_depth_buffer" formatted="false">Читає дані глибини з емульованої пам’яті PS3 перед малюванням. Потрібне окремим іграм із помилками глибини; додаткові передавання можуть знизити продуктивність.</string>
@@ -1396,7 +1398,7 @@ FidelityFX наразі не працює зі стереозвуком 3D.</str
 · Precise є найточнішим для поведінки PS3. Необхідний для точного зображення в деяких назвах, таких як Demon\'s Souls і The Darkness.
 · Приблизно — це набагато швидший спосіб генерувати дані оклюзії, які не завжди можуть збігатися з тими, що генерує PS3. Добре працює з більшістю ігор для PS3.
 · Relaxed повністю змінює метод синхронізації та може значно підвищити продуктивність в одних іграх або повністю зламати інші.</string>
-    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">Дозволяє використовувати класичні буфери OpenGL, що дозволяє інструментам захоплення працювати з RPCS3, наприклад RenderDoc.
+    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">Дозволяє використовувати класичні буфери OpenGL, що дозволяє інструментам захоплення працювати з ECC, наприклад RenderDoc.
 Також дозволяє Vulkan використовувати маркери налагодження для кращих записів Renderdoc.
 Якщо не впевнені, не використовуйте цю опцію.</string>
     <string name="core_help_video_renderer" formatted="false">На Android рекомендовано Vulkan. OpenGL використовує шар сумісності OpenGL ES і може допомогти з графічними проблемами в окремих іграх.</string>
@@ -1470,13 +1472,13 @@ Over-Under ближче до рідного стереовиходу, але п�
 Може вирішити рідкісні випадки відсутності графіки та мерехтіння.
 Якщо не впевнені, не використовуйте цю опцію.</string>
     <string name="core_help_video_strict_texture_flushing" formatted="false">Примусове змивання текстури навіть у ситуаціях, коли це не потрібно/правильно. Відомо, що викликає візуальні артефакти, але корисно для налагодження певних проблем кешу текстур.</string>
-    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">Коли цей режим увімкнено, емуляція завершується під час збереження, а файл savestate приховується після завантаження, запобігаючи повторному використанню RPCS3.
+    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">Коли цей режим увімкнено, емуляція завершується під час збереження, а файл savestate приховується після завантаження, запобігаючи повторному використанню ECC.
 Цей режим схожий на сплячий режим емуляції: якщо ви не хочете мати можливість шахраювати за допомогою savestates під час гри, подумайте про використання цього режиму.
-Зауважте, що файл savestate не зник повністю, а просто проігнорований RPCS3. За потреби ви можете перезапустити його вручну.</string>
+Зауважте, що файл savestate не зник повністю, а просто проігнорований ECC. За потреби ви можете перезапустити його вручну.</string>
     <string name="core_help_video_texture_lod_bias_addend" formatted="false">Змінює точність вибірки текстури. (Невеликі зміни мають великий ефект.)
 Уникайте використання значень за межами діапазону від -12 до +12, якщо ви не впевнені.
 Від -3 до +3 достатньо для більшості випадків використання</string>
-    <string name="core_help_core_thread_scheduler_mode" formatted="false">Контролюйте, як RPCS3 використовує потоки вашої системи.
+    <string name="core_help_core_thread_scheduler_mode" formatted="false">Контролюйте, як ECC використовує потоки вашої системи.
 Кожен параметр значною мірою залежить від гри та вашого ЦП. Рекомендується спробувати кожен варіант, щоб з’ясувати, який з них працює найкраще.
 Зміна планувальника потоків не підтримується на ЦП з менш ніж 12 потоками.</string>
     <string name="core_help_system_time_format" formatted="false">Виберіть формат часу PS3.</string>
@@ -1498,7 +1500,7 @@ Over-Under ближче до рідного стереовиходу, але п�
     <string name="core_help_video_vsync_mode" formatted="false">Забезпечує вертикальну синхронізацію для усунення розривів.
 Адаптивний режим - надає перевагу підтримці продуктивності. Він може пропускати кадри або навіть розриватися, щоб уникнути зниження частоти кадрів гри.
 Повний режим - розрив заборонено, навіть якщо продуктивність знижена. Цей режим за замовчуванням обмежує вашу частоту кадрів до частоти оновлення дисплея, якщо її не змінити на панелі керування драйвера.</string>
-    <string name="core_help_video_vulkan_adapter" formatted="false">У системах із кількома GPU виберіть, який GPU використовувати в RPCS3 під час використання Vulkan.
+    <string name="core_help_video_vulkan_adapter" formatted="false">У системах із кількома GPU виберіть, який GPU використовувати в ECC під час використання Vulkan.
 Це не потрібно, якщо використовується OpenGL.</string>
     <string name="core_help_video_vulkan_asynchronous_queue_scheduler" formatted="false">Визначає, як планувати завдання асинхронних обчислень графічного процесора під час використання асинхронної потокової передачі.
 Використовуйте «Безпечний» режим для більшої сумісності зі специфікаціями за рахунок певних витрат ЦП. Цей параметр працює з усіма пристроями.
@@ -1507,7 +1509,7 @@ Over-Under ближче до рідного стереовиходу, але п�
 Може підвищити продуктивність потужніших графічних процесорів із запасом запасу.
 Працює лише з рендерером Vulkan і має значну користь від увімкнення MTRSX, якщо у вас потужний ЦП.</string>
     <string name="core_help_miscellaneous_window_title_format" formatted="false">Налаштуйте назву вікна гри.
-Зміна цього та/або додавання частоти кадрів може призвести до того, що застаріле програмне забезпечення для запису не помітить RPCS3 із помилками.</string>
+Зміна цього та/або додавання частоти кадрів може призвести до того, що застаріле програмне забезпечення для запису не помітить ECC із помилками.</string>
     <string name="core_help_video_write_color_buffers" formatted="false">Увімкніть цю опцію, якщо у грі відсутня графіка або пошкоджене освітлення.
 У деяких випадках може погіршити продуктивність і викликати заїкання.
 Необхідний для Demon\'s Souls.</string>
@@ -1802,7 +1804,7 @@ Over-Under ближче до рідного стереовиходу, але п�
     <string name="profile_player">Гравець</string>
     <string name="profile_player_blocked">Гравця заблоковано.</string>
     <string name="profile_player_card_brand">КАРТКА ГРАВЦЯ EmuCoreC</string>
-    <string name="profile_player_card_footer">PS3 memories, tracked by EmuCoreC</string>
+    <string name="profile_player_card_footer">Спогади про PS3 зберігає EmuCoreC</string>
     <string name="profile_player_card_share">Поділитися карткою гравця</string>
     <string name="profile_player_card_share_text">Знайдіть мене в EmuCoreC: %1$s</string>
     <string name="profile_player_id_format">ID гравця: %1$s</string>
@@ -2133,7 +2135,7 @@ Over-Under ближче до рідного стереовиходу, але п�
     <string name="projects_open_failed">Не вдалося відкрити посилання</string>
     <string name="projects_desc_x">Бібліотека, лаунчер та емулятор PlayStation 2 із ядром на основі PCSX2, адаптованим для Android.</string>
     <string name="projects_desc_a">Бібліотека, лаунчер та емулятор PSP із вбудованим ядром PPSSPP і рендерингом через Vulkan або OpenGL ES.</string>
-    <string name="projects_desc_c">Експериментальний емулятор PlayStation 3 із ядром на основі RPCS3, бібліотекою ігор, інсталяторами та трофеями.</string>
+    <string name="projects_desc_c">Експериментальний емулятор PlayStation 3 із ядром ECC, бібліотекою ігор, інсталяторами та трофеями.</string>
     <string name="projects_desc_d">Оболонка для десяти родин консолей Nintendo: 3DS, DS, N64, GameCube, Wii, Game Boy, GBA, NES і SNES.</string>
     <string name="projects_desc_h">Оболонка для Sega з вбудованими ядрами для Dreamcast, аркадних автоматів, Mega Drive, Master System, Saturn і Model 3.</string>
     <string name="projects_desc_r">Емулятор і бібліотека PlayStation 1 з ядром ECR, JIT для ARM64 та власною оболонкою BIOS.</string>

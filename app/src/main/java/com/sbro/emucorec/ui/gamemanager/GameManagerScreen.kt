@@ -3,6 +3,7 @@
 
 package com.sbro.emucorec.ui.gamemanager
 
+import com.sbro.emucorec.core.DisplayResolution
 import com.sbro.emucorec.ui.settings.gyroSettingsShown
 import com.sbro.emucorec.ui.settings.touchSettingsShown
 import com.sbro.emucorec.ui.common.tvChosen
@@ -223,6 +224,7 @@ fun GameManagerScreen(
                             onOpenGpuDriverManager = { onOpenGpuDriverManager(uiState.selectedTitleId) },
                             onDriverOverrideSelected = viewModel::selectCustomDriverOverride
                         )
+                        DisplayResolutionSection(uiState.config, uiState.defaults, viewModel::updateSelected)
                         GameCoreSettings(
                             Ps3CoreSettingsCategory.Graphics,
                             uiState.selectedTitleId,
@@ -456,6 +458,23 @@ private fun GamePicker(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun DisplayResolutionSection(
+    config: Ps3CoreConfig,
+    defaults: Ps3CoreConfig,
+    onUpdate: ((Ps3CoreConfig) -> Ps3CoreConfig) -> Unit
+) {
+    SectionCard(title = stringResource(R.string.settings_tab_graphics)) {
+        IntChoiceRow(
+            title = stringResource(R.string.settings_display_resolution),
+            description = stringResource(R.string.settings_help_display_resolution),
+            selected = config.displayResolution,
+            options = DisplayResolution.options(stringResource(R.string.settings_display_resolution_screen)),
+            onReset = { onUpdate { it.copy(displayResolution = defaults.displayResolution) } }
+        ) { value -> onUpdate { it.copy(displayResolution = value) } }
     }
 }
 

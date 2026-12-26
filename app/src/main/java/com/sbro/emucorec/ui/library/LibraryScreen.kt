@@ -3,8 +3,14 @@
 
 package com.sbro.emucorec.ui.library
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.pm.ShortcutManagerCompat
+import com.sbro.emucorec.tv.LocalTvFilePicker
+import com.sbro.emucorec.tv.TvFilePurpose
 import com.sbro.emucorec.ui.common.focusFrame
+import com.sbro.emucorec.ui.common.safeLaunch
+import com.sbro.emucorec.ui.common.showNoDocumentPickerMessage
 import com.sbro.emucorec.ui.theme.style.FilledTonalButton
 import androidx.compose.material.icons.rounded.Archive
 import androidx.compose.ui.focus.focusRequester
@@ -138,6 +144,16 @@ fun LibraryScreen(
     val density = LocalDensity.current
     val customization = LocalCustomizationSettings.current
     val refreshClick = rememberDebouncedClick(onClick = viewModel::refresh)
+    val tvFiles = LocalTvFilePicker.current
+    val gameFolderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            viewModel.addGameDirectory(uri) { _, message -> Toast.makeText(context, message, Toast.LENGTH_SHORT).show() }
+        }
+    }
+    val chooseFolderClick = rememberDebouncedClick {
+        tvFiles?.expect(TvFilePurpose.GAMES)
+        gameFolderPicker.safeLaunch(null) { context.showNoDocumentPickerMessage() }
+    }
     val layoutPreferences = remember(context) { LibraryLayoutPreferences(context) }
     var layoutMode by rememberSaveable {
         mutableStateOf(
@@ -409,12 +425,44 @@ fun LibraryScreen(
 
         if (uiState.items.isEmpty() && (!uiState.isLoading || uiState.hasLoadedOnce)) {
             item {
+                // The folders open, but there is no game in them yet.
+                val foldersAreEmpty = uiState.query.isBlank() && uiState.hasGameFolders
                 EmptyStateCard(
                     icon = if (uiState.query.isBlank()) Icons.Rounded.FolderOpen else Icons.Rounded.Search,
                     title = stringResource(if (uiState.query.isBlank()) R.string.library_empty_title else R.string.home_empty_search_title),
-                    body = stringResource(if (uiState.query.isBlank()) R.string.library_empty_body else R.string.home_empty_search_subtitle),
+                    body = stringResource(
+                        when {
+                            foldersAreEmpty -> R.string.library_folders_empty_body
+                            uiState.query.isBlank() -> R.string.library_empty_body
+                            else -> R.string.home_empty_search_subtitle
+                        }
+                    ),
                     action = {
-                        if (uiState.query.isBlank()) {
+                        if (foldersAreEmpty) {
+                            Button(
+                                shape = neonButtonShape(),
+                                onClick = chooseFolderClick,
+                                modifier = Modifier.focusRequester(startFocus)
+                            ) {
+                                Icon(Icons.Rounded.FolderOpen, contentDescription = null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(stringResource(R.string.library_choose_another_folder))
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            if (tv && onInstallGame != null) {
+                                FilledTonalButton(shape = neonButtonShape(), onClick = onInstallGame) {
+                                    Icon(Icons.Rounded.Archive, contentDescription = null)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(stringResource(R.string.shell_install_content))
+                                }
+                                Spacer(Modifier.height(10.dp))
+                            }
+                            FilledTonalButton(shape = neonButtonShape(), onClick = refreshClick) {
+                                Icon(Icons.Rounded.Refresh, contentDescription = null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(stringResource(R.string.library_refresh))
+                            }
+                        } else if (uiState.query.isBlank()) {
                             if (tv && onInstallGame != null) {
                                 Button(
                                     shape = neonButtonShape(),

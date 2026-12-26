@@ -22,6 +22,8 @@ import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material3.Icon
+import com.sbro.emucorec.ui.common.tvFocusFrame
+import com.sbro.emucorec.ui.common.tvFocusGroup
 import com.sbro.emucorec.ui.theme.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -113,7 +115,7 @@ internal fun GameMenuEdgeHandleSection() {
                 modifier = Modifier.padding(horizontal = SettingsSectionRowPadding)
             )
             FadingLazyRow(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().tvFocusGroup(),
                 contentPadding = PaddingValues(horizontal = SettingsSectionRowPadding),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -254,6 +256,8 @@ private fun HandleStylePreview(
         Surface(
             modifier = Modifier
                 .size(width = 76.dp, height = 96.dp)
+                .tvChosen(selected)
+                .tvFocusFrame(shape, outlined = selected)
                 .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
             shape = shape,
             color = Color.Transparent,

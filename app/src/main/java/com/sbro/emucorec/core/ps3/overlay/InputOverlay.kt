@@ -25,7 +25,7 @@ import kotlin.concurrent.thread
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** Translates EmuCoreC's per-control overlay events to complete RPCS3 pad snapshots. */
+/** Translates EmuCoreC's per-control overlay events to complete ECC pad snapshots. */
 class InputOverlay(context: Context) : KeyboardMousePadSink {
     private val emulator = context as? Emulator
     private val repository = Ps3GameSettingsRepository(context)
@@ -49,7 +49,7 @@ class InputOverlay(context: Context) : KeyboardMousePadSink {
     private var rightX = STICK_CENTER
     private var rightY = STICK_CENTER
 
-    // Keyboard and mouse keep their own held state. The snapshot sent to RPCS3 is the union of
+    // Keyboard and mouse keep their own held state. The snapshot sent to ECC is the union of
     // these lanes and the legacy physical/touch lane, so one source releasing a button cannot
     // clear the same button while another source still holds it.
     private var mappedInputSeen = false
@@ -159,7 +159,7 @@ class InputOverlay(context: Context) : KeyboardMousePadSink {
         pushLocked()
     }
 
-    /** Applies the per-game physical-pad profile before sending an axis to RPCS3. */
+    /** Applies the per-game physical-pad profile before sending an axis to ECC. */
     fun setPhysicalAxis(axis: Int, value: Short) {
         physicalInputSeen = true
         syncControllerAttachment()

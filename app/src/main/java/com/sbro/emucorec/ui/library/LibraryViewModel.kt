@@ -21,7 +21,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 data class LibraryUiState(
@@ -29,13 +32,17 @@ data class LibraryUiState(
     val query: String = "",
     val isLoading: Boolean = true,
     val hasLoadedOnce: Boolean = false,
+    val hasGameFolders: Boolean = false,
     val showCoreResetDialog: Boolean = false
 )
 
 class LibraryViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = InstalledGameRepository()
+    @Volatile
     private var allItems: List<InstalledPs3Game> = emptyList()
+    private val scanMutex = Mutex()
+    private val publishLock = Any()
     private var pendingCoreFingerprint: String? = null
 
     private val _uiState = MutableStateFlow(LibraryUiState())
@@ -61,7 +68,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                 CoreUpdateResetAction.STORE_SILENTLY ->
                     preferences.lastCoreBinaryFingerprint = currentFingerprint
                 CoreUpdateResetAction.PROMPT ->
-                    _uiState.value = _uiState.value.copy(showCoreResetDialog = true)
+                    _uiState.update { it.copy(showCoreResetDialog = true) }
                 CoreUpdateResetAction.NONE -> Unit
             }
         }
@@ -80,9 +87,9 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     fun refresh() {
         val context = getApplication<Application>()
         viewModelScope.launch(Dispatchers.IO) {
-            _uiState.value = _uiState.value.copy(isLoading = true)
+            _uiState.update { it.copy(isLoading = true) }
             val isFirstLoad = !_uiState.value.hasLoadedOnce
-            allItems = scanGames(context)
+            scanGames(context)
             // The first scan after onboarding can run before the picked folder
             // (or a storage migration) has settled. Retry the initial load a
             // few times when it comes back empty; keep isLoading = true so
@@ -90,7 +97,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
             if (isFirstLoad && allItems.isEmpty()) {
                 for (attempt in 1..3) {
                     kotlinx.coroutines.delay(1_200)
-                    allItems = scanGames(context)
+                    scanGames(context)
                     if (allItems.isNotEmpty()) break
                 }
             }
@@ -98,12 +105,12 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    private fun scanGames(context: Context): List<InstalledPs3Game> =
+    /** One scan at a time: of two at once the older could finish last and put its list over the newer one. */
+    private suspend fun scanGames(context: Context) = scanMutex.withLock {
         runCatching { repository.loadInstalledGames(context) }
-            .getOrElse { error ->
-                Log.e("LibraryViewModel", "Game library scan failed", error)
-                allItems
-            }
+            .onSuccess { allItems = it }
+            .onFailure { error -> Log.e("LibraryViewModel", "Game library scan failed", error) }
+    }
 
     fun deleteInstalledGame(titleId: String, onComplete: (Boolean) -> Unit) {
         val context = getApplication<Application>()
@@ -114,11 +121,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                     false
                 }
             if (deleted) {
-                allItems = runCatching { repository.loadInstalledGames(context) }
-                    .getOrElse { error ->
-                        Log.e("LibraryViewModel", "Game library scan failed", error)
-                        allItems
-                    }
+                scanGames(context)
                 publishState()
                 InstallStateBus.notifyCompleted()
             }
@@ -130,7 +133,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
 
     fun resetGeneratedCoreState() {
         if (!_uiState.value.showCoreResetDialog) return
-        _uiState.value = _uiState.value.copy(showCoreResetDialog = false)
+        _uiState.update { it.copy(showCoreResetDialog = false) }
         val context = getApplication<Application>()
         viewModelScope.launch(Dispatchers.IO) {
             CoreMaintenanceRepository(context).resetGeneratedCoreState()
@@ -147,7 +150,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
 
     fun dismissCoreResetPrompt() {
         if (!_uiState.value.showCoreResetDialog) return
-        _uiState.value = _uiState.value.copy(showCoreResetDialog = false)
+        _uiState.update { it.copy(showCoreResetDialog = false) }
         val context = getApplication<Application>()
         viewModelScope.launch(Dispatchers.IO) {
             AppPreferences(context).lastCoreBinaryFingerprint = resolveCoreFingerprint(context)
@@ -157,23 +160,32 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     private suspend fun resolveCoreFingerprint(context: Application): String? =
         pendingCoreFingerprint ?: CoreBinaryFingerprint.current(context)
 
-    fun updateQuery(query: String) {
-        _uiState.value = _uiState.value.copy(query = query)
-        publishState()
+    fun updateQuery(query: String) = synchronized(publishLock) {
+        _uiState.update { it.copy(query = query, items = matchingItems(query)) }
     }
 
+    /** Called from several threads: one at a time, so the last to publish has the newest library. */
     private fun publishState() {
-        val query = _uiState.value.query.trim()
-        val filteredItems = allItems.filter {
+        val hasGameFolders = AppPreferences(getApplication<Application>()).gameDirectories.isNotEmpty()
+        synchronized(publishLock) {
+            _uiState.update {
+                it.copy(
+                    items = matchingItems(it.query),
+                    isLoading = false,
+                    hasLoadedOnce = true,
+                    hasGameFolders = hasGameFolders
+                )
+            }
+        }
+    }
+
+    private fun matchingItems(rawQuery: String): List<InstalledPs3Game> {
+        val query = rawQuery.trim()
+        return allItems.filter {
             query.isBlank() ||
                 it.title.contains(query, ignoreCase = true) ||
                 it.titleId.contains(query, ignoreCase = true)
         }
-        _uiState.value = _uiState.value.copy(
-            items = filteredItems,
-            isLoading = false,
-            hasLoadedOnce = true
-        )
     }
 
     fun addGameDirectory(uri: android.net.Uri, onResult: (Boolean, String) -> Unit) {
@@ -189,11 +201,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                 )
             }
 
-            allItems = runCatching { repository.loadInstalledGames(context) }
-                .getOrElse { error ->
-                    Log.e("LibraryViewModel", "Game library scan failed", error)
-                    allItems
-                }
+            scanGames(context)
             publishState()
             InstallStateBus.notifyCompleted()
 

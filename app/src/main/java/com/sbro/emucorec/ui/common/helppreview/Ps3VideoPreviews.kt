@@ -15,7 +15,7 @@ private fun onSceneSideBySide(drawer: PreviewDrawer, labels: Pair<Int, Int>? = n
     CustomPreview(drawer, usesScene = true, layout = PreviewLayout.SideBySide, labels = labels)
 
 /**
- * Help previews for the RPCS3 video, overlay and audio options: renderer, resolution, scaling, shaders,
+ * Help previews for the ECC video, overlay and audio options: renderer, resolution, scaling, shaders,
  * ZCULL, buffers, frame pacing, performance overlay, shader loading dialog, 3D/VR, frame generation, audio.
  * The scene effects for resolution, filtering, sharpening, aspect ratio, V-Sync and the frame limiter are
  * registered in HelpPreview.kt; the audio sliders live in the audio family file.

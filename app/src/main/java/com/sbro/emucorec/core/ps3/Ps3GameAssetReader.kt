@@ -19,7 +19,7 @@ data class Ps3XmbGameAssets(
 
 /**
  * Extracts and caches ICON0.PNG, PIC0.PNG, PIC1.PNG, and SND0.AT3 for both
- * folder PS3 games and ISO disc images without starting the RPCS3 core.
+ * folder PS3 games and ISO disc images without starting the ECC core.
  */
 object Ps3GameAssetReader {
     fun loadForGame(context: Context, game: InstalledPs3Game): Ps3XmbGameAssets {

@@ -4,7 +4,7 @@
     <string name="emulation_portal_search">आकृतियाँ खोजें</string>
     <string name="emulation_portal_real_active">एक भौतिक पोर्टल जुड़ा है।</string>
     <string name="emulation_portal_import_failed">आकृति लोड नहीं हो सकी।</string>
-    <string name="emulation_quickbar_home_menu">RPCS3 होम मेनू</string>
+    <string name="emulation_quickbar_home_menu">ECC होम मेनू</string>
     <string name="onboarding_storage_title">एमुलेटर स्टोरेज</string>
     <string name="onboarding_status_install_firmware">Sony का आधिकारिक PS3 सिस्टम सॉफ़्टवेयर इंस्टॉल करें।</string>
     <string name="onboarding_status_ready">सेटअप पूरा हुआ।</string>
@@ -23,6 +23,8 @@
     <string name="library_search_hint">इंस्टॉल किए गए गेम खोजें</string>
     <string name="library_empty_title">कोई गेम नहीं मिला</string>
     <string name="library_empty_body">गेम स्क्रीन पर गेम इंस्टॉल करें, फिर लाइब्रेरी को रिफ्रेश करें।</string>
+    <string name="library_folders_empty_body">चुने गए फ़ोल्डरों में कोई समर्थित गेम नहीं है। वहाँ गेम कॉपी करें या दूसरा फ़ोल्डर चुनें।</string>
+    <string name="library_choose_another_folder">दूसरा फ़ोल्डर चुनें</string>
     <string name="detail_launch">गेम शुरू करें</string>
     <string name="detail_delete_game">गेम हटाएं</string>
     <string name="detail_delete_game_confirm_title">इंस्टॉल किया गया गेम हटाएं?</string>
@@ -118,6 +120,9 @@
     <string name="settings_gpu_driver_custom">कस्टम</string>
     <string name="settings_gpu_driver_installed">इंस्टॉल किए गए ड्राइवर</string>
     <string name="settings_help_gpu_driver">सिस्टम Vulkan ड्राइवर और कस्टम ड्राइवर के बीच चुनें।\n\nCustom driver मुख्य रूप से compatible Adreno devices पर उपयोगी है जब system Vulkan driver में graphics bugs या weak performance हो। Mali, PowerVR, unknown GPUs या custom driver crashes में system driver रखें।</string>
+    <string name="settings_display_resolution">डिस्प्ले रिज़ॉल्यूशन</string>
+    <string name="settings_display_resolution_screen">स्क्रीन</string>
+    <string name="settings_help_display_resolution">स्क्रीन पर भेजी जाने वाली तस्वीर का रिज़ॉल्यूशन घटाता है और डिस्प्ले खुद उसे पूरे आकार में फैलाता है। GPU को कम पिक्सेल भरने पड़ते हैं, इसलिए कमज़ोर डिवाइस गेम तेज़ चला सकते हैं, कम गर्म हो सकते हैं और कम बैटरी खर्च कर सकते हैं। “स्क्रीन” पूरी गुणवत्ता रखता है, 1080p उसके करीब है, 720p संतुलित है, और 540p सबसे तेज़ लेकिन सबसे कम साफ़ है। मेनू और टच बटन साफ़ रहते हैं।</string>
     <string name="settings_gpu_driver_remove">ड्राइवर हटाएं</string>
     <string name="settings_gpu_driver_none_installed">अभी तक कोई कस्टम GPU ड्राइवर इंस्टॉल नहीं किया गया है।</string>
     <string name="settings_gpu_driver_install_failed">GPU ड्राइवर इंस्टॉलेशन विफल रहा।</string>
@@ -131,12 +136,11 @@
     <string name="settings_gpu_driver_status_broken">ड्राइवर आर्काइव अपूर्ण है: %1$s नहीं मिला</string>
     <string name="settings_gpu_driver_status_broken_desc">ड्राइवर मेटाडेटा मौजूद है, लेकिन Vulkan लाइब्रेरी गायब है। ड्राइवर को फिर से इंस्टॉल करें।</string>
     <string name="settings_emulation_core">एमुलेशन कोर</string>
-    <string name="settings_based_on_rpcsx">RPCS3 पर आधारित</string>
     <string name="settings_developer">डेवलपर</string>
     <string name="settings_created_by_sbro">Sashkin Apps द्वारा निर्मित</string>
     <string name="settings_play_store_profile">Play Store प्रोफ़ाइल</string>
     <string name="settings_core_source_code">कोर सोर्स कोड</string>
-    <string name="settings_core_source_description">EmuCoreC अपना Android इंटरफ़ेस उपयोग करता है। केवल एमुलेशन कोर RPCS3 पर आधारित है।</string>
+    <string name="settings_core_source_description">ECC, EmuCoreC का एमुलेशन कोर है। इसका सोर्स कोड GPL-2.0 लाइसेंस के तहत खुला है।</string>
     <string name="shell_setup_section">इंस्टॉलेशन</string>
     <string name="shell_library_section">लाइब्रेरी</string>
     <string name="shell_tools_section">उपकरण</string>
@@ -250,7 +254,7 @@
     <string name="settings_tab_updates">अपडेट</string>
     <string name="settings_about_version">ऐप का वर्ज़न</string>
     <string name="settings_about_version_value">वर्ज़न %1$s</string>
-    <string name="settings_about_body_extended">EmuCoreC, PS3 एमुलेशन को Android पर एक फोकस मोबाइल इंटरफ़ेस, लोकल लाइब्रेरी मैनेजमेंट और RPCS3-आधारित एमुलेशन कोर के साथ लाता है।</string>
+    <string name="settings_about_body_extended">EmuCoreC, PS3 एमुलेशन को Android पर एक फोकस मोबाइल इंटरफ़ेस, लोकल लाइब्रेरी मैनेजमेंट और ECC एमुलेशन कोर के साथ लाता है।</string>
     <string name="settings_about_community_title">कम्युनिटी और सपोर्ट</string>
     <string name="settings_about_repository">EmuCoreC रिपॉजिटरी</string>
     <string name="settings_about_repository_desc">सोर्स कोड देखें, समस्याएँ रिपोर्ट करें और GitHub पर डेवलपमेंट को फ़ॉलो करें।</string>
@@ -259,7 +263,6 @@
     <string name="settings_about_support">EmuCoreC को सपोर्ट करें</string>
     <string name="settings_about_support_desc">Patreon मेंबरशिप के ज़रिए डेवलपमेंट को जारी रखने में मदद करें।</string>
     <string name="settings_play_store_profile_desc">डेवलपर के और Android ऐप देखें।</string>
-    <string name="settings_rpcsx_repository_desc">मूल RPCS3 प्रोजेक्ट रिपॉजिटरी खोलें।</string>
     <string name="settings_updates_version_label">वर्ज़न</string>
     <string name="settings_updates_open_release">रिलीज़ पेज खोलें</string>
     <string name="settings_updates_release_notes_title">नया क्या है</string>
@@ -650,7 +653,7 @@
     <string name="home_empty_library_title">अभी तक कोई गेम इंस्टॉल नहीं हुआ है</string>
     <string name="home_recent_titles_title">हाल ही में खेले गए</string>
     <string name="onboarding_page_1_title">Android पर PlayStation 3</string>
-    <string name="onboarding_page_1_body">RPCS3 कोर के साथ Android पर अपने PS3 गेम खेलें।</string>
+    <string name="onboarding_page_1_body">ECC कोर के साथ Android पर अपने PS3 गेम खेलें।</string>
     <string name="onboarding_page_2_title">आपकी गेम लाइब्रेरी</string>
     <string name="onboarding_page_2_body">आपके इंस्टॉल किए गए गेम एक लाइब्रेरी में एकत्र किए जाते हैं।</string>
     <string name="onboarding_page_3_title">इन-बिल्ट कैटलॉग</string>
@@ -674,20 +677,19 @@
     <string name="install_choice_title">PS3 सामग्री इंस्टॉल करें</string>
     <string name="install_choice_body">PKG/ISO फ़ाइलें, ZIP/RAR आर्काइव चुनें या RAP लाइसेंस इंस्टॉल करें।</string>
     <string name="install_choice_pkg_without_license_note">आप मल्टी-पार्ट ZIP/RAR के सभी वॉल्यूम एक साथ चुन सकते हैं। EmuCoreC उसे सुरक्षित रूप से निकालता है, PS3 सामग्री ढूँढता है, पैकेज भागों को प्राकृतिक क्रम में इंस्टॉल करता है और अस्थायी फ़ाइलें हटा देता है।</string>
-    <string name="ps3_core_settings_unavailable">RPCS3 कोर लोड या आरंभ नहीं किया जा सका।</string>
-    <string name="ps3_core_setting_rejected">RPCS3 कोर ने “%1$s” को अस्वीकार किया।</string>
+    <string name="ps3_core_settings_unavailable">ECC कोर लोड या आरंभ नहीं किया जा सका।</string>
+    <string name="ps3_core_setting_rejected">ECC कोर ने “%1$s” को अस्वीकार किया।</string>
     <string name="ps3_core_setting_default">कोर डिफ़ॉल्ट: %1$s</string>
     <string name="ps3_core_setting_reset_game">इस सेटिंग को वैश्विक मान पर रीसेट करें</string>
     <string name="catalog_open_for_game">कैटलॉग में खोलें</string>
     <string name="catalog_serial_not_found">यह PS3 सीरियल स्थानीय कैटलॉग में नहीं मिला।</string>
-    <string name="settings_rpcs3_repository_desc">मूल PlayStation 3 एमुलेटर RPCS3 का रिपॉज़िटरी। इस परियोजना के आधार कोर के लिए सभी RPCS3 योगदानकर्ताओं का धन्यवाद।</string>
     <string name="settings_tab_audio">ऑडियो</string>
     <string name="settings_tab_network">नेटवर्क</string>
     <string name="settings_tab_advanced">उन्नत</string>
     <string name="shell_launch_system_menu">PS3 शुरू करें</string>
     <string name="system_menu_launch_failed">PS3 सिस्टम मेनू शुरू नहीं किया जा सका।</string>
-    <!-- Core settings: generated from the live RPCS3 config schema. -->
-    <!-- Generated from the live RPCS3 configuration schema. -->
+    <!-- Core settings: generated from the live ECC config schema. -->
+    <!-- Generated from the live ECC configuration schema. -->
     <string name="core_setting_edit">मान संपादित करें</string>
     <string name="core_setting_value">मूल्य</string>
     <string name="core_setting_apply">आवेदन करें</string>
@@ -839,7 +841,7 @@
     <string name="core_label_enter_with_circle">वृत्त सहित प्रवेश करें</string>
     <string name="core_label_enter_with_cross">क्रॉस के साथ प्रवेश करें</string>
     <string name="core_label_exclusive_fullscreen_mode">विशेष फ़ुलस्क्रीन मोड</string>
-    <string name="core_label_exit_rpcs3_when_process_finishes">प्रक्रिया समाप्त होने पर RPCS3 से बाहर निकलें</string>
+    <string name="core_label_exit_rpcs3_when_process_finishes">प्रक्रिया समाप्त होने पर ECC से बाहर निकलें</string>
     <string name="core_label_eyetoy">आँख का खिलौना</string>
     <string name="core_label_eye_toy">@string/core_label_eyetoy</string>
     <string name="core_label_fake">नकली</string>
@@ -948,7 +950,7 @@
     <string name="core_label_pad_handler_sleep_microseconds">पैड हैंडलर नींद (माइक्रोसेकंड)</string>
     <string name="core_label_paint_move_spheres">पेंट चाल क्षेत्रों</string>
     <string name="core_label_pause_emulation_during_home_menu">होम मेनू के दौरान अनुकरण रोकें</string>
-    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">RPCS3 फोकस हानि पर अनुकरण रोकें</string>
+    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">ECC फोकस हानि पर अनुकरण रोकें</string>
     <string name="core_label_performance_overlay">प्रदर्शन निगरानी</string>
     <string name="core_label_performance_report_threshold">प्रदर्शन रिपोर्ट सीमा</string>
     <string name="core_label_play_music_during_boot_sequence">बूट क्रम के दौरान संगीत बजाएं</string>
@@ -995,8 +997,8 @@
     <string name="core_label_resolution_scale">संकल्प पैमाना</string>
     <string name="core_label_rocksmith">रॉकस्मिथ</string>
     <string name="core_label_rpcn">RPCN</string>
-    <string name="core_label_rpcs3_alternative_scheduler">RPCS3 वैकल्पिक अनुसूचक</string>
-    <string name="core_label_rpcs3_scheduler">RPCS3 शेड्यूलर</string>
+    <string name="core_label_rpcs3_alternative_scheduler">ECC वैकल्पिक अनुसूचक</string>
+    <string name="core_label_rpcs3_scheduler">ECC शेड्यूलर</string>
     <string name="core_label_rsx_fifo_fetch_accuracy">RSX FIFO फ़ेच सटीकता</string>
     <string name="core_label_rsx_profiler">RSX प्रोफाइलर</string>
     <string name="core_label_rsxaudio">RSXAudio</string>
@@ -1131,8 +1133,8 @@
     <string name="core_help_audio_rsxaudio_avport" formatted="false">नियंत्रित करता है कि ऑडियो डेटा का नमूना लेने के लिए किस AVपोर्ट का उपयोग किया जाता है।</string>
     <string name="core_help_audio_desired_audio_buffer_duration" formatted="false">लक्ष्य बफ़र अवधि मिलीसेकंड में.
 उच्च मान बफ़रिंग एल्गोरिदम के काम को आसान बनाते हैं, लेकिन ध्यान देने योग्य ऑडियो विलंबता ला सकते हैं।</string>
-    <string name="core_help_audio_audio_channel_layout" formatted="false">RPCS3 का ध्वनि प्रारूप निर्धारित करता है।
-RPCS3 को ऑडियो डिवाइस और अनुकरणित ऑडियो प्रारूप के आधार पर सर्वोत्तम प्रारूप तय करने देने के लिए \'ऑटो\' का उपयोग करें।</string>
+    <string name="core_help_audio_audio_channel_layout" formatted="false">ECC का ध्वनि प्रारूप निर्धारित करता है।
+ECC को ऑडियो डिवाइस और अनुकरणित ऑडियो प्रारूप के आधार पर सर्वोत्तम प्रारूप तय करने देने के लिए \'ऑटो\' का उपयोग करें।</string>
     <string name="core_help_audio_audio_device" formatted="false">नियंत्रित करता है कि ऑडियो बैकएंड द्वारा किस डिवाइस का उपयोग किया जाता है।</string>
     <string name="core_help_audio_audio_format" formatted="false">अनुकरण का ध्वनि प्रारूप निर्धारित करता है।
 यदि आप स्टीरियो और सराउंड साउंड के बीच स्विच करना चाहते हैं तो इस सेटिंग को कॉन्फ़िगर करें।
@@ -1221,10 +1223,10 @@ RPCS3 को ऑडियो डिवाइस और अनुकरणित 
     <string name="core_help_system_enter_button_assignment" formatted="false">सिस्टम संवादों में प्रवेश/स्वीकार/पुष्टि के लिए उपयोग किया जाने वाला बटन।
 इसके बजाय सर्कल बटन का उपयोग करने के लिए इसे बदलें, जो जापानी सिस्टम और कई जापानी खेलों में डिफ़ॉल्ट कॉन्फ़िगरेशन है।
 इन मामलों में क्रॉस बटन निर्दिष्ट होने से अक्सर भ्रम की स्थिति पैदा हो सकती है।</string>
-    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">Vulkan रेंडरर का उपयोग करते समय यह नियंत्रित करता है कि RPCS3 ड्राइवरों से कौन सा फुलस्क्रीन मोड अनुरोध करता है।
+    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">Vulkan रेंडरर का उपयोग करते समय यह नियंत्रित करता है कि ECC ड्राइवरों से कौन सा फुलस्क्रीन मोड अनुरोध करता है।
 ऑटोमैटिक ड्राइवर को एक उपयुक्त मोड चुनने देगा, जबकि अन्य विकल्प ड्राइवरों को संकेत देंगे कि उन्हें एक्सक्लूसिव या बॉर्डरलेस फ़ुलस्क्रीन का उपयोग करना चाहिए या नहीं।
-यदि आपको RPCS3 गेमप्ले स्ट्रीमिंग में समस्या आ रही है या यदि आपका सिस्टम फुलस्क्रीन का उपयोग करते समय गलत तरीके से एचडीआर मोड को सक्षम करता है, तो प्रेफर बॉर्डरलेस फुलस्क्रीन विकल्प का उपयोग करने से मदद मिल सकती है।</string>
-    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">किसी गेम को बंद करते समय, या जब कोई गेम अपने आप बंद हो जाए तो RPCS3 को स्वचालित रूप से बंद कर दें।</string>
+यदि आपको ECC गेमप्ले स्ट्रीमिंग में समस्या आ रही है या यदि आपका सिस्टम फुलस्क्रीन का उपयोग करते समय गलत तरीके से एचडीआर मोड को सक्षम करता है, तो प्रेफर बॉर्डरलेस फुलस्क्रीन विकल्प का उपयोग करने से मदद मिल सकती है।</string>
+    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">किसी गेम को बंद करते समय, या जब कोई गेम अपने आप बंद हो जाए तो ECC को स्वचालित रूप से बंद कर दें।</string>
     <string name="core_help_core_rsx_fifo_fetch_accuracy" formatted="false">&quot;फास्ट&quot; सबसे कम सटीक सेटिंग है, RSX परमाणु FIFO बफर का अनुकरण नहीं करता है।
 &quot;परमाणु&quot; कम प्रदर्शन दंड के साथ कई खेलों में स्थिरता को बहुत लाभ पहुंचाता है।
 &quot;एटॉमिक एंड ऑर्डर्ड&quot; सबसे सटीक है लेकिन यह खेलों में सबसे धीमा और बिना अधिक स्थिरता वाला लाभ है।</string>
@@ -1237,7 +1239,7 @@ RPCS3 को ऑडियो डिवाइस और अनुकरणित 
 यदि अनिश्चित हो तो इस विकल्प का उपयोग न करें।</string>
     <string name="core_help_video_force_hardware_msaa_resolve" formatted="false">MSAA को सभी नमूनाकरण कार्यों के लिए होस्ट GPU की रिज़ॉल्यूशन क्षमताओं का उपयोग करने के लिए बाध्य करता है।
 इस विकल्प पर प्रदर्शन दंड के साथ-साथ दृश्य कलाकृतियों का जोखिम भी लगता है, लेकिन MSAA सक्षम होने पर स्पष्ट दृश्य प्राप्त हो सकते हैं।</string>
-    <string name="core_help_video_framebuffer_aliasing_heuristic_bias" formatted="false">यह नियंत्रित करता है कि RPCS3 उन रेंडर लक्ष्यों को कैसे हल करता है जहां रंग और गहराई समान मेमोरी को उपनाम देते हैं। अधिकांश खेलों के लिए ऑटो की अनुशंसा की जाती है.
+    <string name="core_help_video_framebuffer_aliasing_heuristic_bias" formatted="false">यह नियंत्रित करता है कि ECC उन रेंडर लक्ष्यों को कैसे हल करता है जहां रंग और गहराई समान मेमोरी को उपनाम देते हैं। अधिकांश खेलों के लिए ऑटो की अनुशंसा की जाती है.
 · ऑटो मौजूदा व्यवहार है, जो गहराई की ओर पक्षपाती है।
 · जब रंग-लेखन सक्षम होता है और गहराई-लेखन सक्षम नहीं होता है तो प्रेफर कलर रंग को बाइंडिंग रखता है। उस ड्रॉ के लिए गहराई परीक्षण को छोड़ने की कीमत पर कुछ स्थगित रेंडरर्स (उदाहरण के लिए स्टारहॉक) में लापता ज्यामिति को ठीक करता है।
 · प्रेफ़र डेप्थ अभी ऑटो के समान ही है।</string>
@@ -1252,7 +1254,7 @@ RPCS3 को ऑडियो डिवाइस और अनुकरणित 
     <string name="core_help_video_handle_rsx_memory_tiling" formatted="false">वीएम मेमोरी में जीपीयू डेटा लिखते समय RSX मेमोरी टाइलिंग कॉन्फ़िगरेशन का पालन करें।
 यह रीड कलर या रीड डेप्थ विकल्प सक्षम होने पर देखे गए ग्राफ़िक्स भ्रष्टाचार को ठीक कर सकता है।</string>
     <string name="core_help_core_hook_static_functions" formatted="false">\'memcpy\' जैसे कुछ कार्यों को उच्च-स्तरीय कार्यान्वयन के साथ बदलने की अनुमति देता है। कुछ नहीं कर सकता या चीज़ों को तोड़ सकता है। प्रायोगिक.</string>
-    <string name="core_help_net_internet_enabled" formatted="false">यदि कनेक्टेड पर सेट किया गया है, तो RPCS3 प्रोग्रामों को आपके इंटरनेट कनेक्शन का उपयोग करने की अनुमति देगा।</string>
+    <string name="core_help_net_internet_enabled" formatted="false">यदि कनेक्टेड पर सेट किया गया है, तो ECC प्रोग्रामों को आपके इंटरनेट कनेक्शन का उपयोग करने की अनुमति देगा।</string>
     <string name="core_help_input_output_io_debug_overlay" formatted="false">प्लेयर 1 के लिए पैड इनपुट मानों के साथ एक ग्राफ़िकल ओवरले प्रदान करता है।
 यह केवल तभी दिखाया जाता है जब डिबग ओवरले अक्षम हो।
 यदि अनिश्चित हो तो इस विकल्प का उपयोग न करें।</string>
@@ -1336,7 +1338,7 @@ RPCS3 को ऑडियो डिवाइस और अनुकरणित 
     <string name="core_help_miscellaneous_pause_emulation_during_home_menu" formatted="false">सक्षम होने पर, होम मेनू खोलने से अनुकरण भी रुक जाएगा।
 जबकि अधिकांश गेम होम मेनू दिखाए जाने पर अपने आप रुक जाते हैं, कुछ नहीं।
 उस स्थिति में जब भी होम मेनू खुला हो तो अनुकरण को रोकना मददगार हो सकता है।</string>
-    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">जब RPCS3 अपना फोकस खो देता है या बिजली बचाने और सीपीयू उपयोग को कम करने के लिए एप्लिकेशन निष्क्रिय हो जाता है तो स्वचालित रूप से अनुकरण रोक देता है।
+    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">जब ECC अपना फोकस खो देता है या बिजली बचाने और सीपीयू उपयोग को कम करने के लिए एप्लिकेशन निष्क्रिय हो जाता है तो स्वचालित रूप से अनुकरण रोक देता है।
 ध्यान दें कि अनुकरण को सामान्यतः रोकना सही नहीं है और यह सभी खेलों के साथ संगत नहीं हो सकता है।
 हालाँकि यह वर्तमान में गेमप्ले को भी रोकता है, लेकिन इस पर भरोसा करने की अनुशंसा नहीं की जाती है क्योंकि यह व्यवहार भविष्य में बदला जा सकता है और यह इस सेटिंग का उद्देश्य नहीं है।</string>
     <string name="core_help_core_enable_performance_report" formatted="false">एमुलेटर बंद होने के बाद कुछ घटनाओं को मापें और एक चार्ट प्रिंट करें। यदि न कहा जाए तो सक्षम न करें.</string>
@@ -1381,8 +1383,8 @@ RPCS3 को ऑडियो डिवाइस और अनुकरणित 
 इसके लिए Linux पर org.freedesktop.ScreenSaver D-Bus सेवा की आवश्यकता है।
 यदि वर्तमान प्लेटफ़ॉर्म डिस्प्ले स्लीप नियंत्रण का समर्थन नहीं करता है तो यह विकल्प अक्षम कर दिया जाएगा।</string>
     <string name="core_help_net_psn_country" formatted="false">RPCN देश बदलता है।</string>
-    <string name="core_help_net_psn_status" formatted="false">यदि RPCN पर सेट किया जाता है, तो गेम समर्थित होने पर RPCS3 PSN कनेक्शन के रूप में RPCN सर्वर का उपयोग करेगा।
-यदि सिम्युलेटेड पर सेट किया जाता है, तो RPCS3 PSN कनेक्शन को नकली बनाने का प्रयास करेगा, लेकिन PSN कार्यक्षमता का उपयोग करने के किसी भी वास्तविक प्रयास के परिणामस्वरूप त्रुटियां या क्रैश हो सकते हैं।
+    <string name="core_help_net_psn_status" formatted="false">यदि RPCN पर सेट किया जाता है, तो गेम समर्थित होने पर ECC PSN कनेक्शन के रूप में RPCN सर्वर का उपयोग करेगा।
+यदि सिम्युलेटेड पर सेट किया जाता है, तो ECC PSN कनेक्शन को नकली बनाने का प्रयास करेगा, लेकिन PSN कार्यक्षमता का उपयोग करने के किसी भी वास्तविक प्रयास के परिणामस्वरूप त्रुटियां या क्रैश हो सकते हैं।
 सिम्युलेटेड केवल कस्टम कॉन्फ़िगरेशन में उपलब्ध है।</string>
     <string name="core_help_video_read_color_buffers" formatted="false">चित्र बनाने से पहले एमुलेटेड PS3 मेमोरी से रंग पढ़ता है। CPU द्वारा रेंडर लक्ष्य बदलने वाले गेमों में गायब चित्र या प्रभाव ठीक कर सकता है; अतिरिक्त डेटा स्थानांतरण गति घटा सकता है।</string>
     <string name="core_help_video_read_depth_buffer" formatted="false">चित्र बनाने से पहले एमुलेटेड PS3 मेमोरी से गहराई पढ़ता है। गहराई-संबंधी ग्राफ़िक्स त्रुटियों वाले गेमों के लिए उपयोग करें; अतिरिक्त स्थानांतरण प्रदर्शन घटा सकता है।</string>
@@ -1392,7 +1394,7 @@ RPCS3 को ऑडियो डिवाइस और अनुकरणित 
 · सटीक PS3 व्यवहार के लिए सबसे सटीक है। डेमन्स सोल्स और द डार्कनेस जैसे कुछ शीर्षकों में सटीक दृश्यों के लिए आवश्यक है।
 · एप्रोक्सिमेट रोड़ा डेटा उत्पन्न करने का एक बहुत तेज़ तरीका है जो हमेशा PS3 द्वारा उत्पन्न डेटा से मेल नहीं खा सकता है। अधिकांश PS3 गेम्स के साथ अच्छा काम करता है।
 · रिलैक्स्ड सिंक्रोनाइज़ेशन विधि को पूरी तरह से बदल देता है और कुछ खेलों में प्रदर्शन में काफी सुधार कर सकता है या दूसरों को पूरी तरह से तोड़ सकता है।</string>
-    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">क्लासिक OpenGL बफ़र्स के उपयोग को सक्षम करता है जो कैप्चरिंग टूल को RPCS3 जैसे रेंडरडॉक के साथ काम करने की अनुमति देता है।
+    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">क्लासिक OpenGL बफ़र्स के उपयोग को सक्षम करता है जो कैप्चरिंग टूल को ECC जैसे रेंडरडॉक के साथ काम करने की अनुमति देता है।
 Vulkan को अच्छे रेंडरडॉक कैप्चर के लिए डिबग मार्कर का उपयोग करने की भी अनुमति देता है।
 यदि अनिश्चित हो तो इस विकल्प का उपयोग न करें।</string>
     <string name="core_help_video_renderer" formatted="false">Android पर Vulkan अनुशंसित है। OpenGL, OpenGL ES संगतता परत का उपयोग करता है और कुछ गेम की ग्राफ़िक्स समस्याओं में मदद कर सकता है।</string>
@@ -1466,13 +1468,13 @@ Vulkan को अच्छे रेंडरडॉक कैप्चर के
 गायब ग्राफिक्स और झिलमिलाहट के दुर्लभ मामलों को हल कर सकता है।
 यदि अनिश्चित हो तो इस विकल्प का उपयोग न करें।</string>
     <string name="core_help_video_strict_texture_flushing" formatted="false">उन स्थितियों में भी बनावट को नष्ट करने पर मजबूर करता है जहां यह आवश्यक/सही नहीं है। दृश्य कलाकृतियों के कारण जाना जाता है, लेकिन कुछ बनावट कैश समस्याओं को डीबग करने के लिए उपयोगी है।</string>
-    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">जब यह मोड चालू होता है, तो सहेजते समय इम्यूलेशन बाहर निकल जाता है और सेवस्टेट फ़ाइल लोड होने के बाद छिप जाती है, जिससे RPCS3 द्वारा पुन: उपयोग को रोका जा सकता है।
+    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">जब यह मोड चालू होता है, तो सहेजते समय इम्यूलेशन बाहर निकल जाता है और सेवस्टेट फ़ाइल लोड होने के बाद छिप जाती है, जिससे ECC द्वारा पुन: उपयोग को रोका जा सकता है।
 यह मोड इम्यूलेशन के हाइबरनेशन की तरह है: यदि आप गेम खेलते समय सेवस्टेट्स का उपयोग करके धोखा देने में सक्षम नहीं होना चाहते हैं, तो इस मोड का उपयोग करने पर विचार करें।
-ध्यान दें कि सेवस्टेट फ़ाइल पूरी तरह से ख़त्म नहीं हुई है, बस RPCS3 द्वारा अनदेखा कर दिया गया है। यदि आवश्यक हो तो आप इसे मैन्युअल रूप से पुनः लॉन्च कर सकते हैं।</string>
+ध्यान दें कि सेवस्टेट फ़ाइल पूरी तरह से ख़त्म नहीं हुई है, बस ECC द्वारा अनदेखा कर दिया गया है। यदि आवश्यक हो तो आप इसे मैन्युअल रूप से पुनः लॉन्च कर सकते हैं।</string>
     <string name="core_help_video_texture_lod_bias_addend" formatted="false">बनावट नमूनाकरण सटीकता बदलता है। (छोटे बदलावों का बड़ा असर होता है।)
 यदि आप अनिश्चित हैं तो -12 से +12 की सीमा के बाहर मानों का उपयोग करने से बचें।
 अधिकांश उपयोग के मामलों के लिए -3 से +3 काफी है</string>
-    <string name="core_help_core_thread_scheduler_mode" formatted="false">नियंत्रित करें कि RPCS3 आपके सिस्टम के थ्रेड्स का उपयोग कैसे करता है।
+    <string name="core_help_core_thread_scheduler_mode" formatted="false">नियंत्रित करें कि ECC आपके सिस्टम के थ्रेड्स का उपयोग कैसे करता है।
 प्रत्येक विकल्प काफी हद तक गेम और आपके सीपीयू पर निर्भर करता है। यह पता लगाने के लिए कि कौन सा विकल्प सबसे अच्छा प्रदर्शन करता है, प्रत्येक विकल्प को आज़माने की अनुशंसा की जाती है।
 12 थ्रेड से कम वाले सीपीयू पर थ्रेड शेड्यूलर को बदलना समर्थित नहीं है।</string>
     <string name="core_help_system_time_format" formatted="false">PS3 का समय प्रारूप चुनें।</string>
@@ -1494,7 +1496,7 @@ Vulkan को अच्छे रेंडरडॉक कैप्चर के
     <string name="core_help_video_vsync_mode" formatted="false">फटने को खत्म करने के लिए लंबवत सिंक्रनाइज़ेशन सक्षम करता है।
 अनुकूली मोड - प्रदर्शन को बनाए रखना पसंद करता है। गेम के फ़्रेमरेट को कम करने से बचने के लिए यह फ़्रेम को छोड़ सकता है या फाड़ भी सकता है।
 पूर्ण मोड - प्रदर्शन कम होने पर भी फाड़ने की अनुमति नहीं है। यह मोड डिफ़ॉल्ट रूप से आपके फ़्रेमरेट को डिस्प्ले की ताज़ा दर तक सीमित कर देगा जब तक कि ड्राइवर नियंत्रण कक्ष में ओवरराइड न हो जाए।</string>
-    <string name="core_help_video_vulkan_adapter" formatted="false">मल्टी जीपीयू सिस्टम पर Vulkan का उपयोग करते समय RPCS3 में किस जीपीयू का उपयोग करना है इसका चयन करें।
+    <string name="core_help_video_vulkan_adapter" formatted="false">मल्टी जीपीयू सिस्टम पर Vulkan का उपयोग करते समय ECC में किस जीपीयू का उपयोग करना है इसका चयन करें।
 OpenGL का उपयोग करते समय इसकी आवश्यकता नहीं है।</string>
     <string name="core_help_video_vulkan_asynchronous_queue_scheduler" formatted="false">यह निर्धारित करता है कि एसिंक्रोनस स्ट्रीमिंग का उपयोग करते समय GPU एसिंक कंप्यूट नौकरियों को कैसे शेड्यूल किया जाए।
 कुछ सीपीयू ओवरहेड की कीमत पर अधिक विशिष्टता अनुरूप व्यवहार के लिए \'सुरक्षित\' मोड का उपयोग करें। यह सेटिंग सभी डिवाइस के साथ काम करती है.
@@ -1503,7 +1505,7 @@ OpenGL का उपयोग करते समय इसकी आवश्�
 अतिरिक्त हेडरूम वाले अधिक शक्तिशाली जीपीयू पर प्रदर्शन में सुधार कर सकते हैं।
 केवल Vulkan रेंडरर के साथ काम करता है और यदि आपके पास एक सक्षम सीपीयू है तो MTRSX सक्षम होने से बहुत लाभ होता है।</string>
     <string name="core_help_miscellaneous_window_title_format" formatted="false">गेम विंडो शीर्षक कॉन्फ़िगर करें.
-इसे बदलने और/या फ़्रेमरेट जोड़ने से खराब या पुराने रिकॉर्डिंग सॉफ़्टवेयर को RPCS3 पर ध्यान नहीं दिया जा सकता है।</string>
+इसे बदलने और/या फ़्रेमरेट जोड़ने से खराब या पुराने रिकॉर्डिंग सॉफ़्टवेयर को ECC पर ध्यान नहीं दिया जा सकता है।</string>
     <string name="core_help_video_write_color_buffers" formatted="false">यदि आपको गेम में गायब ग्राफिक्स या टूटी हुई रोशनी मिलती है तो इस विकल्प को सक्षम करें।
 प्रदर्शन ख़राब हो सकता है और कुछ मामलों में हकलाहट आ सकती है।
 राक्षसों की आत्माओं के लिए आवश्यक.</string>
@@ -1715,62 +1717,62 @@ OpenGL का उपयोग करते समय इसकी आवश्�
     <string name="profile_action_failed">कुछ गलत हो गया। कृपया पुनः प्रयास करें।</string>
     <string name="profile_auth_title">आपका EmuCoreC खाता</string>
     <string name="profile_backup_done">सूचियाँ सहेजी गईं</string>
-    <string name="profile_block_player">Block player</string>
-    <string name="profile_blocked_empty">No blocked players.</string>
-    <string name="profile_blocked_title">Blocked players</string>
+    <string name="profile_block_player">खिलाड़ी को ब्लॉक करें</string>
+    <string name="profile_blocked_empty">कोई ब्लॉक किया गया खिलाड़ी नहीं।</string>
+    <string name="profile_blocked_title">ब्लॉक किए गए खिलाड़ी</string>
     <string name="profile_catalog_game_not_found">%1$s अभी गेम कैटलॉग में उपलब्ध नहीं है।</string>
-    <string name="profile_cloud_confirm_restore">Confirm restore</string>
-    <string name="profile_cloud_count">Cloud · %1$d</string>
-    <string name="profile_cloud_delete">Delete cloud profile</string>
-    <string name="profile_cloud_deleted">Cloud profile deleted.</string>
+    <string name="profile_cloud_confirm_restore">पुनर्स्थापना की पुष्टि करें</string>
+    <string name="profile_cloud_count">क्लाउड · %1$d</string>
+    <string name="profile_cloud_delete">क्लाउड प्रोफ़ाइल हटाएँ</string>
+    <string name="profile_cloud_deleted">क्लाउड प्रोफ़ाइल हटा दी गई।</string>
     <string name="profile_cloud_description">5 नामित प्रोफ़ाइल तक सहेजें। केवल एमुलेटर और प्रति-गेम सेटिंग्स सिंक होती हैं। आपके गेम, फ़र्मवेयर, सेव डेटा, ट्रॉफ़ियाँ और कस्टम ड्राइवर केवल इस डिवाइस पर रहते हैं।</string>
-    <string name="profile_cloud_name">Profile name</string>
-    <string name="profile_cloud_restore">Restore</string>
+    <string name="profile_cloud_name">प्रोफ़ाइल का नाम</string>
+    <string name="profile_cloud_restore">पुनर्स्थापित करें</string>
     <string name="profile_cloud_restore_warning">यह इस डिवाइस पर एमुलेटर और प्रति-गेम सेटिंग्स को बदल देगा। आपके गेम, फ़र्मवेयर, सेव डेटा और ट्रॉफ़ियाँ नहीं बदलेंगे।</string>
-    <string name="profile_cloud_restored">Emulator settings restored. Restart a running game to apply them.</string>
-    <string name="profile_cloud_save_current">Save current settings</string>
-    <string name="profile_cloud_saved">Emulator settings saved to your profile.</string>
-    <string name="profile_cloud_title">Emulator settings in cloud</string>
-    <string name="profile_cloud_version">App %1$s · core %2$s</string>
+    <string name="profile_cloud_restored">एमुलेटर सेटिंग्स पुनर्स्थापित हो गईं। उन्हें लागू करने के लिए चल रहे गेम को फिर से शुरू करें।</string>
+    <string name="profile_cloud_save_current">वर्तमान सेटिंग्स सहेजें</string>
+    <string name="profile_cloud_saved">एमुलेटर सेटिंग्स आपकी प्रोफ़ाइल में सहेजी गईं।</string>
+    <string name="profile_cloud_title">क्लाउड में एमुलेटर सेटिंग्स</string>
+    <string name="profile_cloud_version">ऐप %1$s · कोर %2$s</string>
     <string name="profile_create_account">खाता बनाएं</string>
-    <string name="profile_device_android">System</string>
-    <string name="profile_device_app_core">App · core</string>
-    <string name="profile_device_current">This device</string>
+    <string name="profile_device_android">सिस्टम</string>
+    <string name="profile_device_app_core">ऐप · कोर</string>
+    <string name="profile_device_current">यह डिवाइस</string>
     <string name="profile_device_delete">डिवाइस हटाएं</string>
     <string name="profile_device_deleted">डिवाइस हटा दिया गया</string>
-    <string name="profile_device_gpu">Graphics</string>
-    <string name="profile_device_make_private">Hide from profile</string>
-    <string name="profile_device_make_public">Show in profile</string>
-    <string name="profile_device_private_done">Device was hidden from your profile.</string>
-    <string name="profile_device_public_done">Device is visible in your profile.</string>
-    <string name="profile_device_ram">Memory</string>
-    <string name="profile_device_show">Show device</string>
-    <string name="profile_device_soc">Processor</string>
-    <string name="profile_devices_count">Devices · %1$d</string>
-    <string name="profile_devices_description">Device details use a random app identifier, never a hardware ID. You choose whether one device is visible in your public profile.</string>
-    <string name="profile_devices_empty">No registered devices yet.</string>
-    <string name="profile_devices_title">Your devices</string>
+    <string name="profile_device_gpu">ग्राफ़िक्स</string>
+    <string name="profile_device_make_private">प्रोफ़ाइल से छिपाएँ</string>
+    <string name="profile_device_make_public">प्रोफ़ाइल में दिखाएँ</string>
+    <string name="profile_device_private_done">डिवाइस आपकी प्रोफ़ाइल से छिपा दिया गया।</string>
+    <string name="profile_device_public_done">डिवाइस आपकी प्रोफ़ाइल में दिखाई दे रहा है।</string>
+    <string name="profile_device_ram">मेमोरी</string>
+    <string name="profile_device_show">डिवाइस दिखाएँ</string>
+    <string name="profile_device_soc">प्रोसेसर</string>
+    <string name="profile_devices_count">डिवाइस · %1$d</string>
+    <string name="profile_devices_description">डिवाइस विवरण के लिए ऐप का यादृच्छिक पहचानकर्ता उपयोग होता है, हार्डवेयर ID कभी नहीं। आप चुनते हैं कि कोई एक डिवाइस आपकी सार्वजनिक प्रोफ़ाइल में दिखे या नहीं।</string>
+    <string name="profile_devices_empty">अभी तक कोई पंजीकृत डिवाइस नहीं।</string>
+    <string name="profile_devices_title">आपके डिवाइस</string>
     <string name="profile_display_name">प्रदर्शन नाम</string>
     <string name="profile_done">हो गया।</string>
     <string name="profile_edit_name">बदलें</string>
     <string name="profile_edit_name_description">वह नाम चुनें जो अन्य प्लेयर्स सर्च और लीडरबोर्ड में देखेंगे।</string>
     <string name="profile_email">ईमेल</string>
     <string name="profile_event_achievement">%1$s में ट्रॉफ़ी अनलॉक हुई</string>
-    <string name="profile_features_title">Profile features</string>
-    <string name="profile_friend_accept">Accept request</string>
-    <string name="profile_friend_add">Add friend</string>
-    <string name="profile_friend_added">Friend added.</string>
-    <string name="profile_friend_pending">Request sent</string>
-    <string name="profile_friend_remove">Friends</string>
-    <string name="profile_friend_remove_action">Remove</string>
+    <string name="profile_features_title">प्रोफ़ाइल की सुविधाएँ</string>
+    <string name="profile_friend_accept">अनुरोध स्वीकार करें</string>
+    <string name="profile_friend_add">मित्र जोड़ें</string>
+    <string name="profile_friend_added">मित्र जोड़ा गया।</string>
+    <string name="profile_friend_pending">अनुरोध भेजा गया</string>
+    <string name="profile_friend_remove">मित्र</string>
+    <string name="profile_friend_remove_action">हटाएँ</string>
     <string name="profile_friend_remove_confirm">%1$s को मित्रों से हटाएं?</string>
     <string name="profile_friend_remove_title">मित्र हटाएं?</string>
-    <string name="profile_friend_removed">Friendship removed.</string>
-    <string name="profile_friend_request_sent">Friend request sent.</string>
-    <string name="profile_friend_requests">Friend requests</string>
-    <string name="profile_friend_requests_empty">No incoming requests.</string>
-    <string name="profile_friends_empty">No friends added yet.</string>
-    <string name="profile_friends_title">Friends</string>
+    <string name="profile_friend_removed">मित्रता हटा दी गई।</string>
+    <string name="profile_friend_request_sent">मित्रता अनुरोध भेजा गया।</string>
+    <string name="profile_friend_requests">मित्रता अनुरोध</string>
+    <string name="profile_friend_requests_empty">कोई आने वाला अनुरोध नहीं।</string>
+    <string name="profile_friends_empty">अभी तक कोई मित्र नहीं जोड़ा गया।</string>
+    <string name="profile_friends_title">मित्र</string>
     <string name="profile_game_last_played_format">अंतिम बार खेला गया %1$s</string>
     <string name="profile_game_sessions_format">%1$d सत्र</string>
     <string name="profile_games_empty">अभी तक कोई गेम नहीं</string>
@@ -1792,20 +1794,20 @@ OpenGL का उपयोग करते समय इसकी आवश्�
     <string name="profile_password">पासवर्ड</string>
     <string name="profile_password_reset_sent">पासवर्ड रीसेट ईमेल भेज दिया गया है। अपना इनबॉक्स जांचें।</string>
     <string name="profile_player">खिलाड़ी</string>
-    <string name="profile_player_blocked">Player blocked.</string>
+    <string name="profile_player_blocked">खिलाड़ी को ब्लॉक किया गया।</string>
     <string name="profile_player_card_brand">EmuCoreC प्लेयर कार्ड</string>
-    <string name="profile_player_card_footer">PS3 memories, tracked by EmuCoreC</string>
+    <string name="profile_player_card_footer">PS3 की यादें, EmuCoreC के साथ</string>
     <string name="profile_player_card_share">प्लेयर कार्ड शेयर करें</string>
     <string name="profile_player_card_share_text">मुझे EmuCoreC पर खोजें: %1$s</string>
     <string name="profile_player_id_format">प्लेयर ID: %1$s</string>
     <string name="profile_player_not_found">खिलाड़ी नहीं मिला</string>
     <string name="profile_player_search_failed">खिलाड़ी खोजे नहीं जा सके।</string>
-    <string name="profile_player_unblocked">Player unblocked.</string>
+    <string name="profile_player_unblocked">खिलाड़ी को अनब्लॉक किया गया।</string>
     <string name="profile_pro_badge">PRO</string>
     <string name="profile_pro_updated">Pro प्रोफ़ाइल अपडेट हो गई।</string>
     <string name="profile_rank">रैंक</string>
     <string name="profile_rank_insights">%2$d में से रैंक #%1$d · शीर्ष %3$d%%</string>
-    <string name="profile_recent_events">Recent events</string>
+    <string name="profile_recent_events">हाल की घटनाएँ</string>
     <string name="profile_recently_played">हाल ही में खेला गया</string>
     <string name="profile_reset_password">पासवर्ड रीसेट करें</string>
     <string name="profile_restore">पुनर्स्थापित करें</string>
@@ -1815,7 +1817,7 @@ OpenGL का उपयोग करते समय इसकी आवश्�
     <string name="profile_sign_out">साइन आउट करें</string>
     <string name="profile_signed_in">साइन इन किया गया।</string>
     <string name="profile_signed_out">साइन आउट किया गया।</string>
-    <string name="profile_social_center_title">Friends and notifications</string>
+    <string name="profile_social_center_title">मित्र और सूचनाएँ</string>
     <string name="profile_stats_activity">एक्टिविटी</string>
     <string name="profile_stats_best_streak">बेस्ट स्ट्रीक</string>
     <string name="profile_stats_current_streak">करंट स्ट्रीक</string>
@@ -1846,7 +1848,7 @@ OpenGL का उपयोग करते समय इसकी आवश्�
     <string name="profile_trophy_filter_completed">पूर्ण</string>
     <string name="profile_trophy_filter_in_progress">प्रगति में</string>
     <string name="profile_trophy_progress_format">%2$d में से %1$d अनलॉक</string>
-    <string name="profile_unblock_player">Unblock</string>
+    <string name="profile_unblock_player">अनब्लॉक करें</string>
     <string name="save">सेव करें</string>
     <string name="settings_ra_points_label">पॉइंट्स</string>
     <string name="core_update_reset_title">कोर अपडेट</string>
@@ -2128,7 +2130,7 @@ OpenGL का उपयोग करते समय इसकी आवश्�
     <string name="projects_open_failed">लिंक नहीं खुल सका</string>
     <string name="projects_desc_x">Android के लिए अनुकूलित PCSX2-आधारित कोर वाली PlayStation 2 लाइब्रेरी, लॉन्चर और इमुलेटर।</string>
     <string name="projects_desc_a">बिल्ट-इन PPSSPP कोर और Vulkan या OpenGL ES रेंडरिंग वाली PSP लाइब्रेरी, लॉन्चर और इमुलेटर।</string>
-    <string name="projects_desc_c">RPCS3-आधारित कोर, गेम लाइब्रेरी, इंस्टॉलर और ट्रॉफ़ियों के साथ प्रायोगिक PlayStation 3 इमुलेटर।</string>
+    <string name="projects_desc_c">ECC कोर, गेम लाइब्रेरी, इंस्टॉलर और ट्रॉफ़ियों के साथ प्रायोगिक PlayStation 3 इमुलेटर।</string>
     <string name="projects_desc_d">Nintendo के दस कंसोल परिवारों के लिए इंटरफ़ेस: 3DS, DS, N64, GameCube, Wii, Game Boy, GBA, NES और SNES।</string>
     <string name="projects_desc_h">Dreamcast, आर्केड, Mega Drive, Master System, Saturn और Model 3 के लिए बिल्ट-इन कोर वाला Sega इंटरफ़ेस।</string>
     <string name="projects_desc_r">ECR कोर, ARM64 JIT और नेटिव BIOS शेल के साथ PlayStation 1 इमुलेटर और लाइब्रेरी।</string>

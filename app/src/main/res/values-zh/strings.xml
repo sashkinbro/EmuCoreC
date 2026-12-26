@@ -4,7 +4,7 @@
     <string name="emulation_portal_search">搜索玩具</string>
     <string name="emulation_portal_real_active">已连接实体传送门。</string>
     <string name="emulation_portal_import_failed">无法加载此玩具。</string>
-    <string name="emulation_quickbar_home_menu">RPCS3 主菜单</string>
+    <string name="emulation_quickbar_home_menu">ECC 主菜单</string>
     <string name="onboarding_storage_title">模拟器保存空间</string>
     <string name="onboarding_status_install_firmware">安装 Sony 官方 PS3 系统软件。</string>
     <string name="onboarding_status_ready">设置完成。</string>
@@ -23,6 +23,8 @@
     <string name="library_search_hint">搜索已安装的游戏</string>
     <string name="library_empty_title">找不到游戏</string>
     <string name="library_empty_body">在“游戏”画面安装游戏，然后刷新收藏库。</string>
+    <string name="library_folders_empty_body">所选文件夹中没有受支持的游戏。请将游戏复制到其中，或选择其他文件夹。</string>
+    <string name="library_choose_another_folder">选择其他文件夹</string>
     <string name="detail_launch">启动游戏</string>
     <string name="detail_delete_game">删除游戏</string>
     <string name="detail_delete_game_confirm_title">确定要删除已安装的游戏？</string>
@@ -118,6 +120,9 @@
     <string name="settings_gpu_driver_custom">自定义</string>
     <string name="settings_gpu_driver_installed">已安装的驱动程序</string>
     <string name="settings_help_gpu_driver">在系统 Vulkan 驱动程序与自定义驱动程序之间进行选择。\n\n自定义驱动主要适合兼容的 Adreno 设备，用于解决系统 Vulkan 驱动的图形错误或性能不足。Mali、PowerVR、未知 GPU 或自定义驱动导致崩溃时请使用系统驱动。</string>
+    <string name="settings_display_resolution">显示分辨率</string>
+    <string name="settings_display_resolution_screen">屏幕</string>
+    <string name="settings_help_display_resolution">降低发送到屏幕的画面分辨率，再由显示屏自行拉伸到全尺寸。GPU 需要填充的像素更少，因此性能较弱的设备可以运行得更快、发热更低、更省电。“屏幕”保持完整画质，1080p 与之接近，720p 较为均衡，540p 速度最快但最模糊。菜单和触控按键仍保持清晰。</string>
     <string name="settings_gpu_driver_remove">移除驱动程序</string>
     <string name="settings_gpu_driver_none_installed">尚未安装自定义 GPU 驱动程序。</string>
     <string name="settings_gpu_driver_install_failed">GPU 驱动程序安装失败。</string>
@@ -131,12 +136,11 @@
     <string name="settings_gpu_driver_status_broken">驱动程序压缩档不完整：找不到 %1$s</string>
     <string name="settings_gpu_driver_status_broken_desc">存在驱动程序中继数据，但缺少 Vulkan 函数库。请重新安装驱动程序。</string>
     <string name="settings_emulation_core">模拟器内核</string>
-    <string name="settings_based_on_rpcsx">基于 RPCS3</string>
     <string name="settings_developer">开发者</string>
     <string name="settings_created_by_sbro">由 Sashkin Apps 制作</string>
     <string name="settings_play_store_profile">Play 商店个人文件</string>
     <string name="settings_core_source_code">内核原代码</string>
-    <string name="settings_core_source_description">EmuCoreC 使用自己的 Android 界面。只有模拟内核基于 RPCS3。</string>
+    <string name="settings_core_source_description">ECC 是 EmuCoreC 的模拟核心，其源代码以 GPL-2.0 许可证开放。</string>
     <string name="shell_setup_section">安装</string>
     <string name="shell_library_section">收藏库</string>
     <string name="shell_tools_section">工具</string>
@@ -250,7 +254,7 @@
     <string name="settings_tab_updates">更新</string>
     <string name="settings_about_version">应用版本</string>
     <string name="settings_about_version_value">版本 %1$s</string>
-    <string name="settings_about_body_extended">EmuCoreC 将 PS3 模拟带到了 Android 平台，并提供专注的移动端界面、本地库管理以及基于 RPCS3 的模拟核心。</string>
+    <string name="settings_about_body_extended">EmuCoreC 将 PS3 模拟带到了 Android 平台，并提供专注的移动端界面、本地库管理以及ECC 模拟核心。</string>
     <string name="settings_about_community_title">社区与支持</string>
     <string name="settings_about_repository">EmuCoreC 仓库</string>
     <string name="settings_about_repository_desc">在 GitHub 上查看源代码、报告问题并关注开发进展。</string>
@@ -259,7 +263,6 @@
     <string name="settings_about_support">支持 EmuCoreC</string>
     <string name="settings_about_support_desc">通过 Patreon 会员资格帮助我们继续开发。</string>
     <string name="settings_play_store_profile_desc">查看开发者的更多 Android 应用。</string>
-    <string name="settings_rpcsx_repository_desc">打开原始 RPCS3 项目仓库。</string>
     <string name="settings_updates_version_label">版本</string>
     <string name="settings_updates_open_release">打开发布页面</string>
     <string name="settings_updates_release_notes_title">新功能</string>
@@ -649,7 +652,7 @@
     <string name="home_empty_library_title">尚未安装游戏</string>
     <string name="home_recent_titles_title">最近游玩</string>
     <string name="onboarding_page_1_title">Android 上的 PlayStation 3</string>
-    <string name="onboarding_page_1_body">使用 RPCS3 内核在 Android 上游玩您的 PS3 游戏。</string>
+    <string name="onboarding_page_1_body">使用 ECC 内核在 Android 上游玩您的 PS3 游戏。</string>
     <string name="onboarding_page_2_title">您的游戏收藏库</string>
     <string name="onboarding_page_2_body">您安装的游戏将集中于同一个收藏库中。</string>
     <string name="onboarding_page_3_title">内置目录</string>
@@ -673,20 +676,19 @@
     <string name="install_choice_title">安装 PS3 内容</string>
     <string name="install_choice_body">选择 PKG/ISO 文件、ZIP/RAR 压缩档，或安装 RAP 授权。</string>
     <string name="install_choice_pkg_without_license_note">可同时选择多卷 ZIP/RAR 的全部分卷。EmuCoreC 会安全解压、寻找 PS3 内容、按自然顺序安装分包并删除暂存档。</string>
-    <string name="ps3_core_settings_unavailable">无法加载或初始化 RPCS3 核心。</string>
-    <string name="ps3_core_setting_rejected">RPCS3 核心拒绝了“%1$s”。</string>
+    <string name="ps3_core_settings_unavailable">无法加载或初始化 ECC 核心。</string>
+    <string name="ps3_core_setting_rejected">ECC 核心拒绝了“%1$s”。</string>
     <string name="ps3_core_setting_default">核心默认值：%1$s</string>
     <string name="ps3_core_setting_reset_game">将此设置重置为全局值</string>
     <string name="catalog_open_for_game">在目录中打开</string>
     <string name="catalog_serial_not_found">本地目录中未找到此 PS3 序列号。</string>
-    <string name="settings_rpcs3_repository_desc">原始 PlayStation 3 模拟器 RPCS3 的仓库。感谢所有 RPCS3 贡献者提供本项目最终依赖的核心。</string>
     <string name="settings_tab_audio">音频</string>
     <string name="settings_tab_network">网络</string>
     <string name="settings_tab_advanced">高级</string>
     <string name="shell_launch_system_menu">启动 PS3</string>
     <string name="system_menu_launch_failed">无法启动 PS3 系统菜单。</string>
-    <!-- Core settings: generated from the live RPCS3 config schema. -->
-    <!-- Generated from the live RPCS3 configuration schema. -->
+    <!-- Core settings: generated from the live ECC config schema. -->
+    <!-- Generated from the live ECC configuration schema. -->
     <string name="core_setting_edit">编辑值</string>
     <string name="core_setting_value">价值</string>
     <string name="core_setting_apply">申请</string>
@@ -838,7 +840,7 @@
     <string name="core_label_enter_with_circle">用圆圈输入</string>
     <string name="core_label_enter_with_cross">输入十字</string>
     <string name="core_label_exclusive_fullscreen_mode">独家全屏模式</string>
-    <string name="core_label_exit_rpcs3_when_process_finishes">进程完成后退出 RPCS3</string>
+    <string name="core_label_exit_rpcs3_when_process_finishes">进程完成后退出 ECC</string>
     <string name="core_label_eyetoy">眼睛玩具</string>
     <string name="core_label_eye_toy">@string/core_label_eyetoy</string>
     <string name="core_label_fake">假货</string>
@@ -947,7 +949,7 @@
     <string name="core_label_pad_handler_sleep_microseconds">焊盘处理程序睡眠（微秒）</string>
     <string name="core_label_paint_move_spheres">绘制移动球体</string>
     <string name="core_label_pause_emulation_during_home_menu">在主菜单期间暂停仿真</string>
-    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">RPCS3 焦点丢失时暂停仿真</string>
+    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">ECC 焦点丢失时暂停仿真</string>
     <string name="core_label_performance_overlay">性能监控</string>
     <string name="core_label_performance_report_threshold">绩效报告阈值</string>
     <string name="core_label_play_music_during_boot_sequence">在启动过程中播放音乐</string>
@@ -994,8 +996,8 @@
     <string name="core_label_resolution_scale">分辨率比例</string>
     <string name="core_label_rocksmith">石匠</string>
     <string name="core_label_rpcn">RPCN</string>
-    <string name="core_label_rpcs3_alternative_scheduler">RPCS3 替代调度程序</string>
-    <string name="core_label_rpcs3_scheduler">RPCS3 调度程序</string>
+    <string name="core_label_rpcs3_alternative_scheduler">ECC 替代调度程序</string>
+    <string name="core_label_rpcs3_scheduler">ECC 调度程序</string>
     <string name="core_label_rsx_fifo_fetch_accuracy">RSX FIFO 读取精度</string>
     <string name="core_label_rsx_profiler">RSX 分析器</string>
     <string name="core_label_rsxaudio">RSXAudio</string>
@@ -1130,8 +1132,8 @@
     <string name="core_help_audio_rsxaudio_avport" formatted="false">控制使用哪个 avport 来采样音频数据。</string>
     <string name="core_help_audio_desired_audio_buffer_duration" formatted="false">目标缓冲区持续时间（以毫秒为单位）。
 较高的值使缓冲算法的工作更容易，但可能会引入明显的音频延迟。</string>
-    <string name="core_help_audio_audio_channel_layout" formatted="false">确定 RPCS3 的声音格式。
-使用“自动”让 RPCS3 根据音频设备和模拟的音频格式决定最佳格式。</string>
+    <string name="core_help_audio_audio_channel_layout" formatted="false">确定 ECC 的声音格式。
+使用“自动”让 ECC 根据音频设备和模拟的音频格式决定最佳格式。</string>
     <string name="core_help_audio_audio_device" formatted="false">控制音频后端使用哪个设备。</string>
     <string name="core_help_audio_audio_format" formatted="false">确定仿真的声音格式。
 如果您想在立体声和环绕声之间切换，请配置此设置。
@@ -1220,10 +1222,10 @@
     <string name="core_help_system_enter_button_assignment" formatted="false">用于在系统对话框中输入/接受/确认的按钮。
 将其更改为使用“圆形”按钮，这是日本系统和许多日本游戏中的默认配置。
 在这些情况下，分配十字按钮通常会导致混乱。</string>
-    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">控制使用 Vulkan 渲染器时 RPCS3 从驱动程序请求的全屏模式。
+    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">控制使用 Vulkan 渲染器时 ECC 从驱动程序请求的全屏模式。
 自动将让驾驶员选择合适的模式，而其他选项将提示驾驶员是否应该使用独占全屏或无边框全屏。
-如果您在流式传输 RPCS3 游戏时遇到问题，或者您的系统在使用全屏时错误地启用了 HDR 模式，那么使用“首选无边框全屏”选项会有所帮助。</string>
-    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">关闭游戏或游戏自行关闭时自动关闭 RPCS3。</string>
+如果您在流式传输 ECC 游戏时遇到问题，或者您的系统在使用全屏时错误地启用了 HDR 模式，那么使用“首选无边框全屏”选项会有所帮助。</string>
+    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">关闭游戏或游戏自行关闭时自动关闭 ECC。</string>
     <string name="core_help_core_rsx_fifo_fetch_accuracy" formatted="false">“快速”是最不准确的设置，RSX 不模拟原子 FIFO 缓冲区。
 “原子”在许多游戏中极大地提高了稳定性，并且几乎没有性能损失。
 “原子和有序”是最准确的，但它是最慢的，并且在游戏中没有太多稳定性优势。</string>
@@ -1236,7 +1238,7 @@
 如果不确定，请勿使用此选项。</string>
     <string name="core_help_video_force_hardware_msaa_resolve" formatted="false">强制 MSAA 使用主机 GPU 的解析功能来执行所有采样操作。
 此选项会导致性能损失以及视觉伪像的风险，但在启用 MSAA 时可以产生更清晰的视觉效果。</string>
-    <string name="core_help_video_framebuffer_aliasing_heuristic_bias" formatted="false">控制 RPCS3 如何解析颜色和深度别名相同内存的渲染目标。对于大多数游戏，建议使用“自动”。
+    <string name="core_help_video_framebuffer_aliasing_heuristic_bias" formatted="false">控制 ECC 如何解析颜色和深度别名相同内存的渲染目标。对于大多数游戏，建议使用“自动”。
 ·汽车是现有行为，偏向于深度。
 当启用颜色写入而未启用深度写入时，Prefer Color 会保留颜色绑定。修复了某些延迟渲染器（例如 Starhawk）中缺失的几何体，但代价是跳过该绘制的深度测试。
 目前“首选深度”与“自动”相同。</string>
@@ -1251,7 +1253,7 @@
     <string name="core_help_video_handle_rsx_memory_tiling" formatted="false">将 GPU 数据写入虚拟机内存时遵守 RSX 内存切片配置。
 这可以修复启用“读取颜色”或“读取深度”选项时观察到的图形损坏。</string>
     <string name="core_help_core_hook_static_functions" formatted="false">允许挂钩一些函数，如“memcpy”，用高级实现替换它们。可能什么都不做或破坏东西。实验性的。</string>
-    <string name="core_help_net_internet_enabled" formatted="false">如果设置为“已连接”，RPCS3 将允许程序使用您的互联网连接。</string>
+    <string name="core_help_net_internet_enabled" formatted="false">如果设置为“已连接”，ECC 将允许程序使用您的互联网连接。</string>
     <string name="core_help_input_output_io_debug_overlay" formatted="false">为玩家 1 提供带有键盘输入值的图形叠加。
 仅当禁用调试覆盖时才会显示此信息。
 如果不确定，请勿使用此选项。</string>
@@ -1335,7 +1337,7 @@ FidelityFX 目前不支持立体 3D 输出。</string>
     <string name="core_help_miscellaneous_pause_emulation_during_home_menu" formatted="false">启用后，打开主菜单也会暂停仿真。
 虽然大多数游戏在显示主菜单时会自行暂停，但有些游戏不会。
 在这种情况下，每当主菜单打开时暂停仿真会很有帮助。</string>
-    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">当 RPCS3 失去焦点或应用程序不活动时自动暂停仿真，以节省电量并减少 CPU 使用率。
+    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">当 ECC 失去焦点或应用程序不活动时自动暂停仿真，以节省电量并减少 CPU 使用率。
 请注意，模拟暂停通常并不完美，并且可能并不与所有游戏兼容。
 虽然它目前也暂停游戏，但不建议依赖它，因为这种行为将来可能会改变，并且这不是此设置的目的。</string>
     <string name="core_help_core_enable_performance_report" formatted="false">测量某些事件并在模拟器停止后打印图表。如果没有要求，请勿启用。</string>
@@ -1380,8 +1382,8 @@ FidelityFX 目前不支持立体 3D 输出。</string>
 这需要 Linux 上的 org.freedesktop.ScreenSaver D-Bus 服务。
 如果当前平台不支持显示睡眠控制，则此选项将被禁用。</string>
     <string name="core_help_net_psn_country" formatted="false">更改 RPCN 国家/地区。</string>
-    <string name="core_help_net_psn_status" formatted="false">如果设置为 RPCN，如果游戏支持，RPCS3 将使用 RPCN 服务器作为 PSN 连接。
-如果设置为“模拟”，RPCS3 将尝试伪造 PSN 连接，但任何使用 PSN 功能的实际尝试都可能会导致错误或崩溃。
+    <string name="core_help_net_psn_status" formatted="false">如果设置为 RPCN，如果游戏支持，ECC 将使用 RPCN 服务器作为 PSN 连接。
+如果设置为“模拟”，ECC 将尝试伪造 PSN 连接，但任何使用 PSN 功能的实际尝试都可能会导致错误或崩溃。
 模拟仅在自定义配置中可用。</string>
     <string name="core_help_video_read_color_buffers" formatted="false">绘制前从模拟的 PS3 内存读取颜色数据。若游戏通过 CPU 修改渲染目标，可修复缺失的图像或效果；额外传输可能降低速度。</string>
     <string name="core_help_video_read_depth_buffer" formatted="false">绘制前从模拟的 PS3 内存读取深度数据。用于存在深度相关图形错误的游戏；额外传输可能降低性能。</string>
@@ -1391,7 +1393,7 @@ FidelityFX 目前不支持立体 3D 输出。</string>
 · 精确是对 PS3 行为最准确的。在《恶魔之魂》和《黑暗》等某些游戏中需要获得准确的视觉效果。
 近似是生成遮挡数据的一种更快的方法，该数据可能并不总是与 PS3 生成的数据匹配。适用于大多数 PS3 游戏。
 ·Reladed 彻底改变了同步方法，可以极大地提高某些游戏的性能，也可以完全破坏其他游戏。</string>
-    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">允许使用经典的 OpenGL 缓冲区，从而允许捕获工具与 RPCS3（例如 RenderDoc）配合使用。
+    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">允许使用经典的 OpenGL 缓冲区，从而允许捕获工具与 ECC（例如 RenderDoc）配合使用。
 还允许 Vulkan 使用调试标记来获得更好的 Renderdoc 捕获。
 如果不确定，请勿使用此选项。</string>
     <string name="core_help_video_renderer" formatted="false">Android 上建议使用 Vulkan。OpenGL 使用 OpenGL ES 兼容层，可帮助解决部分游戏的特定图形问题。</string>
@@ -1465,13 +1467,13 @@ Over-Under 更接近原生立体声输出，但不太受支持。</string>
 可以解决罕见的图形丢失和闪烁问题。
 如果不确定，请勿使用此选项。</string>
     <string name="core_help_video_strict_texture_flushing" formatted="false">即使在不必要/不正确的情况下也会强制纹理刷新。已知会导致视觉伪影，但对于调试某些纹理缓存问题很有用。</string>
-    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">当此模式打开时，仿真会在保存时退出，并且保存状态文件在加载后会被隐藏，从而防止 RPCS3 重复使用。
+    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">当此模式打开时，仿真会在保存时退出，并且保存状态文件在加载后会被隐藏，从而防止 ECC 重复使用。
 此模式就像模拟休眠：如果您不想在玩游戏时使用保存状态进行作弊，请考虑使用此模式。
-请注意，savestate 文件并没有完全消失，只是被 RPCS3 忽略了。如果需要，您可以手动重新启动它。</string>
+请注意，savestate 文件并没有完全消失，只是被 ECC 忽略了。如果需要，您可以手动重新启动它。</string>
     <string name="core_help_video_texture_lod_bias_addend" formatted="false">更改纹理采样精度。 （小变化会产生大影响。）
 如果您不确定，请避免使用 -12 到 +12 范围之外的值。
 -3 到 +3 对于大多数用例来说已经足够了</string>
-    <string name="core_help_core_thread_scheduler_mode" formatted="false">控制 RPCS3 如何利用系统线程。
+    <string name="core_help_core_thread_scheduler_mode" formatted="false">控制 ECC 如何利用系统线程。
 每个选项在很大程度上取决于游戏和您的 CPU。建议尝试每个选项，找出效果最好的。
 线程少于 12 个的 CPU 不支持更改线程调度程序。</string>
     <string name="core_help_system_time_format" formatted="false">选择 PS3 的时间格式。</string>
@@ -1493,7 +1495,7 @@ Over-Under 更接近原生立体声输出，但不太受支持。</string>
     <string name="core_help_video_vsync_mode" formatted="false">启用垂直同步以消除撕裂。
 自适应模式 - 更愿意保持性能。它可能会跳帧甚至撕裂，以避免降低游戏的帧速率。
 完整模式 - 即使性能降低，也不允许撕裂。默认情况下，此模式会将帧速率限制为显示器的刷新率，除非在驱动程序控制面板中进行覆盖。</string>
-    <string name="core_help_video_vulkan_adapter" formatted="false">在多 GPU 系统上，选择使用 Vulkan 时在 RPCS3 中使用哪个 GPU。
+    <string name="core_help_video_vulkan_adapter" formatted="false">在多 GPU 系统上，选择使用 Vulkan 时在 ECC 中使用哪个 GPU。
 使用 OpenGL 时不需要这样做。</string>
     <string name="core_help_video_vulkan_asynchronous_queue_scheduler" formatted="false">确定使用异步流时如何安排 GPU 异步计算作业。
 使用“安全”模式可实现更符合规范的行为，但会产生一些 CPU 开销。此设置适用于所有设备。
@@ -1502,7 +1504,7 @@ Over-Under 更接近原生立体声输出，但不太受支持。</string>
 可以提高具有备用空间的更强大 GPU 的性能。
 仅适用于 Vulkan 渲染器，如果您有功能强大的 CPU，启用 MTRSX 会带来很大好处。</string>
     <string name="core_help_miscellaneous_window_title_format" formatted="false">配置游戏窗口标题。
-更改此设置和/或添加帧速率可能会导致有问题或过时的录制软件无法注意到 RPCS3。</string>
+更改此设置和/或添加帧速率可能会导致有问题或过时的录制软件无法注意到 ECC。</string>
     <string name="core_help_video_write_color_buffers" formatted="false">如果您在游戏中缺少图形或灯光损坏，请启用此选项。
 在某些情况下可能会降低性能并导致卡顿。
 恶魔之魂所需。</string>
@@ -1714,62 +1716,62 @@ Over-Under 更接近原生立体声输出，但不太受支持。</string>
     <string name="profile_action_failed">出了点问题，请重试。</string>
     <string name="profile_auth_title">你的 EmuCoreC 账户</string>
     <string name="profile_backup_done">列表已保存</string>
-    <string name="profile_block_player">Block player</string>
-    <string name="profile_blocked_empty">No blocked players.</string>
-    <string name="profile_blocked_title">Blocked players</string>
+    <string name="profile_block_player">屏蔽玩家</string>
+    <string name="profile_blocked_empty">没有已屏蔽的玩家。</string>
+    <string name="profile_blocked_title">已屏蔽的玩家</string>
     <string name="profile_catalog_game_not_found">%1$s 尚不在游戏库中。</string>
-    <string name="profile_cloud_confirm_restore">Confirm restore</string>
-    <string name="profile_cloud_count">Cloud · %1$d</string>
-    <string name="profile_cloud_delete">Delete cloud profile</string>
-    <string name="profile_cloud_deleted">Cloud profile deleted.</string>
+    <string name="profile_cloud_confirm_restore">确认恢复</string>
+    <string name="profile_cloud_count">云端 · %1$d</string>
+    <string name="profile_cloud_delete">删除云端配置</string>
+    <string name="profile_cloud_deleted">云端配置已删除。</string>
     <string name="profile_cloud_description">最多保存 5 个命名配置。仅同步模拟器和各游戏设置。你的游戏、固件、存档数据、奖杯和自定义驱动仅保留在此设备上。</string>
-    <string name="profile_cloud_name">Profile name</string>
-    <string name="profile_cloud_restore">Restore</string>
+    <string name="profile_cloud_name">配置名称</string>
+    <string name="profile_cloud_restore">恢复</string>
     <string name="profile_cloud_restore_warning">这将替换此设备上的模拟器和各游戏设置。你的游戏、固件、存档数据和奖杯不会改变。</string>
-    <string name="profile_cloud_restored">Emulator settings restored. Restart a running game to apply them.</string>
-    <string name="profile_cloud_save_current">Save current settings</string>
-    <string name="profile_cloud_saved">Emulator settings saved to your profile.</string>
-    <string name="profile_cloud_title">Emulator settings in cloud</string>
-    <string name="profile_cloud_version">App %1$s · core %2$s</string>
+    <string name="profile_cloud_restored">模拟器设置已恢复。请重新启动正在运行的游戏以应用设置。</string>
+    <string name="profile_cloud_save_current">保存当前设置</string>
+    <string name="profile_cloud_saved">模拟器设置已保存到你的个人资料。</string>
+    <string name="profile_cloud_title">云端模拟器设置</string>
+    <string name="profile_cloud_version">应用 %1$s · 核心 %2$s</string>
     <string name="profile_create_account">创建帐户</string>
-    <string name="profile_device_android">System</string>
-    <string name="profile_device_app_core">App · core</string>
-    <string name="profile_device_current">This device</string>
+    <string name="profile_device_android">系统</string>
+    <string name="profile_device_app_core">应用 · 核心</string>
+    <string name="profile_device_current">此设备</string>
     <string name="profile_device_delete">删除设备</string>
     <string name="profile_device_deleted">设备已删除</string>
-    <string name="profile_device_gpu">Graphics</string>
-    <string name="profile_device_make_private">Hide from profile</string>
-    <string name="profile_device_make_public">Show in profile</string>
-    <string name="profile_device_private_done">Device was hidden from your profile.</string>
-    <string name="profile_device_public_done">Device is visible in your profile.</string>
-    <string name="profile_device_ram">Memory</string>
-    <string name="profile_device_show">Show device</string>
-    <string name="profile_device_soc">Processor</string>
-    <string name="profile_devices_count">Devices · %1$d</string>
-    <string name="profile_devices_description">Device details use a random app identifier, never a hardware ID. You choose whether one device is visible in your public profile.</string>
-    <string name="profile_devices_empty">No registered devices yet.</string>
-    <string name="profile_devices_title">Your devices</string>
+    <string name="profile_device_gpu">图形</string>
+    <string name="profile_device_make_private">在个人资料中隐藏</string>
+    <string name="profile_device_make_public">在个人资料中显示</string>
+    <string name="profile_device_private_done">设备已从你的个人资料中隐藏。</string>
+    <string name="profile_device_public_done">设备已在你的个人资料中显示。</string>
+    <string name="profile_device_ram">内存</string>
+    <string name="profile_device_show">显示设备</string>
+    <string name="profile_device_soc">处理器</string>
+    <string name="profile_devices_count">设备 · %1$d</string>
+    <string name="profile_devices_description">设备信息使用随机生成的应用标识符，绝不使用硬件 ID。你可以选择是否在公开个人资料中显示一台设备。</string>
+    <string name="profile_devices_empty">尚无已注册的设备。</string>
+    <string name="profile_devices_title">你的设备</string>
     <string name="profile_display_name">显示名称</string>
     <string name="profile_done">完成。</string>
     <string name="profile_edit_name">编辑</string>
     <string name="profile_edit_name_description">设置其他玩家在搜索和排行榜中看到的昵称。</string>
     <string name="profile_email">电子邮件</string>
     <string name="profile_event_achievement">在 %1$s 中解锁了奖杯</string>
-    <string name="profile_features_title">Profile features</string>
-    <string name="profile_friend_accept">Accept request</string>
-    <string name="profile_friend_add">Add friend</string>
-    <string name="profile_friend_added">Friend added.</string>
-    <string name="profile_friend_pending">Request sent</string>
-    <string name="profile_friend_remove">Friends</string>
-    <string name="profile_friend_remove_action">Remove</string>
+    <string name="profile_features_title">个人资料功能</string>
+    <string name="profile_friend_accept">接受请求</string>
+    <string name="profile_friend_add">添加好友</string>
+    <string name="profile_friend_added">已添加好友。</string>
+    <string name="profile_friend_pending">请求已发送</string>
+    <string name="profile_friend_remove">好友</string>
+    <string name="profile_friend_remove_action">移除</string>
     <string name="profile_friend_remove_confirm">将 %1$s 从好友中移除？</string>
     <string name="profile_friend_remove_title">移除好友？</string>
-    <string name="profile_friend_removed">Friendship removed.</string>
-    <string name="profile_friend_request_sent">Friend request sent.</string>
-    <string name="profile_friend_requests">Friend requests</string>
-    <string name="profile_friend_requests_empty">No incoming requests.</string>
-    <string name="profile_friends_empty">No friends added yet.</string>
-    <string name="profile_friends_title">Friends</string>
+    <string name="profile_friend_removed">已解除好友关系。</string>
+    <string name="profile_friend_request_sent">好友请求已发送。</string>
+    <string name="profile_friend_requests">好友请求</string>
+    <string name="profile_friend_requests_empty">没有收到的请求。</string>
+    <string name="profile_friends_empty">尚未添加好友。</string>
+    <string name="profile_friends_title">好友</string>
     <string name="profile_game_last_played_format">上次游玩 %1$s</string>
     <string name="profile_game_sessions_format">%1$d 个会话</string>
     <string name="profile_games_empty">暂无游戏</string>
@@ -1791,20 +1793,20 @@ Over-Under 更接近原生立体声输出，但不太受支持。</string>
     <string name="profile_password">密码</string>
     <string name="profile_password_reset_sent">密码重置电子邮件已发送。请检查您的收件箱。</string>
     <string name="profile_player">玩家</string>
-    <string name="profile_player_blocked">Player blocked.</string>
+    <string name="profile_player_blocked">已屏蔽该玩家。</string>
     <string name="profile_player_card_brand">EmuCoreC 玩家名片</string>
-    <string name="profile_player_card_footer">PS3 memories, tracked by EmuCoreC</string>
+    <string name="profile_player_card_footer">PS3 回忆，由 EmuCoreC 记录</string>
     <string name="profile_player_card_share">分享玩家名片</string>
     <string name="profile_player_card_share_text">在 EmuCoreC 上找到我：%1$s</string>
     <string name="profile_player_id_format">玩家 ID：%1$s</string>
     <string name="profile_player_not_found">未找到玩家</string>
     <string name="profile_player_search_failed">无法搜索玩家。</string>
-    <string name="profile_player_unblocked">Player unblocked.</string>
+    <string name="profile_player_unblocked">已取消屏蔽该玩家。</string>
     <string name="profile_pro_badge">PRO</string>
     <string name="profile_pro_updated">Pro 个人主页已更新。</string>
     <string name="profile_rank">段位</string>
     <string name="profile_rank_insights">排名第 %1$d / %2$d · 前 %3$d%%</string>
-    <string name="profile_recent_events">Recent events</string>
+    <string name="profile_recent_events">最近动态</string>
     <string name="profile_recently_played">最近游玩</string>
     <string name="profile_reset_password">重置密码</string>
     <string name="profile_restore">恢复</string>
@@ -1814,7 +1816,7 @@ Over-Under 更接近原生立体声输出，但不太受支持。</string>
     <string name="profile_sign_out">登出</string>
     <string name="profile_signed_in">已登录。</string>
     <string name="profile_signed_out">已登出。</string>
-    <string name="profile_social_center_title">Friends and notifications</string>
+    <string name="profile_social_center_title">好友与通知</string>
     <string name="profile_stats_activity">活动</string>
     <string name="profile_stats_best_streak">最高连续游玩</string>
     <string name="profile_stats_current_streak">当前连续游玩</string>
@@ -1845,7 +1847,7 @@ Over-Under 更接近原生立体声输出，但不太受支持。</string>
     <string name="profile_trophy_filter_completed">已完成</string>
     <string name="profile_trophy_filter_in_progress">进行中</string>
     <string name="profile_trophy_progress_format">已解锁 %1$d/%2$d</string>
-    <string name="profile_unblock_player">Unblock</string>
+    <string name="profile_unblock_player">取消屏蔽</string>
     <string name="save">保存</string>
     <string name="settings_ra_points_label">点数</string>
     <string name="core_update_reset_title">核心更新</string>
@@ -2127,7 +2129,7 @@ Over-Under 更接近原生立体声输出，但不太受支持。</string>
     <string name="projects_open_failed">无法打开链接</string>
     <string name="projects_desc_x">PlayStation 2 游戏库、启动器和模拟器，核心基于 PCSX2 并针对 Android 做了适配。</string>
     <string name="projects_desc_a">PSP 游戏库、启动器和模拟器，内置 PPSSPP 核心，支持 Vulkan 或 OpenGL ES 渲染。</string>
-    <string name="projects_desc_c">实验性 PlayStation 3 模拟器，核心基于 RPCS3，带有游戏库、安装器和奖杯功能。</string>
+    <string name="projects_desc_c">实验性 PlayStation 3 模拟器，采用 ECC 核心，带有游戏库、安装器和奖杯功能。</string>
     <string name="projects_desc_d">支持十个任天堂主机系列的前端：3DS、DS、N64、GameCube、Wii、Game Boy、GBA、NES 和 SNES。</string>
     <string name="projects_desc_h">Sega 前端，内置 Dreamcast、街机、Mega Drive、Master System、Saturn 和 Model 3 核心。</string>
     <string name="projects_desc_r">PlayStation 1 模拟器和游戏库，采用 ECR 核心、ARM64 JIT 和原生 BIOS 界面。</string>

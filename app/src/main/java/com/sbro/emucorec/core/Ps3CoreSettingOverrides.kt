@@ -39,9 +39,9 @@ internal fun withTitleHostnameRedirects(userList: String, titleId: String?): Str
 }
 
 /**
- * Durable global and per-title overrides for settings exposed by the RPCS3 core.
+ * Durable global and per-title overrides for settings exposed by the ECC core.
  *
- * RPCS3 keeps one live config tree on Android. A per-game edit therefore has
+ * ECC keeps one live config tree on Android. A per-game edit therefore has
  * to be reset to its global value before the next title boots. This store remembers
  * both tiers and replays them in the correct order: global first, selected title last.
  */
@@ -218,7 +218,7 @@ object Ps3CoreSettingOverrides {
         return applied
     }
 
-    /** Restore every live RPCS3 setting to the default reported by this core build. */
+    /** Restore every live ECC setting to the default reported by this core build. */
     fun resetAllToCoreDefaults(context: Context): Boolean {
         if (!Ps3Runtime.ensureInitialized(context)) return false
         val tree = runCatching { JSONObject(Ps3Core.instance.settingsGet("")) }.getOrNull()
@@ -232,7 +232,7 @@ object Ps3CoreSettingOverrides {
         defaults.forEach { (path, value) ->
             if (!runCatching { Ps3Core.instance.settingsSet(path, value) }.getOrDefault(false)) {
                 accepted = false
-                Log.w(TAG, "RPCS3 rejected default for $path")
+                Log.w(TAG, "ECC rejected default for $path")
             }
         }
         // Invalidate even on partial failure: some values may have changed.
@@ -283,7 +283,7 @@ object Ps3CoreSettingOverrides {
             else Ps3Core.instance.settingsSet(path, value)
         }.getOrDefault(false)
         if (applied) CoreSettingsTreeCache.invalidateTree()
-        if (!applied) Log.w(TAG, "RPCS3 rejected [$tier] $path")
+        if (!applied) Log.w(TAG, "ECC rejected [$tier] $path")
     }
 
     internal fun validPresentationEdit(path: String, value: String): Boolean = when (path) {

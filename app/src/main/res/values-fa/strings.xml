@@ -5,7 +5,7 @@
     <string name="emulation_portal_search">جستجوی عروسک‌ها</string>
     <string name="emulation_portal_real_active">یک درگاه فیزیکی متصل است.</string>
     <string name="emulation_portal_import_failed">بارگذاری عروسک انجام نشد.</string>
-    <string name="emulation_quickbar_home_menu">منوی اصلی RPCS3</string>
+    <string name="emulation_quickbar_home_menu">منوی اصلی ECC</string>
     <string name="onboarding_storage_title">حافظه شبیه‌ساز</string>
     <string name="onboarding_storage_choose_title">انتخاب حافظه شبیه‌ساز</string>
     <string name="onboarding_storage_only_default">اندروید در حال حاضر فقط یک مکان حافظه برنامه را در دسترس قرار می‌دهد. اگر پوشه سفارشی برای فایل‌های شبیه‌ساز در دسترس باشد، می‌توانید آن را نیز انتخاب کنید.</string>
@@ -32,6 +32,8 @@
     <string name="library_search_hint">جستجوی بازی‌های نصب‌شده</string>
     <string name="library_empty_title">بازی‌ای یافت نشد</string>
     <string name="library_empty_body">بازی‌ها را در صفحه بازی‌ها نصب کنید، سپس کتابخانه را بازآوری کنید.</string>
+    <string name="library_folders_empty_body">در پوشه‌های انتخاب‌شده بازی پشتیبانی‌شده‌ای نیست. بازی‌ها را آنجا کپی کنید یا پوشه دیگری انتخاب کنید.</string>
+    <string name="library_choose_another_folder">انتخاب پوشه دیگر</string>
     <string name="library_add_shortcut">افزودن میانبر</string>
     <string name="library_shortcut_requested">درخواست میانبر ارسال شد.</string>
     <string name="library_shortcut_unsupported">این لانچر از میانبرهای سنجاق‌شده پشتیبانی نمی‌کند.</string>
@@ -340,6 +342,9 @@
     <string name="settings_gpu_driver_custom">سفارشی</string>
     <string name="settings_gpu_driver_installed">درایورهای نصب‌شده</string>
     <string name="settings_help_gpu_driver">بین درایور Vulkan سیستم و یک درایور سفارشی انتخاب کنید.\n\nاز درایور سفارشی عمدتاً روی دستگاه‌های Adreno سازگار استفاده کنید، زمانی که درایور Vulkan سیستم اشکالات گرافیکی یا عملکرد ضعیفی دارد. روی Mali، PowerVR، GPUهای ناشناخته یا هر زمان که درایور سفارشی باعث خرابی می‌شود، با درایور سیستم بمانید.</string>
+    <string name="settings_display_resolution">وضوح نمایشگر</string>
+    <string name="settings_display_resolution_screen">صفحه</string>
+    <string name="settings_help_display_resolution">وضوح تصویری را که به صفحه فرستاده می‌شود کم می‌کند و خود نمایشگر آن را به اندازه کامل می‌کشد. پردازنده گرافیکی پیکسل‌های کمتری پر می‌کند، پس دستگاه‌های ضعیف می‌توانند بازی‌ها را سریع‌تر اجرا کنند، کمتر داغ شوند و باتری کمتری مصرف کنند. «صفحه» کیفیت کامل را نگه می‌دارد، 1080p به آن نزدیک است، 720p حالت متعادل است و 540p سریع‌ترین و کم‌وضوح‌ترین گزینه است. منوها و دکمه‌های لمسی واضح می‌مانند.</string>
     <string name="settings_gpu_driver_manage">مدیریت درایورها</string>
     <string name="settings_gpu_driver_manager_title">درایورهای GPU</string>
     <string name="settings_gpu_driver_game_title">درایور GPU بازی</string>
@@ -381,7 +386,7 @@
     <string name="settings_gpu_driver_status_broken_desc">فراداده درایور وجود دارد، اما کتابخانه Vulkan در دسترس نیست. درایور را دوباره نصب کنید.</string>
     <string name="settings_about_version">نسخه برنامه</string>
     <string name="settings_about_version_value">نسخه %1$s</string>
-    <string name="settings_about_body_extended">EmuCoreC شبیه‌سازی PS3 را با رابطی مناسب موبایل، مدیریت کتابخانهٔ محلی و هسته‌ای مبتنی بر RPCS3 به Android می‌آورد.</string>
+    <string name="settings_about_body_extended">EmuCoreC شبیه‌سازی PS3 را با رابطی مناسب موبایل، مدیریت کتابخانهٔ محلی و هستهٔ ECC به Android می‌آورد.</string>
     <string name="settings_about_community_title">انجمن و پشتیبانی</string>
     <string name="settings_about_website">وب‌سایت رسمی</string>
     <string name="settings_about_website_desc">وب‌سایت EmuCoreC را برای دانلودها، اخبار و پیوندهای پروژه باز کنید.</string>
@@ -392,14 +397,12 @@
     <string name="settings_about_support">حمایت از EmuCoreC</string>
     <string name="settings_about_support_desc">با عضویت در Patreon به ادامه توسعه کمک کنید.</string>
     <string name="settings_emulation_core">هسته شبیه‌سازی</string>
-    <string name="settings_based_on_rpcsx">بر پایه RPCS3</string>
     <string name="settings_developer">توسعه‌دهنده</string>
     <string name="settings_created_by_sbro">ساخته‌شده توسط Sashkin Apps</string>
     <string name="settings_play_store_profile">پروفایل فروشگاه Play</string>
     <string name="settings_play_store_profile_desc">برنامه‌های اندرویدی بیشتری از توسعه‌دهنده ببینید.</string>
     <string name="settings_core_source_code">کد منبع هسته</string>
-    <string name="settings_core_source_description">EmuCoreC از رابط اندرویدی اختصاصی خود استفاده می‌کند. فقط هسته شبیه‌سازی بر پایه RPCS3 است.</string>
-    <string name="settings_rpcsx_repository_desc">مخزن اصلی پروژه RPCS3 را باز کنید.</string>
+    <string name="settings_core_source_description">ECC هستهٔ شبیه‌سازی EmuCoreC است. کد منبع آن تحت مجوز GPL-2.0 باز است.</string>
     <string name="settings_updates_version_label">نسخه</string>
     <string name="settings_updates_open_release">باز کردن صفحه انتشار</string>
     <string name="settings_updates_release_notes_title">موارد جدید</string>
@@ -651,7 +654,7 @@
     <string name="home_empty_library_title">هنوز بازی‌ای نصب نشده است</string>
     <string name="home_recent_titles_title">اخیراً بازی شده</string>
     <string name="onboarding_page_1_title">PlayStation 3 روی اندروید</string>
-    <string name="onboarding_page_1_body">بازی‌های PS3 خود را با هسته RPCS3 روی اندروید بازی کنید.</string>
+    <string name="onboarding_page_1_body">بازی‌های PS3 خود را با هسته ECC روی اندروید بازی کنید.</string>
     <string name="onboarding_page_2_title">کتابخانه بازی‌های شما</string>
     <string name="onboarding_page_2_body">بازی‌های نصب‌شده شما در یک کتابخانه گردآوری می‌شوند.</string>
     <string name="onboarding_page_3_title">فهرست داخلی</string>
@@ -675,13 +678,12 @@
     <string name="install_choice_title">محتوای PS3 را نصب کنید</string>
     <string name="install_choice_body">فایل‌های PKG/ISO، بایگانی‌های ZIP/RAR را انتخاب کنید یا مجوز RAP را نصب کنید.</string>
     <string name="install_choice_pkg_without_license_note">می‌توانید همهٔ بخش‌های بایگانی چندبخشی ZIP/RAR را با هم انتخاب کنید. EmuCoreC آن را به‌صورت ایمن استخراج می‌کند، محتوای PS3 را پیدا می‌کند، بسته‌های چندبخشی را به ترتیب طبیعی نصب می‌کند و فایل‌های موقت را حذف می‌کند.</string>
-    <string name="ps3_core_settings_unavailable">هسته RPCS3 نمی تواند بارگیری یا مقداردهی اولیه شود.</string>
-    <string name="ps3_core_setting_rejected">هسته RPCS3 \"%1$s\" را رد کرد.</string>
+    <string name="ps3_core_settings_unavailable">هسته ECC نمی تواند بارگیری یا مقداردهی اولیه شود.</string>
+    <string name="ps3_core_setting_rejected">هسته ECC \"%1$s\" را رد کرد.</string>
     <string name="ps3_core_setting_default">مقدار پیش‌فرض هسته: %1$s</string>
     <string name="ps3_core_setting_reset_game">بازنشانی این گزینه به مقدار سراسری</string>
     <string name="catalog_open_for_game">باز کردن در کاتالوگ</string>
     <string name="catalog_serial_not_found">این شناسهٔ بازی PS3 در فهرست محلی پیدا نشد.</string>
-    <string name="settings_rpcs3_repository_desc">مخزن اصلی شبیه‌ساز PlayStation 3 با نام RPCS3. از تمام مشارکت‌کنندگان RPCS3 برای هسته‌ای که این پروژه بر آن تکیه دارد، سپاسگزاریم.</string>
     <string name="settings_tab_audio">صدا</string>
     <string name="settings_tab_network">شبکه</string>
     <string name="settings_tab_advanced">پیشرفته</string>
@@ -838,7 +840,7 @@
     <string name="core_label_enter_with_circle">تأیید با دایره</string>
     <string name="core_label_enter_with_cross">تأیید با ضربدر</string>
     <string name="core_label_exclusive_fullscreen_mode">حالت انحصاری تمام صفحه</string>
-    <string name="core_label_exit_rpcs3_when_process_finishes">پس از پایان فرآیند از RPCS3 خارج شوید</string>
+    <string name="core_label_exit_rpcs3_when_process_finishes">پس از پایان فرآیند از ECC خارج شوید</string>
     <string name="core_label_eyetoy">EyeToy</string>
     <string name="core_label_eye_toy">@string/core_label_eyetoy</string>
     <string name="core_label_fake">شبیه‌سازی‌شده</string>
@@ -947,7 +949,7 @@
     <string name="core_label_pad_handler_sleep_microseconds">وقفهٔ پردازش دسته (میکروثانیه)</string>
     <string name="core_label_paint_move_spheres">رسم گوی‌های PS Move</string>
     <string name="core_label_pause_emulation_during_home_menu">توقف شبیه‌سازی هنگام نمایش منوی اصلی</string>
-    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">توقف شبیه‌سازی هنگام خروج از تمرکز RPCS3</string>
+    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">توقف شبیه‌سازی هنگام خروج از تمرکز ECC</string>
     <string name="core_label_performance_overlay">پایش عملکرد</string>
     <string name="core_label_performance_report_threshold">آستانهٔ گزارش عملکرد</string>
     <string name="core_label_play_music_during_boot_sequence">پخش موسیقی هنگام راه‌اندازی</string>
@@ -994,8 +996,8 @@
     <string name="core_label_resolution_scale">ضریب وضوح تصویر</string>
     <string name="core_label_rocksmith">Rocksmith</string>
     <string name="core_label_rpcn">RPCN</string>
-    <string name="core_label_rpcs3_alternative_scheduler">زمان‌بند جایگزین RPCS3</string>
-    <string name="core_label_rpcs3_scheduler">زمان‌بند RPCS3</string>
+    <string name="core_label_rpcs3_alternative_scheduler">زمان‌بند جایگزین ECC</string>
+    <string name="core_label_rpcs3_scheduler">زمان‌بند ECC</string>
     <string name="core_label_rsx_fifo_fetch_accuracy">دقت واکشی FIFO در RSX</string>
     <string name="core_label_rsx_profiler">پروفایلر RSX</string>
     <string name="core_label_rsxaudio">RSXAudio</string>
@@ -1119,7 +1121,7 @@
     <string name="core_help_video_aspect_ratio" formatted="false">نسبت تصویر بازی را انتخاب می‌کند. نسبت پشتیبانی‌شدهٔ بازی، معمولاً 16:9 را استفاده کنید. نسبت دیگر می‌تواند تصویر را کج کند؛ کشیدن روی نمایشگر جداگانه تنظیم می‌شود.</string>
     <string name="core_help_audio_rsxaudio_avport" formatted="false">کنترل می کند که کدام avport برای نمونه برداری از داده های صوتی استفاده می شود.</string>
     <string name="core_help_audio_desired_audio_buffer_duration" formatted="false">مدت بافر هدف را بر حسب میلی ثانیه تعیین کنید. مقادیر بالاتر کار الگوریتم بافر را آسان تر می کند، اما ممکن است تاخیر صوتی قابل توجهی را ایجاد کند.</string>
-    <string name="core_help_audio_audio_channel_layout" formatted="false">فرمت صدای RPCS3 را تعیین می کند. از «خودکار» استفاده کنید تا RPCS3 بهترین قالب را بر اساس دستگاه صوتی و فرمت صوتی شبیه‌سازی شده انتخاب کند.</string>
+    <string name="core_help_audio_audio_channel_layout" formatted="false">فرمت صدای ECC را تعیین می کند. از «خودکار» استفاده کنید تا ECC بهترین قالب را بر اساس دستگاه صوتی و فرمت صوتی شبیه‌سازی شده انتخاب کند.</string>
     <string name="core_help_audio_audio_device" formatted="false">دستگاهی را تعیین می‌کند که بخش خروجی صدا از آن استفاده می‌کند.</string>
     <string name="core_help_audio_audio_format" formatted="false">فرمت صدای شبیه سازی را تعیین می کند. اگر می‌خواهید بین صدای استریو و فراگیر جابجا شوید، این تنظیم را پیکربندی کنید. تغییر این مقادیر نیاز به راه اندازی مجدد بازی دارد. تنظیمات دستی از فرمت‌های انتخابی شما استفاده می‌کند در حالی که تنظیم خودکار به بازی اجازه می‌دهد از بین تمام فرمت‌های موجود انتخاب کند.</string>
     <string name="core_help_audio_audio_formats" formatted="false">فرمت صدای شبیه سازی را تعیین می کند. اگر می‌خواهید بین صدای استریو و فراگیر جابجا شوید، این تنظیم را پیکربندی کنید. تغییر این مقادیر نیاز به راه اندازی مجدد بازی دارد. تنظیمات دستی از فرمت‌های انتخابی شما استفاده می‌کند در حالی که تنظیم خودکار به بازی اجازه می‌دهد از بین تمام فرمت‌های موجود انتخاب کند.</string>
@@ -1166,20 +1168,20 @@
     <string name="core_help_audio_enable_time_stretching" formatted="false">کشش زمانی صدا را فعال می‌کند و به بافر فعال نیاز دارد. خش‌خش و قطع‌ووصلی را بیشتر کاهش می‌دهد، اما در پردازنده‌های کندتر ممکن است کیفیت صدا به‌وضوح افت کند.</string>
     <string name="core_help_net_upnp_enabled" formatted="false">UPNP را فعال کنید. در صورتی که روتر شما UPNP را فعال کرده باشد، این به طور خودکار پورت های متصل به 0.0.0.0 را فوروارد می کند.</string>
     <string name="core_help_system_enter_button_assignment" formatted="false">دکمه مورد استفاده برای enter/accept/confirm در گفتگوهای سیستم. این را تغییر دهید تا به جای آن از دکمه Circle استفاده کنید، که پیکربندی پیش فرض در سیستم های ژاپنی و در بسیاری از بازی های ژاپنی است. در این موارد تخصیص دکمه ضربدر اغلب می تواند منجر به سردرگمی شود.</string>
-    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">حالت تمام‌صفحه‌ای را تعیین می‌کند که RPCS3 هنگام استفاده از Vulkan از درایور درخواست می‌کند. حالت خودکار انتخاب را به درایور می‌سپارد؛ گزینه‌های دیگر حالت انحصاری یا بدون حاشیه را پیشنهاد می‌کنند. ترجیح تمام‌صفحهٔ بدون حاشیه می‌تواند مشکلات پخش زندهٔ بازی یا فعال شدن اشتباه HDR توسط سیستم را برطرف کند.</string>
-    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">به طور خودکار RPCS3 را هنگام بستن یک بازی یا زمانی که یک بازی خودش بسته می شود، ببندد.</string>
+    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">حالت تمام‌صفحه‌ای را تعیین می‌کند که ECC هنگام استفاده از Vulkan از درایور درخواست می‌کند. حالت خودکار انتخاب را به درایور می‌سپارد؛ گزینه‌های دیگر حالت انحصاری یا بدون حاشیه را پیشنهاد می‌کنند. ترجیح تمام‌صفحهٔ بدون حاشیه می‌تواند مشکلات پخش زندهٔ بازی یا فعال شدن اشتباه HDR توسط سیستم را برطرف کند.</string>
+    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">به طور خودکار ECC را هنگام بستن یک بازی یا زمانی که یک بازی خودش بسته می شود، ببندد.</string>
     <string name="core_help_core_rsx_fifo_fetch_accuracy" formatted="false">\"سریع\" کم دقت ترین تنظیم است، RSX بافر اتمی FIFO را تقلید نمی کند. \"اتمی\" در بسیاری از بازی‌ها با جریمه عملکردی کم به شدت از ثبات بهره می‌برد. \"اتمی &amp; Ordered\" دقیق ترین است، اما کندترین و بدون مزیت پایداری زیادی در بازی ها است.</string>
     <string name="core_help_video_force_cpu_blit" formatted="false">تمامی عملیات های blit و دستکاری تصویر در CPU را شبیه سازی می کند. برای جلوگیری از از دست رفتن گرافیک، در اکثر موارد باید گزینه \"نوشتن بافرهای رنگ\" نیز فعال باشد. به طور قابل توجهی عملکرد را کاهش می دهد، اما در برخی موارد دقیق تر است. این تنظیم گزینه «مقیاس‌سازی بافت GPU» را لغو می‌کند.</string>
     <string name="core_help_video_force_high_precision_z_buffer" formatted="false">فقط برای اشکال زدایی تفاوت ها در سخت افزار GPU مفید است. برای کاربران متوسط ​​ضروری نیست. اگر مطمئن نیستید، از این گزینه استفاده نکنید.</string>
     <string name="core_help_video_force_hardware_msaa_resolve" formatted="false">MSAA را وادار می‌کند در همهٔ عملیات نمونه‌برداری از قابلیت ادغام نمونه‌های GPU میزبان استفاده کند. عملکرد را کاهش می‌دهد و خطر خطاهای تصویری دارد، اما با MSAA فعال می‌تواند تصویر واضح‌تری بدهد.</string>
-    <string name="core_help_video_framebuffer_aliasing_heuristic_bias" formatted="false">نحوه رندر اهداف RPCS3 را کنترل می کند که در آن رنگ و عمق مستعار همان حافظه است. خودکار برای اکثر بازی ها توصیه می شود. · خودکار رفتار موجود است که نسبت به عمق تعصب دارد. · ترجیح رنگ زمانی که رنگ-نوشتن فعال است و نوشتن عمقی فعال نیست، رنگ را صحافی نگه می دارد. هندسه از دست رفته را در برخی از رندرهای معوق (مانند Starhawk) با هزینه رد شدن از آزمایش عمق برای آن ترسیم برطرف می کند. · ترجیح عمق فعلاً همان خودکار است.</string>
+    <string name="core_help_video_framebuffer_aliasing_heuristic_bias" formatted="false">نحوه رندر اهداف ECC را کنترل می کند که در آن رنگ و عمق مستعار همان حافظه است. خودکار برای اکثر بازی ها توصیه می شود. · خودکار رفتار موجود است که نسبت به عمق تعصب دارد. · ترجیح رنگ زمانی که رنگ-نوشتن فعال است و نوشتن عمقی فعال نیست، رنگ را صحافی نگه می دارد. هندسه از دست رفته را در برخی از رندرهای معوق (مانند Starhawk) با هزینه رد شدن از آزمایش عمق برای آن ترسیم برطرف می کند. · ترجیح عمق فعلاً همان خودکار است.</string>
     <string name="core_help_video_frame_limit" formatted="false">تعداد فریم بازی در ثانیه را محدود می‌کند. PS3 Native زمان‌بندی کنسول را دنبال می‌کند؛ مقادیر ثابت می‌توانند سرعت یا فیزیک بازی را تغییر دهند. حذف محدودیت ممکن است گرما یا خطای بازی‌های وابسته به سقف فریم را بیشتر کند.</string>
     <string name="core_help_video_fidelityfx_cas_sharpening_intensity" formatted="false">شدت وضوح‌بخشی FidelityFX Super وضوح تصویر را تعیین می‌کند. مقدار بالاتر تصویر واضح‌تری می‌دهد، اما ممکن است خطاهای تصویری ایجاد کند.</string>
     <string name="core_help_input_output_ghltar_emulated_controller" formatted="false">پشتیبانی از کنترلر گیتار Guitar Hero Live (GHL). اگر بازی به کنترلرهای گیتار GHL نیاز دارد و کنترلرهای گیتار واقعی ندارید، 1 یا 2 کنترلر را انتخاب کنید. اگر بازی از DualShock پشتیبانی می کند یا اگر کنترلرهای واقعی گیتار دارید، هیچ‌کدام را انتخاب کنید. یک کنترلر واقعی گیتار را می توان همزمان با یک کنترلر گیتار شبیه سازی شده استفاده کرد.</string>
     <string name="core_help_video_use_gpu_texture_scaling" formatted="false">کلیه عملیات انتقال بافت، مقیاس‌بندی و تبدیل را در GPU اجباری می‌کند. ممکن است در برخی موارد باعث فساد بافت شود.</string>
     <string name="core_help_video_handle_rsx_memory_tiling" formatted="false">از پیکربندی کاشی کاری حافظه RSX هنگام نوشتن داده های GPU در حافظه vm پیروی کنید. این می تواند خرابی های گرافیکی مشاهده شده در هنگام فعال بودن گزینه های Read Color یا Read Depth را برطرف کند.</string>
     <string name="core_help_core_hook_static_functions" formatted="false">برخی توابع مانند memcpy را رهگیری و با پیاده‌سازی سطح‌بالا جایگزین می‌کند. آزمایشی است؛ ممکن است بی‌اثر باشد یا عملکرد بازی را مختل کند.</string>
-    <string name="core_help_net_internet_enabled" formatted="false">اگر روی متصل تنظیم شود، RPCS3 به برنامه ها اجازه می دهد از اتصال اینترنت شما استفاده کنند.</string>
+    <string name="core_help_net_internet_enabled" formatted="false">اگر روی متصل تنظیم شود، ECC به برنامه ها اجازه می دهد از اتصال اینترنت شما استفاده کنند.</string>
     <string name="core_help_input_output_io_debug_overlay" formatted="false">لایه‌ای گرافیکی با مقادیر ورودی دستهٔ بازیکن اول نشان می‌دهد. فقط وقتی لایهٔ اشکال‌زدایی خاموش باشد، نمایش داده می‌شود. اگر مطمئن نیستید، از این گزینه استفاده نکنید.</string>
     <string name="core_help_net_ip_swap_list" formatted="false">لیست تعویض DNS . فقط در تنظیمات سفارشی موجود است.</string>
     <string name="core_help_input_output_keyboard" formatted="false">برخی از بازی ها از ورودی صفحه کلید بومی پشتیبانی می کنند. پایه در این موارد کار خواهد کرد.</string>
@@ -1213,7 +1215,7 @@
     <string name="core_help_input_output_keep_pads_connected" formatted="false">همه پدهای پیکربندی شده را مانند بازی همیشه متصل نشان می دهد، حتی اگر از نظر فیزیکی قطع شده باشند.</string>
     <string name="core_help_input_output_pad_handler_mode" formatted="false">تک‌رشته‌ای: تمام پردازشگرهای دسته به‌ترتیب در یک رشته اجرا می‌شوند. چندرشته‌ای: هر پردازشگر دسته رشتهٔ جداگانه دارد. فقط اگر رشته‌های پردازشی کافی در اختیار دارید، حالت چندرشته‌ای را انتخاب کنید.</string>
     <string name="core_help_miscellaneous_pause_emulation_during_home_menu" formatted="false">وقتی فعال باشد، باز کردن منوی اصلی شبیه سازی را نیز متوقف می کند. در حالی که بیشتر بازی‌ها در حالی که منوی اصلی نشان داده می‌شود، خود را مکث می‌کنند، برخی این کار را نمی‌کنند. در این صورت، متوقف کردن شبیه‌سازی هر زمان که منوی اصلی باز است، می‌تواند مفید باشد.</string>
-    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">هنگامی که RPCS3 فوکوس خود را از دست می دهد یا برنامه غیرفعال است، شبیه سازی را به صورت خودکار متوقف می کند تا در مصرف انرژی صرفه جویی شود و مصرف CPU کاهش یابد. توجه داشته باشید که مکث شبیه سازی به طور کلی کامل نیست و ممکن است با همه بازی ها سازگار نباشد. اگرچه در حال حاضر گیم پلی را نیز متوقف می کند، اما توصیه نمی شود به آن اعتماد کنید زیرا ممکن است این رفتار در آینده تغییر کند و هدف از این تنظیم نیست.</string>
+    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">هنگامی که ECC فوکوس خود را از دست می دهد یا برنامه غیرفعال است، شبیه سازی را به صورت خودکار متوقف می کند تا در مصرف انرژی صرفه جویی شود و مصرف CPU کاهش یابد. توجه داشته باشید که مکث شبیه سازی به طور کلی کامل نیست و ممکن است با همه بازی ها سازگار نباشد. اگرچه در حال حاضر گیم پلی را نیز متوقف می کند، اما توصیه نمی شود به آن اعتماد کنید زیرا ممکن است این رفتار در آینده تغییر کند و هدف از این تنظیم نیست.</string>
     <string name="core_help_core_enable_performance_report" formatted="false">رویدادهای خاصی را اندازه گیری کنید و پس از توقف شبیه ساز نموداری را چاپ کنید. اگر از شما خواسته نشد فعال نکنید.</string>
     <string name="core_help_video_performance_overlay_center_horizontally" formatted="false">لایهٔ عملکرد را به صورت افقی متمرکز می کند و حاشیه افقی را لغو می کند.</string>
     <string name="core_help_video_performance_overlay_center_vertically" formatted="false">لایهٔ عملکرد را به صورت عمودی متمرکز می کند و حاشیه عمودی را لغو می کند.</string>
@@ -1242,12 +1244,12 @@
     <string name="core_help_core_preferred_spu_threads" formatted="false">بعضی مراحل SPU به رقابت هم‌زمان رشته‌ها حساس‌اند. محدود کردن تعداد اجراهای هم‌زمان می‌تواند توقف‌های پردازشی را کاهش دهد. مقدار کمتر ممکن است عملکرد را بهتر و مکث را کمتر کند؛ اگر نتیجه برعکس بود، روی خودکار بگذارید.</string>
     <string name="core_help_miscellaneous_prevent_display_sleep_while_running_games" formatted="false">از خوابیدن نمایشگر در حین اجرای بازی جلوگیری کنید. این به سرویس org.freedesktop.ScreenSaver D-Bus در لینوکس نیاز دارد. اگر پلتفرم فعلی از کنترل خواب نمایشگر پشتیبانی نکند، این گزینه غیرفعال خواهد شد.</string>
     <string name="core_help_net_psn_country" formatted="false">کشور RPCN را تغییر می دهد.</string>
-    <string name="core_help_net_psn_status" formatted="false">اگر روی RPCN تنظیم شود، اگر بازی پشتیبانی شود، RPCS3 از سرور RPCN به عنوان اتصال PSN استفاده می کند. اگر روی شبیه‌سازی تنظیم شود، RPCS3 سعی می‌کند اتصال PSN را جعل کند، اما هرگونه تلاش واقعی برای استفاده از عملکرد PSN ممکن است منجر به خطا یا خرابی شود. شبیه سازی شده فقط در تنظیمات سفارشی موجود است.</string>
+    <string name="core_help_net_psn_status" formatted="false">اگر روی RPCN تنظیم شود، اگر بازی پشتیبانی شود، ECC از سرور RPCN به عنوان اتصال PSN استفاده می کند. اگر روی شبیه‌سازی تنظیم شود، ECC سعی می‌کند اتصال PSN را جعل کند، اما هرگونه تلاش واقعی برای استفاده از عملکرد PSN ممکن است منجر به خطا یا خرابی شود. شبیه سازی شده فقط در تنظیمات سفارشی موجود است.</string>
     <string name="core_help_video_read_color_buffers" formatted="false">پیش از رسم، دادهٔ رنگ را از حافظهٔ شبیه‌سازی‌شدهٔ PS3 می‌خواند. اگر بازی هدف‌های رندر را با CPU تغییر دهد، می‌تواند تصویر یا جلوهٔ مفقود را اصلاح کند؛ انتقال اضافه ممکن است سرعت را کاهش دهد.</string>
     <string name="core_help_video_read_depth_buffer" formatted="false">پیش از رسم، دادهٔ عمق را از حافظهٔ شبیه‌سازی‌شدهٔ PS3 می‌خواند. برای بازی‌های دارای خطای گرافیکی عمق استفاده کنید؛ انتقال اضافه می‌تواند کارایی را کم کند.</string>
     <string name="core_help_video_record_with_overlays" formatted="false">ضبط با پوشش را فعال می کند. این روی اسکرین شات ها نیز تاثیر می گذارد.</string>
     <string name="core_help_video_relaxed_zcull_sync" formatted="false">رفتار همگام سازی گزارش ZCULL را تغییر می دهد. برای پیدا کردن بهترین گزینه برای بازی خود آزمایش کنید. حالت تقریبی برای اکثر بازی ها توصیه می شود. · دقیق ترین دقیق برای رفتار PS3 است. برای تصاویری دقیق در برخی از عناوین مانند Demon\'s Souls و The Darkness مورد نیاز است. · تقریبی روشی بسیار سریعتر برای تولید داده های انسداد است که ممکن است همیشه با آنچه که PS3 تولید می کند مطابقت نداشته باشد. با اکثر بازی های PS3 به خوبی کار می کند. · آسان‌گیر روش همگام سازی را به طور کامل تغییر می دهد و می تواند عملکرد را در برخی از بازی ها تا حد زیادی بهبود بخشد یا برخی دیگر را کاملاً از بین ببرد.</string>
-    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">استفاده از بافرهای کلاسیک OpenGL را فعال می کند که به ابزارهای ضبط اجازه می دهد تا با RPCS3 مانند RenderDoc کار کنند. همچنین به Vulkan اجازه می دهد تا از نشانگرهای اشکال زدایی برای عکس های زیباتر Renderdoc استفاده کند. اگر مطمئن نیستید، از این گزینه استفاده نکنید.</string>
+    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">استفاده از بافرهای کلاسیک OpenGL را فعال می کند که به ابزارهای ضبط اجازه می دهد تا با ECC مانند RenderDoc کار کنند. همچنین به Vulkan اجازه می دهد تا از نشانگرهای اشکال زدایی برای عکس های زیباتر Renderdoc استفاده کند. اگر مطمئن نیستید، از این گزینه استفاده نکنید.</string>
     <string name="core_help_video_renderer" formatted="false">Vulkan در اندروید توصیه می شود. OpenGL از باطن سازگاری OpenGL ES استفاده می کند و می تواند به مشکلات گرافیکی بازی کمک کند.</string>
     <string name="core_help_video_resolution" formatted="false">اگر مقیاس وضوح روی هر چیزی غیر از 100٪ تنظیم شود، این تنظیم نادیده گرفته می شود! این را روی 1280x720 بگذارید. هر بازی PS3 با این وضوح سازگار است. فقط در صورتی که بازی از آن پشتیبانی می کند از 1920x1080 استفاده کنید. به ندرت به دلیل اشکالات شبیه سازی، برخی از بازی ها فقط با وضوح پایین مانند 480p رندر می شوند.</string>
     <string name="core_help_video_resolution_scale" formatted="false">وضوح بازی را با درصد معین مقیاس می‌دهد. وضوح پایه همیشه 1280x720 است. اگر می خواهید از گزینه های وضوح تصویر معمولی استفاده کنید، این مقدار را روی 100% تنظیم کنید. مقادیر کمتر از 100% معمولاً عملکرد را بهبود نمی بخشد.</string>
@@ -1287,9 +1289,9 @@
     <string name="core_help_video_stretch_to_display_area" formatted="false">نسبت تصویر را نادیده می گیرد و تصویر را تا ناحیه نمایش کامل گسترش می دهد.</string>
     <string name="core_help_video_strict_rendering_mode" formatted="false">انطباق دقیق با مشخصات API را اعمال می کند. ممکن است باعث کاهش عملکرد در برخی بازی ها شود. می تواند موارد نادر گرافیک از دست رفته و سوسو زدن را برطرف کند. اگر مطمئن نیستید، از این گزینه استفاده نکنید.</string>
     <string name="core_help_video_strict_texture_flushing" formatted="false">تخلیهٔ بافت‌ها را حتی زمانی که لازم یا درست نیست، اجباری می‌کند. ممکن است خطاهای تصویری ایجاد کند، اما برای اشکال‌زدایی بعضی مشکلات حافظهٔ نهان بافت مفید است.</string>
-    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">هنگامی که این حالت روشن است، شبیه سازی هنگام ذخیره کردن خارج می شود و فایل savestate پس از بارگذاری پنهان می شود و از استفاده مجدد توسط RPCS3 جلوگیری می کند. این حالت مانند خواب زمستانی شبیه‌سازی است: اگر نمی‌خواهید هنگام بازی با استفاده از savestates تقلب کنید، از این حالت استفاده کنید. توجه داشته باشید که فایل savestate به طور کامل از بین نمی رود، فقط توسط RPCS3 نادیده گرفته شده است. در صورت نیاز می توانید آن را مجدداً راه اندازی کنید.</string>
+    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">هنگامی که این حالت روشن است، شبیه سازی هنگام ذخیره کردن خارج می شود و فایل savestate پس از بارگذاری پنهان می شود و از استفاده مجدد توسط ECC جلوگیری می کند. این حالت مانند خواب زمستانی شبیه‌سازی است: اگر نمی‌خواهید هنگام بازی با استفاده از savestates تقلب کنید، از این حالت استفاده کنید. توجه داشته باشید که فایل savestate به طور کامل از بین نمی رود، فقط توسط ECC نادیده گرفته شده است. در صورت نیاز می توانید آن را مجدداً راه اندازی کنید.</string>
     <string name="core_help_video_texture_lod_bias_addend" formatted="false">دقت نمونه برداری بافت را تغییر می دهد. (تغییرات کوچک تاثیر زیادی دارند.) اگر مطمئن نیستید از استفاده از مقادیر خارج از محدوده -12 تا +12 خودداری کنید. -3 تا +3 برای بیشتر موارد استفاده کافی است</string>
-    <string name="core_help_core_thread_scheduler_mode" formatted="false">نحوه استفاده RPCS3 از رشته های سیستم شما را کنترل کنید. هر گزینه به شدت به بازی و CPU شما بستگی دارد. توصیه می شود هر گزینه را امتحان کنید تا ببینید کدامیک بهترین عملکرد را دارد. تغییر زمانبندی رشته در CPUهایی با کمتر از 12 رشته پشتیبانی نمی شود.</string>
+    <string name="core_help_core_thread_scheduler_mode" formatted="false">نحوه استفاده ECC از رشته های سیستم شما را کنترل کنید. هر گزینه به شدت به بازی و CPU شما بستگی دارد. توصیه می شود هر گزینه را امتحان کنید تا ببینید کدامیک بهترین عملکرد را دارد. تغییر زمانبندی رشته در CPUهایی با کمتر از 12 رشته پشتیبانی نمی شود.</string>
     <string name="core_help_system_time_format" formatted="false">قالب زمان PS3 را انتخاب کنید.</string>
     <string name="core_help_audio_time_stretching_threshold" formatted="false">درصد پر بودن بافر که با پایین‌تر رفتن از آن، کشش زمانی صدا شروع می‌شود.</string>
     <string name="core_help_input_output_turntable_emulated_controller" formatted="false">پشتیبانی از دستهٔ صفحه‌گردان DJ Hero. اگر بازی به آن نیاز دارد و دستهٔ فیزیکی ندارید، ۱ یا ۲ دسته را انتخاب کنید. اگر بازی از DualShock پشتیبانی می‌کند یا دستهٔ صفحه‌گردان فیزیکی دارید، «هیچ‌کدام» را انتخاب کنید. دستهٔ فیزیکی و شبیه‌سازی‌شده می‌توانند هم‌زمان استفاده شوند.</string>
@@ -1299,10 +1301,10 @@
     <string name="core_help_video_vblank_ntsc_fixup" formatted="false">نرخ VBLANK را در 1000/1001 برای مقادیری مانند 59.94 هرتز ضرب می کند. شناخته شده برای رفع ریتم بازی Space Channel 5 Part 2</string>
     <string name="core_help_video_vblank_rate" formatted="false">فرکانس سیگنال های خالی عمودی را که شبیه ساز ارسال می کند تنظیم می کند. بر زمان بندی رویدادهایی که به این سیگنال ها متکی هستند تأثیر می گذارد.</string>
     <string name="core_help_video_vsync_mode" formatted="false">همگام سازی عمودی را برای از بین بردن پارگی فعال می کند. حالت تطبیقی ​​- حفظ عملکرد را ترجیح می دهد. ممکن است برای جلوگیری از کاهش نرخ فریم بازی، از فریم ها رد شود یا حتی پاره شود. حالت کامل - حتی در صورت کاهش عملکرد، پارگی مجاز نیست. این حالت به طور پیش‌فرض نرخ فریم شما را به نرخ تازه‌سازی نمایشگر محدود می‌کند، مگر اینکه در کنترل پنل درایور لغو شود.</string>
-    <string name="core_help_video_vulkan_adapter" formatted="false">در سیستم‌های چند GPU، انتخاب کنید که از کدام GPU در RPCS3 هنگام استفاده از Vulkan استفاده شود. هنگام استفاده از OpenGL به این مورد نیاز نیست.</string>
+    <string name="core_help_video_vulkan_adapter" formatted="false">در سیستم‌های چند GPU، انتخاب کنید که از کدام GPU در ECC هنگام استفاده از Vulkan استفاده شود. هنگام استفاده از OpenGL به این مورد نیاز نیست.</string>
     <string name="core_help_video_vulkan_asynchronous_queue_scheduler" formatted="false">زمان‌بندی محاسبات ناهمگام GPU را هنگام جریان‌دهی ناهمگام تعیین می‌کند. حالت ایمن با کمی بار بیشتر CPU، مشخصات را دقیق‌تر رعایت می‌کند و روی همهٔ دستگاه‌ها کار می‌کند. حالت سریع از روشی سریع‌تر اما غیراستاندارد استفاده می‌کند. این حالت برای GPUهای NVIDIA در داخل غیرفعال است، چون باعث هنگ کردن GPU می‌شود.</string>
     <string name="core_help_video_vulkan_asynchronous_texture_streaming" formatted="false">با محاسبات ناهمگام، بافت‌ها را هم‌زمان با رندر سه‌بعدی به GPU منتقل می‌کند. ممکن است عملکرد GPUهای قوی‌تر با ظرفیت آزاد را بهتر کند. فقط با Vulkan کار می‌کند و با CPU مناسب، فعال بودن MTRSX بسیار مفید است.</string>
-    <string name="core_help_miscellaneous_window_title_format" formatted="false">عنوان پنجرهٔ بازی را تنظیم می‌کند. تغییر عنوان یا افزودن نرخ فریم ممکن است باعث شود نرم‌افزار ضبط معیوب یا قدیمی، RPCS3 را تشخیص ندهد.</string>
+    <string name="core_help_miscellaneous_window_title_format" formatted="false">عنوان پنجرهٔ بازی را تنظیم می‌کند. تغییر عنوان یا افزودن نرخ فریم ممکن است باعث شود نرم‌افزار ضبط معیوب یا قدیمی، ECC را تشخیص ندهد.</string>
     <string name="core_help_video_write_color_buffers" formatted="false">اگر بخشی از گرافیک دیده نمی‌شود یا نورپردازی بازی خراب است، این گزینه را فعال کنید. ممکن است عملکرد را کاهش دهد و مکث ایجاد کند. برای Demon’s Souls لازم است.</string>
     <string name="core_help_video_write_depth_buffer" formatted="false">عمق رندرشده را به حافظهٔ شبیه‌سازی‌شدهٔ PS3 برمی‌گرداند. برخی بازی‌ها برای جلوه‌ها یا بررسی دیدپذیری به آن نیاز دارند. خواندن از GPU ممکن است پرهزینه باشد؛ برای مشکل گرافیکی مشخص فعال کنید.</string>
     <string name="core_help_core_spu_xfloat_accuracy" formatted="false">دقت پردازش بردارهای ممیز شناور SPU را تعیین می‌کند. خطاهای بازی‌های مختلف را به بهای کاهش عملکرد برطرف می‌کند. فقط وقتی رمزگشای SPU روی پویا یا LLVM باشد اعمال می‌شود.</string>
@@ -1917,7 +1919,7 @@
     <string name="projects_open_failed">باز کردن پیوند ممکن نشد</string>
     <string name="projects_desc_x">کتابخانه، لانچر و شبیه‌ساز PlayStation 2 با هسته‌ای مبتنی بر PCSX2 و سازگار با اندروید.</string>
     <string name="projects_desc_a">کتابخانه، لانچر و شبیه‌ساز PSP با هسته PPSSPP داخلی و رندر Vulkan یا OpenGL ES.</string>
-    <string name="projects_desc_c">شبیه‌ساز آزمایشی PlayStation 3 با هسته مبتنی بر RPCS3، کتابخانه بازی، نصاب‌ها و جام‌ها.</string>
+    <string name="projects_desc_c">شبیه‌ساز آزمایشی PlayStation 3 با هستهٔ ECC، کتابخانه بازی، نصاب‌ها و جام‌ها.</string>
     <string name="projects_desc_d">رابط کاربری برای ده خانواده کنسول Nintendo: ‏3DS، DS، N64، GameCube، Wii، Game Boy، GBA، NES و SNES.</string>
     <string name="projects_desc_h">رابط کاربری Sega با هسته‌های داخلی برای Dreamcast، آرکید، Mega Drive، Master System، Saturn و Model 3.</string>
     <string name="projects_desc_r">شبیه‌ساز و کتابخانه PlayStation 1 با هسته ECR، JIT برای ARM64 و پوسته BIOS بومی.</string>

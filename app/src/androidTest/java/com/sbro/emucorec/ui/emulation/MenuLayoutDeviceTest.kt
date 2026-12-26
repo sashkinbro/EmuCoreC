@@ -36,6 +36,7 @@ class MenuLayoutDeviceTest {
         onTouchHaptics = {},
         onTouchHapticsPreset = {},
         onTouchHapticsStrength = {},
+        onDisplayResolution = {},
         onGyroMode = {},
         onGyroSensitivity = {},
         onGyroSmoothing = {},

@@ -11,7 +11,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /*
- * Help previews for the RPCS3 performance overlay details, the shader loading dialog, frame generation,
+ * Help previews for the ECC performance overlay details, the shader loading dialog, frame generation,
  * the Cardboard VR picture and the 3D display modes. The overlay options are drawn on the miniature game
  * with a small panel standing in for the real overlay; the rest are diagrams.
  */

@@ -10,7 +10,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /*
- * Help previews for the RPCS3 audio, network and input options: audio backend, formats and buffering,
+ * Help previews for the ECC audio, network and input options: audio backend, formats and buffering,
  * microphone and camera, the online services, and the emulated controllers and pad handling.
  */
 

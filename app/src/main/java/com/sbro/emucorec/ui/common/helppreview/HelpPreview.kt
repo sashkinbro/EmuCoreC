@@ -56,6 +56,7 @@ import kotlinx.coroutines.launch
  */
 enum class HelpPreviewKind(internal val layout: PreviewLayout = PreviewLayout.Split) {
     Upscale,
+    DisplayResolution,
     TextureFiltering,
     Anisotropic,
     Trilinear,
@@ -142,8 +143,11 @@ private val LESS_MORE = R.string.help_preview_less to R.string.help_preview_more
 
 /** Help texts that have a preview, by their string resource. Shared by Settings, the game profile and the in-game menu. */
 private val PREVIEW_BY_HELP_TEXT: List<KindPreview> = listOf(
-    // RPCS3 renders at a percentage of the game's own resolution: 100% vs. 300%.
+    // ECC renders at a percentage of the game's own resolution: 100% vs. 300%.
     KindPreview(R.string.core_help_video_resolution_scale, HelpPreviewKind.Upscale, labelText = previewTexts("100%", "300%")),
+    KindPreview(R.string.settings_help_display_resolution, HelpPreviewKind.DisplayResolution, labelText = PreviewLabelText {
+        it.getString(R.string.settings_display_resolution_screen) to "540p"
+    }),
     // 0 keeps what the game asks for (usually plain filtering); 16 is the strongest override.
     KindPreview(R.string.core_help_video_anisotropic_filter_override, HelpPreviewKind.Anisotropic, labelText = previewTexts("0", "16")),
     KindPreview(

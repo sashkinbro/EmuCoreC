@@ -6,7 +6,7 @@ package com.sbro.emucorec.core
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Process-wide caches for the live RPCS3 settings tree.
+ * Process-wide caches for the live ECC settings tree.
  *
  * The core serialises the whole config tree on every settingsGet(""), and the
  * settings UI re-reads it on each tab switch. Caching the raw JSON keeps tab

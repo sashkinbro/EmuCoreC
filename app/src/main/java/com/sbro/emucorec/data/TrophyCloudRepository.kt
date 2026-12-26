@@ -131,7 +131,7 @@ class TrophyCloudRepository(context: Context) {
         return written
     }
 
-    /** RPCS3 keeps config files and TROPUSR.DAT together in dev_hdd0/home/<user>/trophy/<NPWR...>. */
+    /** ECC keeps config files and TROPUSR.DAT together in dev_hdd0/home/<user>/trophy/<NPWR...>. */
     private fun trophyRoots(): List<File> = TrophyRepository().trophyRoots(appContext)
 
     private fun localTrophyRoot(): File {

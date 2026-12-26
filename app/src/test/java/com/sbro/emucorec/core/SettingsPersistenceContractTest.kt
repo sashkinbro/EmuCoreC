@@ -20,7 +20,7 @@ class SettingsPersistenceContractTest {
         val importBlock = source.substringAfter("internal fun JSONObject.toPs3CoreConfig")
 
         fields.forEach { field ->
-            assertTrue("JSON export is missing $field", ".put(\"$field\", $field)" in exportBlock)
+            assertTrue("JSON export is missing $field", Regex("""\.put\("$field", $field(\.toJsonObject\(\))?\)""").containsMatchIn(exportBlock))
             assertTrue("JSON restore is missing $field", Regex("""(?m)^\s*$field\s*=""").containsMatchIn(importBlock))
         }
         assertFalse("Renderer selection belongs to the native RPCS3 tree", "backendRenderer" in fields)

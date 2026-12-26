@@ -6,6 +6,7 @@
 package com.sbro.emucorec.ui.emulation
 
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import com.sbro.emucorec.core.DisplayResolution
 import com.sbro.emucorec.ui.common.helpAside
 import com.sbro.emucorec.ui.common.HelpAside
 import com.sbro.emucorec.core.LocalTvUiEnvironment
@@ -397,6 +398,13 @@ private fun MenuSelectedContent(
             EmulationMenuTab.SaveStates -> SaveStatesTab(saveStates = saveStates, callbacks = callbacks)
             EmulationMenuTab.Graphics -> {
                 rememberSecondaryDisplay()?.let { SecondaryDisplaySettingsRows(it) }
+                MenuChipRow(
+                    label = stringResource(R.string.settings_display_resolution),
+                    description = stringResource(R.string.settings_help_display_resolution),
+                    selected = config.displayResolution,
+                    options = DisplayResolution.options(stringResource(R.string.settings_display_resolution_screen)),
+                    onSelected = callbacks.onDisplayResolution
+                )
                 InGameCoreSettings(
                     Ps3CoreSettingsCategory.Graphics,
                     gameId,
@@ -1419,6 +1427,7 @@ data class EmulationMenuCallbacks(
     val onTouchHaptics: (Boolean) -> Unit,
     val onTouchHapticsPreset: (Int) -> Unit,
     val onTouchHapticsStrength: (Int) -> Unit,
+    val onDisplayResolution: (Int) -> Unit,
     val onGyroMode: (Int) -> Unit,
     val onGyroSensitivity: (Int) -> Unit,
     val onGyroSmoothing: (Int) -> Unit,
@@ -1666,7 +1675,7 @@ private fun MenuSliderRow(
             Text(
                 text = valueText,
                 style = MaterialTheme.typography.labelMedium,
-                color = palette.textSecondary,
+                color = palette.textSecondary.copy(alpha = palette.textSecondary.alpha * if (enabled) 1f else 0.48f),
                 modifier = Modifier.widthIn(max = 140.dp),
                 maxLines = 2
             )

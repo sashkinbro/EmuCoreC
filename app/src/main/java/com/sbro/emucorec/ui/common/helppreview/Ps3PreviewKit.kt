@@ -13,7 +13,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /*
- * Shared pieces for the RPCS3 core option previews (Ps3*Previews.kt). Every drawing is a small diagram on the
+ * Shared pieces for the ECC core option previews (Ps3*Previews.kt). Every drawing is a small diagram on the
  * dark panel built from the controls kit ([Ck]) and the misc kit ([MiscKit]); positions are in percent of the
  * picture (x of the width, y of the height) and sizes in `u`, a hundredth of the picture height, so one drawing
  * fits every panel size. The drawers read the current frame from [P3], which is set once per draw.

@@ -348,6 +348,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     fun updateTouchControlVisualStyle(style: TouchControlVisualStyle) {
         customizationPreferences.setTouchControlVisualStyle(style)
+        // A Hub skin would stay on top of the picked style.
+        preferences.touchControlSkinPack = null
     }
 
     fun updateTouchControlPressEffect(effect: TouchControlPressEffect) {
@@ -385,6 +387,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun resetCustomization() {
         customizationFileStore.clear()
         customizationPreferences.reset()
+        preferences.touchControlSkinPack = null
     }
 
     fun updateCoreSettings(transform: (Ps3CoreConfig) -> Ps3CoreConfig) {

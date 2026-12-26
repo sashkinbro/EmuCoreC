@@ -199,7 +199,7 @@ object Ps3Runtime {
             Ps3Core.instance.installKey(descriptor.fd, progressId, gamePath)
         } ?: false
 
-    /** Installs a standalone RAP by its content-id filename, as RPCS3's exdata import does. */
+    /** Installs a standalone RAP by its content-id filename, as ECC's exdata import does. */
     fun installRap(context: Context, source: String): Boolean = runCatching {
         if (!ensureInitialized(context)) return false
         val input = File(source)

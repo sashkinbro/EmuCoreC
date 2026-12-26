@@ -4,7 +4,7 @@
     <string name="emulation_portal_search">Search figures</string>
     <string name="emulation_portal_real_active">A physical portal is connected.</string>
     <string name="emulation_portal_import_failed">Could not load this figure.</string>
-    <string name="emulation_quickbar_home_menu">RPCS3 home menu</string>
+    <string name="emulation_quickbar_home_menu">ECC home menu</string>
     <string name="onboarding_storage_title">Emulator storage</string>
     <string name="onboarding_storage_choose_title">Choose emulator storage</string>
     <string name="onboarding_storage_only_default">Android is only exposing one app storage location right now. You can also choose a custom folder if it is available for emulator files.</string>
@@ -31,6 +31,8 @@
     <string name="library_search_hint">Search installed games</string>
     <string name="library_empty_title">No games found</string>
     <string name="library_empty_body">Install games on the Games screen, then refresh the library.</string>
+    <string name="library_folders_empty_body">There are no supported games in the selected folders. Copy games there or choose another folder.</string>
+    <string name="library_choose_another_folder">Choose another folder</string>
     <string name="library_add_shortcut">Add shortcut</string>
     <string name="library_shortcut_requested">Shortcut request sent.</string>
     <string name="library_shortcut_unsupported">This launcher does not support pinned shortcuts.</string>
@@ -339,6 +341,9 @@
     <string name="settings_gpu_driver_custom">Custom</string>
     <string name="settings_gpu_driver_installed">Installed drivers</string>
     <string name="settings_help_gpu_driver">Choose between the system Vulkan driver and a custom driver.\n\nUse a custom driver mainly on compatible Adreno devices when the system Vulkan driver has graphical bugs or weak performance. Stay with the system driver on Mali, PowerVR, unknown GPUs, or whenever the custom driver causes crashes.</string>
+    <string name="settings_display_resolution">Display resolution</string>
+    <string name="settings_display_resolution_screen">Screen</string>
+    <string name="settings_help_display_resolution">Lowers the resolution of the picture sent to the screen, and the display itself stretches it to full size. The GPU fills fewer pixels, so weak devices can run games faster, stay cooler and use less battery. “Screen” keeps full quality, 1080p is close to it, 720p is a balance, and 540p is the fastest and the softest. Menus and touch controls stay sharp.</string>
     <string name="settings_gpu_driver_manage">Manage drivers</string>
     <string name="settings_gpu_driver_manager_title">GPU drivers</string>
     <string name="settings_gpu_driver_game_title">Game GPU driver</string>
@@ -380,7 +385,7 @@
     <string name="settings_gpu_driver_status_broken_desc">The driver metadata exists, but the Vulkan library is missing. Reinstall the driver.</string>
     <string name="settings_about_version">App version</string>
     <string name="settings_about_version_value">Version %1$s</string>
-    <string name="settings_about_body_extended">EmuCoreC brings PS3 emulation to Android with a focused mobile interface, local library management, and an RPCS3-based emulation core.</string>
+    <string name="settings_about_body_extended">EmuCoreC brings PS3 emulation to Android with a focused mobile interface, local library management, and the ECC emulation core.</string>
     <string name="settings_about_community_title">Community and support</string>
     <string name="settings_about_website">Official website</string>
     <string name="settings_about_website_desc">Open the EmuCoreC website for downloads, news, and project links.</string>
@@ -391,14 +396,12 @@
     <string name="settings_about_support">Support EmuCoreC</string>
     <string name="settings_about_support_desc">Help development continue through Patreon membership.</string>
     <string name="settings_emulation_core">Emulation Core</string>
-    <string name="settings_based_on_rpcsx">Based on RPCS3</string>
     <string name="settings_developer">Developer</string>
     <string name="settings_created_by_sbro">Created by Sashkin Apps</string>
     <string name="settings_play_store_profile">Play Store Profile</string>
     <string name="settings_play_store_profile_desc">See more Android apps from the developer.</string>
     <string name="settings_core_source_code">Core Source Code</string>
-    <string name="settings_core_source_description">EmuCoreC uses its own Android interface. Only the emulation core is based on RPCS3.</string>
-    <string name="settings_rpcsx_repository_desc">Open the original RPCS3 project repository.</string>
+    <string name="settings_core_source_description">ECC is the EmuCoreC emulation core. Its source code is open under the GPL-2.0 license.</string>
     <string name="settings_updates_version_label">Version</string>
     <string name="settings_updates_open_release">Open release page</string>
     <string name="settings_updates_release_notes_title">What’s new</string>
@@ -652,7 +655,7 @@
     <string name="home_empty_library_title">No games installed yet</string>
     <string name="home_recent_titles_title">Recently played</string>
     <string name="onboarding_page_1_title">PlayStation 3 on Android</string>
-    <string name="onboarding_page_1_body">Play your PS3 games on Android with the RPCS3 core.</string>
+    <string name="onboarding_page_1_body">Play your PS3 games on Android with the ECC core.</string>
     <string name="onboarding_page_2_title">Your game library</string>
     <string name="onboarding_page_2_body">Your installed games are collected in one library.</string>
     <string name="onboarding_page_3_title">Built-in catalog</string>
@@ -676,20 +679,19 @@
     <string name="install_choice_title">Install PS3 content</string>
     <string name="install_choice_body">Choose PKG/ISO files, ZIP/RAR archives, or install a RAP license.</string>
     <string name="install_choice_pkg_without_license_note">You can select all volumes of a multipart ZIP/RAR archive together. EmuCoreC safely extracts it, finds PS3 content, installs split packages in natural order, and removes temporary files.</string>
-    <string name="ps3_core_settings_unavailable">The RPCS3 core could not be loaded or initialized.</string>
-    <string name="ps3_core_setting_rejected">The RPCS3 core rejected “%1$s”.</string>
+    <string name="ps3_core_settings_unavailable">The ECC core could not be loaded or initialized.</string>
+    <string name="ps3_core_setting_rejected">The ECC core rejected “%1$s”.</string>
     <string name="ps3_core_setting_default">Core default: %1$s</string>
     <string name="ps3_core_setting_reset_game">Reset this setting to the global value</string>
     <string name="catalog_open_for_game">Open in catalog</string>
     <string name="catalog_serial_not_found">This PS3 serial was not found in the local catalog.</string>
-    <string name="settings_rpcs3_repository_desc">Original RPCS3 PlayStation 3 emulator repository. Thank you to every RPCS3 contributor for the core this project ultimately relies on.</string>
     <string name="settings_tab_audio">Audio</string>
     <string name="settings_tab_network">Network</string>
     <string name="settings_tab_advanced">Advanced</string>
     <string name="shell_launch_system_menu">Launch PS3</string>
     <string name="system_menu_launch_failed">Could not start the PS3 system menu.</string>
-    <!-- Core settings: generated from the live RPCS3 config schema. -->
-    <!-- Generated from the live RPCS3 configuration schema. -->
+    <!-- Core settings: generated from the live ECC config schema. -->
+    <!-- Generated from the live ECC configuration schema. -->
     <string name="core_setting_edit">Edit value</string>
     <string name="core_setting_value">Value</string>
     <string name="core_setting_apply">Apply</string>
@@ -841,7 +843,7 @@
     <string name="core_label_enter_with_circle">Enter with circle</string>
     <string name="core_label_enter_with_cross">Enter with cross</string>
     <string name="core_label_exclusive_fullscreen_mode">Exclusive Fullscreen Mode</string>
-    <string name="core_label_exit_rpcs3_when_process_finishes">Exit RPCS3 when process finishes</string>
+    <string name="core_label_exit_rpcs3_when_process_finishes">Exit ECC when process finishes</string>
     <string name="core_label_eyetoy">EyeToy</string>
     <string name="core_label_eye_toy">@string/core_label_eyetoy</string>
     <string name="core_label_fake">Fake</string>
@@ -950,7 +952,7 @@
     <string name="core_label_pad_handler_sleep_microseconds">Pad handler sleep (microseconds)</string>
     <string name="core_label_paint_move_spheres">Paint move spheres</string>
     <string name="core_label_pause_emulation_during_home_menu">Pause Emulation During Home Menu</string>
-    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">Pause emulation on RPCS3 focus loss</string>
+    <string name="core_label_pause_emulation_on_rpcs3_focus_loss">Pause emulation on ECC focus loss</string>
     <string name="core_label_performance_overlay">Performance Monitoring</string>
     <string name="core_label_performance_report_threshold">Performance Report Threshold</string>
     <string name="core_label_play_music_during_boot_sequence">Play music during boot sequence</string>
@@ -997,8 +999,8 @@
     <string name="core_label_resolution_scale">Resolution Scale</string>
     <string name="core_label_rocksmith">Rocksmith</string>
     <string name="core_label_rpcn">RPCN</string>
-    <string name="core_label_rpcs3_alternative_scheduler">RPCS3 Alternative Scheduler</string>
-    <string name="core_label_rpcs3_scheduler">RPCS3 Scheduler</string>
+    <string name="core_label_rpcs3_alternative_scheduler">ECC Alternative Scheduler</string>
+    <string name="core_label_rpcs3_scheduler">ECC Scheduler</string>
     <string name="core_label_rsx_fifo_fetch_accuracy">RSX FIFO Fetch Accuracy</string>
     <string name="core_label_rsx_profiler">RSX Profiler</string>
     <string name="core_label_rsxaudio">RSXAudio</string>
@@ -1133,8 +1135,8 @@ Keep this on Automatic if you want to use the original setting used by a real PS
     <string name="core_help_audio_rsxaudio_avport" formatted="false">Controls which avport is used to sample audio data from.</string>
     <string name="core_help_audio_desired_audio_buffer_duration" formatted="false">Target buffer duration in milliseconds.
 Higher values make the buffering algorithm\'s job easier, but may introduce noticeable audio latency.</string>
-    <string name="core_help_audio_audio_channel_layout" formatted="false">Determines the sound format of RPCS3.
-Use \'Auto\' to let RPCS3 decide the best format based on the audio device and the emulated audio format.</string>
+    <string name="core_help_audio_audio_channel_layout" formatted="false">Determines the sound format of ECC.
+Use \'Auto\' to let ECC decide the best format based on the audio device and the emulated audio format.</string>
     <string name="core_help_audio_audio_device" formatted="false">Controls which device is used by audio backend.</string>
     <string name="core_help_audio_audio_format" formatted="false">Determines the sound format of the emulation.
 Configure this setting if you want to switch between stereo and surround sound.
@@ -1223,10 +1225,10 @@ This will automatically forward ports bound on 0.0.0.0 if your router has UPNP e
     <string name="core_help_system_enter_button_assignment" formatted="false">The button used for enter/accept/confirm in system dialogs.
 Change this to use the Circle button instead, which is the default configuration on Japanese systems and in many Japanese games.
 In these cases having the cross button assigned can often lead to confusion.</string>
-    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">Controls which fullscreen mode RPCS3 requests from drivers when using Vulkan renderer.
+    <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">Controls which fullscreen mode ECC requests from drivers when using Vulkan renderer.
 Automatic will let the driver choose an appropriate mode, while the other options will hint the drivers on whether they should use exclusive or borderless fullscreen.
-Using Prefer borderless fullscreen option can help if you have issues with streaming RPCS3 gameplay or if your system incorrectly enables HDR mode when using fullscreen.</string>
-    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">Automatically close RPCS3 when closing a game, or when a game closes itself.</string>
+Using Prefer borderless fullscreen option can help if you have issues with streaming ECC gameplay or if your system incorrectly enables HDR mode when using fullscreen.</string>
+    <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">Automatically close ECC when closing a game, or when a game closes itself.</string>
     <string name="core_help_core_rsx_fifo_fetch_accuracy" formatted="false">&quot;Fast&quot; is the least accurate setting, RSX does not emulate atomic FIFO buffer.
 &quot;Atomic&quot; benefits stability greatly in many games with little performance penalty.
 &quot;Atomic &amp; Ordered&quot; is the most accurate but it is the slowest and without much stability benefit in games.</string>
@@ -1239,7 +1241,7 @@ Not necessary for average users.
 If unsure, don\'t use this option.</string>
     <string name="core_help_video_force_hardware_msaa_resolve" formatted="false">Forces MSAA to use the host GPU\'s resolve capabilities for all sampling operations.
 This option incurs a performance penalty as well as the risk of visual artifacts but can yield crisper visuals when MSAA is enabled.</string>
-    <string name="core_help_video_framebuffer_aliasing_heuristic_bias" formatted="false">Controls how RPCS3 resolves render targets where color and depth alias the same memory. Auto is recommended for most games.
+    <string name="core_help_video_framebuffer_aliasing_heuristic_bias" formatted="false">Controls how ECC resolves render targets where color and depth alias the same memory. Auto is recommended for most games.
 · Auto is the existing behavior, biased toward depth.
 · Prefer Color keeps the color binding when color-write is enabled and depth-write is not. Fixes missing geometry in some deferred renderers (e.g. Starhawk) at the cost of skipping depth test for that draw.
 · Prefer Depth is the same as Auto for now.</string>
@@ -1254,7 +1256,7 @@ May cause texture corruption in some cases.</string>
     <string name="core_help_video_handle_rsx_memory_tiling" formatted="false">Obey RSX memory tiling configuration when writing GPU data to vm memory.
 This can fix graphics corruption observed when Read Color or Read Depth options are enabled.</string>
     <string name="core_help_core_hook_static_functions" formatted="false">Allows to hook some functions like \'memcpy\' replacing them with high-level implementations. May do nothing or break things. Experimental.</string>
-    <string name="core_help_net_internet_enabled" formatted="false">If set to Connected, RPCS3 will allow programs to use your internet connection.</string>
+    <string name="core_help_net_internet_enabled" formatted="false">If set to Connected, ECC will allow programs to use your internet connection.</string>
     <string name="core_help_input_output_io_debug_overlay" formatted="false">Provides a graphical overlay with pad input values for player 1.
 This is only shown if the debug overlay is disabled.
 If unsure, don\'t use this option.</string>
@@ -1338,7 +1340,7 @@ Only use multi-threaded if you can spare the extra threads.</string>
     <string name="core_help_miscellaneous_pause_emulation_during_home_menu" formatted="false">When enabled, opening the home menu will also pause emulation.
 While most games pause themselves while the home menu is shown, some do not.
 In that case it can be helpful to pause the emulation whenever the home menu is open.</string>
-    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">Automatically pause emulation when RPCS3 loses its focus or the application is inactive in order to save power and reduce CPU usage.
+    <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">Automatically pause emulation when ECC loses its focus or the application is inactive in order to save power and reduce CPU usage.
 Do note that emulation pausing in general is not perfect and may not be compatible with all games.
 Although it currently also pauses gameplay, it is not recommended to rely on it as this behavior may be changed in the future and it is not the purpose of this setting.</string>
     <string name="core_help_core_enable_performance_report" formatted="false">Measure certain events and print a chart after the emulator is stopped. Don\'t enable if not asked to.</string>
@@ -1383,8 +1385,8 @@ Leave this on auto if performance is negatively affected when setting a small va
 This requires the org.freedesktop.ScreenSaver D-Bus service on Linux.
 This option will be disabled if the current platform does not support display sleep control.</string>
     <string name="core_help_net_psn_country" formatted="false">Changes the RPCN country.</string>
-    <string name="core_help_net_psn_status" formatted="false">If set to RPCN, RPCS3 will use the RPCN server as PSN connection if the game is supported.
-If set to Simulated, RPCS3 will try to fake the PSN connection, but any actual attempt at using the PSN functionality may result in errors or crashes.
+    <string name="core_help_net_psn_status" formatted="false">If set to RPCN, ECC will use the RPCN server as PSN connection if the game is supported.
+If set to Simulated, ECC will try to fake the PSN connection, but any actual attempt at using the PSN functionality may result in errors or crashes.
 Simulated is only available in custom configurations.</string>
     <string name="core_help_video_read_color_buffers" formatted="false">Reads color data from emulated PS3 memory before drawing. Can repair missing images or effects when a game updates render targets on the CPU; extra memory transfers may reduce speed.</string>
     <string name="core_help_video_read_depth_buffer" formatted="false">Reads depth data from emulated PS3 memory before drawing. Use for games with depth-related graphical errors; additional transfers can reduce performance.</string>
@@ -1394,7 +1396,7 @@ This also affects screenshots.</string>
 · Precise is the most accurate to PS3 behaviour. Required for accurate visuals in some titles such as Demon\'s Souls and The Darkness.
 · Approximate is a much faster way to generate occlusion data which may not always match what the PS3 would generate. Works well with most PS3 games.
 · Relaxed changes the synchronization method completely and can greatly improve performance in some games or completely break others.</string>
-    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">Enables use of classic OpenGL buffers which allows capturing tools to work with RPCS3 e.g RenderDoc.
+    <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">Enables use of classic OpenGL buffers which allows capturing tools to work with ECC e.g RenderDoc.
 Also allows Vulkan to use debug markers for nicer Renderdoc captures.
 If unsure, don\'t use this option.</string>
     <string name="core_help_video_renderer" formatted="false">Vulkan is recommended on Android. OpenGL uses the OpenGL ES compatibility backend and can help with game-specific graphics issues.</string>
@@ -1468,13 +1470,13 @@ Might result in degraded performance in some games.
 Can resolve rare cases of missing graphics and flickering.
 If unsure, don\'t use this option.</string>
     <string name="core_help_video_strict_texture_flushing" formatted="false">Forces texture flushing even in situations where it is not necessary/correct. Known to cause visual artifacts, but useful for debugging certain texture cache issues.</string>
-    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">When this mode is on, emulation exits when saving and the savestate file is concealed after its load, preventing reuse by RPCS3.
+    <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">When this mode is on, emulation exits when saving and the savestate file is concealed after its load, preventing reuse by ECC.
 This mode is like hibernation of emulation: if you don\'t want to be able to cheat using savestates when playing the game, consider using this mode.
-Do note that the savestate file is not gone completely, just ignored by RPCS3. You can manually relaunch it if needed.</string>
+Do note that the savestate file is not gone completely, just ignored by ECC. You can manually relaunch it if needed.</string>
     <string name="core_help_video_texture_lod_bias_addend" formatted="false">Changes Texture sampling accuracy. (Small changes have a big effect.)
 Avoid using values outside the range of -12 to +12 if you\'re unsure.
 -3 to +3 is plenty for most usecases</string>
-    <string name="core_help_core_thread_scheduler_mode" formatted="false">Control how RPCS3 utilizes the threads of your system.
+    <string name="core_help_core_thread_scheduler_mode" formatted="false">Control how ECC utilizes the threads of your system.
 Each option heavily depends on the game and on your CPU. It\'s recommended to try each option to find out which performs the best.
 Changing the thread scheduler is not supported on CPUs with less than 12 threads.</string>
     <string name="core_help_system_time_format" formatted="false">Select the PS3\'s time format.</string>
@@ -1496,7 +1498,7 @@ Affects timing of events which rely on these signals.</string>
     <string name="core_help_video_vsync_mode" formatted="false">Enables vertical synchronization to eliminate tearing.
 Adaptive Mode - Prefers keeping up performance. It may skip frames or even tear to avoid reducing the game\'s framerate.
 Full Mode - No tearing allowed even if performance is reduced. This mode will by default limit your framerate to the display\'s refresh rate unless overriden in the driver control panel.</string>
-    <string name="core_help_video_vulkan_adapter" formatted="false">On multi GPU systems select which GPU to use in RPCS3 when using Vulkan.
+    <string name="core_help_video_vulkan_adapter" formatted="false">On multi GPU systems select which GPU to use in ECC when using Vulkan.
 This is not needed when using OpenGL.</string>
     <string name="core_help_video_vulkan_asynchronous_queue_scheduler" formatted="false">Determines how to schedule GPU async compute jobs when using asynchronous streaming.
 Use \'Safe\' mode for more spec compliant behavior at the cost of some CPU overhead. This setting works with all devices.
@@ -1505,7 +1507,7 @@ Use \'Fast\' to use a faster but hacky version. This option is internally disabl
 Can improve performance on more powerful GPUs that have spare headroom.
 Only works with Vulkan renderer and greatly benefits from having MTRSX enabled if you have a capable CPU.</string>
     <string name="core_help_miscellaneous_window_title_format" formatted="false">Configure the game window title.
-Changing this and/or adding the framerate may cause buggy or outdated recording software to not notice RPCS3.</string>
+Changing this and/or adding the framerate may cause buggy or outdated recording software to not notice ECC.</string>
     <string name="core_help_video_write_color_buffers" formatted="false">Enable this option if you get missing graphics or broken lighting ingame.
 Might degrade performance and introduce stuttering in some cases.
 Required for Demon\'s Souls.</string>
@@ -2126,7 +2128,7 @@ This setting is only applied when SPU Decoder is set to Dynamic or LLVM.</string
     <string name="projects_open_failed">Could not open the link</string>
     <string name="projects_desc_x">PlayStation 2 library, launcher and emulator with a PCSX2-based core adapted for Android.</string>
     <string name="projects_desc_a">PSP library, launcher and emulator with a bundled PPSSPP core and Vulkan or OpenGL ES rendering.</string>
-    <string name="projects_desc_c">Experimental PlayStation 3 emulator with an RPCS3-based core, game library, installers and trophies.</string>
+    <string name="projects_desc_c">Experimental PlayStation 3 emulator with the ECC core, game library, installers and trophies.</string>
     <string name="projects_desc_d">Nintendo frontend for ten console families: 3DS, DS, N64, GameCube, Wii, Game Boy, GBA, NES and SNES.</string>
     <string name="projects_desc_h">Sega frontend with bundled cores for Dreamcast, arcade, Mega Drive, Master System, Saturn and Model 3.</string>
     <string name="projects_desc_r">PlayStation 1 emulator and library with the ECR core, an ARM64 JIT and a native BIOS shell.</string>

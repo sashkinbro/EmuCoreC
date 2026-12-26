@@ -118,6 +118,9 @@ internal class HelpPreviewRenderer(private val kind: HelpPreviewKind?, private v
         when (kind!!) {
             HelpPreviewKind.Upscale ->
                 if (after) scene.draw(c, w, h, t, o) else drawLow(c, "up", w, h, t, 0.25f, smoothScale = true, o)
+            HelpPreviewKind.DisplayResolution ->
+                // The same picture from fewer pixels, stretched by the display.
+                if (after) drawLow(c, "display", w, h, t, 0.4f, smoothScale = true, o) else scene.draw(c, w, h, t, o)
             HelpPreviewKind.TextureFiltering -> scene.drawTextureCloseup(c, w, h, t, filtered = after)
             HelpPreviewKind.Anisotropic ->
                 scene.draw(c, w, h, t, o.copy(floor = if (after) FloorBlur.None else FloorBlur.Anisotropic))

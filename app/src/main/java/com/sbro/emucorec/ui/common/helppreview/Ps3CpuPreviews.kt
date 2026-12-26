@@ -9,7 +9,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /*
- * Help previews for the RPCS3 CPU options: the PPU and SPU decoders, thread counts, accuracy switches,
+ * Help previews for the ECC CPU options: the PPU and SPU decoders, thread counts, accuracy switches,
  * timing, SPU scheduling and the developer logs. Every drawing is a small diagram on the dark panel; the
  * accuracy switches all trade speed for exactness, so they share the two bars at the bottom.
  */
