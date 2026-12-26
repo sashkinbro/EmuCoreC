@@ -456,10 +456,18 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
     private fun pushSafeArea(insets: WindowInsets? = null) {
         val wi = insets ?: runCatching { window.decorView.rootWindowInsets }.getOrNull() ?: return
         val cutout = wi.displayCutout
-        val l = cutout?.safeInsetLeft?.toFloat() ?: 0f
+        var l = cutout?.safeInsetLeft?.toFloat() ?: 0f
         val t = cutout?.safeInsetTop?.toFloat() ?: 0f
-        val r = cutout?.safeInsetRight?.toFloat() ?: 0f
+        var r = cutout?.safeInsetRight?.toFloat() ?: 0f
         val b = cutout?.safeInsetBottom?.toFloat() ?: 0f
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val tl = wi.getRoundedCorner(android.view.RoundedCorner.POSITION_TOP_LEFT)?.radius ?: 0
+            val bl = wi.getRoundedCorner(android.view.RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: 0
+            val tr = wi.getRoundedCorner(android.view.RoundedCorner.POSITION_TOP_RIGHT)?.radius ?: 0
+            val br = wi.getRoundedCorner(android.view.RoundedCorner.POSITION_BOTTOM_RIGHT)?.radius ?: 0
+            l = maxOf(l, maxOf(tl, bl) * 0.45f)
+            r = maxOf(r, maxOf(tr, br) * 0.45f)
+        }
         glView.queueEvent { Ps3XmbNative.nativeSetSafeArea(l, t, r, b) }
     }
 

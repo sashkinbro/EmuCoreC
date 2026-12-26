@@ -170,10 +170,11 @@ private:
     std::vector<SaveStateEntry> save_states_;
     XmbSettings settings_;
 
-    // Layout & canvas
+    // Layout & adaptive canvas (matches EmuCoreA/EmuCoreV two-axis scaling)
     int surf_w_ = 1920, surf_h_ = 1080;
     int vp_x_ = 0, vp_y_ = 0, vp_w_ = 1920, vp_h_ = 1080;
-    float logical_w_ = 1920.0f, logical_h_ = 1080.0f;
+    float logical_w_ = 1494.0f, logical_h_ = 840.0f;
+    float safe_l_px_ = 0.f, safe_t_px_ = 0.f, safe_r_px_ = 0.f, safe_b_px_ = 0.f;
     float safe_l_ = 0.f, safe_t_ = 0.f, safe_r_ = 0.f, safe_b_ = 0.f;
     bool vp_dirty_ = true;
 

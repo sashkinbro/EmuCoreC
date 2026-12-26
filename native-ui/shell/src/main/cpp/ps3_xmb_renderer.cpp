@@ -20,7 +20,8 @@ namespace ps3xmb {
 namespace {
 
 constexpr float kPI = 3.14159265f;
-constexpr float kVirtualH = 1080.0f;
+constexpr float kRefW = 1494.0f;
+constexpr float kRefH = 840.0f;
 constexpr size_t kMaxExtTextures = 48;
 
 // Setting IDs
@@ -259,8 +260,21 @@ void Ps3XmbRenderer::apply_viewport() {
     vp_x_ = (surf_w_ - vp_w_) / 2;
     vp_y_ = (surf_h_ - vp_h_) / 2;
     float aspect = static_cast<float>(vp_w_) / static_cast<float>(std::max(1, vp_h_));
-    logical_h_ = kVirtualH;
-    logical_w_ = std::clamp(kVirtualH * aspect, 1440.0f, 2600.0f);
+    if (aspect >= kRefW / kRefH) {
+        // Widescreen phones & handhelds (16:9, 19.5:9, 20:9, 21:9): bold readable 840p scale, wider horizontal canvas
+        logical_h_ = kRefH;
+        logical_w_ = std::clamp(kRefH * aspect, kRefW, 1980.0f);
+    } else {
+        // Narrower tablets (16:10, 3:2, 4:3): preserve horizontal category room and expand vertically
+        logical_w_ = kRefW;
+        logical_h_ = std::clamp(kRefW / aspect, kRefH, 1140.0f);
+    }
+    float sx = (vp_w_ > 0) ? (logical_w_ / static_cast<float>(vp_w_)) : 1.0f;
+    float sy = (vp_h_ > 0) ? (logical_h_ / static_cast<float>(vp_h_)) : 1.0f;
+    safe_l_ = std::max(0.0f, safe_l_px_ - static_cast<float>(vp_x_)) * sx;
+    safe_t_ = std::max(0.0f, safe_t_px_ - static_cast<float>(vp_y_)) * sy;
+    safe_r_ = std::max(0.0f, safe_r_px_ - static_cast<float>(surf_w_ - vp_x_ - vp_w_)) * sx;
+    safe_b_ = std::max(0.0f, safe_b_px_ - static_cast<float>(surf_h_ - vp_y_ - vp_h_)) * sy;
     vp_dirty_ = false;
 }
 
@@ -274,12 +288,11 @@ void Ps3XmbRenderer::resize(int width, int height) {
 
 void Ps3XmbRenderer::set_safe_area(float left_px, float top_px, float right_px, float bottom_px) {
     std::lock_guard<std::mutex> lock(mutex_);
-    float sx = (surf_w_ > 0) ? (logical_w_ / surf_w_) : 1.0f;
-    float sy = (surf_h_ > 0) ? (logical_h_ / surf_h_) : 1.0f;
-    safe_l_ = left_px * sx;
-    safe_t_ = top_px * sy;
-    safe_r_ = right_px * sx;
-    safe_b_ = bottom_px * sy;
+    safe_l_px_ = left_px;
+    safe_t_px_ = top_px;
+    safe_r_px_ = right_px;
+    safe_b_px_ = bottom_px;
+    vp_dirty_ = true;
 }
 
 void Ps3XmbRenderer::rebuild_categories() {
@@ -1213,7 +1226,7 @@ void Ps3XmbRenderer::draw(float time_sec) {
     // Smooth animation updates
     anim_cat_ = ease_exp(anim_cat_, static_cast<float>(cur_cat_), dt, 0.062f);
     float target_item = static_cast<float>(categories_.empty() ? 0 : cat_item_idx_[cur_cat_]);
-    anim_item_ = ease_exp(anim_item_, target_item, dt, 0.055f);
+    anim_item_ = ease_exp(anim_item_, target_item, dt, 0.068f);
     float target_sub = static_cast<float>(screen_ == Screen::SettingsSub ? sub_idx_
                         : (screen_ == Screen::TrophyItems ? trophy_item_idx_ : list_idx_));
     anim_sub_ = ease_exp(anim_sub_, target_sub, dt, 0.055f);
@@ -1341,13 +1354,13 @@ void Ps3XmbRenderer::draw_xmb(float t, float /*dt*/) {
     float global_a = (1.0f - anim_drill_) * enter_a;
     float slide_x = -anim_drill_ * 180.0f + (1.0f - enter_a) * 32.0f;
 
-    // Authentic PS3 XMB anchors (1080p logical height + adaptive width & safe areas)
+    // Authentic PS3 XMB anchors on bold adaptive 840p logical canvas (matches EmuCoreA/V handheld readability)
     float margin_x = (1.0f - settings_.safe_area_pct / 100.0f) * logical_w_ * 0.5f;
-    float anchor_x = safe_l_ + margin_x + logical_w_ * 0.28f + slide_x;
+    float anchor_x = safe_l_ + margin_x + logical_w_ * 0.255f + slide_x;
     float bar_y = logical_h_ * 0.305f;
-    float cat_step = 166.0f;
-    float item_step = 132.0f;
-    float selected_item_y = bar_y + 184.0f;
+    float cat_step = 164.0f;
+    float item_step = 118.0f;
+    float selected_item_y = bar_y + 174.0f;
 
     // PIC0 overlay banner at authentic PS3 offset when a game is focused
     if (pic_alpha_ > 0.1f && !active_pic0_path_.empty() && screen_ == Screen::Xmb) {
@@ -1362,33 +1375,11 @@ void Ps3XmbRenderer::draw_xmb(float t, float /*dt*/) {
         }
     }
 
-    // 1. Horizontal Category Cross-Bar (luminous silver-chrome icons across the screen)
-    for (int i = 0; i < static_cast<int>(categories_.size()); ++i) {
-        float dist = static_cast<float>(i) - anim_cat_;
-        float cx = anchor_x + dist * cat_step;
-        if (cx < -140.0f || cx > logical_w_ + 140.0f) continue;
-
-        float ad = std::fabs(dist);
-        float focus = std::clamp(1.0f - ad, 0.0f, 1.0f);
-        float size = 86.0f + 28.0f * focus;
-        float alpha = (0.64f + 0.36f * focus) * global_a;
-
-        const auto& cat = categories_[i];
-        draw_xmb_icon(cat.icontex, cat.theme_icon, cx, bar_y, size, Color::rgba(1, 1, 1, alpha), focus, t);
-
-        float label_a = smoothstep(0.35f, 0.95f, focus) * global_a;
-        if (label_a > 0.02f) {
-            text_.draw_text(batch_, cat.label, cx, bar_y + size * 0.5f + 26.0f,
-                            23.0f + 4.0f * focus, Color::rgba(1, 1, 1, label_a), focus > 0.5f, 1);
-        }
-
-        hits_.push_back({cx - 80.0f, bar_y - 72.0f, 160.0f, 170.0f, 1, i});
-    }
-
-    // 2. Vertical Items Column of Active Category
+    // 1. Vertical Items Column FIRST (glides smoothly behind the horizontal category cross-bar, just like real PS3!)
     const auto& cat = categories_[cur_cat_];
     float col_a = global_a * smoothstep(0.0f, 1.0f, anim_col_fade_);
     float cur_ii_f = anim_item_;
+    float above_y = bar_y - 118.0f;
 
     // Unified vertical text rail: EVERY item in a category aligns on ONE razor-straight vertical line (zero zig-zag!)
     bool cat_has_games = false;
@@ -1401,9 +1392,17 @@ void Ps3XmbRenderer::draw_xmb(float t, float /*dt*/) {
     bool has_above = false, has_below = false;
     for (int i = 0; i < static_cast<int>(cat.items.size()); ++i) {
         float dist = static_cast<float>(i) - cur_ii_f;
-        float iy = (dist < 0.0f)
-            ? (bar_y - 122.0f + (dist + 1.0f) * item_step * 0.86f)
-            : (selected_item_y + dist * item_step);
+        // Continuous C1 smoothstep interpolation across the category bar (eliminates the old 192px jump!)
+        float iy;
+        if (dist >= 0.0f) {
+            iy = selected_item_y + dist * item_step;
+        } else if (dist > -1.0f) {
+            float u = -dist; // 0 at selected_item_y -> 1 at above_y
+            float e = u * u * (3.0f - 2.0f * u);
+            iy = selected_item_y + (above_y - selected_item_y) * e;
+        } else {
+            iy = above_y + (dist + 1.0f) * item_step * 0.88f;
+        }
         if (iy < 40.0f) { has_above = true; continue; }
         if (iy > logical_h_ - 70.0f) { has_below = true; continue; }
 
@@ -1411,6 +1410,11 @@ void Ps3XmbRenderer::draw_xmb(float t, float /*dt*/) {
         float focus = std::clamp(1.0f - ad, 0.0f, 1.0f);
         float alpha = std::clamp((1.0f - ad * 0.16f), 0.48f, 1.0f) * col_a;
         if (dist < 0.0f) alpha *= 0.86f;
+        if (dist < 0.0f && dist > -1.0f) {
+            // Subtle opacity dip as item passes directly behind the category bar icon
+            float bar_dist = std::fabs(iy - bar_y);
+            alpha *= (1.0f - 0.55f * std::exp(-(bar_dist * bar_dist) / (46.0f * 46.0f)));
+        }
 
         const auto& item = cat.items[i];
         float pulse = (focus > 0.6f) ? (0.95f + 0.05f * std::sin(t * 2.8f)) : 1.0f;
@@ -1425,7 +1429,7 @@ void Ps3XmbRenderer::draw_xmb(float t, float /*dt*/) {
 
         if (item.kind == 1) {
             // Authentic transparent PS3 game ICON0.PNG (320x176 ratio) — ZERO black card box or grey border!
-            float gw = (176.0f + 40.0f * focus) * pulse;
+            float gw = (184.0f + 40.0f * focus) * pulse;
             float gh = gw * (176.0f / 320.0f);
             const auto& gtex = get_ext_tex(item.icon_path);
             if (gtex.valid()) {
@@ -1467,14 +1471,37 @@ void Ps3XmbRenderer::draw_xmb(float t, float /*dt*/) {
         }
     }
 
+    // 2. Horizontal Category Cross-Bar SECOND (renders on top so items glide cleanly behind it)
+    for (int i = 0; i < static_cast<int>(categories_.size()); ++i) {
+        float dist = static_cast<float>(i) - anim_cat_;
+        float cx = anchor_x + dist * cat_step;
+        if (cx < -140.0f || cx > logical_w_ + 140.0f) continue;
+
+        float ad = std::fabs(dist);
+        float focus = std::clamp(1.0f - ad, 0.0f, 1.0f);
+        float size = 86.0f + 28.0f * focus;
+        float alpha = (0.64f + 0.36f * focus) * global_a;
+
+        const auto& cat_item = categories_[i];
+        draw_xmb_icon(cat_item.icontex, cat_item.theme_icon, cx, bar_y, size, Color::rgba(1, 1, 1, alpha), focus, t);
+
+        float label_a = smoothstep(0.35f, 0.95f, focus) * global_a;
+        if (label_a > 0.02f) {
+            text_.draw_text(batch_, cat_item.label, cx, bar_y + size * 0.5f + 26.0f,
+                            23.0f + 4.0f * focus, Color::rgba(1, 1, 1, label_a), focus > 0.5f, 1);
+        }
+
+        hits_.push_back({cx - 80.0f, bar_y - 72.0f, 160.0f, 170.0f, 1, i});
+    }
+
     // Subtle PS3 scroll arrows when more items sit above/below viewport
     if (has_above) {
         const auto& au = get_icon_tex("arrow_up");
-        if (au.valid()) batch_.draw_tex(au, anchor_x - 14.0f, safe_t_ + 22.0f, 28.0f, 20.0f, Color::rgba(1, 1, 1, 0.55f * col_a));
+        if (au.valid()) batch_.draw_tex(au, anchor_x - 14.0f, safe_t_ + 18.0f, 28.0f, 20.0f, Color::rgba(1, 1, 1, 0.55f * col_a));
     }
     if (has_below) {
         const auto& adn = get_icon_tex("arrow_down");
-        if (adn.valid()) batch_.draw_tex(adn, anchor_x - 14.0f, logical_h_ - safe_b_ - 96.0f, 28.0f, 20.0f, Color::rgba(1, 1, 1, 0.55f * col_a));
+        if (adn.valid()) batch_.draw_tex(adn, anchor_x - 14.0f, logical_h_ - safe_b_ - 76.0f, 28.0f, 20.0f, Color::rgba(1, 1, 1, 0.55f * col_a));
     }
 }
 
@@ -1522,7 +1549,7 @@ void Ps3XmbRenderer::draw_sub_screen(float t, float /*dt*/) {
 
     // Left Rail: Parent icon + back arrow breadcrumb
     float rail_x = safe_l_ + margin_x + 110.0f;
-    float rail_y = logical_h_ * 0.22f;
+    float rail_y = safe_t_ + 122.0f;
     const auto& arrow_l = get_icon_tex("arrow_left");
     if (arrow_l.valid()) {
         batch_.draw_tex(arrow_l, rail_x - 74.0f, rail_y - 24.0f, 44.0f, 48.0f, Color::rgba(1, 1, 1, 0.85f * a));
@@ -1549,9 +1576,9 @@ void Ps3XmbRenderer::draw_sub_screen(float t, float /*dt*/) {
     text_.draw_text(batch_, heading, content_x + 12.0f, rail_y, 38.0f, Color::rgba(1, 1, 1, a), true, 0, content_w);
     batch_.draw_hairline_h(content_x - 16.0f, rail_y + 38.0f, content_w + 16.0f, 1.5f, Color::rgba(1, 1, 1, 0.36f * a));
 
-    float list_top = rail_y + 68.0f;
-    float view_h = logical_h_ - list_top - safe_b_ - 96.0f;
-    float row_h = (screen_ == Screen::SettingsSub) ? 86.0f : 112.0f;
+    float list_top = rail_y + 56.0f;
+    float view_h = logical_h_ - list_top - safe_b_ - 68.0f;
+    float row_h = (screen_ == Screen::SettingsSub) ? 80.0f : 102.0f;
     float scroll_y = std::max(0.0f, (anim_sub_ - 2.0f) * (row_h + 10.0f));
 
     if (screen_ == Screen::EmptyMedia) {
@@ -1584,7 +1611,7 @@ void Ps3XmbRenderer::draw_sub_screen(float t, float /*dt*/) {
 
     for (int i = 0; i < count; ++i) {
         float ry = list_top + i * (row_h + 10.0f) - scroll_y;
-        if (ry + row_h < list_top - 40.0f || ry > list_top + view_h + 40.0f) continue;
+        if (ry + row_h < list_top - 4.0f || ry > logical_h_ - safe_b_ - 32.0f) continue;
         bool foc = (i == focused_idx);
 
         if (screen_ == Screen::SettingsSub) {
@@ -1641,10 +1668,10 @@ void Ps3XmbRenderer::draw_info_bar(float t, float alpha_mul) {
     std::string date_s, time_s;
     get_clock_and_date(month, hour_f, date_s, time_s);
 
-    float pad_r = safe_r_ + (1.0f - settings_.safe_area_pct / 100.0f) * logical_w_ * 0.5f + 28.0f;
-    float bar_y = safe_t_ + 30.0f;
+    float pad_r = safe_r_ + (1.0f - settings_.safe_area_pct / 100.0f) * logical_w_ * 0.5f + 24.0f;
+    float bar_y = safe_t_ + 24.0f;
     float bar_h = 46.0f;
-    float bar_w = 316.0f;
+    float bar_w = 306.0f;
     float bar_x = logical_w_ - pad_r - bar_w;
 
     // Compact sleek PS3 translucent info bar strip (no bloated empty pill!)
@@ -1663,7 +1690,7 @@ void Ps3XmbRenderer::draw_info_bar(float t, float alpha_mul) {
 
     // Clock & Date
     text_.draw_text(batch_, date_s + "  " + time_s, bar_x + bar_w - 50.0f, bar_y + bar_h * 0.5f,
-                    22.0f, Color::rgba(1, 1, 1, 0.94f * alpha_mul), false, 2, 220.0f, false);
+                    23.0f, Color::rgba(1, 1, 1, 0.94f * alpha_mul), false, 2, 220.0f, false);
 
     // Battery frame (impose_plugin/tex_battery has 4 vertical frames)
     const auto& bat = get_icon_tex("battery");
@@ -1684,7 +1711,7 @@ void Ps3XmbRenderer::draw_info_bar(float t, float alpha_mul) {
 
 void Ps3XmbRenderer::draw_options_panel(float t) {
     float a = anim_opt_;
-    float panel_w = 400.0f;
+    float panel_w = std::min(410.0f, logical_w_ * 0.30f);
     float px = logical_w_ - panel_w * a;
     batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0, 0, 0, 0.42f * a));
     batch_.draw_hgrad(px - 28.0f, 0, 28.0f, logical_h_, Color::rgba(0, 0, 0, 0.0f), Color::rgba(0, 0, 0, 0.36f * a));
@@ -1699,10 +1726,10 @@ void Ps3XmbRenderer::draw_options_panel(float t) {
     batch_.draw_hairline_v(px, 0, logical_h_, 1.4f, Color::rgba(0.95f, 0.98f, 1.0f, 0.55f * a));
 
     int n = static_cast<int>(opt_labels_.size());
-    float row_h = 66.0f;
+    float row_h = 62.0f;
     float total_h = n * row_h;
-    float start_y = std::max(safe_t_ + 64.0f, (logical_h_ - total_h) * 0.5f);
-    float scroll = (total_h > logical_h_ - 160.0f) ? std::max(0.0f, (opt_idx_ - 5) * row_h) : 0.0f;
+    float start_y = std::max(safe_t_ + 52.0f, (logical_h_ - total_h) * 0.5f);
+    float scroll = (total_h > logical_h_ - 140.0f) ? std::max(0.0f, (opt_idx_ - 4) * row_h) : 0.0f;
     float pulse = 0.92f + 0.08f * std::sin(t * 2.8f);
 
     for (int i = 0; i < n; ++i) {
@@ -1732,17 +1759,17 @@ void Ps3XmbRenderer::draw_dialog(float t) {
 
     // 1. Authentic Full-Screen PS3 Two-Column Information Screen (ZERO popup card, ZERO blue OK button!)
     if (dlg_kind_ == DialogKind::GameInfo || dlg_kind_ == DialogKind::SystemInfo) {
-        batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0.01f, 0.02f, 0.04f, 0.76f * a));
+        batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0.01f, 0.02f, 0.04f, 0.88f * a));
 
-        float top_line_y = safe_t_ + 136.0f;
-        float bot_line_y = logical_h_ - safe_b_ - 122.0f;
+        float top_line_y = safe_t_ + 112.0f;
+        float bot_line_y = logical_h_ - safe_b_ - 98.0f;
         float line_pad = 56.0f;
         batch_.draw_hairline_h(line_pad, top_line_y, logical_w_ - line_pad * 2.0f, 1.6f, Color::rgba(1, 1, 1, 0.48f * a));
         batch_.draw_hairline_h(line_pad, bot_line_y, logical_w_ - line_pad * 2.0f, 1.6f, Color::rgba(1, 1, 1, 0.48f * a));
 
         text_.draw_text(batch_, dlg_title_, cx, top_line_y - 44.0f, 34.0f, Color::rgba(1, 1, 1, a), true, 1, logical_w_ - 180.0f);
 
-        float row_step = 56.0f;
+        float row_step = 52.0f;
         float table_h = dlg_rows_.size() * row_step;
         float start_y = top_line_y + ((bot_line_y - top_line_y) - table_h) * 0.5f + 24.0f;
         for (size_t i = 0; i < dlg_rows_.size(); ++i) {
@@ -1763,7 +1790,7 @@ void Ps3XmbRenderer::draw_dialog(float t) {
     // 2. Authentic Full-Width PS3 Horizontal Hairline Confirmation / Notice Band (ZERO rounded card, ZERO blue buttons!)
     batch_.draw_solid(0, 0, logical_w_, logical_h_, Color::rgba(0, 0, 0, 0.58f * a));
 
-    float band_h = (dlg_kind_ == DialogKind::TouchTutorial) ? 460.0f : 330.0f;
+    float band_h = (dlg_kind_ == DialogKind::TouchTutorial) ? 410.0f : 310.0f;
     float band_y = (logical_h_ - band_h) * 0.5f;
 
     // Translucent dark horizontal band spanning full width
@@ -1861,7 +1888,7 @@ void Ps3XmbRenderer::draw_toast(float /*t*/) {
 
 void Ps3XmbRenderer::draw_touch_hints() {
     // Authentic floating PS3 bottom button prompts (ZERO heavy dark pill box!)
-    float hy = logical_h_ - safe_b_ - 50.0f;
+    float hy = logical_h_ - safe_b_ - 42.0f;
     float cx = logical_w_ * 0.5f;
     bool has_opts = current_supports_options();
     const auto& confirm_ic = get_icon_tex(settings_.swap_confirm ? "circle" : "cross");
