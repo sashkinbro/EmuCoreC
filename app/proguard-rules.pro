@@ -94,3 +94,10 @@
 -keepclassmembers class **$$serializer {
     public static ** INSTANCE;
 }
+
+# No debug logging in a release build, SDL included
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+    public static boolean isLoggable(java.lang.String, int);
+}

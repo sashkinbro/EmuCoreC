@@ -3673,6 +3673,14 @@ bool Emulator::Pause(bool freeze_emulation, bool show_resume_message)
 			return;
 		}
 
+#ifdef __ANDROID__
+		if (status == system_state::paused)
+		{
+			// The app shows its own menu over a paused game, and START does not reach the game from it
+			return;
+		}
+#endif
+
 		auto msg_ref = std::make_shared<atomic_t<u32>>(1);
 
 		// No timeout

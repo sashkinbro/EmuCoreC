@@ -45,6 +45,7 @@
 #include "Utilities/bin_patch.h"
 #include "Emu/localized_string_id.h"
 #include "Emu/system_config.h"
+#include "util/debug_tools.hpp"
 #include "Emu/system_config_types.h"
 #include "Emu/system_progress.hpp"
 #include "Emu/system_utils.hpp"
@@ -218,10 +219,10 @@ static void pgo_flush()
 }
 #endif
 
-// Severity threshold for the logcat mirror. Defaults to warning: notice/trace still reach
+// Severity threshold for the logcat mirror, errors only in a release build. Everything still reaches
 // emucorec.log, they just stop costing a logd round trip each. Lower it at runtime when
 // actively debugging on a device.
-static std::atomic<int> g_logcat_min_level{static_cast<int>(logs::level::warning)};
+static std::atomic<int> g_logcat_min_level{static_cast<int>(ecc::debug_tools ? logs::level::warning : logs::level::error)};
 
 struct LogListener : logs::listener {
   LogListener() { logs::listener::add(this); }
@@ -722,6 +723,28 @@ static std::pair<std::string, std::u32string> g_strings[] = {
     MAKE_STRING(RSX_OVERLAYS_MSG_DIALOG_NO, "No"),
     MAKE_STRING(RSX_OVERLAYS_MSG_DIALOG_CANCEL, "Back"),
     MAKE_STRING(RSX_OVERLAYS_MSG_DIALOG_OK, "OK"),
+    MAKE_STRING(RSX_OVERLAYS_MSG_DIALOG_HOLD_TO_SKIP,
+                "Hold to skip"),
+    MAKE_STRING(RSX_OVERLAYS_MOUSE_AND_KEYBOARD_EMULATED_MOUSE_ONLY,
+                "Mouse is now used as emulated device."),
+    MAKE_STRING(RSX_OVERLAYS_MOUSE_AND_KEYBOARD_EMULATED_KB_ONLY,
+                "Keyboard is now used as emulated device."),
+    MAKE_STRING(HOME_MENU_VOICE_CHAT,
+                "Voice Chat"),
+    MAKE_STRING(HOME_MENU_VOICE_CHAT_ENABLE,
+                "Enable Voice Chat"),
+    MAKE_STRING(HOME_MENU_VOICE_CHAT_MIC_VOLUME,
+                "Microphone Volume"),
+    MAKE_STRING(HOME_MENU_VOICE_CHAT_MUTE_PLAYER,
+                "Mute %0"),
+    MAKE_STRING(HOME_MENU_VOICE_CHAT_NO_PLAYERS,
+                "No other players in the voice chat"),
+    MAKE_STRING(HOME_MENU_SETTINGS_VIDEO_OPENXR_RENDER_MODE,
+                "OpenXR Render Mode"),
+    MAKE_STRING(VOICE_CHAT_MIC_MUTED,
+                "Voice chat microphone muted"),
+    MAKE_STRING(VOICE_CHAT_MIC_UNMUTED,
+                "Voice chat microphone unmuted"),
     MAKE_STRING(RSX_OVERLAYS_SAVE_DIALOG_TITLE, "Save Dialog"),
     MAKE_STRING(RSX_OVERLAYS_SAVE_DIALOG_DELETE, "Delete Save"),
     MAKE_STRING(RSX_OVERLAYS_SAVE_DIALOG_LOAD, "Load Save"),
@@ -2320,7 +2343,8 @@ extern "C" bool emucorec_initialize(std::string_view rootDir,
   // Mesa caches each option the first time it is read.
   //
   // A missing file does nothing, which is the normal case.
-  if (std::ifstream env_file(g_android_executable_dir + "driver_env.txt"); env_file.is_open()) {
+  // Debug builds only, like every switch it sets.
+  if (std::ifstream env_file(ecc::debug_tools ? g_android_executable_dir + "driver_env.txt" : std::string()); env_file.is_open()) {
     std::string line;
     while (std::getline(env_file, line)) {
       if (const auto eq = line.find('=');

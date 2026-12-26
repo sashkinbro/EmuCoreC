@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/debug_tools.hpp"
 #include "Emu/RSX/rsx_profiler.h"
 #include "VKAsyncScheduler.h"
 #include "VKCompute.h"
@@ -1255,7 +1256,7 @@ namespace vk
 			// driver_env.txt is read and getenv would return null.
 			static const u32 s_gpu_convert_threshold = []() -> u32
 			{
-				if (const char* v = std::getenv("ECC_GPU_CONVERT_THRESHOLD"))
+				if (const char* v = ecc::debug_env("ECC_GPU_CONVERT_THRESHOLD"))
 				{
 					const u32 parsed = static_cast<u32>(std::strtoul(v, nullptr, 10));
 					rsx_log.warning("ECC_GPU_CONVERT_THRESHOLD=%u: GPU texture conversion for"

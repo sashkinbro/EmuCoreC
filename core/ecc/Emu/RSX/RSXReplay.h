@@ -5,6 +5,7 @@
 #pragma once
 
 #include "util/types.hpp"
+#include "util/debug_tools.hpp"
 
 #include <cstdlib>
 
@@ -30,13 +31,13 @@ namespace rsx::replay
 	// result in a function-local static so the hot paths do not re-read it.
 	inline bool read_switch()
 	{
-		const char* v = std::getenv("ECC_RSX_REPLAY");
+		const char* v = ecc::debug_env("ECC_RSX_REPLAY");
 		return !v || *v != '0';
 	}
 
 	inline bool read_stats_switch()
 	{
-		const char* v = std::getenv("ECC_RSX_REPLAY");
+		const char* v = ecc::debug_env("ECC_RSX_REPLAY");
 		return v && *v == '2';
 	}
 

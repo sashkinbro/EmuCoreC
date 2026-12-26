@@ -55,9 +55,13 @@ if(HAS_MEMORY_BREAKPOINTS)
     target_compile_definitions(ecc_emu PRIVATE ECC_HAS_MEMORY_BREAKPOINTS)
 endif()
 
+# Only rewritten when the option changes, so switching it rebuilds just the files that use it
+configure_file("${CMAKE_SOURCE_DIR}/buildfiles/cmake/ecc_build_config.h.in" "${CMAKE_BINARY_DIR}/generated/ecc_build_config.h")
+
 # For stdafx.h
 target_include_directories(ecc_emu
     PUBLIC
+        ${CMAKE_BINARY_DIR}/generated
         ${CMAKE_CURRENT_SOURCE_DIR}/../..
         ${CMAKE_CURRENT_SOURCE_DIR}/..
 )

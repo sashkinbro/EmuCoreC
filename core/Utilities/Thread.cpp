@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/debug_tools.hpp"
 #include "Emu/System.h"
 #include "Emu/Cell/SPUThread.h"
 #include "Emu/Cell/PPUThread.h"
@@ -1660,7 +1661,7 @@ static void dump_guest_code_at_fault(cpu_thread* cpu, u32 fault_addr, bool is_wr
 	follow_depth = 1;
 #endif
 
-	if (const char* depth_env = std::getenv("ECC_DISASM_DEPTH"))
+	if (const char* depth_env = ecc::debug_env("ECC_DISASM_DEPTH"))
 	{
 		follow_depth = std::min<u32>(static_cast<u32>(std::strtoul(depth_env, nullptr, 0)), 4);
 	}
@@ -1886,13 +1887,13 @@ static void dump_guest_code_at_fault(cpu_thread* cpu, u32 fault_addr, bool is_wr
 	// Put ECC_DISASM_AT=0x14160 in driver_env.txt and the next fault prints it, with
 	// ECC_DISASM_LEN to say how much. Costs one getenv when unset, which is how it should stay
 	// unless somebody is actually chasing something.
-	if (const char* at_env = std::getenv("ECC_DISASM_AT"))
+	if (const char* at_env = ecc::debug_env("ECC_DISASM_AT"))
 	{
 		const u32 at = static_cast<u32>(std::strtoul(at_env, nullptr, 0)) & ~3u;
 
 		u32 len = 0x200;
 
-		if (const char* len_env = std::getenv("ECC_DISASM_LEN"))
+		if (const char* len_env = ecc::debug_env("ECC_DISASM_LEN"))
 		{
 			if (const u32 parsed = static_cast<u32>(std::strtoul(len_env, nullptr, 0)))
 			{
@@ -1925,7 +1926,7 @@ static void dump_guest_code_at_fault(cpu_thread* cpu, u32 fault_addr, bool is_wr
 	// printed, because a chain that takes a wrong turn still produces a plausible looking number
 	// and silently disassembling whatever it lands on is worse than saying nothing. The end of
 	// the chain is disassembled when it points at executable memory.
-	if (const char* chain_env = std::getenv("ECC_CHAIN"))
+	if (const char* chain_env = ecc::debug_env("ECC_CHAIN"))
 	{
 		const auto& gpr = static_cast<ppu_thread*>(cpu)->gpr;
 
@@ -2005,7 +2006,7 @@ static void dump_guest_code_at_fault(cpu_thread* cpu, u32 fault_addr, bool is_wr
 	// ECC_SCAN=<value>/<mask>, both hex. Pages are checked before they are read and
 	// unmapped ones skipped, so the default range can be generous without caring what is
 	// actually mapped. ECC_SCAN_FROM and ECC_SCAN_TO narrow it.
-	if (const char* scan_env = std::getenv("ECC_SCAN"))
+	if (const char* scan_env = ecc::debug_env("ECC_SCAN"))
 	{
 		const u32 want = static_cast<u32>(std::strtoul(scan_env, nullptr, 16));
 		const char* slash = std::strchr(scan_env, '/');
@@ -2014,8 +2015,8 @@ static void dump_guest_code_at_fault(cpu_thread* cpu, u32 fault_addr, bool is_wr
 		u32 from = 0x10000;
 		u32 to = 0x10000000;
 
-		if (const char* e = std::getenv("ECC_SCAN_FROM")) from = static_cast<u32>(std::strtoul(e, nullptr, 0)) & ~3u;
-		if (const char* e = std::getenv("ECC_SCAN_TO")) to = static_cast<u32>(std::strtoul(e, nullptr, 0)) & ~3u;
+		if (const char* e = ecc::debug_env("ECC_SCAN_FROM")) from = static_cast<u32>(std::strtoul(e, nullptr, 0)) & ~3u;
+		if (const char* e = ecc::debug_env("ECC_SCAN_TO")) to = static_cast<u32>(std::strtoul(e, nullptr, 0)) & ~3u;
 
 		std::string found;
 		u32 hits = 0;

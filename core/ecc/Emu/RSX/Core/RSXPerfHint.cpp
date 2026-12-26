@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/debug_tools.hpp"
 #include "RSXPerfHint.h"
 
 #ifdef __ANDROID__
@@ -37,7 +38,7 @@ namespace rsx
 			hint_api()
 			{
 				// ECC_ADPF=0 in driver_env.txt turns the hints off, to compare
-				if (const char* v = std::getenv("ECC_ADPF"); v && v[0] == '0')
+				if (const char* v = ecc::debug_env("ECC_ADPF"); v && v[0] == '0')
 				{
 					return;
 				}

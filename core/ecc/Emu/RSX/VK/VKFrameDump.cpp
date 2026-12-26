@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/debug_tools.hpp"
 #include "VKGSRender.h"
 #include "VKRenderPass.h"
 #include "vkutils/barriers.h"
@@ -72,12 +73,12 @@ namespace
 		{
 			env_trigger t;
 
-			if (const char* env = std::getenv("ECC_DUMP_PASSES"); env && *env)
+			if (const char* env = ecc::debug_env("ECC_DUMP_PASSES"); env && *env)
 			{
 				t.flip = std::strtoll(env, nullptr, 10);
 			}
 
-			if (const char* env = std::getenv("ECC_DUMP_PRESENT_ONLY"); env && *env == '1')
+			if (const char* env = ecc::debug_env("ECC_DUMP_PRESENT_ONLY"); env && *env == '1')
 			{
 				t.mode = dump_mode::final_image;
 			}

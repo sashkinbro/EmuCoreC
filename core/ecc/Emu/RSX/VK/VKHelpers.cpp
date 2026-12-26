@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/debug_tools.hpp"
 #include "Emu/system_config.h"
 #include "VKHelpers.h"
 #include "VKGSRender.h"
@@ -219,7 +220,7 @@ namespace vk
 			// ECC_HW_RESTART=1 keeps hardware restart, to recheck on newer drivers.
 			if (gpu_name.find("Adreno (TM) 830") != umax)
 			{
-				const char* const env = std::getenv("ECC_HW_RESTART");
+				const char* const env = ecc::debug_env("ECC_HW_RESTART");
 				g_drv_no_primitive_restart = !(env && env[0] == '1');
 				rsx_log.notice("Adreno 830: primitive restart %s", g_drv_no_primitive_restart ?
 					"emulated with degenerate triangles (GPU hang on hardware restart)" : "on hardware (ECC_HW_RESTART=1)");

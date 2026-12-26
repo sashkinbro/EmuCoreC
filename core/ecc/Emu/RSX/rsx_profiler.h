@@ -5,6 +5,7 @@
 #pragma once
 
 #include "util/types.hpp"
+#include "util/debug_tools.hpp"
 #include "util/tsc.hpp"
 
 #include <array>
@@ -95,6 +96,12 @@ namespace rsx::prof
 
 	extern std::atomic<bool> g_enabled;
 
+	// Constant false in a release build, which removes every scope and counter behind it
+	inline bool enabled()
+	{
+		return ecc::debug_tools && g_enabled.load(std::memory_order_relaxed);
+	}
+
 	/**
 	 * Plain globals, guarded by a thread-pointer check, rather than thread locals.
 	 *
@@ -166,7 +173,7 @@ namespace rsx::prof
 	public:
 		explicit scope(bucket b)
 			: m_prev(bucket::unclassified)
-			, m_active(g_enabled.load(std::memory_order_relaxed) &&
+			, m_active(enabled() &&
 				current_thread_token() == g_owner_thread)
 		{
 			if (m_active) [[unlikely]]
@@ -417,7 +424,7 @@ namespace rsx::prof
 	public:
 		explicit method_scope(u32 slot)
 			: m_prev(bucket::unclassified)
-			, m_active(g_enabled.load(std::memory_order_relaxed) &&
+			, m_active(enabled() &&
 				current_thread_token() == g_owner_thread)
 			, m_slot(slot)
 			, m_start(0)
@@ -559,7 +566,6 @@ namespace rsx::prof
 	bool poll_stall();
 
 	void set_enabled(bool enabled);
-	inline bool enabled() { return g_enabled.load(std::memory_order_relaxed); }
 }
 
 // Two levels, so __LINE__ expands to its value before being pasted rather than literally.

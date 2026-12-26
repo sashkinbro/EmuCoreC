@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include <cstdlib>
+#include "util/debug_tools.hpp"
 #include "stdafx.h"
 #include "rsx_profiler.h"
 #include "Emu/android_app_state.h"
@@ -306,7 +307,7 @@ namespace rsx::prof
 	{
 		static const bool enabled = []
 		{
-			const char* v = std::getenv("ECC_DEEP_STALL_DUMP");
+			const char* v = ecc::debug_env("ECC_DEEP_STALL_DUMP");
 			return v && v[0] == '1' && v[1] == '\0';
 		}();
 
@@ -377,7 +378,7 @@ namespace rsx::prof
 			// always read as unset. Same trap as the other ECC_* switches.
 			static const bool s_watch_scv_label = []
 			{
-				const char* v = std::getenv("ECC_SCV_LABEL");
+				const char* v = ecc::debug_env("ECC_SCV_LABEL");
 				return v && v[0] == '1';
 			}();
 

@@ -27,6 +27,7 @@ class ReleaseOptimizationContractTest {
         ).forEach { nativeName ->
             assertTrue("Missing R8 keep rule for $nativeName", nativeName in rules)
         }
+        assertTrue("Debug logging must be stripped", "-assumenosideeffects class android.util.Log" in rules)
         assertTrue("Dynamic setting labels must survive resource shrinking", "@string/core_label_*" in resources)
         assertTrue("Dynamic setting help must survive resource shrinking", "@string/core_help_*" in resources)
     }

@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/debug_tools.hpp"
 #include "Utilities/mutex.h"
 #include "VKProgramPipeline.h"
 #include "VKResourceManager.h"
@@ -243,7 +244,7 @@ namespace vk
 			// the skipped-draw path (driver_env.txt)
 			static const u32 test_skip_every = []() -> u32
 			{
-				const char* env = std::getenv("ECC_TEST_SKIP_SHADERS");
+				const char* env = ecc::debug_env("ECC_TEST_SKIP_SHADERS");
 				return env ? static_cast<u32>(std::strtoul(env, nullptr, 10)) : 0u;
 			}();
 			static std::atomic<u32> test_count = 0;
@@ -464,7 +465,7 @@ namespace vk
 				// driver's do, to test the skipped-draw path and the app's driver notice (driver_env.txt)
 				static const u32 test_skip_every = []() -> u32
 				{
-					const char* env = std::getenv("ECC_TEST_SKIP_PIPELINES");
+					const char* env = ecc::debug_env("ECC_TEST_SKIP_PIPELINES");
 					return env ? static_cast<u32>(std::strtoul(env, nullptr, 10)) : 0u;
 				}();
 				static std::atomic<u32> test_count = 0;

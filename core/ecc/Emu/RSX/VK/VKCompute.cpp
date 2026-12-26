@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "VKCompute.h"
+#include "util/debug_tools.hpp"
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -123,7 +124,7 @@ namespace vk
 			// single build -- set ECC_CS_GROUP_SIZE in driver_env.txt -- rather than
 			// shipping another guess. Powers of two only, and never past what the device
 			// accepts: an over-large local_size_x fails shader compilation, not validation.
-			if (const char* const env = std::getenv("ECC_CS_GROUP_SIZE"))
+			if (const char* const env = ecc::debug_env("ECC_CS_GROUP_SIZE"))
 			{
 				const auto& limits = gpu.get_limits();
 				const u32 ceiling = std::min(limits.maxComputeWorkGroupSize[0], limits.maxComputeWorkGroupInvocations);
@@ -162,7 +163,7 @@ namespace vk
 		{
 			m_shader.create(::glsl::program_domain::glsl_compute_program, m_src);
 			auto handle = m_shader.compile();
-			if (const char* directory = std::getenv("EMUCOREC_DUMP_COMPUTE_DIR"))
+			if (const char* directory = ecc::debug_env("EMUCOREC_DUMP_COMPUTE_DIR"))
 			{
 				const std::string stem = std::string(directory) + "/" + m_debug_name;
 				std::ofstream(stem + ".comp") << m_src;
@@ -218,7 +219,7 @@ namespace vk
 		if (m_skip_state < 0) [[unlikely]]
 		{
 			m_skip_state = 0;
-			if (const char* list = std::getenv("ECC_SKIP_COMPUTE"); list && list[0])
+			if (const char* list = ecc::debug_env("ECC_SKIP_COMPUTE"); list && list[0])
 			{
 				for (const char* p = list; *p;)
 				{

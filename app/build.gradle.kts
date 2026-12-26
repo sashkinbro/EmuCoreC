@@ -136,6 +136,13 @@ val buildFfmpeg by tasks.registering(Exec::class) {
     }
 }
 
+// Profilers, traces and test switches go into the core of a debug build only. The core tree is
+// shared, so the variant asked for on the command line decides; a run that builds both gets the
+// release core.
+val coreDebugTools = if (gradle.startParameter.taskNames.any {
+        it.contains("release", ignoreCase = true) || it.contains("bundle", ignoreCase = true)
+    }) "OFF" else "ON"
+
 val configureEmuCorecCore by tasks.registering(Exec::class) {
     description = "Configure libemucorec-core.so CMake project"
     group = "build"
@@ -158,6 +165,10 @@ val configureEmuCorecCore by tasks.registering(Exec::class) {
         // would otherwise never reach it. CMakeCache records USE_LTO.
         val cache = File(buildDir2, "CMakeCache.txt")
         val cacheText = if (cache.exists()) cache.readText() else ""
+        if (!cacheText.contains("ECC_DEBUG_TOOLS:BOOL=$coreDebugTools")) {
+            logger.lifecycle("Core debug tools: $coreDebugTools; reconfiguring.")
+            return@onlyIf true
+        }
         if (!cacheText.contains("USE_LTO:BOOL=ON")) {
             logger.lifecycle("Core tree at $buildDir2 was configured without LTO; reconfiguring.")
             return@onlyIf true
@@ -179,6 +190,7 @@ val configureEmuCorecCore by tasks.registering(Exec::class) {
         ndkDir,
         buildDir2.absolutePath
     )
+    configureArgs += "-DECC_DEBUG_TOOLS:BOOL=$coreDebugTools"
     discordSdkDirectory?.let { configureArgs += "-DDISCORD_SDK_DIR=${it.invariantSeparatorsPath}" }
     commandLine(configureArgs)
 }

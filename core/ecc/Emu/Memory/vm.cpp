@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/debug_tools.hpp"
 #include "vm_locking.h"
 #include "vm_ptr.h"
 #include "vm_reservation.h"
@@ -517,7 +518,7 @@ namespace vm
 		{
 			static const u64 spins = []
 			{
-				const char* value = std::getenv("ECC_WLOCK_YIELD_SPINS");
+				const char* value = ecc::debug_env("ECC_WLOCK_YIELD_SPINS");
 				const u64 n = value ? std::strtoull(value, nullptr, 10) : 0;
 				return n ? n : u64{1024};
 			}();
@@ -607,7 +608,7 @@ namespace vm
 		{
 			static const bool on = []
 			{
-				const char* value = std::getenv("ECC_WLOCK_BOOST");
+				const char* value = ecc::debug_env("ECC_WLOCK_BOOST");
 				return !(value && value[0] == '0');
 			}();
 
@@ -624,7 +625,7 @@ namespace vm
 		{
 			static const bool on = []
 			{
-				const char* value = std::getenv("ECC_WLOCK_YIELD");
+				const char* value = ecc::debug_env("ECC_WLOCK_YIELD");
 				return !(value && value[0] == '0');
 			}();
 
@@ -648,7 +649,7 @@ namespace vm
 		{
 			static const bool on = []
 			{
-				const char* value = std::getenv("ECC_WLOCK_SLEEP");
+				const char* value = ecc::debug_env("ECC_WLOCK_SLEEP");
 				return !(value && value[0] == '0');
 			}();
 

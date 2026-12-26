@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/debug_tools.hpp"
 
 #include "VKResolveHelper.h"
 #include "VKRenderPass.h"
@@ -70,7 +71,7 @@ namespace vk
 	{
 		static const bool s_available = []()
 		{
-			if (const char* v = std::getenv("ECC_GFX_CONVERT"))
+			if (const char* v = ecc::debug_env("ECC_GFX_CONVERT"))
 			{
 				const bool on = v[0] != '0';
 				rsx_log.error("ECC_GFX_CONVERT=%s: graphics-pipe conversion forced %s.",
@@ -341,7 +342,7 @@ namespace vk
 		// namespace scope this would initialise before driver_env.txt is parsed and read as unset.
 		static const bool s_enabled = []()
 		{
-			const char* v = std::getenv("ECC_GFX_SHUFFLE");
+			const char* v = ecc::debug_env("ECC_GFX_SHUFFLE");
 			const bool off = v && v[0] == '0';
 			if (off) rsx_log.error("ECC_GFX_SHUFFLE=0: falling back to the compute byteswap.");
 			return !off;
@@ -359,7 +360,7 @@ namespace vk
 		// time behind it that this one does not.
 		static const bool s_enabled = []()
 		{
-			const char* v = std::getenv("ECC_GFX_SHUFFLE32");
+			const char* v = ecc::debug_env("ECC_GFX_SHUFFLE32");
 			const bool off = v && v[0] == '0';
 			if (off) rsx_log.error("ECC_GFX_SHUFFLE32=0: falling back to the compute byteswap.");
 			return !off;
@@ -375,7 +376,7 @@ namespace vk
 	{
 		static const bool s_enabled = []()
 		{
-			const char* v = std::getenv("ECC_GFX_GATHER");
+			const char* v = ecc::debug_env("ECC_GFX_GATHER");
 			const bool off = v && v[0] == '0';
 			if (off) rsx_log.error("ECC_GFX_GATHER=0: falling back to the compute depth gather.");
 			return !off;

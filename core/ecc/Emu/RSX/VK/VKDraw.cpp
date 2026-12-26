@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/debug_tools.hpp"
 #include "../Common/BufferUtils.h"
 #include "../Program/GLSLCommon.h"
 #include "../rsx_methods.h"
@@ -475,7 +476,7 @@ namespace vk
 		// Decided per device, not per process: the next game can boot on another driver without a restart.
 		static const int s_override = []
 		{
-			if (const char* v = std::getenv("ECC_SELFREAD"))
+			if (const char* v = ecc::debug_env("ECC_SELFREAD"))
 			{
 				const std::string_view s = v;
 				if (s == "off") return static_cast<int>(selfread_mode_t::off);

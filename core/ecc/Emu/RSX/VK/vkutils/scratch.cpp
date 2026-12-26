@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "barriers.h"
+#include "util/debug_tools.hpp"
 #include "buffer_object.h"
 #include "image.h"
 
@@ -131,7 +132,7 @@ namespace vk
 	{
 		static const bool s_general = []()
 		{
-			const char* v = std::getenv("ECC_TYPELESS_GENERAL");
+			const char* v = ecc::debug_env("ECC_TYPELESS_GENERAL");
 			const bool off = v && v[0] == '0';
 			if (off) rsx_log.error("ECC_TYPELESS_GENERAL=0: typeless helper uses the original"
 				" TRANSFER_DST/TRANSFER_SRC transitions.");

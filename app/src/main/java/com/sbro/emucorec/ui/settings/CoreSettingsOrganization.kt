@@ -4,6 +4,7 @@
 package com.sbro.emucorec.ui.settings
 
 import androidx.annotation.StringRes
+import com.sbro.emucorec.BuildConfig
 import com.sbro.emucorec.R
 
 /** One owner per native path; presentation groups never change the stored config path. */
@@ -43,7 +44,11 @@ private val DIAGNOSTIC_PATHS = setOf(
 )
 
 /** Settings whose desktop UI/backend is replaced by Android app functionality. */
-internal fun isAndroidCoreSettingSupported(path: String): Boolean = path !in DESKTOP_ONLY_PATHS
+internal fun isAndroidCoreSettingSupported(path: String): Boolean =
+    path !in DESKTOP_ONLY_PATHS && (BuildConfig.DEBUG || path !in DEBUG_BUILD_PATHS)
+
+/** The core has these in debug builds only. */
+private val DEBUG_BUILD_PATHS = setOf("Video@@RSX Profiler")
 
 private val DESKTOP_ONLY_PATHS = setOf(
     "Miscellaneous@@Automatically start games after boot",

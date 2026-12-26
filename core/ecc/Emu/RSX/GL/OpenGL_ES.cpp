@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/debug_tools.hpp"
 #include "OpenGL.h"
 
 #ifdef RSX_GLES
@@ -1335,7 +1336,7 @@ namespace gl::es
 
 	gl_backend egl_initialize()
 	{
-		const char* const angle_egl = std::getenv("ECC_ANGLE_EGL_LIBRARY");
+		const char* const angle_egl = ecc::debug_env("ECC_ANGLE_EGL_LIBRARY");
 		const std::string requested = (angle_egl && *angle_egl) ? angle_egl : "";
 
 		if (s_egl_ready)
@@ -1387,7 +1388,7 @@ namespace gl::es
 				// ANGLE's GLESv2 sits next to its EGL. Prefer the explicit override,
 				// then the sibling path, so we never accidentally resolve GL entry
 				// points out of the system driver while EGL is ANGLE's.
-				const char* angle_gles = std::getenv("ECC_ANGLE_GLES_LIBRARY");
+				const char* angle_gles = ecc::debug_env("ECC_ANGLE_GLES_LIBRARY");
 				const std::string gles_path = (angle_gles && *angle_gles)
 					? std::string(angle_gles)
 					: dirname_of(requested) + "/libGLESv2_angle.so";

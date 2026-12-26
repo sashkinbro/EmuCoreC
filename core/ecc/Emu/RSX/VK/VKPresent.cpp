@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/debug_tools.hpp"
 #ifdef __APPLE__
 #include <TargetConditionals.h>
 #endif
@@ -1105,7 +1106,7 @@ void VKGSRender::queue_swap_request()
 	// it anyway. ECC_FG_PRESENT_WAIT=1 presents straight away, as before.
 	static const bool s_hold_presents = []
 	{
-		const char* env = std::getenv("ECC_FG_PRESENT_WAIT");
+		const char* env = ecc::debug_env("ECC_FG_PRESENT_WAIT");
 		const bool hold = !(env && env[0] == '1');
 		rsx_log.notice("Frame generation: %s", hold
 			? "the real frame is presented once its generated frames finish on the GPU, without the RSX thread waiting for them."

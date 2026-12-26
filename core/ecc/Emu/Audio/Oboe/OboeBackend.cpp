@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/debug_tools.hpp"
 #include "OboeBackend.h"
 
 #include <algorithm>
@@ -72,7 +73,7 @@ bool OboeBackend::Open(std::string_view /*dev_id*/, AudioFreq freq, AudioSampleS
 	// value is how a setting ends up reading OFF in the UI and ON in config.yml.
 	bool low_latency = !g_cfg.audio.recording_compatible;
 
-	if (const char* v = std::getenv("ECC_AUDIO_LOWLATENCY"))
+	if (const char* v = ecc::debug_env("ECC_AUDIO_LOWLATENCY"))
 	{
 		const bool env_low_latency = v[0] != '0';
 		if (env_low_latency != low_latency)

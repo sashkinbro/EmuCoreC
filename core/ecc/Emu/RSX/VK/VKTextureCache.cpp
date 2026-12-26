@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "Emu/RSX/rsx_profiler.h"
+#include "util/debug_tools.hpp"
 #include "stdafx.h"
 #include "Emu/RSX/VK/VKGSRenderTypes.hpp"
 #include "VKTextureCache.h"
@@ -223,7 +224,7 @@ namespace vk
 				// ECC_CPU_READBACK_SWAP=1 opts back in for whoever does that work.
 				static const bool s_cpu_readback_swap = []()
 				{
-					const char* v = std::getenv("ECC_CPU_READBACK_SWAP");
+					const char* v = ecc::debug_env("ECC_CPU_READBACK_SWAP");
 					const bool on = v && v[0] == '1';
 					if (on) rsx_log.error("ECC_CPU_READBACK_SWAP=1: deferring the readback byteswap"
 						" to the CPU. This is known to corrupt guest memory when real_pitch != rsx_pitch.");

@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "util/types.hpp"
+#include "util/debug_tools.hpp"
 #include "util/sysinfo.hpp"
 #include "Utilities/Thread.h"
 #include "JIT.h"
@@ -1633,7 +1634,7 @@ jit_compiler::jit_compiler(const std::unordered_map<std::string, u64>& _link, st
 	// same way); the SPU object cache key holds it (spu_spill_size_enabled). ECC_LLVM_SPILL_SIZE=0 off.
 	[[maybe_unused]] static const bool s_llvm_spill_size = []()
 	{
-		if (const char* v = std::getenv("ECC_LLVM_SPILL_SIZE"); v && v[0] == '0')
+		if (const char* v = ecc::debug_env("ECC_LLVM_SPILL_SIZE"); v && v[0] == '0')
 		{
 			return false;
 		}
