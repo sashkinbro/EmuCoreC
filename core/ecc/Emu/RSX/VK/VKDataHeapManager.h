@@ -15,7 +15,13 @@ namespace vk
 
 	namespace data_heap_manager
 	{
-		using managed_heap_snapshot_t = std::unordered_map<const vk::data_heap*, s64>;
+		struct heap_position_t
+		{
+			s64 position = 0;
+			u64 generation = 0; // The buffer the position belongs to, see data_heap::generation()
+		};
+
+		using managed_heap_snapshot_t = std::unordered_map<const vk::data_heap*, heap_position_t>;
 
 		// Submit ring buffer for management
 		void register_ring_buffer(vk::data_heap& heap);
@@ -31,6 +37,12 @@ namespace vk
 		// set_get_pos is a plain assignment, so an older snapshot applied after a newer one
 		// would hand back memory that has since been reused.
 		u64 next_snapshot_id();
+
+		// The lowest id a snapshot taken from now on can get
+		u64 upcoming_snapshot_id();
+
+		// Memory allocated before the snapshot with this id was taken is free for reuse
+		u64 last_applied_snapshot_id();
 
 		void restore_snapshot(const managed_heap_snapshot_t& snapshot, u64 id);
 

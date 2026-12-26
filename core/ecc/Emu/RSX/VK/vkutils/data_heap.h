@@ -41,6 +41,9 @@ namespace vk
 
 		mutable utils::address_range64 m_cached_buffer_range{};
 
+		// Counts the buffers this heap has gone through. Offsets are only good for the buffer they came from.
+		u64 m_generation = 0;
+
 	protected:
 		bool grow(usz size) override;
 		bool can_allocate_heap(const vk::memory_type_info& target_heap, usz size, int max_usage_percent);
@@ -111,6 +114,7 @@ namespace vk
 		// Properties
 		bool is_dirty() const;
 		bool has_shadow() const { return !!shadow; }
+		u64 generation() const { return m_generation; }
 	};
 
 	extern data_heap* get_upload_heap();

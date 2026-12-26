@@ -48,7 +48,7 @@ vec4 apply_zclip_xform(
 	else if (d > 1.f && d <= far_plane)
 	{
 		// Compress Z and store towards highest end of the range
-		d = min(1., 0.99 + (0.01 * (pos.z - near_plane) / (far_plane - near_plane)));
+		d = min(1., 0.99 + (0.01 * (d - near_plane) / (far_plane - near_plane)));
 	}
 	else if (d < 0.f && d > -0.000002)
 	{

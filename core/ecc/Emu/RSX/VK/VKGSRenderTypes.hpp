@@ -106,6 +106,24 @@ namespace vk
 			if (release_resources) has_retained_storage = false;
 		}
 
+		// Everything that becomes free once the GPU is done with this buffer. guard_mutex must be held.
+		void retire()
+		{
+			m_submit_fence->reset();
+			vk::on_event_completed(eid_tag);
+
+			// The ring memory it consumed too, which is what decouples reclaim from presentation.
+			if (heap_snapshot_id)
+			{
+				data_heap_manager::restore_snapshot(heap_snapshot, heap_snapshot_id);
+				heap_snapshot.clear();
+				heap_snapshot_id = 0;
+			}
+
+			is_pending = false;
+			eid_tag = 0;
+		}
+
 		bool release_completed_storage()
 		{
 			if (!has_retained_storage || is_recording() || !poke()) return false;
@@ -164,20 +182,7 @@ namespace vk
 
 			if (is_pending)
 			{
-				m_submit_fence->reset();
-				vk::on_event_completed(eid_tag);
-
-				// The GPU is done with this buffer, so the ring memory it consumed is free.
-				// This is what decouples reclaim from presentation.
-				if (heap_snapshot_id)
-				{
-					data_heap_manager::restore_snapshot(heap_snapshot, heap_snapshot_id);
-					heap_snapshot.clear();
-					heap_snapshot_id = 0;
-				}
-
-				is_pending = false;
-				eid_tag = 0;
+				retire();
 			}
 
 			return true;
@@ -212,11 +217,7 @@ namespace vk
 				return ret;
 			}
 
-			m_submit_fence->reset();
-			vk::on_event_completed(eid_tag);
-
-			is_pending = false;
-			eid_tag = 0;
+			retire();
 			return ret;
 		}
 
@@ -305,6 +306,7 @@ namespace vk
 			acquire_signal_semaphore = other.acquire_signal_semaphore;
 			flags = other.flags;
 			heap_snapshot = other.heap_snapshot;
+			heap_snapshot_id = other.heap_snapshot_id;
 		}
 
 		u64 heap_snapshot_id = 0;

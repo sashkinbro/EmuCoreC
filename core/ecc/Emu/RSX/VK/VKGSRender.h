@@ -182,6 +182,8 @@ private:
 
 #endif
 	vk::data_heap m_attrib_ring_info;                         // Vertex data
+	u64 m_vertex_cache_snapshot_id = 0;                       // First snapshot that can free the oldest cached range, 0 if none is cached
+	u64 m_vertex_cache_generation = 0;                        // Generation of m_attrib_ring_info the cached ranges are in
 	vk::data_heap m_fragment_constants_ring_info;             // Fragment program constants
 	vk::data_heap m_transform_constants_ring_info;            // Transform program constants
 	vk::data_heap m_fragment_env_ring_info;                   // Fragment environment params
@@ -468,6 +470,7 @@ private:
 	void set_extended_dynamic_state();
 	void check_present_status();
 
+	void purge_vertex_cache();
 	vk::vertex_upload_info upload_vertex_data();
 	rsx::simple_array<u8> m_scratch_mem;
 

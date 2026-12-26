@@ -9,10 +9,9 @@
 #include "pipeline_binding_table.h"
 #include "memory.h"
 
-#ifdef __APPLE__
 #include <chrono>
 #include <mutex>
-#endif
+#include <thread>
 #include <util/atomic.hpp>
 
 #include <string>
@@ -212,15 +211,19 @@ namespace vk
 		// WHICH pipelines a title needs, this one makes each one cheap to create.
 		VkPipelineCache m_pipeline_cache = VK_NULL_HANDLE;
 		mutable usz m_pipeline_cache_saved_size = 0;
-#ifdef __APPLE__
 		mutable std::mutex m_pipeline_cache_save_lock;
+#ifndef __APPLE__
+		std::thread m_pipeline_cache_save_thread;
+		std::chrono::steady_clock::time_point m_pipeline_cache_check_time{};
+#endif
+#ifdef __APPLE__
 		mutable std::chrono::steady_clock::time_point m_pipeline_cache_save_time{};
 #endif
 
 		std::string get_pipeline_cache_path() const;
 		void load_pipeline_cache();
 #ifndef __APPLE__
-		void save_pipeline_cache() const;
+		void save_pipeline_cache(usz min_growth = 0) const;
 #endif
 		void save_and_destroy_pipeline_cache();
 
@@ -264,6 +267,10 @@ namespace vk
 #ifdef __APPLE__
 		// The RSX thread saves during play, at most once per min_interval; teardown saves with none.
 		void save_pipeline_cache(std::chrono::steady_clock::duration min_interval = {}) const;
+#else
+		// The RSX thread calls this every frame. Once a minute it checks, off that thread, whether
+		// the cache grew enough to be worth writing: a session the system kills keeps its pipelines.
+		void save_pipeline_cache_async();
 #endif
 
 		// Writes the driver pipeline cache to disk now if it grew since the last write. The
@@ -317,6 +324,7 @@ namespace vk
 
 		bool get_shader_stencil_export_support() const { return pgpu->optional_features_support.shader_stencil_export; }
 		bool get_depth_bounds_support() const { return pgpu->features.depthBounds != VK_FALSE; }
+		bool get_depth_clamp_support() const { return pgpu->features.depthClamp != VK_FALSE; }
 		bool get_alpha_to_one_support() const { return pgpu->features.alphaToOne != VK_FALSE; }
 		bool get_anisotropic_filtering_support() const { return pgpu->features.samplerAnisotropy != VK_FALSE; }
 		bool get_wide_lines_support() const { return pgpu->features.wideLines != VK_FALSE; }

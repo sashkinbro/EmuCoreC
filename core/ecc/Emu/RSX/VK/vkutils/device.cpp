@@ -15,6 +15,7 @@
 #include "instance.h"
 #include "util/logs.hpp"
 #include "Emu/system_config.h"
+#include "Emu/System.h"
 #include "Emu/Io/openxr/openxr_frame_share_vk.h"
 #include <vulkan/vulkan_core.h>
 #ifdef __ANDROID__
@@ -1135,6 +1136,15 @@ namespace vk
 			enabled_features.depthBounds = VK_FALSE;
 		}
 
+		if (!pgpu->features.depthClamp)
+		{
+			// ECC: Mali-G52 (Arm's driver r32p1) has no depth clamp. Asking for it anyway made
+			// vkCreateDevice fail, so no game could start there. Pipelines leave it off on such a
+			// device (VKPipelineCompiler), and geometry past the near or far plane is clipped instead.
+			rsx_log.error("Your GPU does not support depth clamping. Graphics may not render correctly.");
+			enabled_features.depthClamp = VK_FALSE;
+		}
+
 		if (!pgpu->features.largePoints)
 		{
 			rsx_log.error("Your GPU does not support large points. Graphics may not render correctly.");
@@ -1415,10 +1425,9 @@ namespace vk
 
 		constexpr u32 k_pipeline_cache_disk_version = 1;
 
-		// A blob larger than this is refused on load and dropped on save. The cache is
-		// shared by every title, so without a bound it only ever grows. Dropping it
-		// costs one cold run and is self-healing; letting it stop updating silently is
-		// the worse failure.
+		// A blob larger than this is refused on load and no longer written: the last smaller one stays,
+		// which still covers most of what the title needs. Deleting it made the next boot compile
+		// every pipeline cold again.
 		constexpr u64 k_pipeline_cache_size_limit = 128ull << 20;
 #ifdef __APPLE__
 		// The blobs get pages of their own, since libmalloc keeps a freed large block in phys_footprint.
@@ -1467,7 +1476,16 @@ namespace vk
 	std::string render_device::get_pipeline_cache_path() const
 	{
 		const std::string& cache_dir = fs::get_cache_dir();
-		return cache_dir.empty() ? std::string{} : cache_dir + "vk_pipeline_cache.bin";
+
+		if (cache_dir.empty())
+		{
+			return {};
+		}
+
+		// One file per title. A shared one reaches the size limit after a few games, and every boot
+		// reads the pipelines of all of them.
+		const std::string& title = Emu.GetTitleID();
+		return cache_dir + (title.empty() ? std::string("vk_pipeline_cache_home.bin") : "vk_pipeline_cache_" + title + ".bin");
 	}
 
 	void render_device::load_pipeline_cache()
@@ -1594,7 +1612,37 @@ namespace vk
 #ifdef __APPLE__
 	void render_device::save_pipeline_cache(std::chrono::steady_clock::duration min_interval) const
 #else
-	void render_device::save_pipeline_cache() const
+	void render_device::save_pipeline_cache_async()
+	{
+		const auto now = std::chrono::steady_clock::now();
+
+		if (m_pipeline_cache == VK_NULL_HANDLE || now - m_pipeline_cache_check_time < std::chrono::seconds(60))
+		{
+			return;
+		}
+
+		// The first call only starts the clock
+		const bool first = m_pipeline_cache_check_time == std::chrono::steady_clock::time_point{};
+		m_pipeline_cache_check_time = now;
+
+		if (first)
+		{
+			return;
+		}
+
+		// A minute old, so it has long finished unless the storage hangs
+		if (m_pipeline_cache_save_thread.joinable())
+		{
+			m_pipeline_cache_save_thread.join();
+		}
+
+		m_pipeline_cache_save_thread = std::thread([this]()
+		{
+			save_pipeline_cache(2ull << 20);
+		});
+	}
+
+	void render_device::save_pipeline_cache(usz min_growth) const
 #endif
 	{
 		if (m_pipeline_cache == VK_NULL_HANDLE)
@@ -1602,10 +1650,10 @@ namespace vk
 			return;
 		}
 
-#ifdef __APPLE__
-		// The RSX thread saves during play and teardown once more; the lock keeps two saves apart.
+		// Saves come from play and from teardown; the lock keeps two of them apart.
 		std::lock_guard lock(m_pipeline_cache_save_lock);
 
+#ifdef __APPLE__
 		const auto now = std::chrono::steady_clock::now();
 
 		if (now - m_pipeline_cache_save_time < min_interval)
@@ -1623,9 +1671,7 @@ namespace vk
 			return;
 		}
 
-		// Called on the RSX thread (flush_pipeline_cache, on a pause request) and from destroy(),
-		// which only runs once the RSX thread has exited, so the two never overlap. Pipeline
-		// compiler threads may still add to the cache meanwhile; the driver synchronises that.
+		// Pipeline compiler threads may add to the cache meanwhile; the driver synchronises that.
 		usz data_size = 0;
 
 		if (vkGetPipelineCacheData(dev, m_pipeline_cache, &data_size, nullptr) != VK_SUCCESS || !data_size)
@@ -1639,9 +1685,15 @@ namespace vk
 			return;
 		}
 
+#ifndef __APPLE__
+		if (data_size < m_pipeline_cache_saved_size + min_growth)
+		{
+			return;
+		}
+
+#endif
 		if (data_size > k_pipeline_cache_size_limit)
 		{
-#ifdef __APPLE__
 			// Keep the file on disk: deleting it made the next boot compile every pipeline cold again.
 			static bool s_reported = false;
 
@@ -1650,10 +1702,6 @@ namespace vk
 				s_reported = true;
 				rsx_log.notice("vk: pipeline cache grew past %llu bytes; keeping the one on disk and not saving more.", k_pipeline_cache_size_limit);
 			}
-#else
-			rsx_log.notice("vk: pipeline cache grew past %llu bytes; dropping it rather than letting it grow unbounded.", k_pipeline_cache_size_limit);
-			fs::remove_file(path);
-#endif
 			return;
 		}
 
@@ -1760,6 +1808,13 @@ namespace vk
 
 	void render_device::save_and_destroy_pipeline_cache()
 	{
+#ifndef __APPLE__
+		if (m_pipeline_cache_save_thread.joinable())
+		{
+			m_pipeline_cache_save_thread.join();
+		}
+
+#endif
 		if (m_pipeline_cache == VK_NULL_HANDLE)
 		{
 			return;

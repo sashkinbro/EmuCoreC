@@ -38,7 +38,7 @@ namespace vk::data_heap_manager
 		managed_heap_snapshot_t result{};
 		for (auto& heap : g_managed_heaps)
 		{
-			result[heap] = heap->get_current_put_pos_minus_one();
+			result[heap] = { static_cast<s64>(heap->get_current_put_pos_minus_one()), heap->generation() };
 		}
 		return result;
 	}
@@ -49,6 +49,16 @@ namespace vk::data_heap_manager
 	u64 next_snapshot_id()
 	{
 		return ++g_snapshot_counter;
+	}
+
+	u64 upcoming_snapshot_id()
+	{
+		return g_snapshot_counter + 1;
+	}
+
+	u64 last_applied_snapshot_id()
+	{
+		return g_last_applied_snapshot;
 	}
 
 	void restore_snapshot(const managed_heap_snapshot_t& snapshot, u64 id)
@@ -69,7 +79,14 @@ namespace vk::data_heap_manager
 				continue;
 			}
 
-			heap->set_get_pos(found->second);
+			// The heap has moved to a new buffer since. A position in the old one says nothing about it:
+			// it would mark memory still in flight as free, or a nearly empty heap as full.
+			if (found->second.generation != heap->generation())
+			{
+				continue;
+			}
+
+			heap->set_get_pos(found->second.position);
 			heap->notify();
 		}
 	}

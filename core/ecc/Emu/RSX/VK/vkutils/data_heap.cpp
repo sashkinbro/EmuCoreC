@@ -267,6 +267,8 @@ namespace vk
 
 		// Update heap information and reset the allocator
 		rsx::data_heap::init(aligned_new_size, m_name, m_min_guard_size);
+		m_cached_buffer_range = {};
+		m_generation++;
 
 		// A grown heap gets device memory of its own instead of a range inside VMA's shared blocks.
 		//

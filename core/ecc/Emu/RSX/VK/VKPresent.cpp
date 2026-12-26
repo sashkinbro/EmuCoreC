@@ -837,10 +837,7 @@ void VKGSRender::advance_queued_frames()
 
 	vk::remove_unused_framebuffers();
 
-	if (const auto resources = res())
-	{
-		resources->vertex_cache->purge();
-	}
+	purge_vertex_cache();
 	m_current_frame->tag_frame_end();
 
 	// Throttle here rather than by accident.
@@ -2795,6 +2792,9 @@ void VKGSRender::post_present()
 #ifdef __APPLE__
 	// Write the driver pipeline cache back during play, at most once a minute
 	m_device->save_pipeline_cache(std::chrono::seconds(60));
+#else
+	// The same, from a thread of its own: reading the cache back and writing it takes long enough to be seen
+	m_device->save_pipeline_cache_async();
 #endif
 }
 

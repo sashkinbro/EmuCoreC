@@ -224,6 +224,16 @@ namespace
 	};
 }
 
+void VKGSRender::purge_vertex_cache()
+{
+	if (const auto resources = res())
+	{
+		resources->vertex_cache->purge();
+	}
+
+	m_vertex_cache_snapshot_id = 0;
+}
+
 vk::vertex_upload_info VKGSRender::upload_vertex_data()
 {
 	draw_command_visitor visitor(m_ctx, m_index_buffer_ring_info, m_vertex_layout);
@@ -244,15 +254,24 @@ vk::vertex_upload_info VKGSRender::upload_vertex_data()
 	u32 persistent_range_base = -1, volatile_range_base = -1;
 	usz persistent_offset = -1, volatile_offset = -1;
 
+	bool in_cache = false;
+	bool to_store = false;
+	u32  storage_address = -1;
+
+	// Drop cached ranges whose memory is gone: the heap got a new buffer, or the GPU finished a command
+	// buffer that was submitted after they were stored and the ring may hand their memory out again.
+	if (m_vertex_cache_snapshot_id &&
+		(m_vertex_cache_generation != m_attrib_ring_info.generation() ||
+		 m_vertex_cache_snapshot_id <= vk::data_heap_manager::last_applied_snapshot_id()))
+	{
+		purge_vertex_cache();
+	}
+
 	if (required.first > 0)
 	{
 		//Check if cacheable
 		//Only data in the 'persistent' block may be cached
 		//TODO: make vertex cache keep local data beyond frame boundaries and hook notify command
-		bool in_cache = false;
-		bool to_store = false;
-		u32  storage_address = -1;
-
 		m_ctx->stats.vertex_cache_request_count++;
 
 		if (m_vertex_layout.interleaved_blocks.size() == 1 &&
@@ -277,22 +296,48 @@ vk::vertex_upload_info VKGSRender::upload_vertex_data()
 		if (!in_cache)
 		{
 			m_ctx->stats.vertex_cache_miss_count++;
-
-			persistent_offset = static_cast<u32>(m_attrib_ring_info.alloc<256>(required.first));
-			persistent_range_base = static_cast<u32>(persistent_offset);
-
-			if (to_store)
-			{
-				//store ref in vertex cache
-				res()->vertex_cache->store_range(storage_address, required.first, static_cast<u32>(persistent_offset));
-			}
 		}
 	}
 
-	if (required.second > 0)
+	// Both blocks must end up in the same buffer. If an allocation grows the heap, whatever this draw
+	// already holds, cached or new, is in the old one: allocate again.
+	for (u64 generation = umax; generation != m_attrib_ring_info.generation();)
 	{
-		volatile_offset = static_cast<u32>(m_attrib_ring_info.alloc<256>(required.second));
-		volatile_range_base = static_cast<u32>(volatile_offset);
+		if (generation != umax)
+		{
+			in_cache = false;
+		}
+
+		generation = m_attrib_ring_info.generation();
+
+		if (required.first > 0 && !in_cache)
+		{
+			persistent_offset = static_cast<u32>(m_attrib_ring_info.alloc<256>(required.first));
+			persistent_range_base = static_cast<u32>(persistent_offset);
+		}
+
+		if (required.second > 0)
+		{
+			volatile_offset = static_cast<u32>(m_attrib_ring_info.alloc<256>(required.second));
+			volatile_range_base = static_cast<u32>(volatile_offset);
+		}
+	}
+
+	if (to_store)
+	{
+		if (m_vertex_cache_snapshot_id && m_vertex_cache_generation != m_attrib_ring_info.generation())
+		{
+			purge_vertex_cache();
+		}
+
+		if (!m_vertex_cache_snapshot_id)
+		{
+			m_vertex_cache_snapshot_id = vk::data_heap_manager::upcoming_snapshot_id();
+			m_vertex_cache_generation = m_attrib_ring_info.generation();
+		}
+
+		//store ref in vertex cache
+		res()->vertex_cache->store_range(storage_address, required.first, static_cast<u32>(persistent_offset));
 	}
 
 	//Write all the data once if possible
