@@ -277,6 +277,10 @@ struct RSXFragmentProgram
 
 	bool valid = false;
 
+	// Set if the microcode is known, see fragment_program_memo. Programs with the same id are equal.
+	mutable u32 ucode_id = 0;
+	usz ucode_hash = 0;
+
 	RSXFragmentProgram() = default;
 
 	rsx::texture_dimension_extended get_texture_dimension(u8 id) const

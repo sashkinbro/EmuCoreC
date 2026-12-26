@@ -117,8 +117,12 @@ namespace rsx
 				}
 			} while (!buffer_queue.empty());
 
-			// Need to observe this happening in the wild
-			rsx_log.error("Display queue was discarded while not empty!");
+			// Happens when the guest shows a buffer on its own while others are queued (Spider-Man 3). The caller
+			// queues the buffer again, nothing is lost.
+			if (static atomic_t<bool> s_logged = false; !s_logged.exchange(true))
+			{
+				rsx_log.warning("Display queue was discarded while not empty!");
+			}
 			return false;
 		}
 	};

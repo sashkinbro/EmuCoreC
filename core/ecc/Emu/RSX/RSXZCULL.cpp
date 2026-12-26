@@ -7,6 +7,8 @@
 #include "Core/RSXReservationLock.hpp"
 #include "Host/MM.h"
 #include "RSXThread.h"
+#include "RSXReportQueue.h"
+#include "util/debug_tools.hpp"
 
 namespace rsx
 {
@@ -364,7 +366,10 @@ namespace rsx
 				}
 
 				m_next_tsc = 0;
-				update(ptimer, m_pending_writes.front().sink);
+
+				const auto oldest = oldest_report(m_pending_writes);
+				ensure(oldest != m_pending_writes.end());
+				update(ptimer, oldest->sink);
 
 				retries++;
 			}
@@ -556,7 +561,7 @@ namespace rsx
 				return;
 			}
 
-			if (!m_critical_reports_in_flight)
+			if (!m_critical_reports_in_flight && !m_deferred_labels)
 			{
 				// Valid call, but nothing important queued up
 				return;
@@ -591,6 +596,13 @@ namespace rsx
 			{
 				if (!writer.sink)
 					break;
+
+				if (writer.is_label)
+				{
+					write_label(ptimer, writer);
+					processed++;
+					continue;
+				}
 
 				auto query = writer.query;
 				auto& counter = m_statistics_map[writer.counter_tag];
@@ -660,6 +672,68 @@ namespace rsx
 			ptimer->async_tasks_pending -= processed;
 		}
 
+		void ZCULL_control::write_label(::rsx::thread* ptimer, const queued_report_write& writer)
+		{
+			if (auto& display = ptimer->display_ctrl(); ptimer->fifo_ctrl &&
+				(display.has_flip_event() || display.has_flip_request(display_engine::flip_request::emu_requested)))
+			{
+				ptimer->fifo_ctrl->watch_put_from_label();
+			}
+
+			m_deferred_labels--;
+			vm::write<atomic_t<RsxSemaphore>>(writer.sink, writer.label_value);
+		}
+
+		bool ZCULL_control::defer_label(::rsx::thread* ptimer, u32 address, u32 value)
+		{
+			if (!has_claimed(m_pending_writes))
+			{
+				// No report the guest could be waiting for
+				return false;
+			}
+
+			if (!m_deferred_labels && (!m_critical_reports_in_flight || g_cfg.video.relaxed_zcull_sync))
+			{
+				return false;
+			}
+
+			// ECC_ZCULL_LABELS=0 waits for the GPU at every label instead, for an A/B
+			static const bool s_enabled = [] { const char* v = ecc::debug_env("ECC_ZCULL_LABELS"); return !(v && v[0] == '0'); }();
+
+			if (!s_enabled)
+			{
+				return false;
+			}
+
+			// Hand the GPU everything the reports depend on
+			for (auto It = m_pending_writes.rbegin(); It != m_pending_writes.rend(); ++It)
+			{
+				if (It->sink && It->query && It->query->num_draws)
+				{
+					if (It->query->sync_tag > m_sync_tag)
+					{
+						ptimer->sync_hint(FIFO::interrupt_hint::zcull_sync, { .query = It->query });
+					}
+
+					break;
+				}
+			}
+
+			queued_report_write label{};
+			label.sink = vm::cast(address);
+			label.sync_tag = rsx::get_shared_tag();
+			label.is_label = true;
+			label.label_value = value;
+			m_pending_writes.insert(label_position(m_pending_writes), std::move(label));
+			m_deferred_labels++;
+			ptimer->async_tasks_pending++;
+
+			// The GPU may be done already
+			m_next_tsc = 0;
+			update(ptimer);
+			return true;
+		}
+
 		void ZCULL_control::update(::rsx::thread* ptimer, u32 sync_address, bool hint)
 		{
 			if (m_pending_writes.empty())
@@ -701,7 +775,7 @@ namespace rsx
 				else
 				{
 					// Schedule ahead
-					m_next_tsc = m_tsc + min_zcull_tick_us;
+					m_next_tsc = m_tsc + (m_deferred_labels ? min_label_tick_us : min_zcull_tick_us);
 
 					// Schedule a queue flush if needed
 					if (!g_cfg.video.relaxed_zcull_sync && m_critical_reports_in_flight &&
@@ -724,6 +798,13 @@ namespace rsx
 			{
 				if (!writer.sink)
 					break;
+
+				if (writer.is_label)
+				{
+					write_label(ptimer, writer);
+					processed++;
+					continue;
+				}
 
 				auto query = writer.query;
 				auto& counter = m_statistics_map[writer.counter_tag];
@@ -892,6 +973,11 @@ namespace rsx
 
 			for (auto It = m_pending_writes.crbegin(); It != m_pending_writes.crend(); ++It)
 			{
+				if (It->is_label)
+				{
+					continue;
+				}
+
 				if (stat_id != umax) [[unlikely]]
 				{
 					if (It->counter_tag != stat_id)
@@ -948,7 +1034,7 @@ namespace rsx
 				if (!writer.sink)
 					break;
 
-				if (!writer.forwarder && memory_range.overlaps(writer.sink))
+				if (!writer.forwarder && !writer.is_label && memory_range.overlaps(writer.sink))
 				{
 					const u32 address = (writer.sink - start) + dest;
 					writer.sink_alias.push_back(vm::cast(address));

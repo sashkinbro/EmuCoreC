@@ -52,6 +52,12 @@ namespace rsx
 			// Ensure atomic seq-cst memory ordering for FIFO GET update
 			atomic_fence_seq_cst();
 
+			if (RSX(ctx)->zcull().has_deferred_labels() && RSX(ctx)->zcull().is_label_deferred(addr))
+			{
+				// The value in memory is older than the one this FIFO has released
+				RSX(ctx)->zcull().sync(RSX(ctx));
+			}
+
 			const auto& sema = vm::_ref<RsxSemaphore>(addr);
 			const auto& atomic_sema = vm::_ref<atomic_t<RsxSemaphore>>(addr);
 
@@ -213,6 +219,12 @@ namespace rsx
 				}
 
 				RSX(ctx)->renderer()->on_semaphore_acquire_wait();
+
+				if (RSX(ctx)->zcull().has_deferred_labels())
+				{
+					// The guest may need one of them to release this semaphore
+					RSX(ctx)->zcull().update(RSX(ctx));
+				}
 
 				RSX_PROF_SCOPE(idle_sema);
 

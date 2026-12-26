@@ -743,9 +743,61 @@ usz fragment_program_utils::get_fragment_program_ucode_hash(const RSXFragmentPro
 	return acc0 + acc1;
 }
 
+const fragment_program_memo::entry& fragment_program_memo::get(const void* ptr)
+{
+	constexpr u32 count = 1024;
+
+	if (m_entries.empty())
+	{
+		m_entries.resize(count);
+	}
+
+	// Programs are aligned to 64 bytes
+	const usz address = reinterpret_cast<uptr>(ptr) / 64;
+	entry& result = m_entries[(address ^ address / count) % count];
+
+	if (result.ptr == ptr && result.code.matches(ptr))
+	{
+		return result;
+	}
+
+	result.ptr = ptr;
+	result.metadata = fragment_program_utils::analyse_fragment_program(ptr);
+
+	const u32 start = result.metadata.program_start_offset / 16;
+	const u32 length = result.metadata.program_ucode_length;
+	bool is_literal = false;
+
+	// Same slots as in the hash and in the comparison
+	result.code.assign(ptr, start * 16 + length, [&](u32 slot)
+	{
+		if (slot < start || is_literal)
+		{
+			return std::exchange(is_literal, false);
+		}
+
+		const auto inst = v128::loadu(ptr, slot);
+		is_literal = !(inst._u32[2] & 0x800000) && fragment_program_utils::is_any_src_constant(inst);
+		return false;
+	});
+
+	RSXFragmentProgram program;
+	program.data = static_cast<u8*>(const_cast<void*>(ptr)) + start * 16;
+	program.ucode_length = length;
+	result.ucode_hash = fragment_program_utils::get_fragment_program_ucode_hash(program);
+
+	if (!++m_last_id)
+	{
+		++m_last_id;
+	}
+
+	result.id = m_last_id;
+	return result;
+}
+
 usz fragment_program_storage_hash::operator()(const RSXFragmentProgram& program) const
 {
-	const usz ucode_hash = fragment_program_utils::get_fragment_program_ucode_hash(program);
+	const usz ucode_hash = program.ucode_id ? program.ucode_hash : fragment_program_utils::get_fragment_program_ucode_hash(program);
 	const u32 state_params[] =
 	{
 		program.ctrl,
@@ -767,6 +819,11 @@ bool fragment_program_compare::operator()(const RSXFragmentProgram& binary1, con
 	if (!compare_properties(binary1, binary2))
 	{
 		return false;
+	}
+
+	if (binary1.ucode_id && binary1.ucode_id == binary2.ucode_id)
+	{
+		return true;
 	}
 
 	const void* instBuffer1 = binary1.get_data();

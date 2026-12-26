@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/debug_tools.hpp"
 #include "RSXThread.h"
 #include "Emu/android_app_state.h"
 
@@ -1311,6 +1312,11 @@ namespace rsx
 				end_conditional_rendering();
 			}
 
+			if (zcull_ctrl->has_deferred_labels())
+			{
+				zcull_ctrl->sync(this);
+			}
+
 			zcull_ctrl->on_context_switch(this);
 
 			save_fifo_channel(m_ctx->fifo);
@@ -2332,9 +2338,12 @@ namespace rsx
 	void thread::on_frame_end(context* ctx, u32 buffer, bool forced)
 	{
 		// ECC_RSX_PROFILER=1 in driver_env.txt: on for a test run, whatever the setting says
-		static const bool s_profile = [] { const char* v = std::getenv("ECC_RSX_PROFILER"); return v && v[0] == '1'; }();
-		prof::set_enabled(s_profile || g_cfg.video.rsx_profiler.get());
-		prof::tick_frame();
+		if constexpr (ecc::debug_tools)
+		{
+			static const bool s_profile = [] { const char* v = ecc::debug_env("ECC_RSX_PROFILER"); return v && v[0] == '1'; }();
+			prof::set_enabled(s_profile || g_cfg.video.rsx_profiler.get());
+			prof::tick_frame();
+		}
 
 		bool pause_emulator = false;
 

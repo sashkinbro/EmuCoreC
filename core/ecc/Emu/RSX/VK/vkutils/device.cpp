@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "device.h"
+#include "util/debug_tools.hpp"
 #include <cstdlib>
 #include <algorithm>
 #include <string_view>
@@ -253,6 +254,7 @@ namespace vk
 		optional_features_support.external_memory_import   = device_extensions.is_supported(openxr::shared_memory_extension_name);
 #endif
 		optional_features_support.synchronization_2        = device_extensions.is_supported(VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME);
+		optional_features_support.display_timing           = device_extensions.is_supported(VK_GOOGLE_DISPLAY_TIMING_EXTENSION_NAME);
 		optional_features_support.unrestricted_depth_range = device_extensions.is_supported(VK_EXT_DEPTH_RANGE_UNRESTRICTED_EXTENSION_NAME);
 #ifdef __ANDROID__
 		// Remote play's frame sharing. Both or neither, and requested at vkCreateDevice whenever
@@ -954,6 +956,11 @@ namespace vk
 			requested_extensions.push_back(VK_EXT_CONDITIONAL_RENDERING_EXTENSION_NAME);
 		}
 
+		if (pgpu->optional_features_support.display_timing)
+		{
+			requested_extensions.push_back(VK_GOOGLE_DISPLAY_TIMING_EXTENSION_NAME);
+		}
+
 		if (pgpu->optional_features_support.unrestricted_depth_range)
 		{
 			requested_extensions.push_back(VK_EXT_DEPTH_RANGE_UNRESTRICTED_EXTENSION_NAME);
@@ -1502,7 +1509,7 @@ namespace vk
 		// driver still has to serialise its own inserts, and before this existed those threads
 		// shared no structure at all. If a build regresses on pipeline-heavy titles this is the
 		// first thing to eliminate.
-		if (const char* const env = std::getenv("ECC_PIPELINE_CACHE"); env && env[0] == '0')
+		if (const char* const env = ecc::debug_env("ECC_PIPELINE_CACHE"); env && env[0] == '0')
 		{
 			rsx_log.warning("vk: driver pipeline cache disabled by ECC_PIPELINE_CACHE=0.");
 			return;

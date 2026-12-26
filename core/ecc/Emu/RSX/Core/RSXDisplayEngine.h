@@ -11,6 +11,7 @@
 #include "Emu/RSX/Common/bitfield.hpp"
 #include "Emu/RSX/gcm_enums.h"
 #include "RSXDisplay.h"
+#include "RSXFlipEvent.h"
 
 namespace utils
 {
@@ -50,15 +51,7 @@ namespace rsx
 		async_flip_request_t m_async_flip_request{};
 		display_flip_info_t m_queued_flip{};
 
-		// Notification of a flip from the command buffer that the guest has not been sent yet
-		struct
-		{
-			u64 count = 0;
-			u32 packets = 0;     // Commands run since the flip
-			bool jumped = false; // The command buffer moved on to another place
-			u32 context_id = 0;
-			u32 buffer = 0;
-		} m_flip_event;
+		flip_event_t m_flip_event;
 
 		// Guest-visible flip state
 		u32 flip_status = CELL_GCM_DISPLAY_FLIP_STATUS_DONE;
@@ -102,7 +95,7 @@ namespace rsx
 		bool request_emu_flip(u32 ctx_id, u32 buffer);
 
 		// RSX thread: the flip event of the last flip command, held back until the commands after it have run
-		bool has_flip_event() const { return m_flip_event.count != 0; }
+		bool has_flip_event() const { return m_flip_event.pending(); }
 		void send_flip_event();
 		void update_flip_event();
 		void on_fifo_jump() { m_flip_event.jumped = true; }

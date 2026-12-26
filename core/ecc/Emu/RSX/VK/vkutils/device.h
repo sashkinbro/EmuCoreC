@@ -124,6 +124,7 @@ namespace vk
 			bool surface_capabilities_2 = false;
 			bool synchronization_2 = false;
 			bool unrestricted_depth_range = false;
+			bool display_timing = false;
 
 			// VK_ANDROID_external_memory_android_hardware_buffer together with its dependency
 			// VK_EXT_queue_family_foreign, which unlike the other three was never promoted to core.
@@ -338,6 +339,7 @@ namespace vk
 		// drivers predate it.
 		bool get_extended_dynamic_state_support() const { return pgpu->optional_features_support.extended_dynamic_state; }
 
+		bool get_display_timing_support() const { return pgpu->optional_features_support.display_timing; }
 		bool get_unrestricted_depth_range_support() const { return pgpu->optional_features_support.unrestricted_depth_range; }
 		bool get_vulkan_memory_model_support() const { return pgpu->optional_features_support.vulkan_memory_model; }
 		bool get_null_descriptor_support() const { return pgpu->optional_features_support.null_descriptor; }

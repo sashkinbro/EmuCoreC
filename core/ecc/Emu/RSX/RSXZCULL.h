@@ -57,6 +57,8 @@ namespace rsx
 			queued_report_write* forwarder;
 
 			vm::addr_t sink;                      // Memory location of the report
+			bool is_label = false;                // A label the FIFO released behind the reports before it
+			u32 label_value = 0;
 			std::vector<vm::addr_t> sink_alias;   // Aliased memory addresses
 		};
 
@@ -95,6 +97,7 @@ namespace rsx
 		enum constants
 		{
 			max_zcull_delay_us    = 300,   // Delay before a report update operation is forced to retire
+			min_label_tick_us     = 20,    // Tick duration while the guest waits for a label behind the reports.
 			min_zcull_tick_us     = 100,   // Default tick duration. To avoid hardware spam, we schedule peeks in multiples of this.
 			occlusion_query_count = 2048,  // Number of occlusion query slots available. Real hardware actually has far fewer units before choking
 			max_safe_queue_depth  = 1792,  // Number of in-flight queries before we start forcefully flushing data from the GPU device.
@@ -152,6 +155,7 @@ namespace rsx
 			u64 m_timer = 0;
 
 			std::vector<queued_report_write> m_pending_writes{};
+			u32 m_deferred_labels = 0; // Labels in m_pending_writes
 			std::array<query_stat_counter, max_stat_registers> m_statistics_map{};
 
 			// Enables/disables the ZCULL unit
@@ -169,6 +173,9 @@ namespace rsx
 			// Write report to memory
 			void write(vm::addr_t sink, u64 timestamp, u32 type, u32 value);
 			void write(queued_report_write* writer, u64 timestamp, u32 value);
+
+			// Releases a deferred label to the guest
+			void write_label(class ::rsx::thread* ptimer, const queued_report_write& writer);
 
 			// Retire operation
 			void retire(class ::rsx::thread* ptimer, queued_report_write* writer, u32 result);
@@ -206,6 +213,19 @@ namespace rsx
 
 			// Forcefully flushes all
 			void sync(class ::rsx::thread* ptimer);
+
+			// Queues a label write behind the reports in flight, so the FIFO does not have to wait for the GPU
+			// to finish them. Returns false if there is nothing to wait for and the caller writes the label.
+			bool defer_label(class ::rsx::thread* ptimer, u32 address, u32 value);
+
+			// True while the guest is yet to see a label the FIFO has passed
+			bool has_deferred_labels() const { return m_deferred_labels != 0; }
+
+			// True if one of them is at this address
+			bool is_label_deferred(u32 address) const
+			{
+				return std::any_of(m_pending_writes.begin(), m_pending_writes.end(), FN(x.is_label && x.sink == address));
+			}
 
 			// Conditionally sync any pending writes if range overlaps
 			flags32_t read_barrier(class ::rsx::thread* ptimer, u32 memory_address, u32 memory_range, flags32_t flags);

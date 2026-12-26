@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "Emu/RSX/VK/vkutils/descriptors.h"
+#include "util/debug_tools.hpp"
 #include "stdafx.h"
 #include "../Overlays/overlay_compile_notification.h"
 #include "../Overlays/Shaders/shader_loading_dialog_native.h"
@@ -2114,7 +2115,7 @@ bool VKGSRender::clear_on_load(const std::vector<VkClearAttachment>& clears, boo
 {
 	static const bool enabled = []
 	{
-		const char* value = std::getenv("ECC_CLEAR_ON_LOAD");
+		const char* value = ecc::debug_env("ECC_CLEAR_ON_LOAD");
 		return !(value && value[0] == '0');
 	}();
 
@@ -3669,8 +3670,9 @@ bool VKGSRender::check_occlusion_query_status(rsx::reports::occlusion_query_info
 	if (data.is_current(m_current_command_buffer))
 		return false;
 
-	const u32 oldest = data.indices.front();
-	return m_occlusion_query_manager->check_query_status(oldest);
+	// Reading the result waits for every part of the query, so the last part has to be there too
+	return m_occlusion_query_manager->check_query_status(data.indices.front()) &&
+		(data.indices.size() == 1 || m_occlusion_query_manager->check_query_status(data.indices.back()));
 }
 
 void VKGSRender::get_occlusion_query_result(rsx::reports::occlusion_query_info* query)

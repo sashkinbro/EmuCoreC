@@ -126,6 +126,12 @@ namespace rsx
 	// way the game stops for good. So the event waits until the commands after the flip have run.
 	void display_engine::send_flip_event()
 	{
+		// Every caller tries again if a label has to go first
+		if (!m_flip_event.can_send(m_pump->zcull().has_deferred_labels()))
+		{
+			return;
+		}
+
 		const u64 count = std::exchange(m_flip_event.count, 0);
 		const u32 context_id = m_flip_event.context_id;
 
@@ -143,10 +149,7 @@ namespace rsx
 
 	void display_engine::update_flip_event()
 	{
-		// Counted in commands and not in time: this thread may lose its core right after the flip
-		constexpr u32 max_packets = 32;
-
-		if (has_flip_event() && (m_flip_event.jumped || ++m_flip_event.packets > max_packets))
+		if (m_flip_event.on_packet())
 		{
 			send_flip_event();
 		}
@@ -161,6 +164,11 @@ namespace rsx
 		}
 
 		// Flips are reported in order
+		if (has_flip_event() && m_pump->zcull().has_deferred_labels())
+		{
+			m_pump->zcull().sync(m_pump);
+		}
+
 		send_flip_event();
 
 		if (!m_queued_flip.pop(buffer))
@@ -206,7 +214,25 @@ namespace rsx
 					const auto delay_us = target_rsx_flip_time - time;
 					{
 						RSX_PROF_SCOPE(idle);
-						lv2_obj::wait_timeout(delay_us, nullptr, false);
+
+						// Labels behind the GPU's reports are released on time, not after the frame limiter
+						u64 left = delay_us;
+
+						while (m_pump->zcull().has_deferred_labels() && left > 0)
+						{
+							constexpr u64 step_us = 200;
+
+							lv2_obj::wait_timeout(std::min(left, step_us), nullptr, false);
+							m_pump->zcull().update(m_pump);
+
+							const u64 now = get_system_time();
+							left = target_rsx_flip_time > now ? target_rsx_flip_time - now : 0;
+						}
+
+						if (left)
+						{
+							lv2_obj::wait_timeout(left, nullptr, false);
+						}
 					}
 					m_pump->performance_counters.idle_time += delay_us;
 				}
@@ -257,11 +283,7 @@ namespace rsx
 
 		if (!m_pump->isHLE)
 		{
-			m_flip_event.count = std::exchange(flip_notification_count, 0);
-			m_flip_event.packets = 0;
-			m_flip_event.jumped = false;
-			m_flip_event.context_id = m_pump->get_context()->id();
-			m_flip_event.buffer = buffer;
+			m_flip_event.post(std::exchange(flip_notification_count, 0), m_pump->get_context()->id(), buffer);
 			return;
 		}
 
@@ -443,7 +465,7 @@ namespace rsx
 				// idle -- and it said nothing either way. Distinguishes "still looping" from
 				// "blocked inside post_vblank_event" from "left the loop", which need
 				// different fixes and are indistinguishable from outside.
-				if (current - last_heartbeat >= 5'000'000)
+				if (ecc::debug_tools && current - last_heartbeat >= 5'000'000)
 				{
 					last_heartbeat = current;
 					// Promoted out of notice: the SPU/RSX channels do not pass notice to logcat on Android, so
@@ -457,7 +479,10 @@ namespace rsx
 
 				// Sampled here because this thread wakes ~60Hz regardless of what the guest
 				// or the RSX are doing, so it lands mid-stall instead of at the flip.
-				rsx::prof::stall_watchdog();
+				if constexpr (ecc::debug_tools)
+				{
+					rsx::prof::stall_watchdog();
+				}
 
 				// Calculate the time at which we need to send a new VBLANK signal
 				const u64 post_event_time = start_time + (local_vblank_count + 1) * vblank_period / vblank_rate;

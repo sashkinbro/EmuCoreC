@@ -1041,7 +1041,10 @@ namespace rsx
 		const auto prev_textures_reference_mask = m_ctx->program.fp_metadata.referenced_textures_mask;
 
 		auto data_ptr = vm::base(rsx::get_address(m_ctx, program_offset, program_location));
-		m_ctx->program.fp_metadata = program_hash_util::fragment_program_utils::analyse_fragment_program(data_ptr);
+		const auto& known = m_ctx->program.fp_memo.get(data_ptr);
+		m_ctx->program.fp_metadata = known.metadata;
+		m_ctx->program.fragment_program.ucode_id = known.id;
+		m_ctx->program.fragment_program.ucode_hash = known.ucode_hash;
 
 		m_ctx->program.fragment_program.data = (static_cast<u8*>(data_ptr) + m_ctx->program.fp_metadata.program_start_offset);
 		m_ctx->program.fragment_program.offset = program_offset + m_ctx->program.fp_metadata.program_start_offset;

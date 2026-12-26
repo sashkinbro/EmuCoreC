@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/debug_tools.hpp"
 #include "swapchain.h"
 #ifdef __APPLE__
 // Forward-declared rather than including Emu/RSX/RSXThread.h, as vkutils/shared.cpp does.
@@ -123,6 +124,12 @@ namespace vk
 		_vkGetSwapchainImagesKHR = reinterpret_cast<PFN_vkGetSwapchainImagesKHR>(vkGetDeviceProcAddr(dev, "vkGetSwapchainImagesKHR"));
 		_vkAcquireNextImageKHR = reinterpret_cast<PFN_vkAcquireNextImageKHR>(vkGetDeviceProcAddr(dev, "vkAcquireNextImageKHR"));
 		_vkQueuePresentKHR = reinterpret_cast<PFN_vkQueuePresentKHR>(vkGetDeviceProcAddr(dev, "vkQueuePresentKHR"));
+
+		if (dev.get_display_timing_support())
+		{
+			_vkGetRefreshCycleDurationGOOGLE = reinterpret_cast<PFN_vkGetRefreshCycleDurationGOOGLE>(vkGetDeviceProcAddr(dev, "vkGetRefreshCycleDurationGOOGLE"));
+			_vkGetPastPresentationTimingGOOGLE = reinterpret_cast<PFN_vkGetPastPresentationTimingGOOGLE>(vkGetDeviceProcAddr(dev, "vkGetPastPresentationTimingGOOGLE"));
+		}
 
 		m_surface = surface;
 		m_color_space = color_space;
@@ -497,7 +504,7 @@ namespace vk
 
 		// A scripted frame dump (ECC_DUMP_PASSES, see rsx_frame_dump.h) reads the screen buffer back
 		// too. Asked for only then: TRANSFER_SRC is not free on every driver.
-		if (const char* env = std::getenv("ECC_DUMP_PASSES"); env && *env &&
+		if (const char* env = ecc::debug_env("ECC_DUMP_PASSES"); env && *env &&
 			(surface_descriptors.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_SRC_BIT))
 		{
 			swap_info.imageUsage |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
@@ -667,6 +674,10 @@ namespace vk
 
 		m_vk_swapchain = new_swapchain;
 #endif
+		// Frame numbers and times belong to the swapchain
+		m_pacer = {};
+		m_frames_to_refresh_check = 0;
+
 		init_swapchain_images(dev);
 		return true;
 	}
@@ -686,6 +697,83 @@ namespace vk
 		return caps.currentTransform != m_built_for_transform;
 	}
 
+	bool swapchain_WSI::pace_present(VkPresentTimeGOOGLE& time)
+	{
+		static const bool s_disabled = []
+		{
+			const char* value = ecc::debug_env("ECC_PACING");
+			return value && value[0] == '0';
+		}();
+
+		// Generated frames are timed by whoever makes them
+		if (s_disabled || !_vkGetRefreshCycleDurationGOOGLE || !_vkGetPastPresentationTimingGOOGLE ||
+			g_cfg.video.frame_generation != frame_generation_mode::off)
+		{
+			return false;
+		}
+
+		// The screen can change its rate while the game runs
+		if (m_frames_to_refresh_check-- == 0)
+		{
+			m_frames_to_refresh_check = 60;
+
+			VkRefreshCycleDurationGOOGLE duration = {};
+
+			if (_vkGetRefreshCycleDurationGOOGLE(dev, m_vk_swapchain, &duration) != VK_SUCCESS)
+			{
+				return false;
+			}
+
+			m_pacer.set_refresh(duration.refreshDuration);
+		}
+
+		std::array<VkPastPresentationTimingGOOGLE, 8> shown;
+		u32 count = ::size32(shown);
+		const VkResult result = _vkGetPastPresentationTimingGOOGLE(dev, m_vk_swapchain, &count, shown.data());
+
+		if (result == VK_SUCCESS || result == VK_INCOMPLETE)
+		{
+			for (u32 i = 0; i < count; i++)
+			{
+				const VkPastPresentationTimingGOOGLE& t = shown[i];
+				const u64 held = t.actualPresentTime > t.earliestPresentTime ? t.actualPresentTime - t.earliestPresentTime : 0;
+				// Below zero for a frame that was finished after the screen took it
+				const u64 margin = t.presentMargin < 1'000'000'000 ? t.presentMargin : 0;
+				m_pacer.on_shown(t.presentID, t.desiredPresentTime, t.actualPresentTime, held + margin);
+			}
+		}
+
+		timespec now = {};
+		clock_gettime(CLOCK_MONOTONIC, &now);
+
+		const auto request = m_pacer.on_present(now.tv_sec * 1'000'000'000ull + now.tv_nsec);
+
+		if constexpr (ecc::debug_tools)
+		{
+			static u32 s_frames = 0, s_paced = 0;
+			s_paced += request.desired != 0;
+
+			if (++s_frames == 300)
+			{
+				std::string shown_log;
+
+				for (u32 i = 0; i < count && result == VK_SUCCESS; i++)
+				{
+					const auto& t = shown[i];
+					fmt::append(shown_log, " [%u: %+.1f late, %.1f held, %.1f margin]", t.presentID, t.desiredPresentTime ? (static_cast<s64>(t.actualPresentTime) - static_cast<s64>(t.desiredPresentTime)) / 1e6 : 0.,
+						(static_cast<s64>(t.actualPresentTime) - static_cast<s64>(t.earliestPresentTime)) / 1e6, t.presentMargin / 1e6);
+				}
+
+				rsx_log.success("Frame pacing: %u of %u frames timed, %s, reports:%s", s_paced, s_frames, m_pacer.describe(), shown_log);
+				s_frames = s_paced = 0;
+			}
+		}
+
+		time.presentID = request.id;
+		time.desiredPresentTime = request.desired;
+		return true;
+	}
+
 	VkResult swapchain_WSI::present(VkSemaphore semaphore, u32 image)
 	{
 		VkPresentInfoKHR present = {};
@@ -699,6 +787,17 @@ namespace vk
 		{
 			present.waitSemaphoreCount = 1;
 			present.pWaitSemaphores = &semaphore;
+		}
+
+		VkPresentTimeGOOGLE time = {};
+		VkPresentTimesInfoGOOGLE times = {};
+
+		if (pace_present(time))
+		{
+			times.sType = VK_STRUCTURE_TYPE_PRESENT_TIMES_INFO_GOOGLE;
+			times.swapchainCount = 1;
+			times.pTimes = &time;
+			present.pNext = &times;
 		}
 
 		return _vkQueuePresentKHR(dev.get_present_queue(), &present);

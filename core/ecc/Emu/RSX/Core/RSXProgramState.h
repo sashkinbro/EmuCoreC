@@ -21,6 +21,7 @@ namespace rsx
 
 		program_hash_util::vertex_program_utils::vertex_program_metadata vp_metadata = {};
 		program_hash_util::fragment_program_utils::fragment_program_metadata fp_metadata = {};
+		program_hash_util::fragment_program_memo fp_memo;
 
 		program_cache_hint_t cache_hint;
 

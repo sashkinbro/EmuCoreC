@@ -11,6 +11,7 @@
 #include "../../display.h"
 #include "../VulkanAPI.h"
 #include "image.h"
+#include "present_pacer.h"
 
 #include <memory>
 
@@ -250,6 +251,15 @@ namespace vk
 		PFN_vkGetSwapchainImagesKHR _vkGetSwapchainImagesKHR = nullptr;
 		PFN_vkAcquireNextImageKHR _vkAcquireNextImageKHR = nullptr;
 		PFN_vkQueuePresentKHR _vkQueuePresentKHR = nullptr;
+
+		PFN_vkGetRefreshCycleDurationGOOGLE _vkGetRefreshCycleDurationGOOGLE = nullptr;
+		PFN_vkGetPastPresentationTimingGOOGLE _vkGetPastPresentationTimingGOOGLE = nullptr;
+
+		// Asks for a time on the screen for the next frame. False if the driver cannot do that.
+		bool pace_present(VkPresentTimeGOOGLE& time);
+
+		present_pacer m_pacer;
+		u32 m_frames_to_refresh_check = 0;
 
 		bool m_wm_reports_flag = false;
 

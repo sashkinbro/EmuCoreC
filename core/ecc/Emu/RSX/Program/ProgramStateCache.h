@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include "FragmentProgramMemo.h"
 #include "RSXFragmentProgram.h"
 #include "RSXVertexProgram.h"
 
@@ -78,6 +79,27 @@ namespace program_hash_util
 		static fragment_program_metadata analyse_fragment_program(const void* ptr);
 
 		static usz get_fragment_program_ucode_hash(const RSXFragmentProgram &program);
+	};
+
+	// What is known about the fragment programs in guest memory
+	class fragment_program_memo
+	{
+	public:
+		struct entry
+		{
+			const void* ptr = nullptr;
+			u32 id = 0;
+			usz ucode_hash = 0;
+			fragment_program_utils::fragment_program_metadata metadata{};
+			ucode_snapshot code;
+		};
+
+		// The program at this address as it is now
+		const entry& get(const void* ptr);
+
+	private:
+		std::vector<entry> m_entries;
+		u32 m_last_id = 0;
 	};
 
 	struct fragment_program_storage_hash
@@ -295,6 +317,13 @@ protected:
 		if (recompile)
 		{
 			it->first.clone_data();
+
+			// The guest may have written there after the program was looked at
+			if (it->first.ucode_id && program_hash_util::fragment_program_utils::get_fragment_program_ucode_hash(it->first) != it->first.ucode_hash)
+			{
+				it->first.ucode_id = 0;
+			}
+
 			backend_traits::recompile_fragment_program(rsx_fp, *new_shader, m_next_id++);
 		}
 
@@ -370,7 +399,7 @@ public:
 					return nullptr;
 				}
 
-				rsx_log.success("Program compiled successfully");
+				rsx_log.trace("Program compiled successfully");
 				notify_pipeline_compiled(key.properties, vertex_shader, fragment_shader_);
 
 				std::lock_guard lock(m_pipeline_mutex);

@@ -31,7 +31,7 @@ namespace rsx
 				// First, queue the GPU work. If it flushes the queue for us, the following routines will be faster.
 				const bool handled = RSX(ctx)->get_backend_config().supports_host_gpu_labels && RSX(ctx)->renderer()->release_GCM_label(type, address, data);
 
-				if (vm::_ref<RsxSemaphore>(address) == data)
+				if (vm::_ref<RsxSemaphore>(address) == data && !RSX(ctx)->zcull().has_deferred_labels())
 				{
 					// It's a no-op to write the same value (although there is a delay in real-hw so it's more accurate to allow GPU label in this case)
 					// There is no possible way for the guest to know that the label has been processed so we can skip MM sync here.
@@ -58,10 +58,34 @@ namespace rsx
 						// Syncronization point, may be associated with memory changes without actually changing addresses
 						ctx->graphics_state |= rsx::pipeline_state::fragment_program_needs_rehash;
 
+						if (!handled)
+						{
+							// Everything sync() does except the wait for the reports: the label follows them instead
+							RSX(ctx)->eng_interrupt_mask.clear(rsx::pipe_flush_interrupt);
+							rsx::mm_flush();
+							ctx->graphics_state |= rsx::pipeline_state::fragment_constants_dirty;
+
+							if (RSX(ctx)->zcull().defer_label(RSX(ctx), address, data))
+							{
+								return;
+							}
+						}
+
 						// Manually flush the pipeline.
 						// It is possible to stream report writes using the host GPU, but that generates too much submit traffic.
 						RSX(ctx)->sync();
 					}
+				}
+
+				if (RSX(ctx)->zcull().has_deferred_labels())
+				{
+					// Labels become visible in order
+					if (!handled && RSX(ctx)->zcull().defer_label(RSX(ctx), address, data))
+					{
+						return;
+					}
+
+					RSX(ctx)->zcull().sync(RSX(ctx));
 				}
 
 				if (handled)
