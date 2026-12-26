@@ -1,7 +1,9 @@
 #pragma once
 
 #include <array>
+#include <vector>
 #include "Utilities/File.h"
+#include "Utilities/mutex.h"
 
 constexpr u32 SDAT_FLAG = 0x01000000;
 constexpr u32 EDAT_COMPRESSED_FLAG = 0x00000001;
@@ -87,6 +89,12 @@ struct EDATADecrypter final : fs::file_base
 	EDAT_HEADER edatHeader{};
 
 	u128 dec_key{};
+
+	// The last decrypted block: games read these files in pieces much smaller than a block
+	shared_mutex m_block_mutex;
+	std::vector<u8> m_block;
+	u32 m_block_index = umax;
+	u64 m_block_size = 0;
 
 public:
 	EDATADecrypter(fs::file&& input, u128 dec_key = {}, std::string file_name = {}, bool is_key_final = true) noexcept

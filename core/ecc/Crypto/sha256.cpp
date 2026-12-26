@@ -28,6 +28,7 @@
 
 #include "sha256.h"
 #include "utils.h"
+#include "arm_crypto.h"
 
 #include <string.h>
 
@@ -200,6 +201,14 @@ int mbedtls_internal_sha256_process( mbedtls_sha256_context *ctx,
 
     SHA256_VALIDATE_RET( ctx != NULL );
     SHA256_VALIDATE_RET( (const unsigned char *)data != NULL );
+
+#ifdef ECC_ARM_CRYPTO
+    if( arm_crypto::has_sha256() )
+    {
+        arm_crypto::sha256_block( ctx->state, data, K );
+        return( 0 );
+    }
+#endif
 
     for( i = 0; i < 8; i++ )
         A[i] = ctx->state[i];

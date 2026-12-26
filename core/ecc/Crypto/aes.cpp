@@ -31,6 +31,7 @@
 
 #include "aes.h"
 #include "aesni.h"
+#include "arm_crypto.h"
 
 #include <algorithm>
 
@@ -670,6 +671,14 @@ int aes_crypt_ecb( aes_context *ctx,
         return( aesni_crypt_ecb( ctx, mode, input, output ) );
 #endif
 
+#ifdef ECC_ARM_CRYPTO
+    if( arm_crypto::has_aes() )
+    {
+        arm_crypto::aes_ecb( ctx->rk, ctx->nr, mode == AES_ENCRYPT, input, output );
+        return( 0 );
+    }
+#endif
+
     RK = ctx->rk;
 
     GET_UINT32_LE( X0, input,  0 ); X0 ^= *RK++;
@@ -770,6 +779,14 @@ int aes_crypt_cbc( aes_context *ctx,
     if( length % 16 )
         return( POLARSSL_ERR_AES_INVALID_INPUT_LENGTH );
 
+#ifdef ECC_ARM_CRYPTO
+    if( arm_crypto::has_aes() )
+    {
+        arm_crypto::aes_cbc( ctx->rk, ctx->nr, mode == AES_ENCRYPT, length / 16, iv, input, output );
+        return( 0 );
+    }
+#endif
+
     if( mode == AES_DECRYPT )
     {
         while( length > 0 )
@@ -865,6 +882,18 @@ int aes_crypt_ctr( aes_context *ctx,
 {
     int c, i;
     size_t n = *nc_off;
+
+#ifdef ECC_ARM_CRYPTO
+    // Whole blocks. The last partial one, if any, goes through the loop below, which fills stream_block.
+    if( n == 0 && length >= 16 && arm_crypto::has_aes() )
+    {
+        const size_t blocks = length / 16;
+        arm_crypto::aes_ctr( ctx->rk, ctx->nr, blocks, nonce_counter, input, output );
+        input  += blocks * 16;
+        output += blocks * 16;
+        length -= blocks * 16;
+    }
+#endif
 
     while( length-- )
     {

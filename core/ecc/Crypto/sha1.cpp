@@ -30,6 +30,7 @@
 
 #include "sha1.h"
 #include "utils.h"
+#include "arm_crypto.h"
 
 /*
  * 32-bit integer manipulation macros (big endian)
@@ -72,6 +73,14 @@ void sha1_starts( sha1_context *ctx )
 void sha1_process( sha1_context *ctx, const unsigned char data[64] )
 {
     uint32_t temp, W[16], A, B, C, D, E;
+
+#ifdef ECC_ARM_CRYPTO
+    if( arm_crypto::has_sha1() )
+    {
+        arm_crypto::sha1_block( ctx->state, data );
+        return;
+    }
+#endif
 
     GET_UINT32_BE( W[ 0], data,  0 );
     GET_UINT32_BE( W[ 1], data,  4 );

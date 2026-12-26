@@ -807,6 +807,8 @@ fs::file DecryptEDAT(const fs::file& input, const std::string& input_file_name, 
 
 bool EDATADecrypter::ReadHeader(bool verbose)
 {
+	m_block_index = umax;
+
 	edata_file.seek(0);
 
 	// Read in the NPD and EDAT/SDAT headers.
@@ -932,11 +934,21 @@ u64 EDATADecrypter::ReadData(u64 pos, u8* data, u64 size, bool verbose)
 
 	u64 writeOffset = 0;
 
-	std::vector<u8> data_buf(edatHeader.block_size + 16);
+	std::lock_guard lock(m_block_mutex);
+
+	auto& data_buf = m_block;
+	data_buf.resize(edatHeader.block_size + 16);
 
 	for (u32 i = starting_block; i < ending_block; i++)
 	{
-		u64 res = decrypt_block(edata_file, data_buf, edatHeader, npdHeader, reinterpret_cast<u8*>(&dec_key), i, total_blocks, edatHeader.file_size, true, verbose);
+		u64 res = m_block_size;
+
+		if (m_block_index != i)
+		{
+			m_block_index = umax;
+			std::fill(data_buf.begin(), data_buf.end(), u8{0});
+			res = decrypt_block(edata_file, data_buf, edatHeader, npdHeader, reinterpret_cast<u8*>(&dec_key), i, total_blocks, edatHeader.file_size, true, verbose);
+		}
 
 		if (res == umax)
 		{
@@ -947,6 +959,9 @@ u64 EDATADecrypter::ReadData(u64 pos, u8* data, u64 size, bool verbose)
 
 			return 0;
 		}
+
+		m_block_index = i;
+		m_block_size = res;
 
 		const usz skip_start = (i == starting_block ? startOffset : 0);
 
@@ -959,7 +974,6 @@ u64 EDATADecrypter::ReadData(u64 pos, u8* data, u64 size, bool verbose)
 		const usz read_end = std::min<usz>(res, i == ending_block - 1 ? std::min<usz>(end_pos, (startOffset + size - 1) % edatHeader.block_size + 1) : end_pos);
 
 		std::memcpy(data + writeOffset, data_buf.data() + skip_start, read_end - skip_start);
-		std::memset(data_buf.data(), 0, read_end - skip_start);
 
 		writeOffset += read_end - skip_start;
 	}
