@@ -162,17 +162,41 @@ static void spu_reset_failed_blocks()
 	s_spu_failed_blocks.clear();
 }
 
-#ifdef __APPLE__
+// Background SPU compiles: new code is interpreted while an LLVM worker compiles it, instead of the
+// SPU thread stopping until its own compile finishes. x86 has the spu_fast first tier for this and
+// ARM64 has none: every first-time compile stopped the game for 100 to 300 ms, and a new area strung
+// several seconds of them together. Off while Pause Game During SPU Compilation is on
+// (spu_async_compile_enabled), so a title that needs its compiles hidden from its timers keeps that.
+#if defined(__APPLE__) || defined(__ANDROID__)
+#define SPU_ASYNC_COMPILE 1
+#endif
+
+#ifdef SPU_ASYNC_COMPILE
 // Ranges still compiling in the background, and every program ever queued so each is queued once
 static shared_mutex s_spu_async_mutex;
 static std::vector<std::pair<u32, u32>> s_spu_async_pending;
 static std::unordered_set<u64> s_spu_async_queued;
+static atomic_t<bool> s_spu_async_logged{false};
 
 static void spu_reset_async_compiles()
 {
 	std::lock_guard lock(s_spu_async_mutex);
 	s_spu_async_pending.clear();
 	s_spu_async_queued.clear();
+	s_spu_async_logged = false;
+}
+
+// True while old_interpreter runs a range that spu_async_dispatch sent it, as opposed to a block
+// that failed to compile: only the first can become compiled code while it runs. Each path into
+// the interpreter sets it, so an escape that skips the reset cannot carry it into the other path.
+static thread_local bool t_spu_async_interp = false;
+static thread_local u32 t_spu_async_backedges = 0;
+
+// Whether a range sent to the interpreter is still compiling
+static bool spu_async_range_pending(u32 begin, u32 end)
+{
+	reader_lock lock(s_spu_async_mutex);
+	return std::find(s_spu_async_pending.begin(), s_spu_async_pending.end(), std::pair<u32, u32>{begin, end}) != s_spu_async_pending.end();
 }
 
 #endif
@@ -379,6 +403,11 @@ static void spu_run_interp_fallback(spu_thread& spu, u32 lower_bound = 0, u32 si
 	// exactly the paths the flag is set for. cpu_task's loop is where control lands afterwards,
 	// and it runs on both the normal and the escaping path.
 	spu.allow_interrupts_in_cpu_work = true;
+
+#ifdef SPU_ASYNC_COMPILE
+	// A block that failed to compile stays interpreted until execution leaves it
+	t_spu_async_interp = false;
+#endif
 
 	spu_recompiler_base::old_interpreter(spu, spu._ptr<u8>(0), nullptr);
 
@@ -2037,7 +2066,7 @@ spu_runtime::spu_runtime()
 	// fail to compile a block, so no other target has anything to reset.
 #ifdef ARCH_ARM64
 	spu_reset_failed_blocks();
-#ifdef __APPLE__
+#ifdef SPU_ASYNC_COMPILE
 	spu_reset_async_compiles();
 #endif
 #endif
@@ -3329,7 +3358,7 @@ static spu_function_t compile_spu_llvm_paused(spu_thread& spu, const spu_program
 }
 #endif
 
-#if defined(__APPLE__) && defined(ARCH_ARM64)
+#ifdef SPU_ASYNC_COMPILE
 // No fast tier on ARM64, so new code compiles in the background and its range is interpreted meanwhile
 static bool spu_async_compile_enabled()
 {
@@ -3459,6 +3488,11 @@ static bool spu_async_dispatch(spu_thread& spu, std::unique_ptr<spu_recompiler_b
 			s_spu_async_pending.push_back(range);
 		}
 
+		if (!s_spu_async_logged.exchange(true))
+		{
+			spu_log.notice("SPU: new code at 0x%05x compiles in the background, and the SPU interprets it meanwhile instead of waiting.", program.entry_point);
+		}
+
 		const u32 i = async.next++ % 2;
 		(async.workers->begin() + i)->queue.push(std::move(program));
 	}
@@ -3469,6 +3503,9 @@ static bool spu_async_dispatch(spu_thread& spu, std::unique_ptr<spu_recompiler_b
 	spu.interp_fallback = true;
 	// As spu_run_interp_fallback: cpu_task clears it, and an escape skips anything after the interpreter
 	spu.allow_interrupts_in_cpu_work = true;
+	// This range becomes compiled code while it runs: see old_interpreter
+	t_spu_async_interp = true;
+	t_spu_async_backedges = 0;
 	spu_recompiler_base::old_interpreter(spu, spu._ptr<u8>(0), nullptr);
 	spu_runtime::g_escape(&spu);
 	return true;
@@ -3582,7 +3619,7 @@ void spu_recompiler_base::dispatch(spu_thread& spu, void*, u8* rip)
 		spu_run_interp_fallback(spu);
 		return;
 	}
-#ifdef __APPLE__
+#ifdef SPU_ASYNC_COMPILE
 
 	if (spu_async_dispatch(spu, spu.jit))
 	{
@@ -3797,8 +3834,45 @@ void spu_recompiler_base::old_interpreter(spu_thread& spu, void* ls, u8* /*rip*/
 		}
 
 		const u32 op = *reinterpret_cast<const be_t<u32>*>(base + spu.pc);
+#ifdef SPU_ASYNC_COMPILE
+		if (spu.interp_fallback && g_cfg.core.spu_block_size != spu_block_size_type::safe)
+		{
+			switch (g_spu_itype.decode(op))
+			{
+			case spu_itype::BRSL:
+			case spu_itype::BRASL:
+			case spu_itype::BISL:
+			case spu_itype::BISLED:
+				// A compiled return trusts the stack mirror entry at this sp, and only a compiled call refreshes it
+				spu.stack_mirror[(spu.gpr[1]._u32[3] & 0x3fff0) >> 4] = v128::from64p(umax);
+				break;
+			default: break;
+			}
+		}
+#endif
+#ifdef SPU_ASYNC_COMPILE
+		const u32 pc_before = spu.pc;
+#endif
 		if (table.decode(op)(spu, {op}))
 			spu.pc += 4;
+
+#ifdef SPU_ASYNC_COMPILE
+		// A loop that started here while its range compiled in the background leaves at a loop head
+		// once that compile is done, and the dispatcher takes it from there with compiled code (it
+		// compiles the loop head as a program of its own first if it has to). Without this the
+		// interpreter kept a loop until execution left the range, so a job whose main loop began
+		// a moment before its code was ready ran all of it ten to fifty times slower, however soon
+		// the compile finished. Checked on every 256th backward branch: the lookup takes a lock.
+		if (spu.pc <= pc_before && t_spu_async_interp && spu.interp_fallback) [[unlikely]]
+		{
+			if ((++t_spu_async_backedges & 255) == 0 && !spu_async_range_pending(spu.interp_fallback_begin, spu.interp_fallback_end))
+			{
+				spu.interp_fallback = false;
+				t_spu_async_interp = false;
+				break;
+			}
+		}
+#endif
 	}
 }
 
