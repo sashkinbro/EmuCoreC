@@ -1,0 +1,4 @@
+-keep class com.sbro.emucorec.nativeui.Ps3XmbHost { *; }
+-keep class com.sbro.emucorec.nativeui.Ps3XmbNative { *; }
+-keep class com.sbro.emucorec.nativeui.Ps3FirmwarePack { *; }
+-keep class com.sbro.emucorec.nativeui.Ps3FirmwarePack$ProgressCallback { *; }

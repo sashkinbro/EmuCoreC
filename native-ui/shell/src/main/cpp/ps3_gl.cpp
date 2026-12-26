@@ -1,0 +1,493 @@
+#include "ps3_gl.h"
+
+#include <android/log.h>
+#include <cmath>
+#include <cstring>
+
+#define STB_IMAGE_IMPLEMENTATION
+#define STBI_ONLY_PNG
+#define STBI_ONLY_JPEG
+#define STBI_NO_STDIO
+#include "third_party/stb_image.h"
+
+#include <fstream>
+
+#define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "Ps3XmbGL", __VA_ARGS__)
+#define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "Ps3XmbGL", __VA_ARGS__)
+
+namespace ps3xmb {
+
+namespace {
+
+const char* kQuadVS = R"(#version 300 es
+precision highp float;
+layout(location = 0) in vec2 aPos;
+layout(location = 1) in vec2 aUv;
+layout(location = 2) in vec4 aCol;
+uniform vec2 uRes;
+out vec2 vUv;
+out vec4 vCol;
+void main() {
+    vec2 ndc = (aPos / uRes) * 2.0 - 1.0;
+    gl_Position = vec4(ndc.x, -ndc.y, 0.0, 1.0);
+    vUv = aUv;
+    vCol = aCol;
+}
+)";
+
+const char* kSolidFS = R"(#version 300 es
+precision mediump float;
+in vec2 vUv;
+in vec4 vCol;
+out vec4 fragColor;
+void main() {
+    fragColor = vCol;
+}
+)";
+
+const char* kTexFS = R"(#version 300 es
+precision mediump float;
+in vec2 vUv;
+in vec4 vCol;
+uniform sampler2D uTex;
+out vec4 fragColor;
+void main() {
+    vec4 t = texture(uTex, vUv);
+    fragColor = t * vCol;
+}
+)";
+
+// Reconstructs PS3 icons.qrc ICONS.mnu normal-map shading on icontex.qrc 1n..70n!
+const char* kPs3IconFS = R"(#version 300 es
+precision highp float;
+in vec2 vUv;
+in vec4 vCol;
+uniform sampler2D uTex;
+uniform float uGlow;
+uniform float uTime;
+out vec4 fragColor;
+void main() {
+    vec4 raw = texture(uTex, vUv);
+    float alpha = raw.a;
+    if (alpha < 0.004) discard;
+
+    // Decode tangent-space normal from icontex.qrc (X,Y,Z encoded in R,G,B)
+    vec3 n = raw.rgb * 2.0 - 1.0;
+    float nl = length(n);
+    n = nl > 0.001 ? n / nl : vec3(0.0, 0.0, 1.0);
+
+    // ICONS.mnu constants (LIT1_ANG Z=22.8 X=-32.4, LIT2_ANG Z=60 X=135)
+    vec3 l1 = normalize(vec3(0.32, -0.54, 0.78));
+    vec3 l2 = normalize(vec3(-0.62, 0.62, 0.48));
+    vec3 v  = vec3(0.0, 0.0, 1.0);
+
+    float diff1 = max(dot(n, l1), 0.0);
+    float diff2 = max(dot(n, l2), 0.0) * 0.35;
+    vec3 h1 = normalize(l1 + v);
+    vec3 h2 = normalize(l2 + v);
+    float spec1 = pow(max(dot(n, h1), 0.0), 36.0) * 0.85;
+    float spec2 = pow(max(dot(n, h2), 0.0), 16.0) * 0.45;
+    float rim = pow(clamp(1.0 - max(n.z, 0.0), 0.0, 1.0), 2.2) * 0.55;
+
+    // Ambient from ICONS.mnu: (0.74, 0.80, 0.90)
+    vec3 amb = vec3(0.74, 0.80, 0.90) * 0.68;
+    vec3 glass = amb + vec3(0.95, 0.98, 1.0) * (diff1 * 0.42 + diff2 * 0.25 + spec1 + spec2 + rim * 0.45);
+
+    // Subtle sheen when focused
+    float pulse = 0.88 + 0.12 * sin(uTime * 3.1);
+    glass += vec3(1.0) * (uGlow * 0.22 * pulse);
+    glass *= vCol.rgb;
+    glass = clamp(glass, 0.0, 1.0);
+    fragColor = vec4(glass, alpha * vCol.a);
+}
+)";
+
+const char* kGlowFS = R"(#version 300 es
+precision mediump float;
+in vec2 vUv;
+in vec4 vCol;
+out vec4 fragColor;
+void main() {
+    vec2 d = (vUv - 0.5) * 2.0;
+    float r = length(d);
+    if (r >= 1.0) discard;
+    float falloff = pow(1.0 - r, 2.4);
+    fragColor = vec4(vCol.rgb, vCol.a * falloff);
+}
+)";
+
+const char* kRoundFS = R"(#version 300 es
+precision highp float;
+in vec2 vUv;
+in vec4 vCol;
+uniform vec4 uRect;    // x, y, w, h
+uniform float uRadius;
+uniform float uBorder; // 0 = filled, >0 = border thickness
+out vec4 fragColor;
+void main() {
+    vec2 size = uRect.zw;
+    vec2 p = vUv * size - size * 0.5;
+    vec2 halfSize = size * 0.5 - vec2(uRadius);
+    vec2 q = abs(p) - max(halfSize, vec2(0.0));
+    float dist = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - uRadius;
+    float aa = 1.25;
+    float alpha = 1.0 - smoothstep(-aa, aa, dist);
+    if (uBorder > 0.0) {
+        float inner = 1.0 - smoothstep(-aa, aa, dist + uBorder);
+        alpha = max(alpha - inner, 0.0);
+    }
+    if (alpha <= 0.002) discard;
+    fragColor = vec4(vCol.rgb, vCol.a * alpha);
+}
+)";
+
+GLuint compile_shader(GLenum type, const char* src, const char* tag) {
+    GLuint s = glCreateShader(type);
+    glShaderSource(s, 1, &src, nullptr);
+    glCompileShader(s);
+    GLint ok = 0;
+    glGetShaderiv(s, GL_COMPILE_STATUS, &ok);
+    if (!ok) {
+        char buf[1024] = {};
+        glGetShaderInfoLog(s, sizeof(buf) - 1, nullptr, buf);
+        LOGE("Shader compile failed [%s]: %s", tag, buf);
+        glDeleteShader(s);
+        return 0;
+    }
+    return s;
+}
+
+}  // namespace
+
+GLuint compile_program(const char* vs_src, const char* fs_src, const char* tag) {
+    GLuint vs = compile_shader(GL_VERTEX_SHADER, vs_src, tag);
+    GLuint fs = compile_shader(GL_FRAGMENT_SHADER, fs_src, tag);
+    if (!vs || !fs) {
+        if (vs) glDeleteShader(vs);
+        if (fs) glDeleteShader(fs);
+        return 0;
+    }
+    GLuint prog = glCreateProgram();
+    glAttachShader(prog, vs);
+    glAttachShader(prog, fs);
+    glLinkProgram(prog);
+    glDeleteShader(vs);
+    glDeleteShader(fs);
+    GLint ok = 0;
+    glGetProgramiv(prog, GL_LINK_STATUS, &ok);
+    if (!ok) {
+        char buf[1024] = {};
+        glGetProgramInfoLog(prog, sizeof(buf) - 1, nullptr, buf);
+        LOGE("Program link failed [%s]: %s", tag, buf);
+        glDeleteProgram(prog);
+        return 0;
+    }
+    return prog;
+}
+
+bool load_png_rgba(const std::string& path, int& w, int& h, std::vector<uint8_t>& out) {
+    std::ifstream f(path, std::ios::binary | std::ios::ate);
+    if (!f) return false;
+    auto sz = f.tellg();
+    if (sz <= 0 || sz > 32 * 1024 * 1024) return false;
+    std::vector<uint8_t> buf(static_cast<size_t>(sz));
+    f.seekg(0, std::ios::beg);
+    if (!f.read(reinterpret_cast<char*>(buf.data()), sz)) return false;
+
+    int comp = 0;
+    stbi_uc* px = stbi_load_from_memory(buf.data(), static_cast<int>(buf.size()), &w, &h, &comp, 4);
+    if (!px || w <= 0 || h <= 0) {
+        if (px) stbi_image_free(px);
+        return false;
+    }
+    out.assign(px, px + static_cast<size_t>(w) * h * 4);
+    stbi_image_free(px);
+    return true;
+}
+
+Texture upload_rgba_texture(int w, int h, const uint8_t* rgba, bool clamp, bool mipmaps) {
+    Texture t;
+    if (w <= 0 || h <= 0 || !rgba) return t;
+    glGenTextures(1, &t.id);
+    glBindTexture(GL_TEXTURE_2D, t.id);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, mipmaps ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, clamp ? GL_CLAMP_TO_EDGE : GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, clamp ? GL_CLAMP_TO_EDGE : GL_REPEAT);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+    if (mipmaps) glGenerateMipmap(GL_TEXTURE_2D);
+    t.width = w;
+    t.height = h;
+    return t;
+}
+
+void destroy_texture(Texture& tex) {
+    if (tex.id) {
+        glDeleteTextures(1, &tex.id);
+        tex.id = 0;
+    }
+    tex.width = tex.height = 0;
+}
+
+bool QuadBatch::init() {
+    prog_solid_ = compile_program(kQuadVS, kSolidFS, "solid");
+    prog_tex_   = compile_program(kQuadVS, kTexFS, "tex");
+    prog_icon_  = compile_program(kQuadVS, kPs3IconFS, "ps3icon");
+    prog_glow_  = compile_program(kQuadVS, kGlowFS, "glow");
+    prog_round_ = compile_program(kQuadVS, kRoundFS, "round");
+    if (!prog_solid_ || !prog_tex_ || !prog_icon_ || !prog_glow_ || !prog_round_) return false;
+
+    u_res_solid_   = glGetUniformLocation(prog_solid_, "uRes");
+    u_res_tex_     = glGetUniformLocation(prog_tex_, "uRes");
+    u_sampler_tex_ = glGetUniformLocation(prog_tex_, "uTex");
+    u_res_icon_    = glGetUniformLocation(prog_icon_, "uRes");
+    u_sampler_icon_= glGetUniformLocation(prog_icon_, "uTex");
+    u_glow_icon_   = glGetUniformLocation(prog_icon_, "uGlow");
+    u_time_icon_   = glGetUniformLocation(prog_icon_, "uTime");
+    u_res_glow_    = glGetUniformLocation(prog_glow_, "uRes");
+    u_res_round_   = glGetUniformLocation(prog_round_, "uRes");
+    u_rect_round_  = glGetUniformLocation(prog_round_, "uRect");
+    u_rad_round_   = glGetUniformLocation(prog_round_, "uRadius");
+    u_border_round_= glGetUniformLocation(prog_round_, "uBorder");
+
+    glGenVertexArrays(1, &vao_);
+    glGenBuffers(1, &vbo_);
+    glBindVertexArray(vao_);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo_);
+    glBufferData(GL_ARRAY_BUFFER, 6 * 4096 * sizeof(Vertex), nullptr, GL_DYNAMIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(2 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(4 * sizeof(float)));
+    glBindVertexArray(0);
+    return true;
+}
+
+void QuadBatch::shutdown() {
+    if (vbo_) { glDeleteBuffers(1, &vbo_); vbo_ = 0; }
+    if (vao_) { glDeleteVertexArrays(1, &vao_); vao_ = 0; }
+    if (prog_solid_) { glDeleteProgram(prog_solid_); prog_solid_ = 0; }
+    if (prog_tex_) { glDeleteProgram(prog_tex_); prog_tex_ = 0; }
+    if (prog_icon_) { glDeleteProgram(prog_icon_); prog_icon_ = 0; }
+    if (prog_glow_) { glDeleteProgram(prog_glow_); prog_glow_ = 0; }
+    if (prog_round_) { glDeleteProgram(prog_round_); prog_round_ = 0; }
+}
+
+void QuadBatch::begin(float logical_w, float logical_h) {
+    logical_w_ = logical_w;
+    logical_h_ = logical_h;
+    verts_.clear();
+    cur_mode_ = 0;
+    cur_tex_ = 0;
+    additive_ = false;
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_CULL_FACE);
+}
+
+void QuadBatch::set_blend_additive(bool additive) {
+    if (additive_ == additive) return;
+    flush();
+    additive_ = additive;
+    if (additive_) glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    else glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+}
+
+void QuadBatch::push_clip(int x, int y, int w, int h) {
+    flush();
+    ClipRect r{x, y, w, h};
+    clips_.push_back(r);
+    glEnable(GL_SCISSOR_TEST);
+    glScissor(x, y, w, h);
+}
+
+void QuadBatch::pop_clip() {
+    flush();
+    if (!clips_.empty()) clips_.pop_back();
+    if (clips_.empty()) {
+        glDisable(GL_SCISSOR_TEST);
+    } else {
+        auto& r = clips_.back();
+        glScissor(r.x, r.y, r.w, r.h);
+    }
+}
+
+void QuadBatch::ensure_mode(int mode, GLuint tex_id) {
+    if (cur_mode_ != mode || cur_tex_ != tex_id || verts_.size() > 6 * 3900) {
+        flush();
+        cur_mode_ = mode;
+        cur_tex_ = tex_id;
+    }
+}
+
+void QuadBatch::draw_solid(float x, float y, float w, float h, const Color& c) {
+    draw_vgrad(x, y, w, h, c, c);
+}
+
+void QuadBatch::draw_vgrad(float x, float y, float w, float h, const Color& top, const Color& bot) {
+    if (w <= 0.f || h <= 0.f) return;
+    ensure_mode(0, 0);
+    float x2 = x + w, y2 = y + h;
+    verts_.push_back({x,  y,  0, 0, top.r, top.g, top.b, top.a});
+    verts_.push_back({x2, y,  1, 0, top.r, top.g, top.b, top.a});
+    verts_.push_back({x2, y2, 1, 1, bot.r, bot.g, bot.b, bot.a});
+    verts_.push_back({x,  y,  0, 0, top.r, top.g, top.b, top.a});
+    verts_.push_back({x2, y2, 1, 1, bot.r, bot.g, bot.b, bot.a});
+    verts_.push_back({x,  y2, 0, 1, bot.r, bot.g, bot.b, bot.a});
+}
+
+void QuadBatch::draw_hgrad(float x, float y, float w, float h, const Color& left, const Color& right) {
+    if (w <= 0.f || h <= 0.f) return;
+    ensure_mode(0, 0);
+    float x2 = x + w, y2 = y + h;
+    verts_.push_back({x,  y,  0, 0, left.r,  left.g,  left.b,  left.a});
+    verts_.push_back({x2, y,  1, 0, right.r, right.g, right.b, right.a});
+    verts_.push_back({x2, y2, 1, 1, right.r, right.g, right.b, right.a});
+    verts_.push_back({x,  y,  0, 0, left.r,  left.g,  left.b,  left.a});
+    verts_.push_back({x2, y2, 1, 1, right.r, right.g, right.b, right.a});
+    verts_.push_back({x,  y2, 0, 1, left.r,  left.g,  left.b,  left.a});
+}
+
+void QuadBatch::draw_rounded_rect(float x, float y, float w, float h, float radius, const Color& c) {
+    flush();
+    glUseProgram(prog_round_);
+    glUniform2f(u_res_round_, logical_w_, logical_h_);
+    glUniform4f(u_rect_round_, x, y, w, h);
+    glUniform1f(u_rad_round_, radius);
+    glUniform1f(u_border_round_, 0.0f);
+    float x2 = x + w, y2 = y + h;
+    Vertex q[6] = {
+        {x,  y,  0, 0, c.r, c.g, c.b, c.a},
+        {x2, y,  1, 0, c.r, c.g, c.b, c.a},
+        {x2, y2, 1, 1, c.r, c.g, c.b, c.a},
+        {x,  y,  0, 0, c.r, c.g, c.b, c.a},
+        {x2, y2, 1, 1, c.r, c.g, c.b, c.a},
+        {x,  y2, 0, 1, c.r, c.g, c.b, c.a},
+    };
+    glBindVertexArray(vao_);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo_);
+    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(q), q);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+}
+
+void QuadBatch::draw_rounded_border(float x, float y, float w, float h, float radius, float thickness, const Color& c) {
+    flush();
+    glUseProgram(prog_round_);
+    glUniform2f(u_res_round_, logical_w_, logical_h_);
+    glUniform4f(u_rect_round_, x, y, w, h);
+    glUniform1f(u_rad_round_, radius);
+    glUniform1f(u_border_round_, thickness);
+    float x2 = x + w, y2 = y + h;
+    Vertex q[6] = {
+        {x,  y,  0, 0, c.r, c.g, c.b, c.a},
+        {x2, y,  1, 0, c.r, c.g, c.b, c.a},
+        {x2, y2, 1, 1, c.r, c.g, c.b, c.a},
+        {x,  y,  0, 0, c.r, c.g, c.b, c.a},
+        {x2, y2, 1, 1, c.r, c.g, c.b, c.a},
+        {x,  y2, 0, 1, c.r, c.g, c.b, c.a},
+    };
+    glBindVertexArray(vao_);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo_);
+    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(q), q);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+}
+
+void QuadBatch::draw_tex(const Texture& tex, float x, float y, float w, float h, const Color& tint,
+                         float u0, float v0, float u1, float v1) {
+    if (!tex.valid() || w <= 0.f || h <= 0.f) return;
+    ensure_mode(1, tex.id);
+    float x2 = x + w, y2 = y + h;
+    verts_.push_back({x,  y,  u0, v0, tint.r, tint.g, tint.b, tint.a});
+    verts_.push_back({x2, y,  u1, v0, tint.r, tint.g, tint.b, tint.a});
+    verts_.push_back({x2, y2, u1, v1, tint.r, tint.g, tint.b, tint.a});
+    verts_.push_back({x,  y,  u0, v0, tint.r, tint.g, tint.b, tint.a});
+    verts_.push_back({x2, y2, u1, v1, tint.r, tint.g, tint.b, tint.a});
+    verts_.push_back({x,  y2, u0, v1, tint.r, tint.g, tint.b, tint.a});
+}
+
+void QuadBatch::draw_tex_rotated(const Texture& tex, float cx, float cy, float w, float h, float angle_rad,
+                                 const Color& tint) {
+    if (!tex.valid() || w <= 0.f || h <= 0.f) return;
+    ensure_mode(1, tex.id);
+    float hw = w * 0.5f, hh = h * 0.5f;
+    float cs = std::cos(angle_rad), sn = std::sin(angle_rad);
+    auto rot = [&](float lx, float ly) -> std::pair<float, float> {
+        return {cx + lx * cs - ly * sn, cy + lx * sn + ly * cs};
+    };
+    auto p0 = rot(-hw, -hh);
+    auto p1 = rot( hw, -hh);
+    auto p2 = rot( hw,  hh);
+    auto p3 = rot(-hw,  hh);
+    verts_.push_back({p0.first, p0.second, 0, 0, tint.r, tint.g, tint.b, tint.a});
+    verts_.push_back({p1.first, p1.second, 1, 0, tint.r, tint.g, tint.b, tint.a});
+    verts_.push_back({p2.first, p2.second, 1, 1, tint.r, tint.g, tint.b, tint.a});
+    verts_.push_back({p0.first, p0.second, 0, 0, tint.r, tint.g, tint.b, tint.a});
+    verts_.push_back({p2.first, p2.second, 1, 1, tint.r, tint.g, tint.b, tint.a});
+    verts_.push_back({p3.first, p3.second, 0, 1, tint.r, tint.g, tint.b, tint.a});
+}
+
+void QuadBatch::draw_ps3_normal_icon(const Texture& norm_tex, float x, float y, float w, float h,
+                                     const Color& tint, float focus_glow, float time_sec) {
+    if (!norm_tex.valid() || w <= 0.f || h <= 0.f) return;
+    flush();
+    cur_mode_ = 2;
+    cur_tex_ = norm_tex.id;
+    cur_glow_ = focus_glow;
+    cur_time_ = time_sec;
+    float x2 = x + w, y2 = y + h;
+    verts_.push_back({x,  y,  0, 0, tint.r, tint.g, tint.b, tint.a});
+    verts_.push_back({x2, y,  1, 0, tint.r, tint.g, tint.b, tint.a});
+    verts_.push_back({x2, y2, 1, 1, tint.r, tint.g, tint.b, tint.a});
+    verts_.push_back({x,  y,  0, 0, tint.r, tint.g, tint.b, tint.a});
+    verts_.push_back({x2, y2, 1, 1, tint.r, tint.g, tint.b, tint.a});
+    verts_.push_back({x,  y2, 0, 1, tint.r, tint.g, tint.b, tint.a});
+    flush();
+}
+
+void QuadBatch::draw_circle_glow(float cx, float cy, float radius, const Color& c) {
+    if (radius <= 0.f || c.a <= 0.002f) return;
+    ensure_mode(3, 0);
+    float x = cx - radius, y = cy - radius, x2 = cx + radius, y2 = cy + radius;
+    verts_.push_back({x,  y,  0, 0, c.r, c.g, c.b, c.a});
+    verts_.push_back({x2, y,  1, 0, c.r, c.g, c.b, c.a});
+    verts_.push_back({x2, y2, 1, 1, c.r, c.g, c.b, c.a});
+    verts_.push_back({x,  y,  0, 0, c.r, c.g, c.b, c.a});
+    verts_.push_back({x2, y2, 1, 1, c.r, c.g, c.b, c.a});
+    verts_.push_back({x,  y2, 0, 1, c.r, c.g, c.b, c.a});
+}
+
+void QuadBatch::flush() {
+    if (verts_.empty()) return;
+    if (cur_mode_ == 0) {
+        glUseProgram(prog_solid_);
+        glUniform2f(u_res_solid_, logical_w_, logical_h_);
+    } else if (cur_mode_ == 1) {
+        glUseProgram(prog_tex_);
+        glUniform2f(u_res_tex_, logical_w_, logical_h_);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, cur_tex_);
+        glUniform1i(u_sampler_tex_, 0);
+    } else if (cur_mode_ == 2) {
+        glUseProgram(prog_icon_);
+        glUniform2f(u_res_icon_, logical_w_, logical_h_);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, cur_tex_);
+        glUniform1i(u_sampler_icon_, 0);
+        glUniform1f(u_glow_icon_, cur_glow_);
+        glUniform1f(u_time_icon_, cur_time_);
+    } else {
+        glUseProgram(prog_glow_);
+        glUniform2f(u_res_glow_, logical_w_, logical_h_);
+    }
+    glBindVertexArray(vao_);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo_);
+    glBufferSubData(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(verts_.size() * sizeof(Vertex)), verts_.data());
+    glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(verts_.size()));
+    verts_.clear();
+}
+
+}  // namespace ps3xmb

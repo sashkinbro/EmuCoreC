@@ -1,0 +1,75 @@
+#pragma once
+
+#include "ps3_gl.h"
+#include <array>
+#include <string>
+#include <vector>
+
+namespace ps3xmb {
+
+struct MonthPalette {
+    Color day_top, day_mid, day_bot;
+    Color night_top, night_mid, night_bot;
+};
+
+class WaveRenderer {
+public:
+    bool init(const std::string& resource_root);
+    void shutdown();
+
+    // theme_style: 0=Original (silk 3.00+), 1=Classic (thin ribbons), 2=Air Paint (01.p3t)
+    // color_index: 0=Original (Monthly auto), 1..12=Jan..Dec
+    // bg_mode: 0=Original (time-of-day), 1=Classic (bright), 2=Night/Dark
+    // wave_mode: 0=Normal, 1=Slow, 2=Static, 3=Off
+    void draw(
+        float logical_w,
+        float logical_h,
+        float time_sec,
+        int month_1_12,
+        float hour_of_day,
+        int theme_style,
+        int color_index,
+        int bg_mode,
+        int wave_mode,
+        bool sparkles_enabled);
+
+    Color current_accent() const { return cur_accent_; }
+
+private:
+    void load_palettes(const std::string& wave_params_json);
+    void init_particles();
+    void compute_colors(int month_1_12, float hour_of_day, int color_index, int bg_mode,
+                        Color& out_top, Color& out_mid, Color& out_bot, Color& out_wave);
+
+    GLuint prog_bg_ = 0;
+    GLuint prog_silk_ = 0;
+    GLuint prog_classic_ = 0;
+    GLuint prog_particles_ = 0;
+    GLuint vao_ribbon_ = 0;
+    GLuint vbo_ribbon_ = 0;
+    GLuint ebo_ribbon_ = 0;
+    GLsizei idx_count_ = 0;
+
+    GLuint vao_pts_ = 0;
+    GLuint vbo_pts_ = 0;
+    GLuint vao_bg_ = 0;
+    GLuint vbo_bg_ = 0;
+
+    GLint u_bg_top_ = -1, u_bg_mid_ = -1, u_bg_bot_ = -1, u_bg_time_ = -1;
+    GLint u_silk_time_ = -1, u_silk_col_ = -1, u_silk_layer_ = -1, u_silk_aspect_ = -1, u_silk_bright_ = -1;
+    GLint u_cls_time_ = -1, u_cls_col_ = -1, u_cls_layer_ = -1, u_cls_aspect_ = -1;
+    GLint u_pt_time_ = -1, u_pt_aspect_ = -1, u_pt_alpha_ = -1;
+
+    std::array<MonthPalette, 12> months_{};
+    Color cur_accent_ = Color::rgb8(10, 104, 187);
+
+    struct Particle {
+        float x, y, z;
+        float speed, size, phase, drift;
+    };
+    std::vector<Particle> particles_;
+    float sim_time_ = 0.0f;
+    float last_time_ = -1.0f;
+};
+
+}  // namespace ps3xmb

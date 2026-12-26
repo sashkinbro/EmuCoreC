@@ -11,3 +11,14 @@ add_library(emucorec_ps3_packjni SHARED
 )
 target_link_libraries(emucorec_ps3_packjni PRIVATE emucorec_extract log)
 target_link_options(emucorec_ps3_packjni PRIVATE "-Wl,-z,max-page-size=16384")
+
+add_library(emucorec_ps3_shell SHARED
+    src/main/cpp/ps3_gl.cpp
+    src/main/cpp/ps3_wave_renderer.cpp
+    src/main/cpp/ps3_text_renderer.cpp
+    src/main/cpp/ps3_xmb_renderer.cpp
+    src/main/cpp/ps3_xmb_jni.cpp
+)
+target_include_directories(emucorec_ps3_shell PRIVATE src/main/cpp)
+target_link_libraries(emucorec_ps3_shell PRIVATE GLESv3 EGL android log z)
+target_link_options(emucorec_ps3_shell PRIVATE "-Wl,-z,max-page-size=16384")
