@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 EmuCore Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """PS3 QRC (QRCC/QRCF) parser and extractor.
 
 Handles both zlib-compressed QRCC and raw QRCF containers used in

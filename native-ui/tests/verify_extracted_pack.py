@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 EmuCore Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Verifies C++ ps3_extract_pack output matches Phase 1 Python golden reference."""
 import argparse
 import hashlib

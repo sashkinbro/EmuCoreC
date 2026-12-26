@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 EmuCore Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Adds all ps3_xmb_* and PS3 mode strings to all 18 app/src/main/res/values*/strings.xml files.
 
 Idempotent: replaces existing keys if present or inserts before </resources>.

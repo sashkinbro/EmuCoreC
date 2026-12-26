@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 EmuCore Team
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #include "ps3_xmb_renderer.h"
 #include "third_party/at3_standalone/at3_decoder.h"
 

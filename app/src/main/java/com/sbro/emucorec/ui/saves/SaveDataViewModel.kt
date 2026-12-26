@@ -1,4 +1,7 @@
-﻿package com.sbro.emucorec.ui.saves
+// SPDX-FileCopyrightText: 2026 EmuCore Team
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+package com.sbro.emucorec.ui.saves
 
 import android.app.Application
 import android.net.Uri

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 EmuCore Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """PS3 Big-Endian GIM decoder (.GIM1.00\\0PSP with BE chunks).
 
 Supports all pixel formats observed in PS3 4.93 dev_flash RCOs and 01.p3t:

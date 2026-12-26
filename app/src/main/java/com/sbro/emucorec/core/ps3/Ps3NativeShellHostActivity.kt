@@ -1,6 +1,10 @@
+// SPDX-FileCopyrightText: 2026 EmuCore Team
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 package com.sbro.emucorec.core.ps3
 
 import android.app.Activity
+import android.app.LocaleManager
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.content.BroadcastReceiver
@@ -90,6 +94,7 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
     @Volatile private var saveDataIds: List<String> = emptyList()
     @Volatile private var saveStateRefs: List<Pair<String, Int>> = emptyList()
     private var returnedFromGame = false
+    private var launchedGame = false
     private var coldbootPlayed = false
 
     private val inputListener = object : InputManager.InputDeviceListener {
@@ -216,7 +221,24 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
         }
         pushStatus()
         syncTouchMode()
-        if (glReady) refreshAllData()
+        if (glReady) {
+            if (launchedGame || returnedFromGame) {
+                launchedGame = false
+                returnedFromGame = false
+                glView.queueEvent { Ps3XmbNative.nativeTriggerTransition(1) }
+            }
+            refreshAllData()
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (glReady) {
+            glView.queueEvent {
+                pushLocalizedStrings()
+                pushSettings()
+            }
+        }
     }
 
     override fun onPause() {
@@ -471,18 +493,48 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
         }
         Ps3XmbHost.onGameSelectedListener = { idx ->
             runOnUiThread {
-                val game = games.getOrNull(idx) ?: return@runOnUiThread
+                val game = games.getOrNull(idx)
+                if (game == null) {
+                    glView.queueEvent { Ps3XmbNative.nativeTriggerTransition(-1) }
+                    return@runOnUiThread
+                }
                 savePosition()
                 audio.stopBgm()
-                Ps3LaunchBridge.launchInstalledTitle(this, game.titleId, game.installPath)
+                launchedGame = true
+                val res = Ps3LaunchBridge.launchInstalledTitle(this, game.titleId, game.installPath)
+                if (res != Ps3LaunchBridge.LaunchResult.Success) {
+                    launchedGame = false
+                    val msg = if (res == Ps3LaunchBridge.LaunchResult.MissingFirmware) {
+                        R.string.game_launch_requires_firmware
+                    } else {
+                        R.string.game_launch_failed
+                    }
+                    Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                    glView.queueEvent { Ps3XmbNative.nativeTriggerTransition(-1) }
+                }
             }
         }
         Ps3XmbHost.onSaveStateSelectedListener = { idx ->
             runOnUiThread {
-                val ref = saveStateRefs.getOrNull(idx) ?: return@runOnUiThread
+                val ref = saveStateRefs.getOrNull(idx)
+                if (ref == null) {
+                    glView.queueEvent { Ps3XmbNative.nativeTriggerTransition(-1) }
+                    return@runOnUiThread
+                }
                 savePosition()
                 audio.stopBgm()
-                Ps3LaunchBridge.launchSaveState(this, ref.first, ref.second)
+                launchedGame = true
+                val res = Ps3LaunchBridge.launchSaveState(this, ref.first, ref.second)
+                if (res != Ps3LaunchBridge.LaunchResult.Success) {
+                    launchedGame = false
+                    val msg = if (res == Ps3LaunchBridge.LaunchResult.MissingFirmware) {
+                        R.string.game_launch_requires_firmware
+                    } else {
+                        R.string.game_launch_failed
+                    }
+                    Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                    glView.queueEvent { Ps3XmbNative.nativeTriggerTransition(-1) }
+                }
             }
         }
         Ps3XmbHost.onDeleteGameListener = { idx ->
@@ -532,7 +584,7 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
         Ps3XmbHost.onSettingsChangedListener = { arr ->
             if (arr.size >= 16) {
                 val appPrefs = AppPreferences(this)
-                val prevLang = appPrefs.appLanguage.storageValue
+                val prevLang = resolveCurrentAppLanguage(appPrefs).storageValue
                 xmbPrefs.edit()
                     .putInt("theme_style", arr[0])
                     .putInt("color_index", arr[1])
@@ -572,6 +624,22 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
         Ps3XmbHost.swapConfirmButton = arr[10] != 0
     }
 
+    private fun resolveCurrentAppLanguage(appPrefs: AppPreferences): AppLanguage {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val locales = getSystemService(LocaleManager::class.java)?.applicationLocales
+            val tag = if (locales != null && !locales.isEmpty) locales.get(0).language else ""
+            if (tag.isNotBlank()) {
+                val matched = AppLanguage.entries.firstOrNull {
+                    it != AppLanguage.SYSTEM && (it.languageTag.equals(tag, true) ||
+                        (tag.equals("in", true) && it == AppLanguage.INDONESIAN))
+                }
+                if (matched != null) return matched
+            }
+            return AppLanguage.SYSTEM
+        }
+        return appPrefs.appLanguage
+    }
+
     private fun pushSettings() {
         val arr = intArrayOf(
             xmbPrefs.getInt("theme_style", 0),
@@ -588,7 +656,7 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
             xmbPrefs.getInt("power_save_dim", 0),
             xmbPrefs.getInt("aspect_mode", 0),
             if (xmbPrefs.getBoolean("touch_controls", true)) 1 else 0,
-            AppPreferences(this).appLanguage.storageValue,
+            resolveCurrentAppLanguage(AppPreferences(this)).storageValue,
             xmbPrefs.getInt("safe_area_pct", 100),
         )
         applyAudioAndConfirm(arr)
@@ -777,6 +845,7 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
             val loaded = withContext(Dispatchers.IO) {
                 val gList = InstalledGameRepository().loadInstalledGames(ctx)
                 val gAssets = gList.map { Ps3GameAssetReader.loadForGame(ctx, it) }
+                val gMeta = gList.map { computeGameMeta(it.installPath) }
                 val trophies = TrophyRepository().list(ctx)
                 val saves = SaveDataRepository().list(ctx)
                 val ssRepo = SaveStateRepository(ctx)
@@ -784,15 +853,17 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
                 val states = ssRepo.gamesWithSlots().flatMap { tid ->
                     ssRepo.listSlots(tid).map { slot -> tid to (gameMap[tid]?.title ?: tid) to slot }
                 }
-                Triple(gList to gAssets, trophies, saves to states)
+                Triple(Triple(gList, gAssets, gMeta), trophies, saves to states)
             }
-            val (gamePair, trophies, savePair) = loaded
-            games = gamePair.first
-            val assets = gamePair.second
+            val (gameTriple, trophies, savePair) = loaded
+            games = gameTriple.first
+            val assets = gameTriple.second
+            val gameMeta = gameTriple.third
             val saves = savePair.first
             val states = savePair.second
             saveDataIds = saves.map { it.saveId }
             saveStateRefs = states.map { it.first.first to it.second.slot }
+            val firstLaunchWithGames = games.isNotEmpty() && !xmbPrefs.contains("cat") && !xmbPrefs.contains("item")
 
             glView.queueEvent {
                 Ps3XmbNative.nativeSetGames(
@@ -803,9 +874,12 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
                     Array(games.size) { assets[it].iconPath },
                     Array(games.size) { assets[it].pic0Path },
                     Array(games.size) { assets[it].pic1Path },
-                    Array(games.size) { "" },
-                    Array(games.size) { "" },
+                    Array(games.size) { gameMeta[it].first },
+                    Array(games.size) { gameMeta[it].second },
                 )
+                if (firstLaunchWithGames) {
+                    Ps3XmbNative.nativeSetState(5, 5)
+                }
 
                 val counts = IntArray(trophies.size * 6)
                 val packed = Array(trophies.size) { i ->
@@ -872,6 +946,24 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
             }
         }
     }
+
+    private fun computeGameMeta(installPath: String): Pair<String, String> = runCatching {
+        val f = File(installPath)
+        if (!f.exists()) return@runCatching "" to ""
+        val bytes = if (f.isFile) {
+            f.length()
+        } else {
+            var total = 0L
+            var visited = 0
+            f.walkTopDown().maxDepth(5).forEach { child ->
+                if (visited++ < 2500 && child.isFile) total += child.length()
+            }
+            total
+        }
+        val sizeStr = if (bytes > 0L) formatSaveStateSize(bytes) else ""
+        val updatedStr = if (f.lastModified() > 0L) formatSaveStateTimestamp(f.lastModified()) else ""
+        sizeStr to updatedStr
+    }.getOrDefault("" to "")
 
     private fun savePosition() {
         if (!glReady) return

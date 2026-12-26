@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 EmuCore Team
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #include "internal.h"
 
 #include <algorithm>
@@ -31,6 +34,7 @@ bool decode_vag_channel(
         uint8_t flags = data[pos + 1];
         if (flags == 7) break;
         int shift = pred_shift & 0x0F;
+        if (shift > 12) shift = 9;
         int pred = (pred_shift >> 4) & 0x0F;
         if (pred >= 5) pred = 0;
         double f0 = kF0[pred], f1 = kF1[pred];
@@ -39,7 +43,7 @@ bool decode_vag_channel(
             int nibs[2] = {b & 0x0F, (b >> 4) & 0x0F};
             for (int n : nibs) {
                 if (n >= 8) n -= 16;
-                double raw = static_cast<double>(n << 12) / static_cast<double>(1 << shift);
+                double raw = (static_cast<double>(n) * 4096.0) / static_cast<double>(1 << shift);
                 double val = raw + s1 * f0 + s2 * f1;
                 s2 = s1;
                 s1 = val;

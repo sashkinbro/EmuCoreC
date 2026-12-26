@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 EmuCore Team
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 package com.sbro.emucorec.nativeui
 
 import android.content.Context
@@ -19,6 +22,8 @@ class Ps3XmbAudio(private val context: Context) {
     @Volatile var keyToneEnabled: Boolean = true
     @Volatile var coldbootEnabled: Boolean = true
     @Volatile var bgmEnabled: Boolean = true
+    @Volatile private var pendingChimeOnLoad: Boolean = false
+    private val loadedIds = BooleanArray(10)
 
     fun init(resourceRoot: String) {
         release()
@@ -32,6 +37,22 @@ class Ps3XmbAudio(private val context: Context) {
             )
             .build()
         soundPool = pool
+        loadedIds.fill(false)
+        pendingChimeOnLoad = false
+        pool.setOnLoadCompleteListener { _, sampleId, status ->
+            if (status == 0) {
+                val idx = soundIds.indexOf(sampleId)
+                if (idx >= 0) {
+                    loadedIds[idx] = true
+                    if (idx == 6 && pendingChimeOnLoad) {
+                        pendingChimeOnLoad = false
+                        if (coldbootEnabled) {
+                            pool.play(sampleId, 0.72f, 0.72f, 1, 0, 1.0f)
+                        }
+                    }
+                }
+            }
+        }
 
         val names = arrayOf(
             "snd_cursor.wav",          // 0
@@ -80,7 +101,7 @@ class Ps3XmbAudio(private val context: Context) {
                 setOnCompletionListener { stopColdboot() }
                 setOnErrorListener { _, _, _ ->
                     stopColdboot()
-                    play(6) // gentle fallback chime
+                    playColdbootFallbackChime()
                     true
                 }
                 prepareAsync()
@@ -88,7 +109,16 @@ class Ps3XmbAudio(private val context: Context) {
             }
         }.onFailure {
             Log.d("Ps3XmbAudio", "coldboot_stereo.ac3 unsupported on this device codec; playing chime")
-            play(6)
+            playColdbootFallbackChime()
+        }
+    }
+
+    private fun playColdbootFallbackChime() {
+        if (!coldbootEnabled) return
+        if (loadedIds[6] && soundIds[6] != 0) {
+            soundPool?.play(soundIds[6], 0.72f, 0.72f, 1, 0, 1.0f)
+        } else {
+            pendingChimeOnLoad = true
         }
     }
 
@@ -136,5 +166,7 @@ class Ps3XmbAudio(private val context: Context) {
         soundPool?.release()
         soundPool = null
         soundIds.fill(0)
+        loadedIds.fill(false)
+        pendingChimeOnLoad = false
     }
 }

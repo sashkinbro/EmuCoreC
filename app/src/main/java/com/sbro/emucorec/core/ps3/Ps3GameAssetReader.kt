@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 EmuCore Team
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 package com.sbro.emucorec.core.ps3
 
 import android.content.Context
@@ -37,7 +40,7 @@ object Ps3GameAssetReader {
                 snd0Path = pick("SND0.AT3"),
             )
         }
-        if (dir.isFile && dir.extension.equals("iso", ignoreCase = true)) {
+        if (dir.isFile && dir.extension.lowercase() in setOf("iso", "bin", "img")) {
             val cacheDir = File(context.cacheDir, "ps3_xmb_assets/${game.titleId}").apply { mkdirs() }
             val pic0 = File(cacheDir, "PIC0.PNG")
             val pic1 = File(cacheDir, "PIC1.PNG")

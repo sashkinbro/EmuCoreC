@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 EmuCore Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """PS3 P3T (P3TF theme container) parser & extractor.
 
 Extracts all icons, pointers, and metadata from dev_flash/vsh/resource/theme/01.p3t.

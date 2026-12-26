@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 EmuCore Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """PS3 VAGp ADPCM decoder -> PCM16 WAV (preserves native sample rate, mono or stereo)."""
 from __future__ import annotations
 

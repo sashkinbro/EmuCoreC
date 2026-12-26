@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 EmuCore Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Minimal standalone PS3UPDAT.PUP unpacker (extracts dev_flash/* locally).
 
 Uses standard public PS3 PUP/PKG keys (matching RPCS3 key_vault.h) to unpack

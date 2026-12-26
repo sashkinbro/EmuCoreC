@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 EmuCore Team
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 """Complete PS3 Big-Endian FRP RCO parser (images, sounds, localized texts).
 
 Verified byte-for-byte against PS3 4.93 dev_flash/vsh/resource/*.rco.

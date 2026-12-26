@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 EmuCore Team
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #include "ps3_xmb_renderer.h"
 
 #include <android/log.h>
@@ -1496,7 +1499,7 @@ void Ps3XmbRenderer::draw_info_bar(float t) {
     float pad_r = safe_r_ + (1.0f - settings_.safe_area_pct / 100.0f) * logical_w_ * 0.5f + 36.0f;
     float bar_y = safe_t_ + 36.0f;
     float bar_h = 54.0f;
-    float bar_w = 340.0f;
+    float bar_w = 396.0f;
     float bar_x = logical_w_ - pad_r - bar_w;
 
     batch_.draw_rounded_rect(bar_x, bar_y, bar_w, bar_h, 27.0f, Color::rgba(0.06f, 0.08f, 0.14f, 0.42f));
@@ -1504,7 +1507,7 @@ void Ps3XmbRenderer::draw_info_bar(float t) {
 
     // Clock & Date
     text_.draw_text(batch_, date_s + "  " + time_s, bar_x + bar_w - 64.0f, bar_y + bar_h * 0.5f,
-                    22.0f, Color::rgba(1, 1, 1, 0.94f), false, 2, 220.0f, false);
+                    22.0f, Color::rgba(1, 1, 1, 0.94f), false, 2, 270.0f, false);
 
     // Rotating subtle PS3 clock/status icon
     const auto& busy = get_icon_tex("busy");
@@ -1636,20 +1639,20 @@ void Ps3XmbRenderer::draw_toast(float /*t*/) {
 void Ps3XmbRenderer::draw_touch_hints() {
     float hy = logical_h_ - safe_b_ - 64.0f;
     float cx = logical_w_ * 0.5f;
-    batch_.draw_rounded_rect(cx - 280.0f, hy, 560.0f, 46.0f, 23.0f, Color::rgba(0.04f, 0.06f, 0.12f, 0.48f));
+    batch_.draw_rounded_rect(cx - 324.0f, hy, 648.0f, 46.0f, 23.0f, Color::rgba(0.04f, 0.06f, 0.12f, 0.48f));
     const auto& cross = get_icon_tex("cross");
     const auto& circle = get_icon_tex("circle");
     const auto& tri = get_icon_tex("triangle");
-    if (cross.valid()) batch_.draw_tex(cross, cx - 245.0f, hy + 11.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.92f));
-    text_.draw_text(batch_, tr("hint_enter", "Enter"), cx - 210.0f, hy + 23.0f, 20.0f, Color::rgba(1, 1, 1, 0.88f), false, 0);
+    if (cross.valid()) batch_.draw_tex(cross, cx - 288.0f, hy + 11.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.92f));
+    text_.draw_text(batch_, tr("hint_enter", "Enter"), cx - 254.0f, hy + 23.0f, 20.0f, Color::rgba(1, 1, 1, 0.88f), false, 0, 148.0f);
 
-    if (circle.valid()) batch_.draw_tex(circle, cx - 75.0f, hy + 11.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.92f));
-    text_.draw_text(batch_, tr("hint_back", "Back"), cx - 40.0f, hy + 23.0f, 20.0f, Color::rgba(1, 1, 1, 0.88f), false, 0);
-    hits_.push_back({cx - 90.0f, hy - 8.0f, 160.0f, 62.0f, 8, 0});
+    if (circle.valid()) batch_.draw_tex(circle, cx - 72.0f, hy + 11.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.92f));
+    text_.draw_text(batch_, tr("hint_back", "Back"), cx - 38.0f, hy + 23.0f, 20.0f, Color::rgba(1, 1, 1, 0.88f), false, 0, 148.0f);
+    hits_.push_back({cx - 88.0f, hy - 8.0f, 180.0f, 62.0f, 8, 0});
 
-    if (tri.valid()) batch_.draw_tex(tri, cx + 95.0f, hy + 11.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.92f));
-    text_.draw_text(batch_, tr("hint_options", "Options"), cx + 130.0f, hy + 23.0f, 20.0f, Color::rgba(1, 1, 1, 0.88f), false, 0);
-    hits_.push_back({cx + 80.0f, hy - 8.0f, 190.0f, 62.0f, 9, 0});
+    if (tri.valid()) batch_.draw_tex(tri, cx + 116.0f, hy + 11.0f, 24.0f, 24.0f, Color::rgba(1, 1, 1, 0.92f));
+    text_.draw_text(batch_, tr("hint_options", "Options"), cx + 150.0f, hy + 23.0f, 20.0f, Color::rgba(1, 1, 1, 0.88f), false, 0, 148.0f);
+    hits_.push_back({cx + 100.0f, hy - 8.0f, 210.0f, 62.0f, 9, 0});
 }
 
 void Ps3XmbRenderer::set_strings(const std::unordered_map<std::string, std::string>& strings) {
