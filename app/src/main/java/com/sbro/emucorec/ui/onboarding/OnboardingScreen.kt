@@ -31,6 +31,7 @@ import com.sbro.emucorec.data.AppPreferences
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -299,11 +300,16 @@ fun OnboardingScreen(
                     if (pagerState.currentPage > 0) {
                         OutlinedButton(
                             onClick = backClick,
-                            shape = neonShape(12.dp)
+                            shape = neonShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
                         ) {
                             Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(stringResource(R.string.onboarding_back))
+                            Text(
+                                stringResource(R.string.onboarding_back),
+                                maxLines = 1,
+                                softWrap = false
+                            )
                         }
                     }
                 }
@@ -313,9 +319,14 @@ fun OnboardingScreen(
                     if (pagerState.currentPage < uiState.totalPages - 1) {
                         Button(
                             onClick = nextClick,
-                            shape = neonShape(12.dp)
+                            shape = neonShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp)
                         ) {
-                            Text(stringResource(R.string.onboarding_next))
+                            Text(
+                                stringResource(R.string.onboarding_next),
+                                maxLines = 1,
+                                softWrap = false
+                            )
                             Spacer(modifier = Modifier.width(6.dp))
                             Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null)
                         }
@@ -323,9 +334,14 @@ fun OnboardingScreen(
                         Button(
                             onClick = completeClick,
                             enabled = canComplete,
-                            shape = neonShape(12.dp)
+                            shape = neonShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp)
                         ) {
-                            Text(stringResource(R.string.onboarding_get_started))
+                            Text(
+                                stringResource(R.string.onboarding_get_started),
+                                maxLines = 1,
+                                softWrap = false
+                            )
                             Spacer(modifier = Modifier.width(8.dp))
                             Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null)
                         }
@@ -432,7 +448,7 @@ fun OnboardingScreen(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .navigationBarsPadding()
-                                    .padding(bottom = LandscapeNavigationHeight)
+                                    .padding(bottom = LandscapeNavigationHeight + 16.dp)
                                     .fadingVerticalScroll(rememberScrollState(), edgeAlpha = 0f)
                                     .windowInsetsPadding(WindowInsets.statusBarsIgnoringVisibility)
                                     .padding(start = ScreenHorizontalPadding, end = ScreenHorizontalPadding, top = 12.dp, bottom = 16.dp),
@@ -457,7 +473,7 @@ fun OnboardingScreen(
                                         .weight(1f)
                                         .fillMaxSize()
                                         .navigationBarsPadding()
-                                        .padding(bottom = LandscapeNavigationHeight)
+                                        .padding(bottom = LandscapeNavigationHeight + 16.dp)
                                         .fadingVerticalScroll(rememberScrollState(), edgeAlpha = 0f)
                                         .padding(horizontal = 24.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -483,19 +499,35 @@ fun OnboardingScreen(
                             }
                         }
                     }
+                    val isSetupPage = pagerState.currentPage == uiState.totalPages - 1
                     Row(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
+                            .then(
+                                if (isSetupPage) {
+                                    Modifier.background(MaterialTheme.colorScheme.background.copy(alpha = 0.92f))
+                                } else {
+                                    Modifier
+                                }
+                            )
                             .navigationBarsPadding(),
                         horizontalArrangement = Arrangement.spacedBy(24.dp)
                     ) {
-                        Spacer(modifier = Modifier.weight(1.25f))
-                        navigation(
-                            Modifier
-                                .weight(1f)
-                                .padding(start = 24.dp, end = 24.dp, bottom = 16.dp)
-                        )
+                        if (isSetupPage) {
+                            navigation(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = ScreenHorizontalPadding, end = ScreenHorizontalPadding, top = 10.dp, bottom = 14.dp)
+                            )
+                        } else {
+                            Spacer(modifier = Modifier.weight(1.25f))
+                            navigation(
+                                Modifier
+                                    .weight(1f)
+                                    .padding(start = 24.dp, end = 24.dp, bottom = 16.dp)
+                            )
+                        }
                     }
                 }
             } else {
