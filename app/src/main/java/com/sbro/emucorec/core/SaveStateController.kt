@@ -21,7 +21,25 @@ data class SaveStateSlot(
     val isQuick: Boolean get() = index == SaveStateRepository.QUICK_SLOT
 }
 
-enum class SaveStateOutcome { Success, Empty, Busy, Failed }
+enum class SaveStateOutcome {
+    Success, Empty, Busy, Failed,
+
+    /** The game was at a point the core cannot save: a video is playing, or the game is saving by itself. */
+    VideoPlaying, GameSaving,
+
+    /** SPU code never reached a point it can be restored from. */
+    NotReady;
+
+    companion object {
+        // The messages of android/src/save_states.cpp
+        fun ofFailure(message: String?) = when (message) {
+            "savestate:video" -> VideoPlaying
+            "savestate:savedata" -> GameSaving
+            "savestate:spu" -> NotReady
+            else -> Failed
+        }
+    }
+}
 
 internal interface SaveStateBackend {
     fun slots(): List<SaveStateSlot>
@@ -49,11 +67,12 @@ internal class SaveStateController(private val backend: SaveStateBackend) {
                 refresh()
                 if (mutableSlots.value.none { it.index == slot }) return SaveStateOutcome.Empty
             }
+            var failure: String? = null
             val success = awaitNativeOperationCompletion({ progressId ->
                 if (load) backend.load(slot, progressId) else backend.save(slot, progressId)
-            })
+            }, onProgress = { if (it.failed) failure = it.message })
             refresh()
-            return if (success) SaveStateOutcome.Success else SaveStateOutcome.Failed
+            return if (success) SaveStateOutcome.Success else SaveStateOutcome.ofFailure(failure)
         } finally {
             mutableBusy.value = false
             operationMutex.unlock()

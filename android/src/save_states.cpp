@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "save_states.h"
 #include "Emu/System.h"
+#include "Emu/Cell/timers.hpp"
 #include "Emu/savestate_utils.hpp"
 #include "Utilities/File.h"
 #include "Crypto/sha256.h"
@@ -14,12 +15,19 @@
 #include <memory>
 #include <atomic>
 #include <filesystem>
+#include <chrono>
+#include <thread>
 
 LOG_CHANNEL(save_state_log, "SAVESTATE");
 
 namespace
 {
     constexpr unsigned slot_count = 10;
+
+    // The core refuses to save while an SPU thread is at a place it cannot be restored from, while a video
+    // plays or while the game writes its own save data. Most of that passes by itself.
+    constexpr u64 retry_window_us = 6'000'000;
+    constexpr auto retry_delay = std::chrono::milliseconds(250);
 
     struct operation
     {
@@ -36,6 +44,8 @@ namespace
         u64 copied_history_size = 0;
         s64 copied_history_mtime = 0;
         bool reader_released = false;
+        std::string refusal;                // What the core could not save, see on_save_state_completed
+        u64 first_refusal_time = 0;
 
         operation(long id, unsigned index, std::string game_title, bool saving, std::string file)
             : progress_id(id), slot(index), title(std::move(game_title)), save(saving), path(std::move(file)) {}
@@ -308,7 +318,7 @@ namespace
         pending.reset();
         if (stop && !op->save) success = false;
         report_native_operation_result(op->progress_id, success,
-            success ? "Completed" : "The save state operation could not be completed");
+            success ? "Completed" : !op->refusal.empty() ? "savestate:" + op->refusal : "The save state operation could not be completed");
         if (stop)
         {
             Emu.SetContinuousMode(false);
@@ -343,6 +353,74 @@ namespace
             op->stop_requested = true;
             finish(op, false);
         }
+    }
+
+    // Stop the game, saving it first if asked to, then copy the state to its slot and start again from it
+    void stop_game(const std::shared_ptr<operation>& op)
+    {
+        Emu.SetContinuousMode(true);
+        Emu.after_kill_callback = [op]
+        {
+            run_operation(op, [op]
+            {
+                std::string path = op->path;
+                const bool saved = !op->save || capture_slot(*op, path);
+                op->captured = saved;
+                if (op->stop_requested)
+                {
+                    // after_kill_callback runs after System has reset its state reader.
+                    op->reader_released = true;
+                    remove_completed_history(*op);
+                    Emu.SetContinuousMode(false);
+                    finish(op, op->save && saved);
+                    return;
+                }
+                // Even when copying a slot fails, resume from the completed history file.
+                // A failed capture never overwrites a previous numbered slot.
+                const std::string resume_path = op->save ? op->path : path;
+                op->awaiting_run = true;
+                op->resume_identifier = static_cast<u64>(Emu.GetEmulationIdentifier());
+                const bool restored = !resume_path.empty() &&
+                    Emu.BootGame(resume_path, "", true) == game_boot_result::no_errors;
+                if (!restored)
+                {
+                    Emu.SetContinuousMode(false);
+                    op->stop_requested = true;
+                    finish(op, false);
+                }
+            });
+        };
+        Emu.Kill(false, op->save);
+    }
+
+    // After a refusal: let the game run on for a moment and try again. The menu pauses the game, and a paused
+    // game never gets past what the save was refused for. False when it is time to give up.
+    bool retry_save(const std::shared_ptr<operation>& op)
+    {
+        const u64 now = get_system_time();
+        if (!op->first_refusal_time) op->first_refusal_time = now;
+        if (op->stop_requested || now - op->first_refusal_time > retry_window_us) return false;
+
+        save_state_log.notice("Not saved yet (%s), trying again", op->refusal);
+        if (Emu.IsPaused()) Emu.Resume();
+
+        std::thread([op]
+        {
+            std::this_thread::sleep_for(retry_delay);
+            Emu.CallFromMainThread([op]
+            {
+                run_operation(op, [op]
+                {
+                    if (op->stop_requested || Emu.IsStateChangePending() || (!Emu.IsRunning() && !Emu.IsPaused()))
+                    {
+                        finish(op, false);
+                        return;
+                    }
+                    stop_game(op);
+                });
+            }, nullptr, false);
+        }).detach();
+        return true;
     }
 
     bool request(unsigned slot, long progress_id, bool save)
@@ -386,39 +464,7 @@ namespace
                     return;
                 }
             }
-            Emu.SetContinuousMode(true);
-            Emu.after_kill_callback = [op]
-            {
-              run_operation(op, [op]
-              {
-                std::string path = op->path;
-                const bool saved = !op->save || capture_slot(*op, path);
-                op->captured = saved;
-                if (op->stop_requested)
-                {
-                    // after_kill_callback runs after System has reset its state reader.
-                    op->reader_released = true;
-                    remove_completed_history(*op);
-                    Emu.SetContinuousMode(false);
-                    finish(op, op->save && saved);
-                    return;
-                }
-                // Even when copying a slot fails, resume from the completed history file.
-                // A failed capture never overwrites a previous numbered slot.
-                const std::string resume_path = op->save ? op->path : path;
-                op->awaiting_run = true;
-                op->resume_identifier = static_cast<u64>(Emu.GetEmulationIdentifier());
-                const bool restored = !resume_path.empty() &&
-                    Emu.BootGame(resume_path, "", true) == game_boot_result::no_errors;
-                if (!restored)
-                {
-                    Emu.SetContinuousMode(false);
-                    op->stop_requested = true;
-                    finish(op, false);
-                }
-              });
-            };
-            Emu.Kill(false, op->save);
+            stop_game(op);
           });
         }, nullptr, false);
         return true;
@@ -515,14 +561,15 @@ namespace save_states
         const auto op = pending;
         if (!op || !op->save) return;
         op->written = success;
-        op->path = path;
+        op->path = game_stopped ? path : std::string{};
+        op->refusal = game_stopped ? std::string{} : path;
         if (!game_stopped)
         {
             // The prepare thread's failure guard must release its callback first.
             Emu.CallFromMainThread([op]
             {
                 std::lock_guard lock(g_emu_lifecycle_mutex);
-                if (pending != op) return;
+                if (pending != op || retry_save(op)) return;
                 Emu.SetContinuousMode(false);
                 finish(op, false);
             }, nullptr, false);

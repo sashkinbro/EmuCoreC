@@ -464,13 +464,19 @@ fun EmulationOverlayHost(
                     userPaused = false
                     awaitingLoadedPicture = true
                 }
-                val message = if (outcome == SaveStateOutcome.Empty) R.string.emulation_savestate_empty
-                else if (outcome != SaveStateOutcome.Success) R.string.emulation_savestate_failed_toast else when (request.action) {
-                    SaveAction.Save -> R.string.emulation_savestate_saved_toast
-                    SaveAction.Load -> R.string.emulation_savestate_loaded_toast
-                    SaveAction.Delete -> R.string.emulation_savestate_deleted_toast
+                val message = when (outcome) {
+                    SaveStateOutcome.Empty -> R.string.emulation_savestate_empty
+                    SaveStateOutcome.VideoPlaying -> R.string.emulation_savestate_failed_video
+                    SaveStateOutcome.GameSaving -> R.string.emulation_savestate_failed_game_saving
+                    SaveStateOutcome.NotReady -> R.string.emulation_savestate_failed_not_ready
+                    SaveStateOutcome.Busy, SaveStateOutcome.Failed -> R.string.emulation_savestate_failed_toast
+                    SaveStateOutcome.Success -> when (request.action) {
+                        SaveAction.Save -> R.string.emulation_savestate_saved_toast
+                        SaveAction.Load -> R.string.emulation_savestate_loaded_toast
+                        SaveAction.Delete -> R.string.emulation_savestate_deleted_toast
+                    }
                 }
-                Toast.makeText(activity, message, Toast.LENGTH_SHORT).show()
+                Toast.makeText(activity, message, if (outcome == SaveStateOutcome.Success) Toast.LENGTH_SHORT else Toast.LENGTH_LONG).show()
             } finally {
                 thumbnail?.delete()
                 saveRequesting = false
@@ -2091,6 +2097,7 @@ private fun TouchControlCanvasItem(
                     width = with(density) { widthPx.toDp() },
                     height = with(density) { heightPx.toDp() },
                     alpha = alpha,
+                    editOutline = editMode,
                     shape = descriptor.shape,
                     pressed = !editMode && (pressed || externallyPressed),
                     visualStyle = visualStyle,
@@ -2136,7 +2143,7 @@ private fun StaticAnalogStick(size: Dp, alpha: Float, visualStyle: TouchControlV
     val skin = LocalControlSkin.current?.images
     if (skin != null && ("analog_base" in skin || "analog_stick" in skin)) {
         // With a Hub skin the editor shows the stick the game will show.
-        VectorAnalogStick(analogSize = size, alpha = alpha, interactive = false, visualStyle = visualStyle)
+        VectorAnalogStick(analogSize = size, alpha = alpha, editOutline = true, interactive = false, visualStyle = visualStyle)
         return
     }
     val palette = touchVisualPalette(visualStyle)
@@ -2229,6 +2236,7 @@ private fun AssetButton(
     width: Dp,
     height: Dp,
     alpha: Float,
+    editOutline: Boolean = false,
     shape: Shape,
     pressed: Boolean,
     visualStyle: TouchControlVisualStyle,
@@ -2251,6 +2259,7 @@ private fun AssetButton(
         modifier = modifier.graphicsLayer(rotationZ = rotation),
         shape = shape,
         alpha = alpha,
+        editOutline = editOutline,
         pressed = pressed,
         interactive = false,
         visualStyle = effectiveVisualStyle,

@@ -1869,6 +1869,9 @@ Over-Under 更接近原生立体声输出，但不太受支持。</string>
     <string name="emulation_savestate_saved_toast">即时存档已创建</string>
     <string name="emulation_savestate_loaded_toast">即时存档已读取</string>
     <string name="emulation_savestate_failed_toast">操作失败</string>
+    <string name="emulation_savestate_failed_video">未保存：正在播放视频，请在播放结束后重试。</string>
+    <string name="emulation_savestate_failed_game_saving">未保存：游戏正在写入自己的存档，请稍后重试。</string>
+    <string name="emulation_savestate_failed_not_ready">未保存：游戏正忙，请稍后重试。</string>
     <string name="emulation_savestate_confirm_save_title">覆盖即时存档？</string>
     <string name="emulation_savestate_confirm_save_body">%1$s 已有存档。它将被当前时刻替换。</string>
     <string name="emulation_savestate_confirm_load_title">读取即时存档？</string>

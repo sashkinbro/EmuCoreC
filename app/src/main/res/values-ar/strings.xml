@@ -1880,6 +1880,9 @@
     <string name="emulation_savestate_saved_toast">تم إنشاء حالة الحفظ</string>
     <string name="emulation_savestate_loaded_toast">تم تحميل حالة الحفظ</string>
     <string name="emulation_savestate_failed_toast">فشلت العملية</string>
+    <string name="emulation_savestate_failed_video">لم يتم الحفظ: يُعرض مقطع فيديو الآن. حاول مرة أخرى بعد انتهائه.</string>
+    <string name="emulation_savestate_failed_game_saving">لم يتم الحفظ: اللعبة تحفظ بياناتها الآن. حاول مرة أخرى بعد لحظات.</string>
+    <string name="emulation_savestate_failed_not_ready">لم يتم الحفظ: اللعبة مشغولة الآن. حاول مرة أخرى بعد لحظات.</string>
     <string name="emulation_savestate_confirm_save_title">استبدال حالة الحفظ؟</string>
     <string name="emulation_savestate_confirm_save_body">تحتوي %1$s بالفعل على حالة. سيتم استبدالها باللحطة الحالية.</string>
     <string name="emulation_savestate_confirm_load_title">تحميل حالة الحفظ؟</string>

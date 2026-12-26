@@ -1657,6 +1657,9 @@
     <string name="emulation_savestate_saved_toast">Save state dibuat</string>
     <string name="emulation_savestate_loaded_toast">Save state dimuat</string>
     <string name="emulation_savestate_failed_toast">Operasi save state gagal</string>
+    <string name="emulation_savestate_failed_video">Tidak disimpan: video sedang diputar. Coba lagi setelah selesai.</string>
+    <string name="emulation_savestate_failed_game_saving">Tidak disimpan: game sedang menyimpan datanya sendiri. Coba lagi sebentar lagi.</string>
+    <string name="emulation_savestate_failed_not_ready">Tidak disimpan: game sedang sibuk. Coba lagi sebentar lagi.</string>
     <string name="emulation_savestate_confirm_save_title">Timpa save state?</string>
     <string name="emulation_savestate_confirm_save_body">%1$s sudah berisi state. Akan digantikan dengan momen saat ini.</string>
     <string name="emulation_savestate_confirm_load_title">Muat save state?</string>

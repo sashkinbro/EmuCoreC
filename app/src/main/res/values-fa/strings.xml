@@ -1659,6 +1659,9 @@
     <string name="emulation_savestate_saved_toast">سیو استیت ایجاد شد</string>
     <string name="emulation_savestate_loaded_toast">سیو استیت بارگذاری شد</string>
     <string name="emulation_savestate_failed_toast">عملیات سیو استیت ناموفق بود</string>
+    <string name="emulation_savestate_failed_video">ذخیره نشد: ویدیویی در حال پخش است. پس از پایان آن دوباره امتحان کنید.</string>
+    <string name="emulation_savestate_failed_game_saving">ذخیره نشد: بازی در حال ذخیرهٔ داده‌های خودش است. کمی بعد دوباره امتحان کنید.</string>
+    <string name="emulation_savestate_failed_not_ready">ذخیره نشد: بازی اکنون مشغول است. کمی بعد دوباره امتحان کنید.</string>
     <string name="emulation_savestate_confirm_save_title">سیو استیت بازنویسی شود؟</string>
     <string name="emulation_savestate_confirm_save_body">%1$s از قبل حاوی یک استیت است. با وضعیت فعلی جایگزین می‌شود.</string>
     <string name="emulation_savestate_confirm_load_title">سیو استیت بارگذاری شود؟</string>

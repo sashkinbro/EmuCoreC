@@ -1875,6 +1875,9 @@ Esta configuración solo se aplica cuando SPU Decoder está configurado en Diná
     <string name="emulation_savestate_saved_toast">Estado guardado creado</string>
     <string name="emulation_savestate_loaded_toast">Estado guardado cargado</string>
     <string name="emulation_savestate_failed_toast">La operación falló</string>
+    <string name="emulation_savestate_failed_video">No se guardó: se está reproduciendo un vídeo. Inténtalo cuando termine.</string>
+    <string name="emulation_savestate_failed_game_saving">No se guardó: el juego está guardando sus propios datos. Inténtalo en un momento.</string>
+    <string name="emulation_savestate_failed_not_ready">No se guardó: el juego está ocupado. Inténtalo en un momento.</string>
     <string name="emulation_savestate_confirm_save_title">¿Sobrescribir estado?</string>
     <string name="emulation_savestate_confirm_save_body">%1$s ya contiene un estado. Se reemplazará con el momento actual.</string>
     <string name="emulation_savestate_confirm_load_title">¿Cargar estado?</string>

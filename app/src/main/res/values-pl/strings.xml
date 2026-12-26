@@ -1665,6 +1665,9 @@
     <string name="emulation_savestate_saved_toast">Utworzono zapis stanu</string>
     <string name="emulation_savestate_loaded_toast">Wczytano zapis stanu</string>
     <string name="emulation_savestate_failed_toast">Operacja na zapisie stanu nie powiodła się</string>
+    <string name="emulation_savestate_failed_video">Nie zapisano: trwa odtwarzanie filmu. Spróbuj, gdy się skończy.</string>
+    <string name="emulation_savestate_failed_game_saving">Nie zapisano: gra zapisuje własne dane. Spróbuj za chwilę.</string>
+    <string name="emulation_savestate_failed_not_ready">Nie zapisano: gra jest teraz zajęta. Spróbuj za chwilę.</string>
     <string name="emulation_savestate_confirm_save_title">Nadpisać zapis stanu?</string>
     <string name="emulation_savestate_confirm_save_body">%1$s zawiera już zapis stanu. Zostanie on zastąpiony bieżącym stanem gry.</string>
     <string name="emulation_savestate_confirm_load_title">Wczytać zapis stanu?</string>

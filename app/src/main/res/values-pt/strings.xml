@@ -1871,6 +1871,9 @@ Esta configuração só é aplicada quando o Decodificador SPU está definido co
     <string name="emulation_savestate_saved_toast">Estado salvo criado</string>
     <string name="emulation_savestate_loaded_toast">Estado salvo carregado</string>
     <string name="emulation_savestate_failed_toast">Falha na operação</string>
+    <string name="emulation_savestate_failed_video">Não salvo: um vídeo está em reprodução. Tente quando ele terminar.</string>
+    <string name="emulation_savestate_failed_game_saving">Não salvo: o jogo está salvando os próprios dados. Tente em instantes.</string>
+    <string name="emulation_savestate_failed_not_ready">Não salvo: o jogo está ocupado. Tente em instantes.</string>
     <string name="emulation_savestate_confirm_save_title">Substituir o estado?</string>
     <string name="emulation_savestate_confirm_save_body">%1$s já contém um estado. Será substituído pelo momento atual.</string>
     <string name="emulation_savestate_confirm_load_title">Carregar o estado?</string>

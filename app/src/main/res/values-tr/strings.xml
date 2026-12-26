@@ -1870,6 +1870,9 @@ Bu ayar yalnızca SPU Kod Çözücü Dinamik veya LLVM olarak ayarlandığında 
     <string name="emulation_savestate_saved_toast">Kayıt durumu oluşturuldu</string>
     <string name="emulation_savestate_loaded_toast">Kayıt durumu yüklendi</string>
     <string name="emulation_savestate_failed_toast">İşlem başarısız</string>
+    <string name="emulation_savestate_failed_video">Kaydedilmedi: şu anda bir video oynatılıyor. Bitince tekrar deneyin.</string>
+    <string name="emulation_savestate_failed_game_saving">Kaydedilmedi: oyun kendi verilerini kaydediyor. Birazdan tekrar deneyin.</string>
+    <string name="emulation_savestate_failed_not_ready">Kaydedilmedi: oyun şu anda meşgul. Birazdan tekrar deneyin.</string>
     <string name="emulation_savestate_confirm_save_title">Durum değiştirilsin mi?</string>
     <string name="emulation_savestate_confirm_save_body">%1$s zaten bir durum içeriyor. Geçerli anla değiştirilecek.</string>
     <string name="emulation_savestate_confirm_load_title">Durum yüklensin mi?</string>

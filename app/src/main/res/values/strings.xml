@@ -1871,6 +1871,9 @@ This setting is only applied when SPU Decoder is set to Dynamic or LLVM.</string
     <string name="emulation_savestate_saved_toast">Save state created</string>
     <string name="emulation_savestate_loaded_toast">Save state loaded</string>
     <string name="emulation_savestate_failed_toast">Save state operation failed</string>
+    <string name="emulation_savestate_failed_video">Not saved: a video is playing. Try again when it ends.</string>
+    <string name="emulation_savestate_failed_game_saving">Not saved: the game is saving its own data. Try again in a moment.</string>
+    <string name="emulation_savestate_failed_not_ready">Not saved: the game is busy right now. Try again in a moment.</string>
     <string name="emulation_savestate_confirm_save_title">Overwrite save state?</string>
     <string name="emulation_savestate_confirm_save_body">%1$s already contains a state. It will be replaced with the current moment.</string>
     <string name="emulation_savestate_confirm_load_title">Load save state?</string>

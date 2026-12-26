@@ -1870,6 +1870,9 @@ OpenGL का उपयोग करते समय इसकी आवश्�
     <string name="emulation_savestate_saved_toast">सेव स्टेट बनाया गया</string>
     <string name="emulation_savestate_loaded_toast">सेव स्टेट लोड किया गया</string>
     <string name="emulation_savestate_failed_toast">सेव स्टेट कार्रवाई विफल</string>
+    <string name="emulation_savestate_failed_video">सेव नहीं हुआ: अभी वीडियो चल रहा है। इसके खत्म होने पर फिर कोशिश करें।</string>
+    <string name="emulation_savestate_failed_game_saving">सेव नहीं हुआ: गेम अपना डेटा सेव कर रहा है। थोड़ी देर में फिर कोशिश करें।</string>
+    <string name="emulation_savestate_failed_not_ready">सेव नहीं हुआ: गेम अभी व्यस्त है। थोड़ी देर में फिर कोशिश करें।</string>
     <string name="emulation_savestate_confirm_save_title">सेव स्टेट बदलें?</string>
     <string name="emulation_savestate_confirm_save_body">%1$s में पहले से एक स्टेट है। इसे वर्तमान क्षण से बदल दिया जाएगा।</string>
     <string name="emulation_savestate_confirm_load_title">सेव स्टेट लोड करें?</string>

@@ -59,6 +59,21 @@ class SaveStateControllerTest {
     }
 
     @Test
+    fun refusedSaveSaysWhy() = runBlocking {
+        val backend = Backend()
+        val controller = SaveStateController(backend)
+        for ((message, expected) in listOf(
+            "savestate:video" to SaveStateOutcome.VideoPlaying,
+            "savestate:savedata" to SaveStateOutcome.GameSaving,
+            "savestate:spu" to SaveStateOutcome.NotReady,
+        )) {
+            val save = async(start = CoroutineStart.UNDISPATCHED) { controller.save(1) }
+            NativeProgressBus.onEvent(backend.requestId, -1, 0, message, completed = false)
+            assertEquals(expected, save.await())
+        }
+    }
+
+    @Test
     fun emptySlotDoesNotStartATeardown() = runBlocking {
         val backend = Backend()
         assertEquals(SaveStateOutcome.Empty, SaveStateController(backend).load(3))

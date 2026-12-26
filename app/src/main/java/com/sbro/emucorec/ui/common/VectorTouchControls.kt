@@ -90,8 +90,8 @@ import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
+private val OverlayEditOutline = Color.White.copy(alpha = 0.35f)
 private val OverlaySelectedStroke = Color(0xFF7CC8FF).copy(alpha = 0.88f)
-private val OverlayPreviewStroke = Color.White.copy(alpha = 0.18f)
 
 @Composable
 private fun animatedPressScale(
@@ -357,6 +357,8 @@ fun VectorOverlayButton(
     contentScale: ContentScale = ContentScale.Fit,
     alpha: Float = 1f,
     selected: Boolean = false,
+    /** The layout editor marks faint controls with a thin frame; never set in a game. */
+    editOutline: Boolean = false,
     pressed: Boolean = false,
     interactive: Boolean = true,
     pressedScale: Float = 1.3f,
@@ -497,8 +499,8 @@ fun VectorOverlayButton(
             .then(
                 if (selected) {
                     Modifier.border(1.5.dp, OverlaySelectedStroke, styleShape)
-                } else if (alpha < 0.65f) {
-                    Modifier.border(1.dp, OverlayPreviewStroke.copy(alpha = 0.35f), styleShape)
+                } else if (editOutline && alpha < 0.65f) {
+                    Modifier.border(1.dp, OverlayEditOutline, styleShape)
                 } else {
                     Modifier
                 }
@@ -872,6 +874,8 @@ fun VectorAnalogStick(
     analogHeight: Dp = analogSize,
     alpha: Float = 1f,
     selected: Boolean = false,
+    /** See [VectorOverlayButton]. */
+    editOutline: Boolean = false,
     surfaceOnly: Boolean = false,
     visualX: Float = 0f,
     visualY: Float = 0f,
@@ -1060,12 +1064,8 @@ fun VectorAnalogStick(
                         color = OverlaySelectedStroke,
                         shape = selectionShape
                     )
-                } else if (alpha < 0.65f) {
-                    Modifier.border(
-                        width = 1.dp,
-                        color = OverlayPreviewStroke.copy(alpha = 0.35f),
-                        shape = selectionShape
-                    )
+                } else if (editOutline && alpha < 0.65f) {
+                    Modifier.border(1.dp, OverlayEditOutline, selectionShape)
                 } else {
                     Modifier
                 }

@@ -1870,6 +1870,9 @@ Diese Einstellung wird nur angewendet, wenn der SPU-Decoder auf „Dynamisch“ 
     <string name="emulation_savestate_saved_toast">Spielstand erstellt</string>
     <string name="emulation_savestate_loaded_toast">Spielstand geladen</string>
     <string name="emulation_savestate_failed_toast">Spielstand-Aktion fehlgeschlagen</string>
+    <string name="emulation_savestate_failed_video">Nicht gespeichert: Es läuft gerade ein Video. Versuche es danach erneut.</string>
+    <string name="emulation_savestate_failed_game_saving">Nicht gespeichert: Das Spiel speichert gerade selbst. Versuche es gleich noch einmal.</string>
+    <string name="emulation_savestate_failed_not_ready">Nicht gespeichert: Das Spiel ist gerade beschäftigt. Versuche es gleich noch einmal.</string>
     <string name="emulation_savestate_confirm_save_title">Spielstand überschreiben?</string>
     <string name="emulation_savestate_confirm_save_body">%1$s enthält bereits einen Stand. Er wird durch den aktuellen Moment ersetzt.</string>
     <string name="emulation_savestate_confirm_load_title">Spielstand laden?</string>

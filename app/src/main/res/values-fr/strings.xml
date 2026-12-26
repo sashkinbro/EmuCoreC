@@ -1875,6 +1875,9 @@ Ce paramètre n\'est appliqué que lorsque SPU Decoder est défini sur Dynamic o
     <string name="emulation_savestate_saved_toast">État sauvegardé créé</string>
     <string name="emulation_savestate_loaded_toast">État sauvegardé chargé</string>
     <string name="emulation_savestate_failed_toast">L\'opération a échoué</string>
+    <string name="emulation_savestate_failed_video">Non enregistré : une vidéo est en cours. Réessayez quand elle sera terminée.</string>
+    <string name="emulation_savestate_failed_game_saving">Non enregistré : le jeu sauvegarde ses propres données. Réessayez dans un instant.</string>
+    <string name="emulation_savestate_failed_not_ready">Non enregistré : le jeu est occupé. Réessayez dans un instant.</string>
     <string name="emulation_savestate_confirm_save_title">Remplacer l\'état ?</string>
     <string name="emulation_savestate_confirm_save_body">%1$s contient déjà un état. Il sera remplacé par le moment actuel.</string>
     <string name="emulation_savestate_confirm_load_title">Charger l\'état ?</string>

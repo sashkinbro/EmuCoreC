@@ -1876,6 +1876,9 @@ Over-Under ближе к собственному стереовыходу, но
     <string name="emulation_savestate_saved_toast">Состояние создано</string>
     <string name="emulation_savestate_loaded_toast">Состояние загружено</string>
     <string name="emulation_savestate_failed_toast">Не удалось выполнить операцию</string>
+    <string name="emulation_savestate_failed_video">Не сохранено: сейчас идёт видео. Попробуйте, когда оно закончится.</string>
+    <string name="emulation_savestate_failed_game_saving">Не сохранено: игра сейчас записывает своё сохранение. Попробуйте чуть позже.</string>
+    <string name="emulation_savestate_failed_not_ready">Не сохранено: игра сейчас занята. Попробуйте чуть позже.</string>
     <string name="emulation_savestate_confirm_save_title">Перезаписать состояние?</string>
     <string name="emulation_savestate_confirm_save_body">В %1$s уже есть состояние. Оно будет заменено текущим моментом.</string>
     <string name="emulation_savestate_confirm_load_title">Загрузить состояние?</string>

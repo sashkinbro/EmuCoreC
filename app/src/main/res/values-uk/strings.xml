@@ -1878,6 +1878,9 @@ Over-Under ближче до рідного стереовиходу, але п�
     <string name="emulation_savestate_saved_toast">Стан створено</string>
     <string name="emulation_savestate_loaded_toast">Стан завантажено</string>
     <string name="emulation_savestate_failed_toast">Не вдалося виконати операцію</string>
+    <string name="emulation_savestate_failed_video">Не збережено: зараз відтворюється відео. Спробуйте, коли воно закінчиться.</string>
+    <string name="emulation_savestate_failed_game_saving">Не збережено: гра саме записує своє збереження. Спробуйте за мить.</string>
+    <string name="emulation_savestate_failed_not_ready">Не збережено: гра зараз зайнята. Спробуйте за мить.</string>
     <string name="emulation_savestate_confirm_save_title">Перезаписати стан?</string>
     <string name="emulation_savestate_confirm_save_body">У %1$s вже є стан. Його буде замінено поточним моментом.</string>
     <string name="emulation_savestate_confirm_load_title">Завантажити стан?</string>

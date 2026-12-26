@@ -14,6 +14,7 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.ArrayList
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 object Ps3Runtime {
@@ -270,15 +271,29 @@ object Ps3Runtime {
         currentSurface = null
     }
 
-    fun pause() {
-        if (Ps3Core.initialized) runCatching { Ps3Core.instance.pause() }
+    // Pausing takes a screenshot and saves the pipeline cache first, and may have to wait for a compile:
+    // up to a second or more, too long for the UI thread that asks for it. One thread keeps the order.
+    private val lifecycleExecutor = Executors.newSingleThreadExecutor { task ->
+        Thread(task, "ecc-lifecycle").apply { isDaemon = true }
     }
+    @Volatile private var wantPaused = false
 
-    fun resume() {
-        if (Ps3Core.initialized) runCatching { Ps3Core.instance.resume() }
+    fun pause() = setPaused(true)
+
+    fun resume() = setPaused(false)
+
+    private fun setPaused(paused: Boolean) {
+        wantPaused = paused
+        if (!Ps3Core.initialized) return
+        lifecycleExecutor.execute {
+            // Only the latest wish counts: a pause overtaken by a resume or a stop must not reach the core
+            if (wantPaused != paused) return@execute
+            runCatching { if (paused) Ps3Core.instance.pause() else Ps3Core.instance.resume() }
+        }
     }
 
     fun stop() {
+        wantPaused = false
         detachSurface()
         requestStop()
         // Both JNI processors are process-lifetime loops. Retain their handles

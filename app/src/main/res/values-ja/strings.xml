@@ -1748,6 +1748,9 @@ OpenGL を使用する場合、これは必要ありません。</string>
     <string name="emulation_savestate_saved_toast">セーブステートを作成しました</string>
     <string name="emulation_savestate_loaded_toast">セーブステートを読み込みました</string>
     <string name="emulation_savestate_failed_toast">セーブステートの操作に失敗しました</string>
+    <string name="emulation_savestate_failed_video">保存できませんでした：動画の再生中です。終わってからもう一度お試しください。</string>
+    <string name="emulation_savestate_failed_game_saving">保存できませんでした：ゲームがセーブデータを書き込み中です。少し待ってからお試しください。</string>
+    <string name="emulation_savestate_failed_not_ready">保存できませんでした：ゲームが処理中です。少し待ってからお試しください。</string>
     <string name="emulation_savestate_confirm_save_title">セーブステートを上書きしますか？</string>
     <string name="emulation_savestate_confirm_save_body">%1$sにはすでにステートがあります。現在の瞬間で置き換えられます。</string>
     <string name="emulation_savestate_confirm_load_title">セーブステートを読み込みますか？</string>

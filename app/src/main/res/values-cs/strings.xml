@@ -1753,6 +1753,9 @@ Toto nikdy nepoužívejte.</string>
     <string name="emulation_savestate_saved_toast">Uložený stav vytvořen</string>
     <string name="emulation_savestate_loaded_toast">Uložený stav načten</string>
     <string name="emulation_savestate_failed_toast">Operace s uloženým stavem se nezdařila</string>
+    <string name="emulation_savestate_failed_video">Neuloženo: právě se přehrává video. Zkuste to, až skončí.</string>
+    <string name="emulation_savestate_failed_game_saving">Neuloženo: hra právě ukládá vlastní data. Zkuste to za chvíli.</string>
+    <string name="emulation_savestate_failed_not_ready">Neuloženo: hra je teď zaneprázdněná. Zkuste to za chvíli.</string>
     <string name="emulation_savestate_confirm_save_title">Přepsat uložený stav?</string>
     <string name="emulation_savestate_confirm_save_body">%1$s již obsahuje stav. Bude nahrazen aktuálním okamžikem.</string>
     <string name="emulation_savestate_confirm_load_title">Načíst uložený stav?</string>

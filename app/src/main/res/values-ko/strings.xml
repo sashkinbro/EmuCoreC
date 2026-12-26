@@ -1748,6 +1748,9 @@ OpenGL을 사용하는 경우에는 필요하지 않습니다.</string>
     <string name="emulation_savestate_saved_toast">세이브 스테이트를 생성했습니다</string>
     <string name="emulation_savestate_loaded_toast">세이브 스테이트를 불러왔습니다</string>
     <string name="emulation_savestate_failed_toast">세이브 스테이트 작업에 실패했습니다</string>
+    <string name="emulation_savestate_failed_video">저장하지 못했습니다: 동영상이 재생 중입니다. 끝난 뒤 다시 시도하세요.</string>
+    <string name="emulation_savestate_failed_game_saving">저장하지 못했습니다: 게임이 자체 데이터를 저장하는 중입니다. 잠시 후 다시 시도하세요.</string>
+    <string name="emulation_savestate_failed_not_ready">저장하지 못했습니다: 게임이 처리 중입니다. 잠시 후 다시 시도하세요.</string>
     <string name="emulation_savestate_confirm_save_title">세이브 스테이트를 덮어쓸까요?</string>
     <string name="emulation_savestate_confirm_save_body">%1$s에 이미 스테이트가 있습니다. 현재 순간으로 대체됩니다.</string>
     <string name="emulation_savestate_confirm_load_title">세이브 스테이트를 불러올까요?</string>
