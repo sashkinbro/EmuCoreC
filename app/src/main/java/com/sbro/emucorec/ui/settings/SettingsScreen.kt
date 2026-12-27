@@ -156,6 +156,7 @@ fun SettingsScreen(
     initialTab: SettingsTab = SettingsTab.General,
     onBackClick: () -> Unit,
     onOpenLanguageSettings: () -> Unit,
+    onOpenFileManager: () -> Unit = {},
     onOpenGpuDriverSettings: () -> Unit = {},
     onOpenTouchControlsEditor: () -> Unit = {},
     viewModel: SettingsViewModel = viewModel()
@@ -279,6 +280,7 @@ fun SettingsScreen(
                         defaults = defaults,
                         viewModel = viewModel,
                         onOpenLanguageSettings = onOpenLanguageSettings,
+                        onOpenFileManager = onOpenFileManager,
                         onOpenGpuDriverSettings = onOpenGpuDriverSettings,
                         onOpenTouchControlsEditor = onOpenTouchControlsEditor,
                         onAddGameFolder = {

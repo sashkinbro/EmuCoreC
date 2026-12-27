@@ -41,6 +41,7 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FolderCopy
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
@@ -118,6 +119,7 @@ fun SettingsTabContent(
     defaults: Ps3CoreConfig,
     viewModel: SettingsViewModel,
     onOpenLanguageSettings: () -> Unit,
+    onOpenFileManager: () -> Unit = {},
     onOpenGpuDriverSettings: () -> Unit = {},
     onOpenTouchControlsEditor: () -> Unit = {},
     onAddGameFolder: () -> Unit = {},
@@ -152,6 +154,7 @@ fun SettingsTabContent(
             StorageTab(
                 uiState = uiState,
                 viewModel = viewModel,
+                onOpenFileManager = onOpenFileManager,
                 selectStorageLocation = viewModel::selectStorageLocation,
                 dismissStorageMigrationDialog = viewModel::dismissStorageMigrationDialog,
                 onAddGameFolder = onAddGameFolder,
@@ -525,6 +528,7 @@ private fun ControlsTab(
 private fun StorageTab(
     uiState: SettingsUiState,
     viewModel: SettingsViewModel,
+    onOpenFileManager: () -> Unit,
     selectStorageLocation: (String) -> Unit,
     dismissStorageMigrationDialog: () -> Unit,
     onAddGameFolder: () -> Unit,
@@ -680,6 +684,7 @@ private fun StorageTab(
             Text(stringResource(R.string.settings_change_storage))
         }
     }
+    FileManagerSettingRow(onClick = onOpenFileManager)
     SettingsStorageDialog(
         visible = storagePickerVisible,
         storageLocations = uiState.storageLocations,
@@ -1301,6 +1306,62 @@ private fun VibrationTestRow(
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(stringResource(R.string.settings_test_vibration_button))
+            }
+        }
+    }
+}
+
+@Composable
+private fun FileManagerSettingRow(onClick: () -> Unit) {
+    val aside = remember { HelpAside() }
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .helpAside(aside, true)
+            .padding(horizontal = SettingsSectionRowPadding),
+        shape = neonShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+        onClick = onClick
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = SettingsCardInnerPadding, vertical = SettingsCardInnerPadding),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(neonShape(14.dp))
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.FolderCopy,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TitleWithHelp(
+                        text = stringResource(R.string.files_title),
+                        helpText = stringResource(R.string.files_help),
+                        focusRequester = aside.button,
+                        returnFocusRequester = aside.row,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.files_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
