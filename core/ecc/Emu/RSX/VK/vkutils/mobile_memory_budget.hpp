@@ -16,6 +16,7 @@ namespace vk
 	{
 		using bytes = std::uint64_t;
 		static constexpr bytes quantum = 256ull * 1024 * 1024;
+		static constexpr bytes small_request = 32ull * 1024 * 1024;
 		bytes m_limit;
 		bytes m_reserve;
 		bytes m_capacity;
@@ -42,9 +43,19 @@ namespace vk
 		mobile_memory_budget(bytes limit, bytes reserve)
 			: m_limit(limit), m_reserve(reserve), m_capacity(std::min(limit, quantum)) {}
 
+		// What has to stay available after a request. The allocator starts with a large block and comes down to the
+		// size it needs. A large one is a convenience and leaves the whole reserve alone. Without a small one the
+		// RSX thread ends, so it may use half of the reserve: GTA V stopped on 576 KiB with 922 MiB available.
+		bytes reserve_for(bytes size) const
+		{
+			return size <= small_request ? m_reserve / 2 : m_reserve;
+		}
+
 		bool try_reserve(bytes size, bytes available)
 		{
-			if (size > m_limit - m_used || available <= m_reserve || size > available - m_reserve)
+			const bytes reserve = reserve_for(size);
+
+			if (size > m_limit - m_used || available <= reserve || size > available - reserve)
 			{
 				return false;
 			}

@@ -1388,7 +1388,6 @@ namespace rsx
 				else if (old_prot == utils::protection::no && prot != utils::protection::no)
 				{
 					// Release the surface, the cache can remove it if needed
-					ensure(prot == utils::protection::rw);
 					surface->on_unlock();
 				}
 			}
@@ -1415,6 +1414,19 @@ namespace rsx
 			utils::protection old_prot = get_protection();
 			rsx::buffered_section::unprotect();
 			post_protect(old_prot, utils::protection::rw);
+		}
+
+		// A render target that was copied out for the CPU and waits for a write to the copy. In all else it is unlocked:
+		// the surface may be gone, so do not touch it.
+		bool is_watched() const
+		{
+			return context == rsx::texture_upload_context::framebuffer_storage && get_protection() == utils::protection::ro;
+		}
+
+		// Use this after a flush instead of discard()
+		void watch()
+		{
+			protect(utils::protection::ro);
 		}
 
 		inline void discard(bool set_dirty = true)
@@ -1485,7 +1497,7 @@ namespace rsx
 
 			if (context == rsx::texture_upload_context::framebuffer_storage)
 			{
-				derived()->get_render_target()->sync_tag();
+				derived()->get_render_target()->on_copied_to_guest();
 			}
 		}
 

@@ -43,6 +43,15 @@ class ConfigDatabaseOverridesTest {
     }
 
     @Test
+    fun theLastOfUsKeepsItsSpusInStep() {
+        listOf("BCES01584", "BCES01585", "BCUS98174").forEach { titleId ->
+            val result = ConfigDatabaseSeeder.prepareConfig(titleId, "Core:\n  Accurate RSX reservation access: true\n")
+            assertTrue(result.contains("  SPU Keep In Step: true\n"))
+            assertTrue(result.contains("  Accurate RSX reservation access: true\n"))
+        }
+    }
+
+    @Test
     fun gameDefaultsDoNotCarryIntoAnotherTitle() {
         assertTrue(ConfigDatabaseSeeder.prepareConfig("BCUS98232", "").contains("  Stub PPU Traps: 1\n"))
         assertTrue(ConfigDatabaseSeeder.prepareConfig("NPUB30828", "").contains("  SPU Block Size: Mega\n"))

@@ -1002,23 +1002,37 @@ std::string FragmentProgramDecompiler::BuildCode()
 
 		if (device_props.has_native_half_support)
 		{
+			// The test for NaN has to look at the bits, so it is done on the 32-bit value. A shader compiler may take
+			// it that NaN does not occur and drop a test made of comparisons, and Adreno's does. The edge smoothing
+			// of Grand Theft Auto V divides 0 by 0 wherever the picture is even: it left white and black dots there.
+			// f16 denorms are normal numbers in 32 bits, so they are kept.
 			precision_func +=
 			"$half4 precision_clamp(const in $half4 x, const in float _min, const in float _max)\n"
 			"{\n"
-			"	const bvec4 flush = not(greaterThan(abs(x), $half4(0.)));\n"  // Only ever true for NaNs and +-0. f16 denorms kept
-			"	const $half4 v = _select(x, $half4(0.), flush);\n"            // Flush NaNs and -0 to +0
-			"	return clamp(v, $half_t(_min), $half_t(_max));\n"
+			"	return $half4(precision_clamp($float4(x), _min, _max));\n"
 			"}\n\n";
 		}
 
 		if (device_props.shader_precision == gpu_preset_level::low)
 		{
-			// A plain 0 to 1 clamp is an output modifier on the GPU, which costs nothing and turns NaN into 0
-			precision_func += "$float4 precision_saturate(const in $float4 x) { return clamp(x, 0., 1.); }\n";
+			// A 0 to 1 clamp is an output modifier on the GPU, which costs nothing. What clamp() makes of NaN is
+			// undefined, and with half floats Adreno let it through: white dots all over Grand Theft Auto V.
+			// NClamp of SPIR-V is the same modifier with the answer written down, NaN becomes 0.
+			const bool has_nclamp = device_props.supports_spirv_intrinsics;
 
-			if (device_props.has_native_half_support)
+			for (const auto& type : { "$float4", device_props.has_native_half_support ? "$half4" : "" })
 			{
-				precision_func += "$half4 precision_saturate(const in $half4 x) { return clamp(x, $half_t(0.), $half_t(1.)); }\n";
+				if (!*type)
+				{
+					continue;
+				}
+
+				if (has_nclamp)
+				{
+					fmt::append(precision_func, "spirv_instruction(set = \"GLSL.std.450\", id = 81) %s _builtin_nclamp(%s x, %s low, %s high);\n", type, type, type, type);
+				}
+
+				fmt::append(precision_func, "%s precision_saturate(const in %s x) { return %s(x, %s(0.), %s(1.)); }\n", type, type, has_nclamp ? "_builtin_nclamp" : "clamp", type, type);
 			}
 
 			precision_func += "\n";
@@ -1114,6 +1128,20 @@ std::string FragmentProgramDecompiler::BuildCode()
 	"#define _builtin_rsq(x) (1. / _builtin_sqrt(x))\n"
 	"#define _builtin_div(x, y) (x / y)\n"
 	"#define _builtin_lerp mix\n";
+
+	if (device_props.has_native_half_support && !device_props.supports_denorm_preserve_f16)
+	{
+		// A half register of RSX holds values down to 6e-8, a GPU that flushes denormals only down to 6.1e-5. The edge
+		// smoothing of Grand Theft Auto V divides by the root of a squared difference: one step of 8-bit colour is
+		// 0.0039, squared 0.000015, and that became 0 and the division infinite. White dots all over the dark places.
+		OS <<
+		"#define _builtin_half_radicand(x) max(abs(float(x)), 0.00006103515625)\n";
+	}
+	else
+	{
+		OS <<
+		"#define _builtin_half_radicand(x) x\n";
+	}
 
 	if (device_props.has_low_precision_rounding)
 	{
@@ -1244,7 +1272,7 @@ bool FragmentProgramDecompiler::handle_sct_scb(u32 opcode)
 	case RSX_FP_OPCODE_ADD: SetDst("($0 + $1)"); return true;
 	case RSX_FP_OPCODE_DIV: SetDst("_builtin_div($0, $1.x)"); return true;
 	case RSX_FP_OPCODE_DIVSQ:
-		SetDst("_builtin_divsq($0, $1.x)");
+		SetDst(src1.fp16 && src1.reg_type == RSX_FP_REGISTER_TYPE_TEMP ? "_builtin_divsq($0, _builtin_half_radicand($1.x))" : "_builtin_divsq($0, $1.x)");
 		properties.has_divsq = true;
 		return true;
 	case RSX_FP_OPCODE_DP2: SetDst(getFunction(FUNCTION::DP2), OPFLAGS::op_extern); return true;
@@ -1259,7 +1287,9 @@ bool FragmentProgramDecompiler::handle_sct_scb(u32 opcode)
 	case RSX_FP_OPCODE_MOV: SetDst("$0"); return true;
 	case RSX_FP_OPCODE_MUL: SetDst("($0 * $1)"); return true;
 	case RSX_FP_OPCODE_RCP: SetDst("_builtin_rcp($0.x).xxxx"); return true;
-	case RSX_FP_OPCODE_RSQ: SetDst("_builtin_rsq($0.x).xxxx"); return true;
+	case RSX_FP_OPCODE_RSQ:
+		SetDst(src0.fp16 && src0.reg_type == RSX_FP_REGISTER_TYPE_TEMP ? "_builtin_rsq(_builtin_half_radicand($0.x)).xxxx" : "_builtin_rsq($0.x).xxxx");
+		return true;
 	case RSX_FP_OPCODE_SEQ: SetDst("$Ty(" + compareFunction(COMPARE::SEQ, "$0", "$1") + ")", OPFLAGS::op_extern); return true;
 	case RSX_FP_OPCODE_SFL: SetDst(getFunction(FUNCTION::SFL), OPFLAGS::skip_type_cast); return true;
 	case RSX_FP_OPCODE_SGE: SetDst("$Ty(" + compareFunction(COMPARE::SGE, "$0", "$1") + ")", OPFLAGS::op_extern); return true;

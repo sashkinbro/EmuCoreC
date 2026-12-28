@@ -7,6 +7,7 @@
 #include <util/types.hpp>
 #include "Emu/RSX/RSXThread.h"
 #include "Emu/RSX/Host/MM.h"
+#include "util/event_trace.hpp"
 
 #include "context_accessors.define.h"
 
@@ -19,6 +20,7 @@ namespace rsx
 		{
 			// Ensure atomic seq-cst memory ordering for FIFO GET updates
 			atomic_fence_seq_cst();
+			ecc::event_trace::add(ecc::event_trace::kind::label, address, 0, data);
 
 			const bool is_flip_sema = (address == (ctx->fw.label_addr + 0x10) || address == (RSX(ctx)->device_addr + 0x30));
 			if (!is_flip_sema)

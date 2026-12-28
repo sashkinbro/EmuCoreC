@@ -357,6 +357,9 @@ public:
 	// Sets the native thread priority
 	static void set_native_priority(int priority);
 
+	// The nice value of this thread from the named line of driver_env.txt, debug builds only
+	static void set_test_nice(const char* name);
+
 	// Sets the preferred affinity mask for this thread
 	static void set_thread_affinity_mask(u64 mask);
 

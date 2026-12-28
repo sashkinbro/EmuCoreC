@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
+#include "gpu_trail.h"
 #include "barriers.h"
 #include "buffer_object.h"
 #include "commands.h"
@@ -18,6 +19,7 @@
 #include <chrono>
 #include <thread>
 
+#include "util/debug_tools.hpp"
 #include "util/sysinfo.hpp"
 #include "util/asm.hpp"
 #include "util/logs.hpp"
@@ -250,9 +252,12 @@ namespace vk
 			? sync_backend::events_v2
 			: sync_backend::events_v1;
 
-		if (domain == sync_domain::host &&
-			vk::get_driver_vendor() == vk::driver_vendor::AMD &&
-			vk::get_chip_family() < vk::chip_class::AMD_navi1x)
+		// ECC_SYNC_LABELS=1: labels in memory instead of events, for a comparison
+		static const bool s_labels = !!ecc::debug_env("ECC_SYNC_LABELS");
+
+		if (domain == sync_domain::host && (s_labels ||
+			(vk::get_driver_vendor() == vk::driver_vendor::AMD &&
+			vk::get_chip_family() < vk::chip_class::AMD_navi1x)))
 		{
 			// Events don't work quite right on AMD drivers
 			m_backend = sync_backend::gpu_label;
@@ -744,6 +749,7 @@ namespace vk
 					(now - start) > timeout)
 				{
 					rsx_log.error("[vulkan] vk::wait_for_event has timed out!");
+					gpu_trail::report();
 					return VK_TIMEOUT;
 				}
 			}

@@ -14,6 +14,7 @@
 #include "Emu/RSX/RSXThread.h"
 #include "Emu/system_config.h"
 #include "Thread.h"
+#include "arm_core_masks.h"
 #include <bit>
 #include <cstring>
 #include <cerrno>
@@ -5285,104 +5286,33 @@ u64 thread_ctrl::get_affinity_mask(thread_class group)
 			// that can actually keep up, and leave the little cluster for PPU and
 			// helpers. Without this the OS spreads six SPU threads across a mix of
 			// big and LITTLE cores, and the slow ones set the pace.
-			const auto& caps = get_arm_core_capacities();
-			u64 fast_mask = 0;
-			u64 slow_mask = 0;
-			u32 threshold = 0;
+			const utils::arm_core_masks masks = utils::get_arm_core_masks(get_arm_core_capacities(), process_affinity_mask);
 
-			for (u32 core = 0; core < 64u; core++)
-			{
-				threshold = std::max(threshold, caps[core]);
-			}
-
-			// Anything within 25% of the fastest core counts as "fast", so a
-			// mid cluster (A715/A710) joins the prime core rather than being
-			// lumped in with the A510s.
-			threshold = threshold * 3 / 4;
-
-			// Cores that exist. process_affinity_mask is all 64 bits on Android (see
-			// get_thread_affinity_mask), and every bit past the last core lands in slow_mask below.
-			u64 present_mask = 0;
-
-			for (u32 core = 0; core < 64u; core++)
-			{
-				if (~process_affinity_mask & (u64{1} << core))
-				{
-					continue;
-				}
-
-				const u32 capacity = caps[core];
-
-				if (capacity)
-				{
-					present_mask |= (u64{1} << core);
-				}
-
-				((capacity && capacity >= threshold) ? fast_mask : slow_mask) |= (u64{1} << core);
-			}
-
-			if (!fast_mask || !slow_mask)
+			if (!masks.fast)
 			{
 				// Degenerate reading -- do not fence anything off.
 				return all_cores_mask;
 			}
 
-			// Reserve the single fastest core for RSX where there is one to spare.
-			//
-			// RSX and all the SPU threads previously shared one mask, so on a 4+3+1 phone
-			// that was six hot threads over five cores. RSX is the thread the frame waits
-			// on: it was measured spending about 10ms per frame inside its own loop without
-			// running, not blocked on the GPU and not faulting, simply waiting for a core.
-			//
-			// Keeping the SPUs off the prime core leaves it for RSX without fencing RSX in,
-			// since RSX keeps the whole fast cluster and only loses the contention for the
-			// best core. Only applied when doing so still leaves the SPUs more than one
-			// core, otherwise they would be crowded worse than the problem being fixed.
-			u64 prime_mask = 0;
-			u32 best_capacity = 0;
-
-			for (u32 core = 0; core < 64u; core++)
+			// For a comparison: the cores of the SPU threads as a hexadecimal mask
+			static const u64 s_spu_cores = []() -> u64
 			{
-				if (~fast_mask & (u64{1} << core))
-				{
-					continue;
-				}
-
-				if (caps[core] > best_capacity)
-				{
-					best_capacity = caps[core];
-					prime_mask = (u64{1} << core);
-				}
-			}
-
-			const u64 spu_mask = (std::popcount(fast_mask & ~prime_mask) > 1)
-				? (fast_mask & ~prime_mask)
-				: fast_mask;
+				const char* v = ecc::debug_env("ECC_SPU_CORES");
+				return v ? std::strtoull(v, nullptr, 16) : 0;
+			}();
 
 			switch (group)
 			{
 			case thread_class::spu:
-				return spu_mask;
+				return s_spu_cores ? s_spu_cores : masks.spu;
 			case thread_class::rsx:
-				return fast_mask;
+				return masks.fast;
 			case thread_class::ppu:
 				// PPU still needs a fast core for the main thread, but letting it
 				// spill to the little cluster keeps it out of the SPUs' way.
 				return all_cores_mask;
 			default:
-			{
-				// Only the little cores that exist. The bits past the last core never
-				// changed where a thread ran, but they made this mask 59 cores wide on a
-				// Snapdragon 8 Gen 2 for anyone sizing a pool to it (the pipeline compiler
-				// picked 2 workers for 3 little cores), and where every core reads as
-				// fast (expected on a Snapdragon 8 Elite, not run) they were the whole mask,
-				// which sched_setaffinity rejects with EINVAL, leaving the thread wherever
-				// it was. There it gets the fast cores, which is every core. Contributed by
-				// k1r4ct (PR #234); the 8 Elite case is confirmed on an Odin 3, whose every boot
-				// logged that EINVAL for both pipeline compiler workers.
-				const u64 helper_mask = slow_mask & present_mask;
-				return helper_mask ? helper_mask : fast_mask;
-			}
+				return masks.helpers;
 			}
 #endif
 		}
@@ -5578,6 +5508,16 @@ u64 thread_ctrl::get_affinity_mask(thread_class group)
 	}
 
 	return -1;
+}
+
+void thread_ctrl::set_test_nice([[maybe_unused]] const char* name)
+{
+#ifdef __ANDROID__
+	if (const char* nice_env = ecc::debug_env(name))
+	{
+		setpriority(PRIO_PROCESS, static_cast<id_t>(gettid()), std::atoi(nice_env));
+	}
+#endif
 }
 
 void thread_ctrl::set_native_priority(int priority)

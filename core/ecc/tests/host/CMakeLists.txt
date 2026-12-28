@@ -19,11 +19,24 @@ target_compile_definitions(host_gtest PUBLIC GTEST_NO_LLVM_SUPPORT=1 GTEST_HAS_R
 
 add_executable(ecc_host_test
     support.cpp
+    test_arm_core_masks.cpp
+    test_draw_env.cpp
+    test_driver_rules.cpp
     test_fragment_program_memo.cpp
+    test_framebuffer_layout_state.cpp
+    test_guest_writes.cpp
     test_ppu_read_cr.cpp
     test_present_pacer.cpp
+    test_rsx_display_queue.cpp
     test_rsx_flip_event.cpp
-    test_rsx_report_queue.cpp)
+    test_rsx_report_queue.cpp
+    test_mobile_memory_budget.cpp
+    test_ppu_compile_budget.cpp
+    test_shader_byteswap.cpp
+    test_spu_idle_poll.cpp
+    test_spu_keep_step.cpp
+    test_spu_line_commit.cpp
+    test_submit_serial.cpp)
 target_include_directories(ecc_host_test PRIVATE ${ECC_CORE}/ecc ${ECC_CORE})
 target_link_libraries(ecc_host_test PRIVATE host_gtest)
 

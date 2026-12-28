@@ -31,6 +31,7 @@
 #include "Emu/RSX/remote_capture.h"
 #include <functional>
 #include <initializer_list>
+#include <unordered_set>
 
 using namespace vk::vmm_allocation_pool_; // clang workaround.
 using namespace vk::upscaling_flags_;     // ditto
@@ -222,6 +223,7 @@ private:
 	u64 m_fragment_env_dynamic_offset = 0;
 	u64 m_texture_parameters_dynamic_offset = 0;
 	u64 m_stipple_array_dynamic_offset = 0;
+	bool m_draw_env_lost = false;                      // A ring buffer was replaced, and with it what the next draw would reuse
 
 	std::unique_ptr<rsx::data_heap::bulk_allocator<256, 96>> m_vertex_env_allocator;
 	std::unique_ptr<rsx::data_heap::bulk_allocator<256, 16>> m_transform_constants_allocator;
@@ -311,6 +313,7 @@ private:
 	VkRect2D m_scissor {};
 
 	std::vector<u8> m_draw_buffers;
+	std::vector<u8> m_read_buffers; // Read buffers indirection in case of sparsity
 
 	shared_mutex m_flush_queue_mutex;
 	vk::flush_request_task m_flush_requests;
@@ -346,7 +349,7 @@ private:
 		u64 window_start = 0;
 	} m_clear_stats;
 
-	bool clear_on_load(const std::vector<VkClearAttachment>& clears, bool full_frame);
+	bool clear_on_load(const rsx::simple_array<VkClearAttachment>& clears, bool full_frame);
 
 	std::unique_ptr<vk::image> m_overlay_recording_img;
 
@@ -429,6 +432,10 @@ private:
 		u32 images = 0;           // images written
 		u32 draws = 0;            // draws since the last save
 		u32 frame_draws = 0;      // draws in the frame being dumped
+		std::string draw_list;    // draws.txt: the state of every draw
+		std::unordered_set<std::string> shaders; // shader files written by this dump
+		std::unordered_set<VkImage> textures;   // pictures already saved
+		std::vector<vk::image*> pass_textures;  // pictures the current pass was the first to read
 		bool armed = false;       // asked for, waiting for the game's next flip to start the frame
 		bool active = false;      // inside the frame being dumped
 		bool take_final = false;  // save the image this flip shows
@@ -456,6 +463,9 @@ private:
 	void frame_dump_write_pending();
 	bool frame_dump_write(const frame_dump_copy& copy, const void* data);
 	void frame_dump_finish();
+	void frame_dump_draw(bool drawn);
+	void frame_dump_geometry(u32 id, const vk::vertex_upload_info& info); // what the vertex shader reads
+	void gpu_step_after_draw();
 
 	void close_and_submit_command_buffer(
 		vk::fence* fence = nullptr,
@@ -545,6 +555,10 @@ public:
 
 	// GRAPH backend
 	void patch_transform_constants(rsx::context* ctx, u32 index, u32 count) override;
+
+	// What a draw binds for the entry it wrote at this offset. The offset becomes the one inside the bound range.
+	template <usz WindowAlignment>
+	VkDescriptorBufferInfoEx get_draw_env_range(const vk::data_heap& heap, u64& offset, usz size, bool exact) const;
 
 	// Misc
 	bool is_current_program_interpreted() const override;

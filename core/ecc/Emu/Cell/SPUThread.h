@@ -7,6 +7,8 @@
 #include "Emu/CPU/CPUThread.h"
 #include "Emu/CPU/Hypervisor.h"
 #include "Emu/Cell/SPUInterpreter.h"
+#include "Emu/Cell/SPUIdlePoll.h"
+#include "Emu/Cell/SPUKeepStep.h"
 #include "Emu/Memory/vm.h"
 #include "MFC.h"
 
@@ -821,6 +823,13 @@ public:
 	u32 interp_fallback_begin = 0;
 	u32 interp_fallback_end = 0;
 
+	spu_idle::poll_state idle_poll;
+
+	// See SPUKeepStep.h
+	spu_step::pulse step_pulse;
+	spu_step::watcher step_watcher;
+	void keep_step(bool is_write);
+
 	u64 block_counter = 0;
 	u64 block_recover = 0;
 	u64 block_failure = 0;
@@ -947,6 +956,7 @@ public:
 	bool do_list_transfer(spu_mfc_cmd& args);
 	void do_putlluc(const spu_mfc_cmd& args);
 	bool do_putllc(const spu_mfc_cmd& args);
+	void on_putllc_success(bool changed);
 	bool do_mfc(bool can_escape = true, bool must_finish = true);
 	u32 get_mfc_completed() const;
 

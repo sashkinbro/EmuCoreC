@@ -12,6 +12,7 @@
 #include "VKRenderPass.h"
 
 #include "Emu/RSX/Common/tiled_dma_copy.hpp"
+#include "util/event_trace.hpp"
 
 #include "Emu/RSX/NV47/HW/context_accessors.define.h"
 
@@ -713,6 +714,8 @@ namespace vk
 		subres.data = { vm::get_super_ptr<const std::byte>(base_addr), static_cast<std::span<const std::byte>::size_type>(rsx_pitch * surface_height * samples_y) };
 
 		const auto range = get_memory_range();
+		ecc::event_trace::add(ecc::event_trace::kind::reload, range.start, range.length(), static_cast<u32>(state_flags), !!rsx::get_current_renderer()->get_tiled_memory_region(range));
+		ecc::event_trace::loaded(range.start, range.length(), static_cast<const char*>(static_cast<const void*>(subres.data.data())));
 		rsx::flags32_t upload_flags = upload_contents_inline;
 		u32 heap_align = rsx_pitch;
 

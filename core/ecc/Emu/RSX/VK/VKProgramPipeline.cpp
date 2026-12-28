@@ -279,7 +279,14 @@ namespace vk
 			// plus a guard): The Last of Us far in loads 14,800 programs, and perf_monitor counted
 			// ~24,000 of those blocks and as many unnamed mappings when the process reached the
 			// kernel's 65,530 and the texture cache's mprotect failed.
-			std::string().swap(m_source);
+			// A frame dump writes the sources to files.
+			static const bool s_keep_source = ecc::debug_env("ECC_DUMP_PASSES") || ecc::debug_env("ECC_GPU_STEP") || ecc::debug_env("ECC_GPU_TRAIL");
+
+			if (!s_keep_source)
+			{
+				std::string().swap(m_source);
+			}
+
 			std::vector<u32>().swap(m_compiled);
 #endif
 

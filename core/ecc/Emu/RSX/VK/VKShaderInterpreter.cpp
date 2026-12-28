@@ -5,6 +5,7 @@
 #include "stdafx.h"
 
 #include "VKShaderInterpreter.h"
+#include "draw_env.h"
 #include "VKVertexProgram.h"
 #include "VKFragmentProgram.h"
 #include "VKHelpers.h"
@@ -213,7 +214,7 @@ namespace vk
 		builder << "layout(location=16) out flat uvec4 draw_params_payload;\n\n";
 
 		builder <<
-		"#define xform_constants_offset get_draw_params().xform_constants_offset\n"
+		"#define xform_constants_offset " << (vk::draw_env::exact_vertex() ? "0" : "get_draw_params().xform_constants_offset") << "\n"
 		"#define scale_offset_mat get_vertex_context().scale_offset_mat\n"
 		"#define transform_branch_bits get_vertex_context().transform_branch_bits\n"
 		"#define point_size get_vertex_context().point_size\n"

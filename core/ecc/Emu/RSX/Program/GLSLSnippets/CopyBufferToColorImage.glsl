@@ -23,8 +23,9 @@ layout(%set, binding=IMAGE_LOCATION(0)) uniform writeonly restrict image2D outpu
 #define FMT_GL_RGBA16F                0x881A
 #define FMT_GL_RGBA32F                0x8814
 
-#define bswap_u16(bits) (bits & 0xFF) << 8 | (bits & 0xFF00) >> 8 | (bits & 0xFF0000) << 8 | (bits & 0xFF000000) >> 8
-#define bswap_u32(bits) (bits & 0xFF) << 24 | (bits & 0xFF00) << 8 | (bits & 0xFF0000) >> 8 | (bits & 0xFF000000) >> 24
+)"
+#include "ByteSwap.glsl"
+R"(
 
 layout(%set, binding=SSBO_LOCATION(0), std430) readonly restrict buffer RawDataBlock
 {

@@ -11,6 +11,7 @@
 #include "vkutils/image.h"
 #include "vkutils/barriers.h"
 #include "vkutils/gpu_timer.h"
+#include "vkutils/gpu_trail.h"
 
 #include "Emu/RSX/Common/unordered_map.hpp"
 
@@ -43,7 +44,8 @@ namespace vk
 	// 42-46 colour attachments cleared on load
 	// 47 depth cleared on load
 	// 48 stencil cleared on load
-	// 49-59 reserved
+	// 49-56 input attachment source index. slot ^ input index, identity encodes as 0
+	// 57-59 reserved
 	// 60-63 flags. Allocated from bit 63 downwards.
 	// NOTE: Keys are persisted in the pipeline cache. Existing fields must not move.
 	//
@@ -55,6 +57,19 @@ namespace vk
 	union renderpass_key_blob
 	{
 	private:
+		enum RpImageLayout : u64
+		{
+			RP_IMAGE_LAYOUT_UNDEFINED = 0,
+			RP_IMAGE_LAYOUT_GENERAL = 1,
+			RP_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL = 2,
+			RP_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL = 3,
+			RP_IMAGE_LAYOUT_ATTACHMENT_FEEDBACK_LOOP_OPTIMAL = 4,
+			RP_IMAGE_LAYOUT_UNUSED = 5,
+		};
+
+		// Low bit of each 3-bit field in layout_blob
+		static constexpr u64 layout_field_lsb_mask = 0b001'001'001'001'001;
+
 		// Internal utils
 		static u64 encode_layout(VkImageLayout layout)
 		{
@@ -65,7 +80,7 @@ namespace vk
 			case VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL:
 				return static_cast<u64>(layout);
 			case VK_IMAGE_LAYOUT_ATTACHMENT_FEEDBACK_LOOP_OPTIMAL_EXT:
-				return 4ull;
+				return static_cast<u64>(RP_IMAGE_LAYOUT_ATTACHMENT_FEEDBACK_LOOP_OPTIMAL);
 			default:
 				fmt::throw_exception("Unsupported layout 0x%llx here", static_cast<usz>(layout));
 			}
@@ -75,11 +90,13 @@ namespace vk
 		{
 			switch (encoded)
 			{
-			case 1:
-			case 2:
-			case 3:
+			case RP_IMAGE_LAYOUT_GENERAL:
+			case RP_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL:
+			case RP_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL:
 				return static_cast<VkImageLayout>(encoded);
-			case 4:
+			case RP_IMAGE_LAYOUT_UNUSED:
+				return VK_IMAGE_LAYOUT_UNDEFINED;
+			case RP_IMAGE_LAYOUT_ATTACHMENT_FEEDBACK_LOOP_OPTIMAL:
 			{
 				// A renderpass_key can outlive the device that produced it. pipeline_props --
 				// this key included -- is written to the on-disk shader cache verbatim and
@@ -128,11 +145,12 @@ namespace vk
 			u64 depth_format  : 8;
 			u64 sample_count  : 6;
 			u64 layout_blob   : 15;
-			u64 input_attachments_mask : 5;
-			u64 color_clear_mask : 5;
+			u64 input_attachments_mask : 5; // Enable/disable state
+			u64 color_clear_mask : 5; // By slot, blank ones included
 			u64 depth_clear   : 1;
 			u64 stencil_clear : 1;
-			u64 reserved      : 11;
+			u64 input_attachments_lookup : 8; // Redirection table
+			u64 reserved      : 3;
 			u64 flags         : 4;
 		};
 
@@ -155,9 +173,16 @@ namespace vk
 			}
 		}
 
-		inline void set_input_attachment(u32 index)
+		inline void set_unused(u32 index)
 		{
+			layout_blob |= static_cast<u64>(RP_IMAGE_LAYOUT_UNUSED) << (index * 3);
+		}
+
+		inline void set_input_attachment(u32 index, u32 source)
+		{
+			ensure(index < 4 && source < 4);
 			input_attachments_mask |= (1ull << index);
+			input_attachments_lookup |= static_cast<u64>(source ^ index) << (index * 2);
 		}
 
 		inline void set_format(VkFormat format)
@@ -199,14 +224,29 @@ namespace vk
 				return {};
 			}
 
+			const auto layouts = get_image_layouts();
 			std::vector<VkAttachmentReference> result;
-			for (u32 i = 0; i < 5; ++i)
+
+			for (u32 i = 0; i < 4; ++i)
 			{
-				if (input_attachments_mask & (1ull << i))
+				if (!(input_attachments_mask & (1ull << i)))
 				{
-					const auto layout = decode_layout((layout_blob >> (i * 3)) & 0x7);
-					result.push_back({i, layout});
+					continue;
 				}
+
+				if (!input_attachments_lookup) [[ likely ]]
+				{
+					result.push_back({ i, layouts[i] });
+					continue;
+				}
+
+				const u32 source_id = i ^ ((input_attachments_lookup >> (i * 2)) & 0x3);
+				ensure(layouts[source_id] != VK_IMAGE_LAYOUT_UNDEFINED);
+
+				// Sparse slots are skipped in the attachment reference
+				const u64 blanks_below = get_blank_layouts() & ((1ull << (source_id * 3)) - 1);
+				const u32 attachment_index = source_id - static_cast<u32>(std::popcount(blanks_below & layout_field_lsb_mask));
+				result.push_back({ attachment_index, layouts[source_id] });
 			}
 
 			return result;
@@ -235,11 +275,19 @@ namespace vk
 		{
 			return !!(flags & flag_no_attachments);
 		}
+
+		inline u64 get_blank_layouts() const
+		{
+			// Bit-twiddling to encode all blank slots with RP_IMAGE_LAYOUT_UNUSED
+			const u64 blob = layout_blob;
+			const u64 blanks = blob & ~(blob >> 1) & (blob >> 2) & layout_field_lsb_mask;
+			return blanks * RP_IMAGE_LAYOUT_UNUSED;
+		}
 	};
 
 	static_assert(sizeof(renderpass_key_blob) == sizeof(u64));
 
-	u64 get_renderpass_key(const std::vector<vk::image*>& images, const std::vector<u8>& input_attachment_ids)
+	u64 get_renderpass_key(std::span<const vk::image* const> images, std::span<const u8> input_attachment_sources)
 	{
 		// Use get_renderpass_key_no_attachments for passes without attachments
 		ensure(!images.empty());
@@ -249,34 +297,47 @@ namespace vk
 		for (u32 i = 0; i < ::size32(images); ++i)
 		{
 			const auto& surface = images[i];
+			if (!surface)
+			{
+				key.set_unused(i);
+				continue;
+			}
+
 			key.set_format(surface->format());
 			key.set_layout(i, surface->current_layout);
+			key.sample_count = surface->samples();
 		}
 
-		for (const auto& ref_id : input_attachment_ids)
+		for (u32 i = 0; i < ::size32(input_attachment_sources); ++i)
 		{
-			key.set_input_attachment(ref_id);
+			key.set_input_attachment(i, input_attachment_sources[i]);
 		}
 
-		key.sample_count = images[0]->samples();
 		return key.encoded;
 	}
 
-	u64 get_renderpass_key(const std::vector<vk::image*>& images, u64 previous_key, const std::vector<u8>& input_attachment_ids)
+	u64 get_renderpass_key(std::span<const vk::image* const> images, u64 previous_key, std::span<const u8> input_attachment_sources)
 	{
 		// Partial update; assumes compatible renderpass keys
 		renderpass_key_blob key(previous_key);
 		key.layout_blob = 0;
 		key.input_attachments_mask = 0;
+		key.input_attachments_lookup = 0;
 
 		for (u32 i = 0; i < ::size32(images); ++i)
 		{
+			if (!images[i])
+			{
+				key.set_unused(i);
+				continue;
+			}
+
 			key.set_layout(i, images[i]->current_layout);
 		}
 
-		for (const auto& ref_id : input_attachment_ids)
+		for (u32 i = 0; i < ::size32(input_attachment_sources); ++i)
 		{
-			key.set_input_attachment(ref_id);
+			key.set_input_attachment(i, input_attachment_sources[i]);
 		}
 
 		return key.encoded;
@@ -387,10 +448,17 @@ namespace vk
 			rtv_layouts.pop_back();
 		}
 
-		u32 attachment_count = 0;
+		u32 attachment_count = 0, slot = 0;
 		for (const auto &layout : rtv_layouts)
 		{
-			const bool clear_on_load = !!(key.color_clear_mask & (1u << attachment_count));
+			const bool clear_on_load = !!(key.color_clear_mask & (1u << slot++));
+
+			if (layout == VK_IMAGE_LAYOUT_UNDEFINED)
+			{
+				// Blank slot
+				attachment_references.push_back({ VK_ATTACHMENT_UNUSED, VK_IMAGE_LAYOUT_UNDEFINED });
+				continue;
+			}
 
 			VkAttachmentDescription color_attachment_description = {};
 			color_attachment_description.format = color_format;
@@ -424,8 +492,8 @@ namespace vk
 
 		VkSubpassDescription subpass = {};
 		subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
-		subpass.colorAttachmentCount = attachment_count;
-		subpass.pColorAttachments = attachment_count? attachment_references.data() : nullptr;
+		subpass.colorAttachmentCount = ::size32(rtv_layouts);
+		subpass.pColorAttachments = rtv_layouts.empty() ? nullptr : attachment_references.data();
 		subpass.pDepthStencilAttachment = depth_format? &attachment_references.back() : nullptr;
 
 		rsx::simple_array<VkSubpassDependency> subpass_dependencies;
@@ -517,8 +585,9 @@ namespace vk
 	u64 get_renderpass_format_key(u64 renderpass_key)
 	{
 		renderpass_key_blob key(renderpass_key);
-		key.layout_blob = 0;
+		key.layout_blob = key.get_blank_layouts();
 		key.input_attachments_mask = 0;
+		key.input_attachments_lookup = 0;
 		return key.encoded;
 	}
 
@@ -584,6 +653,11 @@ namespace vk
 		// inside the pass would exclude exactly the cost worth knowing about.
 		vk::get_gpu_timer().begin(cmd, vk::gpu_timer::region::draw);
 
+		if (gpu_trail::enabled())
+		{
+			gpu_trail::begin(cmd, fmt::format("pass %ux%u, clears %u:", framebuffer_region.width, framebuffer_region.height, clear_value_count));
+		}
+
 		vkCmdBeginRenderPass(cmd, &rp_begin, VK_SUBPASS_CONTENTS_INLINE);
 		renderpass_info = { pass, target, ++g_renderpass_serial, clear_value_count != 0 };
 	}
@@ -624,6 +698,12 @@ namespace vk
 		for (u32 i = 0; i < attachments.size(); ++i)
 		{
 			auto* image = attachments[i];
+			if (!image)
+			{
+				// Blank slot
+				continue;
+			}
+
 			const bool is_ds = !!(image->aspect() & (VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT));
 			if (is_ds ? !ds_clear_aspects : !(color_clear_mask & (1u << i)))
 			{
@@ -687,6 +767,11 @@ namespace vk
 		}
 
 		vkCmdEndRenderPass(cmd);
+
+		if (gpu_trail::enabled())
+		{
+			gpu_trail::end(cmd);
+		}
 
 		// After the pass ends, so the tile store it triggers is charged to the region.
 		vk::get_gpu_timer().end(cmd, vk::gpu_timer::region::draw);

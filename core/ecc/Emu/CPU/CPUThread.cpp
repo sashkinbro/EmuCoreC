@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/debug_tools.hpp"
 #include "CPUThread.h"
 #include "CPUDisAsm.h"
 
@@ -662,6 +663,13 @@ void cpu_thread::operator()()
 	if (g_cfg.core.thread_scheduler != thread_scheduler_mode::os)
 	{
 		thread_ctrl::set_thread_affinity_mask(thread_ctrl::get_affinity_mask(get_class()));
+	}
+
+	// ECC_NICE_PPU, ECC_NICE_SPU, ECC_NICE_RSX=<-20..19>: for a comparison
+	if constexpr (ecc::debug_tools)
+	{
+		const auto cls = get_class();
+		thread_ctrl::set_test_nice(cls == thread_class::spu ? "ECC_NICE_SPU" : cls == thread_class::ppu ? "ECC_NICE_PPU" : "ECC_NICE_RSX");
 	}
 
 	ensure(g_fxo->is_init<cpu_profiler>());

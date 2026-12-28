@@ -5,6 +5,8 @@
 #include "stdafx.h"
 
 #include "VKVertexProgram.h"
+#include "draw_env.h"
+#include "util/debug_tools.hpp"
 #include "VKCommonDecompiler.h"
 #include "VKHelpers.h"
 #include "vkutils/device.h"
@@ -252,7 +254,7 @@ void VKVertexDecompilerThread::insertHeader(std::stringstream& OS)
 	OS <<
 		// Variable redirection
 		"#define get_draw_params() draw_parameters[draw_parameters_offset]\n"
-		"#define vs_context_offset get_draw_params().vs_context_offset\n\n"
+		"#define vs_context_offset " << (vk::draw_env::exact_vertex() ? "0" : "get_draw_params().vs_context_offset") << "\n\n"
 		// Helpers
 		"#define get_vertex_context() vertex_contexts[vs_context_offset]\n"
 		"#define get_user_clip_config() get_vertex_context().user_clip_configuration_bits\n\n";
@@ -260,7 +262,7 @@ void VKVertexDecompilerThread::insertHeader(std::stringstream& OS)
 	OS <<
 		"layout(std430, set=0, binding=" << vk_prog->binding_table.context_buffer_location << ") uniform VertexContextBuffer\n"
 		"{\n"
-		"	vertex_context_t vertex_contexts" << vk::ubo_array_dim(96) << ";\n"
+		"	vertex_context_t vertex_contexts" << (vk::draw_env::exact_vertex() ? std::string("[1]") : vk::ubo_array_dim(96)) << ";\n"
 		"};\n\n";
 
 	vk::glsl::program_input context_input
@@ -295,7 +297,9 @@ void VKVertexDecompilerThread::insertHeader(std::stringstream& OS)
 	OS <<
 		"layout(std430, set=0, binding=" << vk_prog->binding_table.vertex_buffers_location + 2 << ") readonly restrict buffer DrawParametersBuffer\n"
 		"{\n"
-		"	draw_parameters_t draw_parameters" << vk::ubo_array_dim(168) << ";\n"
+		// The whole ring is bound and the index is the position in it, so there is no size to declare. With the size of
+		// a uniform window here, 390 entries where that is 64 KB, every later draw read outside of the array.
+		"	draw_parameters_t draw_parameters[];\n"
 		"};\n\n";
 
 	vk::glsl::program_input layouts_input
@@ -372,9 +376,14 @@ void VKVertexDecompilerThread::insertInputs(std::stringstream& OS, const std::ve
 		"	uint vspec_fs_context_offset;\n"
 		"	uint vspec_fs_texture_base_index;\n"
 		"	uint vspec_fs_stipple_offset;\n"
-		"};\n"
-		"#undef vs_context_offset\n"
-		"#define vs_context_offset vspec_vs_context_offset\n";
+		"};\n";
+
+	if (!vk::draw_env::exact_vertex())
+	{
+		OS <<
+			"#undef vs_context_offset\n"
+			"#define vs_context_offset vspec_vs_context_offset\n";
+	}
 
 	this->inputs.push_back(vk::glsl::program_input
 	{
@@ -422,7 +431,17 @@ void VKVertexDecompilerThread::insertConstants(std::stringstream& OS, const std:
 				{
 					OS << "layout(std430, set=0, binding=" << vk_prog->binding_table.cbuf_location << ") uniform VertexConstantsBuffer\n";
 					OS << "{\n";
-					OS << "	vec4 vc" << vk::ubo_array_dim(16) << ";\n";
+
+					if (vk::draw_env::exact_vertex())
+					{
+						// As many as VKGSRender::upload_transform_constants writes
+						OS << "	vec4 vc[" << (properties.has_indexed_constants ? 512u : ::size32(m_constant_ids)) << "];\n";
+					}
+					else
+					{
+						OS << "	vec4 vc" << vk::ubo_array_dim(16) << ";\n";
+					}
+
 					OS << "};\n\n";
 
 					in.location = vk_prog->binding_table.cbuf_location;
@@ -437,7 +456,7 @@ void VKVertexDecompilerThread::insertConstants(std::stringstream& OS, const std:
 					// 1. Bind indirection lookup buffer
 					OS << "layout(std430, set=0, binding=" << vk_prog->binding_table.instanced_lut_buffer_location << ") readonly restrict buffer InstancingData\n";
 					OS << "{\n";
-					OS << "	int constants_addressing_lookup" << vk::ubo_array_dim(4) << ";\n";
+					OS << "	int constants_addressing_lookup[];\n";
 					OS << "};\n\n";
 
 					in.location = vk_prog->binding_table.instanced_lut_buffer_location;
@@ -448,7 +467,7 @@ void VKVertexDecompilerThread::insertConstants(std::stringstream& OS, const std:
 					// 2. Bind actual constants buffer
 					OS << "layout(std430, set=0, binding=" << vk_prog->binding_table.instanced_cbuf_location << ") readonly restrict buffer VertexConstantsBuffer\n";
 					OS << "{\n";
-					OS << "	vec4 instanced_constants_array" << vk::ubo_array_dim(16) << ";\n";
+					OS << "	vec4 instanced_constants_array[];\n";
 					OS << "};\n\n";
 
 					OS << "#define CONSTANTS_ARRAY_LENGTH " << (properties.has_indexed_constants ? 468 : ::size32(m_constant_ids)) << "\n\n";
@@ -668,6 +687,12 @@ void VKVertexDecompilerThread::insertMainStart(std::stringstream& OS)
 		}
 	}
 
+	if (vk::draw_env::exact_vertex())
+	{
+		OS << "\n#define xform_constants_offset 0\n\n";
+		return;
+	}
+
 	if (m_vspec)
 	{
 		// ECC: from the push constant block (insertInputs)
@@ -778,6 +803,12 @@ void VKVertexProgram::Decompile(const RSXVertexProgram& prog)
 	has_indexed_constants = decompiler.properties.has_indexed_constants;
 	constant_ids = std::vector<u16>(decompiler.m_constant_ids.begin(), decompiler.m_constant_ids.end());
 	vspec_inputs = decompiler.m_vspec;
+
+	// With 2 also the vertices are replaced: every three make a triangle over the whole target
+	if (const char* v = ecc::debug_env("ECC_SOLID_COLOR"); v && v[0] == '2')
+	{
+		source.insert(source.rfind('}'), "	gl_Position = vec4(float((gl_VertexIndex % 3) & 1) * 4. - 1., float((gl_VertexIndex % 3) & 2) * 2. - 1., 0.5, 1.);\n");
+	}
 
 	shader.create(::glsl::program_domain::glsl_vertex_program, source, ::glsl::get_ucode_hash_tag(prog));
 }

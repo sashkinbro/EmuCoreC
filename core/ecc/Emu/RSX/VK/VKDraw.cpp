@@ -167,8 +167,7 @@ void VKGSRender::invalidate_render_pass()
 	std::vector<u8> input_attachments{};
 	if (m_ctx->program.fragment_program.ctrl & RSX_SHADER_CONTROL_PROGRAMMABLE_BLENDING)
 	{
-		input_attachments.resize(m_draw_buffers.size());
-		std::iota(input_attachments.begin(), input_attachments.end(), 0);
+		input_attachments = m_read_buffers;
 	}
 
 	if (const auto key = vk::get_renderpass_key(m_fbo_images, m_current_renderpass_key, input_attachments);
@@ -249,14 +248,13 @@ void VKGSRender::set_extended_dynamic_state()
 
 	const VkFrontFace front_face = vk::get_front_face(REGS(m_ctx)->front_face_mode());
 
-	// Depth write and compare op are meaningless with the test off, and decode_rsx_state left
-	// both at zero in that case rather than at whatever the RSX registers happened to hold.
-	// Reproduce that exactly: a driver that reads the compare op regardless of the test must see
-	// the value it saw before this change.
+	// With the test off the compare op should not matter, but Mali r40 obeys it all the same when it is dynamic.
+	// So it has to let everything through: with NEVER here nothing drawn without the depth test was visible,
+	// for example the first screens of Red Dead Redemption.
 	const bool depth_test_enabled = REGS(m_ctx)->depth_test_enabled();
 	const VkBool32 depth_test = depth_test_enabled ? VK_TRUE : VK_FALSE;
 	const VkBool32 depth_write = (depth_test_enabled && REGS(m_ctx)->depth_write_enabled()) ? VK_TRUE : VK_FALSE;
-	const VkCompareOp depth_compare = depth_test_enabled ? vk::get_compare_func(REGS(m_ctx)->depth_func()) : VK_COMPARE_OP_NEVER;
+	const VkCompareOp depth_compare = depth_test_enabled ? vk::get_compare_func(REGS(m_ctx)->depth_func()) : VK_COMPARE_OP_ALWAYS;
 
 	if (draw_state_replay_enabled())
 	{
@@ -1170,7 +1168,7 @@ bool VKGSRender::bind_texture_env()
 
 		for (u32 i = 0; i < m_ctx->program.fragment_program.mrt_buffers_count; ++i)
 		{
-			auto viewable = static_cast<vk::viewable_image*>(m_fbo_images[i]);
+			auto viewable = static_cast<vk::viewable_image*>(m_fbo_images[m_read_buffers[i]]);
 			if (viewable->current_layout != VK_IMAGE_LAYOUT_GENERAL &&
 				viewable->current_layout != VK_IMAGE_LAYOUT_ATTACHMENT_FEEDBACK_LOOP_OPTIMAL_EXT)
 			{
@@ -1471,6 +1469,11 @@ void VKGSRender::emit_geometry(u32 sub_index)
 	// Update vertex fetch parameters
 	update_vertex_env(sub_index, upload_info);
 
+	if (m_frame_dump.active) [[unlikely]]
+	{
+		frame_dump_geometry(sub_index, upload_info);
+	}
+
 	if (update_descriptors)
 	{
 		m_program->bind_uniform(persistent_buffer, vk::glsl::binding_set_index_vertex, m_vs_binding_table->vertex_buffers_location);
@@ -1506,6 +1509,11 @@ void VKGSRender::emit_geometry(u32 sub_index)
 		// Subpass inter-draw dependency for input attachment reads. Preserves open renderpasses.
 		for (u32 i = 0; i < m_ctx->program.fragment_program.mrt_buffers_count; ++i)
 		{
+			if (!m_fbo_images[i])
+			{
+				continue;
+			}
+
 			vk::insert_image_memory_barrier(
 				*m_current_command_buffer,
 				m_fbo_images[i]->value,
@@ -1759,6 +1767,11 @@ bool VKGSRender::end_draw()
 	if (!load_program())
 	{
 		// Program is not ready, skip drawing this
+		if (m_frame_dump.active) [[unlikely]]
+		{
+			frame_dump_draw(false);
+		}
+
 #ifdef __APPLE__
 		m_async_skipped_draws++;
 		if (m_ctx->program.fragment_program.ucode_length <= tiny_fp_max_ucode_bytes)
@@ -1874,6 +1887,12 @@ bool VKGSRender::end_draw()
 
 	auto& draw_call = REGS(m_ctx)->current_draw_clause;
 	draw_call.begin();
+
+	if (m_frame_dump.active) [[unlikely]]
+	{
+		frame_dump_draw(true);
+	}
+
 	do
 	{
 		emit_geometry(sub_index++);
@@ -1910,6 +1929,11 @@ bool VKGSRender::end_draw()
 				surface->selfread_written |= channels;
 			}
 		}
+	}
+
+	if constexpr (ecc::debug_tools)
+	{
+		gpu_step_after_draw();
 	}
 
 	return true;

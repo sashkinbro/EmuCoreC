@@ -33,22 +33,19 @@ float decode_emulated_depth(const in float stored)
 // Default. Used when we're not utilizing native fp16
 vec4 round_to_8bit(const in vec4 v4)
 {
-	const uvec4 raw = uvec4(max(floor(fma(_fx12_truncate(v4), vec4(255.), vec4(0.5))), vec4(0.)));
-	return vec4(raw) / vec4(255.);
+	return max(floor(fma(_fx12_truncate(v4), vec4(255.), vec4(0.5))), vec4(0.)) / vec4(255.);
 }
 #ifndef _32_BIT_OUTPUT
 f16vec4 round_to_8bit(const in f16vec4 v4)
 {
-	const uvec4 raw = uvec4(max(floor(fma(_fx12_truncate(vec4(v4)), vec4(255.), vec4(0.5))), vec4(0.)));
-	return f16vec4(raw) / f16vec4(255.);
+	return f16vec4(max(floor(fma(_fx12_truncate(vec4(v4)), vec4(255.), vec4(0.5))), vec4(0.))) / f16vec4(255.);
 }
 #endif
 
 // Scalar variant of 8-bit rounding is only available for f32.
 float round_to_8bit(const in float v)
 {
-	const uint raw = uint(max(floor(fma(_fx12_truncate(v), 255.f, 0.5f)), 0.f));
-	return float(raw) / 255.f;
+	return max(floor(fma(_fx12_truncate(v), 255.f, 0.5f)), 0.f) / 255.f;
 }
 
 #endif

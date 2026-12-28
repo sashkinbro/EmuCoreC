@@ -1372,6 +1372,14 @@ namespace rsx
 						continue;
 					}
 
+					ecc::event_trace::add(ecc::event_trace::kind::watch, surface->base_addr, test_range.start, 5 | static_cast<u32>(surface->has_newer_guest_data()) << 8 | u32{access.is_read()} << 9, static_cast<u32>(surface->guest_copy_tag - surface->last_use_tag));
+
+					if (access.is_read() && surface->has_newer_guest_data())
+					{
+						// Read it from guest memory, see guest_writes.h
+						continue;
+					}
+
 					if (!rsx::pitch_compatible(surface, required_pitch, required_height))
 						continue;
 

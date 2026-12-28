@@ -254,7 +254,10 @@ namespace rsx
 
 			if (m_pump->requested_vsync && (exit || vblank_at_flip == vblank_count))
 			{
-				// Not yet signaled, handle it later
+				// Not yet signaled, handle it later. The frame stays queued: taken for one the guest never queued,
+				// it was ended again on every try, about 500 times a frame, which wiped its statistics and
+				// switched the FIFO optimizations off for good.
+				m_queued_flip.postpone();
 				m_async_flip_request.buffer = buffer;
 				m_async_flip_request.context_id = m_pump->get_context()->id();
 				m_async_flip_request.requested |= flip_request::emu_requested;

@@ -32,8 +32,9 @@ struct invocation_properties
 	uvec3 size_log2;
 };
 
-#define bswap_u16(bits) (bits & 0xFF) << 8 | (bits & 0xFF00) >> 8 | (bits & 0xFF0000) << 8 | (bits & 0xFF000000) >> 8
-#define bswap_u32(bits) (bits & 0xFF) << 24 | (bits & 0xFF00) << 8 | (bits & 0xFF0000) >> 8 | (bits & 0xFF000000) >> 24
+)"
+#include "ByteSwap.glsl"
+R"(
 
 invocation_properties invocation;
 

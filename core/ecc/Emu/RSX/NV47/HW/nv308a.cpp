@@ -7,6 +7,7 @@
 
 #include "Emu/RSX/RSXThread.h"
 #include "Emu/RSX/Core/RSXReservationLock.hpp"
+#include "util/event_trace.hpp"
 
 #include "context_accessors.define.h"
 
@@ -89,6 +90,7 @@ namespace rsx
 
 				const auto dst = vm::_ptr<u8>(dst_address);
 				const auto src = reinterpret_cast<const u8*>(fifo_span.data());
+				ecc::event_trace::add(ecc::event_trace::kind::inline_write, dst_address, data_length, *reinterpret_cast<const u32*>(src));
 
 				rsx::reservation_lock<true> rsx_lock(dst_address, data_length);
 

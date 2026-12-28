@@ -62,6 +62,7 @@ namespace rsx
 			cause_skips_flush = (1 << 5),
 			cause_keeps_fault_range_protection = (1 << 6),
 			cause_uses_strict_data_bounds      = (1 << 7),
+			cause_was_deferred = (1 << 8),
 		};
 
 		using enum enum_type;
@@ -110,7 +111,13 @@ namespace rsx
 		inline invalidation_cause undefer() const
 		{
 			ensure(m_flag_bits & cause_is_deferred);
-			return invalidation_cause(m_flag_bits & ~cause_is_deferred);
+			return invalidation_cause((m_flag_bits & ~cause_is_deferred) | cause_was_deferred);
+		}
+
+		// The CPU ran into protected memory. The renderer itself invalidates with causes that are never deferred.
+		constexpr bool is_cpu_read() const
+		{
+			return is_read() && (m_flag_bits & (cause_is_deferred | cause_was_deferred));
 		}
 
 		inline invalidation_cause defer() const

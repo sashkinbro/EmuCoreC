@@ -12,6 +12,8 @@
 template <typename T>
 class named_thread;
 
+enum class thread_state : u32;
+
 namespace rsx
 {
 	enum class surface_antialiasing : u8;
@@ -96,6 +98,12 @@ namespace rsx
 		inline void push(u32 _buffer)
 		{
 			buffer_queue.push_back(_buffer);
+		}
+
+		// The flip of the buffer just popped has to wait: the next try finds it again
+		inline void postpone()
+		{
+			buffer_queue.push_front(buffer);
 		}
 
 		inline bool pop(u32 _buffer)

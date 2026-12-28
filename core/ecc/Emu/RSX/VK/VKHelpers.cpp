@@ -6,6 +6,7 @@
 #include "util/debug_tools.hpp"
 #include "Emu/system_config.h"
 #include "VKHelpers.h"
+#include "draw_env.h"
 #include "VKGSRender.h"
 #include "VKCompute.h"
 #include "VKRenderPass.h"
@@ -15,12 +16,25 @@
 #include "VKDMA.h"
 #include "VKRenderPass.h"
 
+#include "vkutils/gpu_trail.h"
 #include "vkutils/scratch.h"
 #include "vkutils/device.h"
 #include <unordered_map>
 
 namespace vk
 {
+	bool draw_env::exact_fragment()
+	{
+		static const bool s_on = [] { const char* v = ecc::debug_env("ECC_FS_DIRECT"); return !(v && v[0] == '0'); }();
+		return s_on;
+	}
+
+	bool draw_env::exact_vertex()
+	{
+		static const bool s_on = [] { const char* v = ecc::debug_env("ECC_VS_DIRECT"); return !(v && v[0] == '0'); }();
+		return s_on;
+	}
+
 	std::string ubo_array_dim(u32 element_size)
 	{
 		const auto* pdev = vk::get_current_renderer();
@@ -96,6 +110,7 @@ namespace vk
 		vk::descriptors::destroy();
 
 		// This must be the last item destroyed
+		vk::gpu_trail::destroy();
 		vk::get_resource_manager()->destroy();
 
 		// Statistics counter reset. Also verifies that everything was deleted.
@@ -115,33 +130,10 @@ namespace vk
 		g_drv_sanitize_fp_values = false;
 		g_drv_disable_fence_reset = false;
 		g_drv_strict_query_scopes = !!g_cfg.video.strict_rendering_mode;
-		// Emulated predication is for hardware that never had the extension. Where we turned it
-		// off ourselves as a driver workaround, it must stay off: the two are the same code
-		// path, and turning the extension off makes begin_conditional_rendering return before it
-		// builds m_cond_render_buffer, while the vertex shader keeps reading that buffer at
-		// offset 0. It finds a zeroed scratch buffer, predicates every draw away, and the game
-		// renders black with audio and overlays still running. The all-ones word that disables
-		// predication lives at offset 4 and is never reached, because the fallback leaves
-		// hw_cond_active set.
-		//
-		// Off means occlusion results stop culling draws, which is the trade the workaround
-		// already documents: more GPU work, and a session that survives.
-		// Straight off the GPU: the cached g_driver_vendor is not assigned until further down
-		// this function, so get_driver_vendor() would still hold the previous device's value.
-		const auto cond_render_vendor = g_render_device->gpu().get_driver_vendor();
-		const bool cond_render_blocked_by_driver =
-			cond_render_vendor == vk::driver_vendor::ADRENO ||
-#ifdef __APPLE__
-			cond_render_vendor == vk::driver_vendor::TURNIP ||
-			// MoltenVK never builds the predicate buffer, so emulating it would discard every draw
-			cond_render_vendor == vk::driver_vendor::MVK;
-#else
-			cond_render_vendor == vk::driver_vendor::TURNIP;
-#endif
-
+		// Straight off the GPU: g_driver_vendor is not assigned until further down this function
 		g_drv_emulate_cond_render = (g_cfg.video.relaxed_zcull_sync &&
 			!g_render_device->get_conditional_render_support() &&
-			!cond_render_blocked_by_driver);
+			can_emulate_conditional_rendering(g_render_device->gpu().get_driver_vendor()));
 		g_num_processed_frames = 0;
 		g_num_total_frames = 0;
 		g_heap_compatible_buffer_types = 0;
@@ -458,7 +450,7 @@ namespace vk
 		src->pop_layout(cmd);
 		dst->change_layout(cmd, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
 
-		vk::framebuffer_holder* fbo = vk::get_framebuffer(dev, rect.width(), rect.height(), VK_FALSE, pass, { dst.get() });
+		vk::framebuffer_holder* fbo = vk::get_framebuffer(dev, rect.width(), rect.height(), VK_FALSE, pass, std::to_array({ dst.get() }));
 		fbo->add_ref();
 		draw_overlays(fbo);
 		fbo->release();

@@ -5,6 +5,7 @@
 #include "Emu/RSX/rsx_profiler.h"
 #include "util/debug_tools.hpp"
 #include "stdafx.h"
+#include "util/event_trace.hpp"
 #include "Emu/RSX/VK/VKGSRenderTypes.hpp"
 #include "VKTextureCache.h"
 #include "vkutils/gpu_timer.h"
@@ -487,7 +488,9 @@ namespace vk
 			}
 		}
 
+		ecc::event_trace::add(ecc::event_trace::kind::readback, valid_range.start, valid_range.length(), static_cast<u32>(context), dma_sync_region.start);
 		synchronized = true;
+		dma_serial = vk::g_primary_submits.recording();
 		sync_timestamp = rsx::get_shared_tag();
 	}
 
@@ -1454,6 +1457,7 @@ namespace vk
 		rsx::texture_upload_context context, const std::vector<rsx::subresource_layout>& subresource_layout, rsx::texture_dimension_extended type, bool swizzled)
 	{
 		vk::gpu_scope upload_gpu_scope(cmd, vk::gpu_timer::region::upload);
+		ecc::event_trace::add(ecc::event_trace::kind::upload, rsx_range.start, rsx_range.length(), static_cast<u32>(context), width << 16 | height);
 
 		if (context != rsx::texture_upload_context::shader_read)
 		{
@@ -1643,6 +1647,11 @@ namespace vk
 		}
 	}
 
+	vk::command_buffer& texture_cache::get_recording_commands(vk::command_buffer& cmd)
+	{
+		return cmd.is_recording() ? cmd : **m_primary_commands;
+	}
+
 	void texture_cache::prepare_for_dma_transfers(vk::command_buffer& cmd)
 	{
 		if (!cmd.is_recording())
@@ -1718,13 +1727,14 @@ namespace vk
 		}
 	}
 
-	void texture_cache::initialize(vk::render_device& device, VkQueue submit_queue, vk::data_heap& upload_heap)
+	void texture_cache::initialize(vk::render_device& device, VkQueue submit_queue, vk::data_heap& upload_heap, vk::command_buffer_chunk* const* primary_commands)
 	{
 		m_device = &device;
 		m_memory_types = device.get_memory_mapping();
 		m_formats_support = device.get_formats_support();
 		m_submit_queue = submit_queue;
 		m_texture_upload_heap = &upload_heap;
+		m_primary_commands = primary_commands;
 	}
 
 	void texture_cache::destroy()

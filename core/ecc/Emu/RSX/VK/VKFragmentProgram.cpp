@@ -4,11 +4,13 @@
 
 #include "stdafx.h"
 #include "VKFragmentProgram.h"
+#include "draw_env.h"
 #include "VKCommonDecompiler.h"
 #include "VKHelpers.h"
 #include "vkutils/device.h"
 #include "Emu/system_config.h"
 #include "../Program/GLSLCommon.h"
+#include "util/debug_tools.hpp"
 
 std::string VKFragmentDecompilerThread::getFloatTypeName(usz elementCount)
 {
@@ -133,8 +135,7 @@ void VKFragmentDecompilerThread::insertHeader(std::stringstream & OS)
 		required_extensions.emplace_back("GL_EXT_shader_explicit_arithmetic_types_float16");
 	}
 
-	if ((device_props.supports_spirv_intrinsics && !device_props.has_native_half_support) ||
-		device_props.supports_denorm_preserve_f32)
+	if (device_props.supports_spirv_intrinsics || device_props.supports_denorm_preserve_f32)
 	{
 		required_extensions.emplace_back("GL_EXT_spirv_intrinsics");
 	}
@@ -162,6 +163,12 @@ void VKFragmentDecompilerThread::insertHeader(std::stringstream & OS)
 		// RSX compares and moves keep full f32 denormals. Some hardware does not support this (NVIDIA, ironically)
 		// Capability DenormPreserve (4464), ExecutionMode DenormPreserve (4459), bit width 32
 		OS << "spirv_execution_mode(capabilities = [4464], 4459, 32);\n\n";
+	}
+
+	if (device_props.has_native_half_support && device_props.supports_denorm_preserve_f16)
+	{
+		// Half registers of RSX hold denormals. See _builtin_half_radicand for a GPU that cannot
+		OS << "spirv_execution_mode(capabilities = [4464], 4459, 16);\n\n";
 	}
 
 	glsl::insert_subheader_block(OS);
@@ -329,16 +336,20 @@ void VKFragmentDecompilerThread::insertConstants(std::stringstream & OS)
 	}
 
 	OS <<
+		(vk::draw_env::exact_fragment() ?
+		"#define _fs_constants_offset 0\n"
+		"#define _fs_context_offset 0\n"
+		"#define _fs_texture_base_index 0\n" :
 		"#define _fs_constants_offset draw_params_payload.x\n"
 		"#define _fs_context_offset draw_params_payload.y\n"
-		"#define _fs_texture_base_index draw_params_payload.z\n"
+		"#define _fs_texture_base_index draw_params_payload.z\n") <<
 		"#define _fs_stipple_pattern_array_offset draw_params_payload.w\n\n";
 
 	if (!properties.constant_offsets.empty())
 	{
 		OS << "layout(std430, set=1, binding=" << vk_prog->binding_table.cbuf_location << ") uniform FragmentConstantsBuffer\n";
 		OS << "{\n";
-		OS << "	vec4 fc" << vk::ubo_array_dim(16) << ";\n";
+		OS << "	vec4 fc" << (vk::draw_env::exact_fragment() ? fmt::format("[%u]", properties.constant_offsets.size()) : vk::ubo_array_dim(16)) << ";\n";
 		OS << "};\n";
 		OS << "#define _fetch_constant(x) fc[x + _fs_constants_offset]\n\n";
 	}
@@ -346,12 +357,12 @@ void VKFragmentDecompilerThread::insertConstants(std::stringstream & OS)
 	OS <<
 		"layout(std430, set=1, binding=" << vk_prog->binding_table.context_buffer_location << ") uniform FragmentStateBuffer\n"
 		"{\n"
-		"	fragment_context_t fs_contexts" << vk::ubo_array_dim(32) << ";\n"
+		"	fragment_context_t fs_contexts" << (vk::draw_env::exact_fragment() ? std::string("[1]") : vk::ubo_array_dim(32)) << ";\n"
 		"};\n\n";
 
 	OS << "layout(std430, set=1, binding=" << vk_prog->binding_table.tex_param_location << ") uniform TextureParametersBuffer\n";
 	OS << "{\n";
-	OS << "	sampler_info texture_parameters" << vk::ubo_array_dim(48) << ";\n";
+	OS << "	sampler_info texture_parameters" << (vk::draw_env::exact_fragment() ? std::string("[16]") : vk::ubo_array_dim(48)) << ";\n";
 	OS << "};\n\n";
 
 	OS << "layout(std430, set=1, binding=" << vk_prog->binding_table.polygon_stipple_params_location << ") readonly buffer RasterizerHeap\n";
@@ -683,6 +694,7 @@ void VKFragmentProgram::Decompile(const RSXFragmentProgram& prog)
 	if (precision != gpu_preset_level::ultra)
 	{
 		decompiler.device_props.has_native_half_support = pdev->get_shader_types_support().allow_float16;
+		decompiler.device_props.supports_denorm_preserve_f16 = pdev->get_shader_denorm_preserve_f16_support();
 	}
 
 	if (precision != gpu_preset_level::low)
@@ -698,6 +710,20 @@ void VKFragmentProgram::Decompile(const RSXFragmentProgram& prog)
 	decompiler.Task();
 
 	constant_offsets = std::move(decompiler.properties.constant_offsets);
+	// Shows what is rasterized at all, whatever the program calculates
+	if (const char* v = ecc::debug_env("ECC_SOLID_COLOR"); v && v[0] != '0')
+	{
+		if (const auto at = source.find("	MRT0_DO(ocol0 = col0;)"); at != umax)
+		{
+			source.insert(at, "	MRT0_DO(col0 = _mrt_color_t(vec4(1., 0., 1., 1.));)\n");
+		}
+
+		for (auto at = source.find("discard;"); at != umax; at = source.find("discard;", at))
+		{
+			source.replace(at, 8, ";");
+		}
+	}
+
 	shader.create(::glsl::program_domain::glsl_fragment_program, source, ::glsl::get_ucode_hash_tag(prog));
 }
 

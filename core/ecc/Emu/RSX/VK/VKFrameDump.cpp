@@ -4,10 +4,13 @@
 
 #include "stdafx.h"
 #include "util/debug_tools.hpp"
+#include "util/event_trace.hpp"
 #include "VKGSRender.h"
+#include "Emu/RSX/NV47/HW/context_accessors.define.h"
 #include "VKRenderPass.h"
 #include "vkutils/barriers.h"
 #include "vkutils/buffer_object.h"
+#include "vkutils/gpu_trail.h"
 #include "vkutils/image_helpers.h"
 
 #include "Emu/System.h"
@@ -22,6 +25,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <limits>
+#include <thread>
 
 // Frame dumps: see rsx_frame_dump.h for what they are and how they are asked for.
 
@@ -62,6 +66,7 @@ namespace
 	struct env_trigger
 	{
 		s64 flip = -1;
+		bool by_file = false; // ECC_DUMP_PASSES=file: a file "dump_now" next to driver_env.txt with the number of frames to save
 		dump_mode mode = dump_mode::every_pass;
 	};
 
@@ -75,7 +80,8 @@ namespace
 
 			if (const char* env = ecc::debug_env("ECC_DUMP_PASSES"); env && *env)
 			{
-				t.flip = std::strtoll(env, nullptr, 10);
+				t.by_file = std::strcmp(env, "file") == 0;
+				t.flip = t.by_file ? -1 : std::strtoll(env, nullptr, 10);
 			}
 
 			if (const char* env = ecc::debug_env("ECC_DUMP_PRESENT_ONLY"); env && *env == '1')
@@ -349,6 +355,23 @@ void VKGSRender::frame_dump_on_flip(const rsx::display_flip_info_t& info)
 	{
 		rsx::frame_dump::request(env.mode);
 	}
+	else if (env.by_file)
+	{
+		static u32 s_left = 0;
+		static bool s_done = false; // once per boot: the file can belong to a user whose files we may not remove
+
+		if (const std::string path = fs::get_config_dir() + "../dump_now"; !s_done && fs::is_file(path))
+		{
+			s_done = true;
+			s_left = static_cast<u32>(std::strtoul(fs::file(path).to_string().c_str(), nullptr, 10));
+		}
+
+		if (s_left && !m_frame_dump.armed && !m_frame_dump.active && !m_frame_dump.take_final && !m_frame_dump.take_screen)
+		{
+			s_left--;
+			rsx::frame_dump::request(env.mode);
+		}
+	}
 
 	auto& d = m_frame_dump;
 
@@ -402,7 +425,7 @@ void VKGSRender::frame_dump_on_flip(const rsx::display_flip_info_t& info)
 		}
 
 		d.armed = false;
-		d.dir = fs::get_config_dir() + "captures/" + file_safe(title) + "_" + date_time::current_time_narrow() + "_frame/";
+		d.dir = fs::get_config_dir() + "captures/" + file_safe(title) + "_" + date_time::current_time_narrow() + (get_env_trigger().by_file ? fmt::format("_%u", m_frame_dump_flips) : std::string()) + "_frame/";
 
 		if (!fs::create_path(d.dir))
 		{
@@ -413,6 +436,7 @@ void VKGSRender::frame_dump_on_flip(const rsx::display_flip_info_t& info)
 		}
 
 		d.active = true;
+		ecc::event_trace::start();
 		d.fb_desc = "(bound before the frame started)";
 		d.index = fmt::format("ECC frame dump\nGame: %s\nMode: %s\n\n",
 			Emu.GetTitleID().empty() && Emu.GetTitle().empty() ? std::string("(capture replay)") : fmt::format("%s %s", Emu.GetTitleID(), Emu.GetTitle()),
@@ -452,6 +476,16 @@ void VKGSRender::frame_dump_capture(const char* why)
 	}
 
 	frame_dump_save(images, why, m_frame_dump.fb_desc);
+
+	// What this pass read. Each picture once, the first time it is used.
+	if (auto textures = std::exchange(m_frame_dump.pass_textures, {}); !textures.empty())
+	{
+		frame_dump_record(textures, "tex", "texture", "read by the pass above");
+		vk::insert_global_memory_barrier(*m_current_command_buffer, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_HOST_BIT,
+			VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_HOST_READ_BIT);
+		flush_command_queue(true);
+		frame_dump_write_pending();
+	}
 }
 
 void VKGSRender::frame_dump_save(const std::vector<vk::image*>& images, const char* why, const std::string& desc)
@@ -498,6 +532,13 @@ void VKGSRender::frame_dump_record(const std::vector<vk::image*>& images, const 
 		{
 			fmt::append(d.index, "  (attachment %u: %s, VkFormat %d, not saved)\n", i,
 				vk::get_aspect_flags(format) != VK_IMAGE_ASPECT_COLOR_BIT ? "depth" : "multisampled", static_cast<int>(format));
+			continue;
+		}
+
+		if (img->current_layout == VK_IMAGE_LAYOUT_UNDEFINED || img->current_layout == VK_IMAGE_LAYOUT_PREINITIALIZED)
+		{
+			// Nothing in it yet, and no way back to such a layout after the copy
+			fmt::append(d.index, "  (%s %u: empty, not saved)\n", tag, i);
 			continue;
 		}
 
@@ -585,6 +626,15 @@ bool VKGSRender::frame_dump_write(const frame_dump_copy& copy, const void* data)
 
 	out.write(png.data(), png.size());
 	d.bytes += png.size();
+
+	// ECC_DUMP_RAW=1: large pictures also as they are, with alpha and all bits
+	static const bool s_raw = !!ecc::debug_env("ECC_DUMP_RAW");
+
+	if (const usz size = usz{copy.width} * copy.height * copy.bpp; s_raw && copy.width >= 640 && d.bytes + size <= max_bytes)
+	{
+		fs::file(d.dir + copy.name + ".raw", fs::rewrite).write(data, size);
+		d.bytes += size;
+	}
 	d.images++;
 
 	if (copy.draws != umax)
@@ -612,9 +662,201 @@ bool VKGSRender::frame_dump_write(const frame_dump_copy& copy, const void* data)
 	return true;
 }
 
+// One line per draw for draws.txt, and the source of each shader the frame uses
+void VKGSRender::frame_dump_draw(bool drawn)
+{
+	auto& d = m_frame_dump;
+	const auto regs = REGS(m_ctx);
+	const auto& clause = regs->current_draw_clause;
+
+	const auto shader_name = [&](const char* prefix, const auto* program) -> std::string
+	{
+		if (!program)
+		{
+			return fmt::format("%s-", prefix);
+		}
+
+		const std::string name = fmt::format("%s%u", prefix, program->id);
+
+		if (d.shaders.emplace(name).second)
+		{
+			fs::write_file(d.dir + name + ".glsl", fs::rewrite, program->shader.get_source());
+		}
+
+		return name;
+	};
+
+	// A skipped draw was never begun, so it has no range to count
+	fmt::append(d.draw_list, "%u%s prim %u, %u elements, %s %s", d.frame_draws + d.draws, drawn ? "" : " SKIPPED", static_cast<u32>(clause.primitive),
+		drawn ? clause.get_elements_count() : 0, shader_name("vp", m_vertex_prog), shader_name("fp", m_fragment_prog));
+	fmt::append(d.draw_list, ", scissor %u,%u %ux%u", regs->scissor_origin_x(), regs->scissor_origin_y(), regs->scissor_width(), regs->scissor_height());
+	fmt::append(d.draw_list, ", viewport scale %g %g %g offset %g %g %g", regs->viewport_scale_x(), regs->viewport_scale_y(), regs->viewport_scale_z(),
+		regs->viewport_offset_x(), regs->viewport_offset_y(), regs->viewport_offset_z());
+	fmt::append(d.draw_list, ", mask %d%d%d%d", regs->color_mask_r(0), regs->color_mask_g(0), regs->color_mask_b(0), regs->color_mask_a(0));
+
+	if (regs->blend_enabled())
+	{
+		fmt::append(d.draw_list, ", blend %u %u", static_cast<u32>(regs->blend_func_sfactor_rgb()), static_cast<u32>(regs->blend_func_dfactor_rgb()));
+	}
+
+	if (regs->alpha_test_enabled())
+	{
+		fmt::append(d.draw_list, ", alpha test %u %g", static_cast<u32>(regs->alpha_func()), regs->alpha_ref());
+	}
+
+	fmt::append(d.draw_list, "%s%s%s", regs->depth_test_enabled() ? ", depth test" : "", regs->stencil_test_enabled() ? ", stencil test" : "",
+		regs->cull_face_enabled() ? ", cull" : "");
+
+	if (const u32 clip = regs->clip_planes_mask())
+	{
+		fmt::append(d.draw_list, ", clip planes 0x%x", clip);
+	}
+
+	for (u32 i = 0; i < rsx::limits::fragment_textures_count; i++)
+	{
+		if (const auto& tex = regs->fragment_textures[i]; tex.enabled())
+		{
+			const auto* state = static_cast<vk::texture_cache::sampled_image_descriptor*>(m_fs_sampler_descriptors[i].get());
+
+			// A frame with more pictures than the limit is cut off before its last passes: ECC_DUMP_TEXTURES=0 saves only the targets
+			static const bool s_textures = [] { const char* v = ecc::debug_env("ECC_DUMP_TEXTURES"); return !v || *v != '0'; }();
+
+			// ECC_DUMP_TEXTURE=<offset> (hex): this one is saved in any case, also when it is a render target
+			static const u32 s_texture = [] { const char* v = ecc::debug_env("ECC_DUMP_TEXTURE"); return v ? static_cast<u32>(std::strtoul(v, nullptr, 16)) : umax; }();
+
+			if ((s_textures || tex.offset() == s_texture) && state && state->image_handle && (state->upload_context != rsx::texture_upload_context::framebuffer_storage || tex.offset() == s_texture) && !(state->image_handle->image()->aspect() & VK_IMAGE_ASPECT_DEPTH_BIT))
+			{
+				if (vk::image* img = state->image_handle->image(); d.textures.emplace(img->value).second)
+				{
+					d.pass_textures.push_back(img);
+					fmt::append(d.draw_list, "\n    new texture %u: 0x%x", ::size32(d.textures), tex.offset());
+				}
+			}
+			ecc::event_trace::add(ecc::event_trace::kind::bind, tex.offset(), tex.location(), i, state ? static_cast<u32>(state->upload_context) : 9);
+			fmt::append(d.draw_list, "\n    t%u 0x%x:%u %ux%u format 0x%x remap 0x%x%s", i, tex.offset(), tex.location(), tex.width(), tex.height(),
+				tex.format(), tex.remap(), state && state->image_handle ? fmt::format(", VkFormat %d", static_cast<int>(state->image_handle->image()->format())) : "");
+		}
+	}
+
+	d.draw_list += "\n";
+}
+
+void VKGSRender::frame_dump_geometry(u32 id, const vk::vertex_upload_info& info)
+{
+	auto& d = m_frame_dump;
+
+	if (d.draws > 4)
+	{
+		return;
+	}
+
+	const auto dump = [&](const char* what, vk::data_heap& heap, u64 offset, u32 size, bool floats)
+	{
+		const auto* src = static_cast<const u32*>(heap.map(offset, size));
+		fmt::append(d.draw_list, "    %s at 0x%x:", what, offset);
+
+		for (u32 i = 0; i < size / 4; i++)
+		{
+			floats ? fmt::append(d.draw_list, " %g", std::bit_cast<f32>(src[i])) : fmt::append(d.draw_list, " %08x", src[i]);
+		}
+
+		d.draw_list += "\n";
+		heap.unmap();
+	};
+
+	fmt::append(d.draw_list, "    geometry: draws %u of %u vertices, base %u, index offset %u, persistent 0x%x, volatile 0x%x, view 0x%x, parameters %u\n",
+		info.vertex_draw_count, info.allocated_vertex_count, info.first_vertex, info.vertex_index_offset, info.persistent_window_offset, info.volatile_window_offset,
+		m_texbuffer_view_size, m_draw_parameters_index);
+	dump("parameters", m_vertex_layout_ring_info, m_vertex_layout_dynamic_offset + 168u * id, 168, false);
+
+	if (info.volatile_window_offset != umax && m_volatile_attribute_storage)
+	{
+		dump("volatile", m_attrib_ring_info, m_volatile_attribute_storage->info.offset + info.volatile_window_offset, 128, false);
+	}
+
+	// The offsets count from the start of the bound range
+	dump("constants", m_transform_constants_ring_info, m_vertex_constants_buffer_info.offset + m_xform_constants_dynamic_offset, 80, true);
+	dump("context", m_vertex_env_ring_info, m_vertex_env_buffer_info.offset + m_vertex_env_dynamic_offset, 96, true);
+	dump("fragment constants", m_fragment_constants_ring_info, m_fragment_constants_buffer_info.offset + m_fragment_constants_dynamic_offset, 64, true);
+	dump("fragment context", m_fragment_env_ring_info, m_fragment_env_buffer_info.offset + m_fragment_env_dynamic_offset, 32, false);
+	dump("texture parameters", m_fragment_texture_params_ring_info, m_fragment_texture_params_buffer_info.offset + m_texture_parameters_dynamic_offset, 48, false);
+}
+
+// ECC_GPU_STEP=<flip>: from that flip on, the GPU finishes each draw before the next one is recorded. A driver that
+// loses the device says nothing about the reason; this names the draw and saves its shaders.
+void VKGSRender::gpu_step_after_draw()
+{
+	if (vk::gpu_trail::enabled())
+	{
+		if (m_vertex_prog) vk::gpu_trail::keep_source(fmt::format("vp%u", m_vertex_prog->id), m_vertex_prog->shader.get_source());
+		if (m_fragment_prog) vk::gpu_trail::keep_source(fmt::format("fp%u", m_fragment_prog->id), m_fragment_prog->shader.get_source());
+
+		const auto& clause = REGS(m_ctx)->current_draw_clause;
+		vk::gpu_trail::note(fmt::format(" [vp%u fp%u prim %u n %u target 0x%x]", m_vertex_prog ? m_vertex_prog->id : 0, m_fragment_prog ? m_fragment_prog->id : 0,
+			static_cast<u32>(clause.primitive), clause.get_elements_count(), m_ctx->fb.layout.color_addresses[0]));
+	}
+
+	static const s64 s_from = [] { const char* v = ecc::debug_env("ECC_GPU_STEP"); return v && *v ? std::strtoll(v, nullptr, 10) : -1; }();
+
+	// Screens of text have a thousand small draws and no depth buffer. Waiting for each takes half a second a frame.
+	if (s_from < 0 || static_cast<s64>(m_frame_dump_flips) < s_from || !m_ctx->fb.layout.zeta_address)
+	{
+		return;
+	}
+
+	const auto regs = REGS(m_ctx);
+	const std::string dir = fs::get_config_dir() + "captures/gpu_step/";
+	const u32 vp = m_vertex_prog ? m_vertex_prog->id : 0;
+	const u32 fp = m_fragment_prog ? m_fragment_prog->id : 0;
+	const std::string what = fmt::format("flip %u, vp%u fp%u, prim %u, scissor %ux%u, target 0x%x", m_frame_dump_flips, vp, fp,
+		static_cast<u32>(regs->current_draw_clause.primitive), regs->scissor_width(), regs->scissor_height(), m_ctx->fb.layout.color_addresses[0]);
+
+	// Before the wait: a lost device ends the emulation inside it
+	static atomic_t<u64> s_started{0};
+	static std::string s_what, s_vp, s_fp;
+	static const std::jthread s_watch([dir]
+	{
+		while (true)
+		{
+			std::this_thread::sleep_for(std::chrono::milliseconds(200));
+
+			if (const u64 started = s_started; started && get_system_time() - started > 1'500'000)
+			{
+				fs::create_path(dir);
+				fs::write_file(dir + "draw.txt", fs::rewrite, s_what);
+				fs::write_file(dir + "vp.glsl", fs::rewrite, s_vp);
+				fs::write_file(dir + "fp.glsl", fs::rewrite, s_fp);
+				rsx_log.error("GPU step: the GPU does not finish %s", s_what);
+				return;
+			}
+		}
+	});
+
+	s_what = what;
+	s_vp = m_vertex_prog ? m_vertex_prog->shader.get_source() : std::string();
+	s_fp = m_fragment_prog ? m_fragment_prog->shader.get_source() : std::string();
+	s_started = get_system_time();
+	flush_command_queue(true);
+	s_started = 0;
+}
+
 void VKGSRender::frame_dump_finish()
 {
 	auto& d = m_frame_dump;
+
+	fs::write_file(d.dir + "events.bin", fs::rewrite, ecc::event_trace::stop());
+
+	if (const u32 first = ecc::event_trace::g_memory_first, size = ecc::event_trace::g_memory_end - first; size)
+	{
+		fs::write_file(d.dir + "memory.bin", fs::rewrite, std::string(static_cast<const char*>(static_cast<const void*>(vm::get_super_ptr(first))), size));
+		fs::write_file(d.dir + "flushed.bin", fs::rewrite, ecc::event_trace::g_flushed);
+		fs::write_file(d.dir + "loaded.bin", fs::rewrite, ecc::event_trace::g_loaded);
+	}
+
+	if (!d.draw_list.empty())
+	{
+		fs::write_file(d.dir + "draws.txt", fs::rewrite, d.draw_list);
+	}
 
 	if (!d.stop_reason.empty())
 	{

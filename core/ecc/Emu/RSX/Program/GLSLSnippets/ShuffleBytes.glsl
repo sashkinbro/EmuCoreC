@@ -11,9 +11,9 @@ layout(%set, binding=%loc, std430) buffer ssbo{ uint data[]; };
 #define KERNEL_SIZE %ks
 
 // Generic swap routines
-#define bswap_u16(bits)     (bits & 0xFF) << 8 | (bits & 0xFF00) >> 8 | (bits & 0xFF0000) << 8 | (bits & 0xFF000000) >> 8
-#define bswap_u32(bits)     (bits & 0xFF) << 24 | (bits & 0xFF00) << 8 | (bits & 0xFF0000) >> 8 | (bits & 0xFF000000) >> 24
-#define bswap_u16_u32(bits) (bits & 0xFFFF) << 16 | (bits & 0xFFFF0000) >> 16
+)"
+#include "ByteSwap.glsl"
+R"(
 
 // Depth format conversions
 #define d24_to_f32(bits)             floatBitsToUint(float(bits) / 16777215.f)

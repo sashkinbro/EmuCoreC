@@ -34,8 +34,9 @@ R"(
 #define FMT_GL_BGR5_A1                0x99F0
 #define FMT_GL_RGBA4                  0x8056
 
-#define bswap_u16(bits) (bits & 0xFFu) << 8u | (bits & 0xFF00u) >> 8u | (bits & 0xFF0000u) << 8u | (bits & 0xFF000000u) >> 8u
-#define bswap_u32(bits) (bits & 0xFFu) << 24u | (bits & 0xFF00u) << 8u | (bits & 0xFF0000u) >> 8u | (bits & 0xFF000000u) >> 24u
+)"
+#include "ByteSwap.glsl"
+R"(
 
 layout(location=0) out vec4 outColor;
 

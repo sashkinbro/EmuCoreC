@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include "guest_writes.h"
+#include "util/event_trace.hpp"
 #include "util/types.hpp"
 #include "Utilities/geometry.h"
 #include "TextureUtils.h"
@@ -137,6 +139,7 @@ namespace rsx
 	{
 		rsx::context* ctx = nullptr; // Context owning the surface cache this surface belongs to
 		u64 last_use_tag = 0;         // tag indicating when this block was last confirmed to have been written to
+		u64 guest_copy_tag = 0;       // when guest memory last got a copy of this for the CPU, see guest_writes.h
 		u32 base_addr = 0;
 
 #if (ENABLE_SURFACE_CACHE_DEBUG)
@@ -204,6 +207,7 @@ namespace rsx
 		void reset()
 		{
 			texture_cache_metadata = {};
+			guest_copy_tag = 0;
 		}
 
 		template<rsx::surface_metrics Metrics = rsx::surface_metrics::pixels, typename T = u32>
@@ -496,6 +500,19 @@ namespace rsx
 			return true;
 		}
 #endif
+
+		// Guest memory has the contents now
+		void on_copied_to_guest()
+		{
+			guest_copy_tag = rsx::get_shared_tag();
+			sync_tag();
+		}
+
+		// The CPU wrote over the copy since then, and the GPU has added nothing
+		bool has_newer_guest_data() const
+		{
+			return is_guest_memory_newer(g_guest_writes.last(base_addr), guest_copy_tag, last_use_tag);
+		}
 
 		void invalidate_GPU_memory()
 		{

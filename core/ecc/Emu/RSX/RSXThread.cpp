@@ -491,7 +491,8 @@ namespace rsx
 			ar(v.attr, v.size, v.type, v.vertex_count, v.dword_count, v.data);
 		}
 
-		ar(ctx.draw_processor.m_element_push_buffer, ctx.fb.zcull_surface_active, ctx.fb.surface_info, ctx.fb.depth_surface_info, ctx.fb.layout);
+		ar(ctx.draw_processor.m_element_push_buffer, ctx.fb.zcull_surface_active, ctx.fb.surface_info, ctx.fb.depth_surface_info);
+		serialize_framebuffer_layout(ar, ctx.fb.layout, ar.is_writing() || version >= 10);
 		ar(ctx.display_buffers, ctx.display_buffers_count, ctx.current_display_buffer);
 		ar(ctx.in_begin_end, ctx.register_state->current_draw_clause);
 		ar(ctx.fw.label_addr, ctx.fw.main_mem_size, ctx.fw.rsx_event_port, ctx.fw.driver_info, ctx.fw.unsent_gcm_events);
@@ -922,6 +923,7 @@ namespace rsx
 
 		// Raise priority above other threads
 		thread_ctrl::scoped_priority high_prio(+1);
+		thread_ctrl::set_test_nice("ECC_NICE_RSX");
 
 		if (g_cfg.core.thread_scheduler != thread_scheduler_mode::os)
 		{

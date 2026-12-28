@@ -1548,7 +1548,7 @@ bool VKGSRender::present_frame(const rsx::display_flip_info_t& info)
 	// GPU timing is driven from the flip, the only place that corresponds to a real
 	// presented frame. collect() is non-blocking: anything the GPU has not finished is
 	// left for a later call rather than waited on.
-	if (g_cfg.video.rsx_profiler)
+	if (rsx::prof::enabled())
 	{
 		auto& timer = vk::get_gpu_timer();
 		timer.next_frame();
@@ -1557,12 +1557,12 @@ bool VKGSRender::present_frame(const rsx::display_flip_info_t& info)
 		// A collector that harvests nothing prints nothing, which reads exactly like a GPU
 		// doing nothing. Say so periodically instead, with enough state to tell which of the
 		// collection preconditions is the one not being met.
-		if (timer.collected_frames() < 300 && timer.flips() && (timer.flips() % 300) == 0)
+		if (timer.collected_frames() < 100 && timer.flips() && (timer.flips() % 100) == 0)
 		{
 			rsx_log.warning("[gpu_timer] no report yet: %s", timer.debug_state());
 		}
 
-		if (timer.collected_frames() >= 300)
+		if (timer.collected_frames() >= 100)
 		{
 			const auto ms = timer.per_frame_ms();
 			const auto counts = timer.event_counts();

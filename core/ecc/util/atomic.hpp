@@ -1425,6 +1425,21 @@ public:
 		return atomic_storage<type>::observe(m_data);
 	}
 
+	// Later reads and writes stay behind this one. Earlier reads may end up behind it too, which load() rules
+	// out with a barrier: for use right after an explicit fence.
+	type load_acquire() const
+	{
+#if defined(ARCH_ARM64) && defined(__clang__)
+		if constexpr (sizeof(type) <= 8 && std::has_single_bit(sizeof(type)))
+		{
+			get_uint_t<sizeof(type)> result;
+			__atomic_load(reinterpret_cast<const get_uint_t<sizeof(type)>*>(&m_data), &result, __ATOMIC_ACQUIRE);
+			return std::bit_cast<type>(result);
+		}
+#endif
+		return load();
+	}
+
 	// Atomically write data
 	void store(const type& rhs)
 	{

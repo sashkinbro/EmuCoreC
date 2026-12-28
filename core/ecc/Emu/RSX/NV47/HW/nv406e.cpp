@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "util/idle_wait.hpp"
+#include "util/event_trace.hpp"
 #include "stdafx.h"
 #include "nv406e.h"
 #include "nv47_sync.hpp"
@@ -64,6 +65,8 @@ namespace rsx
 
 			RSX(ctx)->last_sema_cmd = RSX(ctx)->fifo_ctrl->get_pos() - 4;
 			RSX(ctx)->last_sema_addr = addr;
+
+			ecc::event_trace::add(ecc::event_trace::kind::acquire, addr, sema == arg, arg);
 
 			if (sema == arg)
 			{

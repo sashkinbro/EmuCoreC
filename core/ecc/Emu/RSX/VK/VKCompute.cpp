@@ -11,6 +11,7 @@
 #include "VKHelpers.h"
 #include "VKRenderPass.h"
 #include "vkutils/buffer_object.h"
+#include "vkutils/gpu_trail.h"
 #include "VKPipelineCompiler.h"
 
 #define VK_MAX_COMPUTE_TASKS 8192   // Max number of jobs per frame
@@ -167,9 +168,6 @@ namespace vk
 			{
 				const std::string stem = std::string(directory) + "/" + m_debug_name;
 				std::ofstream(stem + ".comp") << m_src;
-				const auto words = m_shader.get_compiled();
-				std::ofstream(stem + ".spv", std::ios::binary).write(
-					reinterpret_cast<const char*>(words.data()), words.size() * sizeof(u32));
 			}
 
 			VkComputePipelineCreateInfo create_info
@@ -256,7 +254,18 @@ namespace vk
 		}
 
 		load_program(cmd);
+
+		if (gpu_trail::enabled())
+		{
+			gpu_trail::begin(cmd, fmt::format("dispatch %s %ux%ux%u", m_debug_name, invocations_x, invocations_y, invocations_z));
+		}
+
 		vkCmdDispatch(cmd, invocations_x, invocations_y, invocations_z);
+
+		if (gpu_trail::enabled())
+		{
+			gpu_trail::end(cmd);
+		}
 	}
 
 	void compute_task::run(const vk::command_buffer& cmd, u32 num_invocations)

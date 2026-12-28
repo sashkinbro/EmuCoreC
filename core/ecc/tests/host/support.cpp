@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "util/types.hpp"
+#include "util/logs.hpp"
 
 #include <cstdio>
 #include <cstdlib>
@@ -23,6 +24,18 @@ namespace fmt
 		std::fprintf(stderr, "%s:%u: index %llu out of %llu\n", loc.file_name(), static_cast<unsigned>(loc.line()),
 			static_cast<unsigned long long>(index), static_cast<unsigned long long>(size));
 		std::abort();
+	}
+}
+
+namespace logs
+{
+	registerer::registerer(channel&)
+	{
+	}
+
+	void message::broadcast(const char* fmt, const fmt_type_info*, ...) const
+	{
+		std::fprintf(stderr, "log: %s\n", fmt);
 	}
 }
 

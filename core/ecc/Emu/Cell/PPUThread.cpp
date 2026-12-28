@@ -24,6 +24,7 @@
 #include "Emu/android_app_state.h"
 #include "Emu/system_utils.hpp"
 #include "Emu/System.h"
+#include "PPUCompileBudget.h"
 #include "PPUThread.h"
 #include "PPUInterpreter.h"
 #include "PPUAnalyser.h"
@@ -4739,8 +4740,7 @@ struct jit_core_allocator
 	// how the process gets killed rather than how it finishes sooner.
 	static bool memory_is_tight()
 	{
-		const u64 avail = utils::get_avail_memory();
-		return avail != 0 && avail < (2048ull * 1024 * 1024);
+		return ppu_compile_budget::must_go_alone(utils::get_avail_memory());
 	}
 
 	// Below this the next module should not start at all yet.
@@ -4756,8 +4756,7 @@ struct jit_core_allocator
 	// nothing else.
 	static bool memory_is_critical()
 	{
-		const u64 avail = utils::get_avail_memory();
-		return avail != 0 && avail < (1024ull * 1024 * 1024);
+		return ppu_compile_budget::must_wait(utils::get_avail_memory());
 	}
 
 	// Give the system a chance to reclaim before starting another module. Bounded, because
@@ -4890,8 +4889,8 @@ struct jit_core_allocator
 				// A single large module must be able to make progress. Others wait
 				// without allocating an LLVM context. Pending reservations prevent
 				// several workers admitting themselves against the same free RAM.
-				if (!compile_memory_reserved || (!out_of_memory_seen && available >
-					(768ull << 20) + compile_memory_reserved + bytes && !too_many_mappings()))
+				if (!compile_memory_reserved || (!out_of_memory_seen && !too_many_mappings() &&
+					ppu_compile_budget::may_start(available, compile_memory_reserved, bytes)))
 				{
 					compile_memory_reserved += bytes;
 					return true;

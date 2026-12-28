@@ -210,6 +210,18 @@ namespace vk
 		optional_features_support.provoking_vertex_last = !!provoking_vertex_info.provokingVertexLast;
 		optional_features_support.shader_draw_parameters = !!shader_draw_parameters_info.shaderDrawParameters;
 
+		// ECC_EDS=0|1 is for a comparison
+		if (const char* v = ecc::debug_env("ECC_EDS"); v ? v[0] == '0' : !has_working_extended_dynamic_state(get_driver_vendor()))
+		{
+			optional_features_support.extended_dynamic_state = false;
+		}
+
+		// For a comparison: the parameters' index in a push constant
+		if (const char* v = ecc::debug_env("ECC_DRAW_PARAMS"); v && v[0] == '0')
+		{
+			optional_features_support.shader_draw_parameters = false;
+		}
+
 		// ECC: Mali r44p1 faults on the attachment feedback loop path.
 		//
 		// This driver blob (Mali-G615, driverInfo 'v1.r44p1-...') loses the GPU inside the
@@ -378,6 +390,10 @@ namespace vk
 
 		optional_features_support.shader_denorm_preserve_f32 = !!props12.shaderDenormPreserveFloat32;
 
+		// Asked for on its own: some drivers want one mode for all widths
+		optional_features_support.shader_denorm_preserve_f16 = !!props12.shaderDenormPreserveFloat16 &&
+			props12.denormBehaviorIndependence != VK_SHADER_FLOAT_CONTROLS_INDEPENDENCE_NONE;
+
 		if (descriptor_indexing_support)
 		{
 			if (descriptor_indexing_props.maxUpdateAfterBindDescriptorsInAllPools < 800'000)
@@ -501,13 +517,15 @@ namespace vk
 		// Qualcomm's shader compiler rejecting the SPIR-V generated with float16_t in it, and
 		// Mesa's compiler is a different compiler. Keep the version check for the proprietary
 		// driver, where it was measured, and let Turnip through on its own account.
-		constexpr u32 s_adreno_fp16_min_driver = (512u << 22) | (676u << 12) | 53u; // 512.676.53
-		const auto fp16_vendor = get_driver_vendor();
-		const bool adreno_fp16_ok =
-			fp16_vendor == driver_vendor::TURNIP ||
-			(fp16_vendor == driver_vendor::ADRENO && props.driverVersion >= s_adreno_fp16_min_driver);
+		//
+		// Mali: checked on r40p0 (Mali-G57), Spider-Man 3 in a fight. Emulated half floats are about 32
+		// operations for each value written, and there the GPU is what limits the frame rate.
+		//
+		// ECC_FP16=1|0 overrides it for a comparison.
+		const char* fp16_env = ecc::debug_env("ECC_FP16");
+		const bool native_fp16_ok = fp16_env ? fp16_env[0] == '1' : has_working_native_fp16(get_driver_vendor(), props.driverVersion);
 
-		if (!adreno_fp16_ok && is_MOBILE(get_driver_vendor()) && shader_types_support.allow_float16)
+		if (!native_fp16_ok && is_MOBILE(get_driver_vendor()) && shader_types_support.allow_float16)
 		{
 			// Adreno advertises shaderFloat16, but its shader compiler rejects the
 			// SPIR-V ECC generates with native float16_t in it -- every game

@@ -9,7 +9,9 @@ layout(local_size_x = %ws, local_size_y = 1, local_size_z = 1) in;
 #define IMAGE_LOCATION(x) (x + %loc)
 #define SSBO_LOCATION IMAGE_LOCATION(2)
 
-#define bswap_u32(bits) (bits & 0xFFu) << 24u | (bits & 0xFF00u) << 8u | (bits & 0xFF0000u) >> 8u | (bits & 0xFF000000u) >> 24u
+)"
+#include "ByteSwap.glsl"
+R"(
 
 layout(%set, binding=IMAGE_LOCATION(0)) uniform sampler2D depthData;
 layout(%set, binding=IMAGE_LOCATION(1)) uniform usampler2D stencilData;

@@ -715,6 +715,13 @@ namespace rsx
 		virtual void prepare_for_dma_transfers(commandbuffer_type&) = 0;
 		virtual void cleanup_after_dma_transfers(commandbuffer_type&) = 0;
 
+		// Reading guest memory can run the fault handler, which submits the commands being recorded and starts
+		// new ones. This is where recording goes on after such a read: `cmd`, unless it was submitted.
+		virtual commandbuffer_type& get_recording_commands(commandbuffer_type& cmd)
+		{
+			return cmd;
+		}
+
 	public:
 		void set_context(rsx::context* ctx) { m_ctx = ctx; }
 
@@ -1030,6 +1037,49 @@ namespace rsx
 			}
 			AUDIT(!ranges_to_protect_ro.overlaps(ranges_to_unprotect));
 
+			// Render targets copied out for the CPU stay write protected, see guest_writes.h. Not when they share a page
+			// with something that has a protection of its own.
+			std::vector<section_storage_type*> sections_to_watch;
+
+			for (auto* section : data.sections_to_flush)
+			{
+				ecc::event_trace::add(ecc::event_trace::kind::watch, section->get_section_base(), section->get_section_size(), 1, u32{data.cause.is_read()} | u32{data.cause.deferred_flush()} << 1 | u32{section->is_flushed()} << 2 | u32{section->is_dirty()} << 3 | static_cast<u32>(section->get_context()) << 8);
+			}
+
+			if (data.cause.is_cpu_read())
+			{
+				std::erase_if(data.sections_to_flush, [&](section_storage_type* section)
+				{
+					if (section->get_context() != texture_upload_context::framebuffer_storage || !section->is_flushed() || section->is_dirty())
+					{
+						return false;
+					}
+
+					for (const auto* set : { &data.sections_to_exclude, &data.sections_to_flush, &data.sections_to_unprotect })
+					{
+						for (const auto* other : *set)
+						{
+							if (other != section && other->get_locked_range().overlaps(section->get_locked_range()))
+							{
+								ecc::event_trace::add(ecc::event_trace::kind::watch, section->get_section_base(), section->get_section_size(), 2, other->get_section_base());
+								return false;
+							}
+						}
+					}
+
+					sections_to_watch.push_back(section);
+					return true;
+				});
+			}
+
+			// From no access to read only at once: no write can come in between
+			for (auto* section : sections_to_watch)
+			{
+				ranges_to_unprotect.exclude(section->get_locked_range());
+				section->watch();
+				ecc::event_trace::add(ecc::event_trace::kind::watch, section->get_section_base(), section->get_section_size(), 3);
+			}
+
 			// Unprotect and discard
 			protect_ranges(ranges_to_unprotect, utils::protection::rw);
 			protect_ranges(ranges_to_protect_ro, utils::protection::ro);
@@ -1185,7 +1235,15 @@ namespace rsx
 				for (auto &obj : trampled_set.sections)
 				{
 					auto &tex = *obj;
-					if (tex.overlaps(fault_range, section_bounds::locked_range))
+					if (tex.is_watched())
+					{
+						if (tex.inside(fault_range, section_bounds::locked_range))
+						{
+							tex.discard(/* set_dirty */ false);
+							result.num_discarded++;
+						}
+					}
+					else if (tex.overlaps(fault_range, section_bounds::locked_range))
 					{
 						if (cause == invalidation_cause::superseded_by_fbo &&
 							tex.is_flushable() &&
@@ -1253,6 +1311,28 @@ namespace rsx
 
 				const rsx::section_bounds bounds = tex.get_overlap_test_bounds();
 				const bool overlaps_fault_range = tex.overlaps(fault_range, bounds);
+
+				if (tex.is_watched() && tex.inside(trampled_set.invalidate_range, bounds))
+				{
+					// Several SPUs read a picture at once and all of them fault. The first one had it copied out, for the
+					// others there is nothing left to do, and the first write is still to come.
+					if (cause.is_cpu_read() && !trampled_set.sections.any(FN(x != &tex && x->is_flushable() && x->overlaps(tex.get_locked_range(), section_bounds::locked_range))))
+					{
+						result.sections_to_exclude.push_back(&tex);
+						result.num_excluded++;
+						continue;
+					}
+
+					// Only guest memory changes hands here, the section was given up at the flush. See guest_writes.h
+					if (!cause.is_read() && !cause.skip_fbos() && overlaps_fault_range)
+					{
+						g_guest_writes.add(tex.get_section_base(), rsx::get_shared_tag());
+						ecc::event_trace::add(ecc::event_trace::kind::watch, tex.get_section_base(), tex.get_section_size(), 4, fault_range.start);
+					}
+
+					result.sections_to_unprotect.push_back(&tex);
+					continue;
+				}
 
 				if (
 					// RO sections during a read invalidation can be ignored (unless there are flushables in trampled_set, since those could overwrite RO data)
@@ -2068,6 +2148,12 @@ namespace rsx
 			auto* region_ptr = find_cached_texture(rsx_range, { .gcm_format = RSX_GCM_FORMAT_IGNORED }, false, false, false);
 			if (region_ptr && region_ptr->is_locked() && region_ptr->get_context() == texture_upload_context::framebuffer_storage)
 			{
+				if (region_ptr->is_watched())
+				{
+					region_ptr->unprotect();
+					return;
+				}
+
 				ensure(region_ptr->get_protection() == utils::protection::no);
 				region_ptr->discard(false);
 			}
@@ -2198,6 +2284,41 @@ namespace rsx
 				invalidate_range_impl_base(cmd, data.fault_range, data.cause.undefer(), on_data_transfer_completed, std::forward<Args>(extras)...);
 			}
 
+			return true;
+		}
+
+		// Completes a deferred flush when every section was copied by commands the GPU has received already, so
+		// nothing has to be recorded. Otherwise changes nothing and returns false: flush_all has to do it.
+		template <typename ...Args>
+		bool flush_submitted(commandbuffer_type& cmd, thrashed_set& data, Args&&... extras)
+		{
+			std::lock_guard lock(m_cache_mutex);
+
+			AUDIT(data.cause.deferred_flush());
+			AUDIT(!data.flushed);
+
+			if (m_cache_update_tag.load() != data.cache_tag)
+			{
+				return false;
+			}
+
+			for (const auto& surface : data.sections_to_flush)
+			{
+				if (!surface->is_transfer_submitted())
+				{
+					return false;
+				}
+
+				// The same rule as in flush_set
+				if (surface->get_memory_read_flags() == rsx::memory_read_flags::flush_always &&
+					m_ctx->ROP_sync_timestamp > surface->get_sync_timestamp())
+				{
+					return false;
+				}
+			}
+
+			flush_set(cmd, data, {}, std::forward<Args>(extras)...);
+			unprotect_set(data);
 			return true;
 		}
 
@@ -3392,18 +3513,19 @@ namespace rsx
 #else
 			lock.upgrade();
 #endif
+			commandbuffer_type& open_cmd = get_recording_commands(cmd);
 
 			// Invalidate
 			const address_range32 tex_range = address_range32::start_length(attributes.address, tex_size);
-			invalidate_range_impl_base(cmd, tex_range, invalidation_cause::read, {}, std::forward<Args>(extras)...);
+			invalidate_range_impl_base(open_cmd, tex_range, invalidation_cause::read, {}, std::forward<Args>(extras)...);
 
 			// Upload from CPU. Note that sRGB conversion is handled in the FS
 #if defined(__APPLE__) || defined(__ANDROID__)
 			// The level count is the one capped after validation
-			auto uploaded = upload_image_from_cpu(cmd, tex_range, attributes.width, attributes.height, attributes.depth, attributes.mipmaps, attributes.pitch, attributes.gcm_format,
+			auto uploaded = upload_image_from_cpu(open_cmd, tex_range, attributes.width, attributes.height, attributes.depth, attributes.mipmaps, attributes.pitch, attributes.gcm_format,
 				texture_upload_context::shader_read, subresources_layout, extended_dimension, attributes.swizzled);
 #else
-			auto uploaded = upload_image_from_cpu(cmd, tex_range, attributes.width, attributes.height, attributes.depth, tex.get_exact_mipmap_count(), attributes.pitch, attributes.gcm_format,
+			auto uploaded = upload_image_from_cpu(open_cmd, tex_range, attributes.width, attributes.height, attributes.depth, tex.get_exact_mipmap_count(), attributes.pitch, attributes.gcm_format,
 				texture_upload_context::shader_read, subresources_layout, extended_dimension, attributes.swizzled);
 #endif
 
@@ -3789,6 +3911,15 @@ namespace rsx
 
 					if (section.matches(test_range))
 					{
+						if (section.is_locked() && section.is_synchronized())
+						{
+							// Guest memory has, or is about to get, the picture as it was before this blit. Games copy
+							// in strips of 4 KB, and the read-back after a blit is made ahead of time, so it can come
+							// before the last strip: without this the strip never reached guest memory, and the SPUs
+							// of The Last of Us made a flashing block out of what lay there.
+							section.reprotect(utils::protection::no);
+						}
+
 						section.touch(m_cache_update_tag);
 						update_cache_tag();
 

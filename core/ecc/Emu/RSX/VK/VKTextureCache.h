@@ -5,9 +5,11 @@
 #pragma once
 
 #include "VKDMA.h"
+#include "util/event_trace.hpp"
 #include "VKRenderTargets.h"
 #include "VKResourceManager.h"
 #include "VKRenderPass.h"
+#include "submit_serial.h"
 #include "vkutils/image_helpers.h"
 
 #include "../Common/texture_cache.h"
@@ -23,6 +25,7 @@ namespace vk
 {
 	class cached_texture_section;
 	class texture_cache;
+	struct command_buffer_chunk;
 
 	struct texture_cache_traits
 	{
@@ -47,6 +50,9 @@ namespace vk
 		// DMA relevant data
 		std::unique_ptr<vk::event> dma_fence;
 
+		// When the last copy was recorded, see vk::g_primary_submits
+		u64 dma_serial = 0;
+
 		// Set by dma_transfer when the readback byteswap was deferred to the CPU instead of run as
 		// a compute dispatch. Zero means the GPU already did it (or none was needed).
 		u8 deferred_cpu_byteswap_element_size = 0;
@@ -55,6 +61,12 @@ namespace vk
 
 	public:
 		using baseclass::cached_texture_section;
+
+		// The copy to guest memory needs nothing more from the RSX thread
+		bool is_transfer_submitted() const
+		{
+			return synchronized && vk::g_primary_submits.is_submitted(dma_serial);
+		}
 
 		void create(u16 w, u16 h, u16 depth, u16 mipmaps, vk::image* image, u32 rsx_pitch, bool managed, u32 gcm_format, bool pack_swap_bytes = false)
 		{
@@ -325,7 +337,9 @@ namespace vk
 				flush_length = std::min(max_content_size, available_tile_size);
 			}
 
+			ecc::event_trace::add(ecc::event_trace::kind::flush, range.start, flush_length, static_cast<u32>(context));
 			vk::flush_dma(range.start, flush_length);
+			ecc::event_trace::add(ecc::event_trace::kind::flush_done, range.start, flush_length, static_cast<u32>(context));
 
 			// Byteswap on the CPU rather than with a compute dispatch.
 			//
@@ -362,6 +376,11 @@ namespace vk
 				}
 
 				deferred_cpu_byteswap_element_size = 0;
+			}
+
+			if constexpr (ecc::debug_tools)
+			{
+				ecc::event_trace::flushed(range.start, flush_length, static_cast<const char*>(static_cast<const void*>(vm::get_super_ptr(range.start))));
 			}
 
 #if DEBUG_DMA_TILING
@@ -580,6 +599,7 @@ namespace vk
 		vk::gpu_formats_support m_formats_support;
 		VkQueue m_submit_queue;
 		vk::data_heap* m_texture_upload_heap;
+		vk::command_buffer_chunk* const* m_primary_commands = nullptr;
 
 		// Stuff that has been dereferenced by the GPU goes into these
 		const u32 max_cached_image_pool_size = 256;
@@ -646,10 +666,13 @@ namespace vk
 
 		void cleanup_after_dma_transfers(vk::command_buffer& cmd) override;
 
+		vk::command_buffer& get_recording_commands(vk::command_buffer& cmd) override;
+
 	public:
 		using baseclass::texture_cache;
 
-		void initialize(vk::render_device& device, VkQueue submit_queue, vk::data_heap& upload_heap);
+		// primary_commands: where the renderer keeps the command buffer it records to
+		void initialize(vk::render_device& device, VkQueue submit_queue, vk::data_heap& upload_heap, vk::command_buffer_chunk* const* primary_commands);
 
 		void destroy() override;
 

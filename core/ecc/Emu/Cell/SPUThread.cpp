@@ -3,9 +3,15 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/event_trace.hpp"
 #include "util/debug_tools.hpp"
 #include <charconv>
 #include <cstring>
+#ifdef __ANDROID__
+#include <fcntl.h>
+#include <time.h>
+#include <unistd.h>
+#endif
 #include "Utilities/JIT.h"
 #include "Utilities/date_time.h"
 #ifdef __APPLE__
@@ -33,6 +39,7 @@
 #include "Emu/Cell/SPUThread.h"
 #include "Emu/RSX/rsx_profiler.h"
 #include "Emu/Cell/SPURecompiler.h"
+#include "Emu/Cell/SPULineCommit.h"
 #include "Emu/Cell/timers.hpp"
 
 #include "Emu/RSX/Core/RSXReservationLock.hpp"
@@ -1875,6 +1882,10 @@ void spu_thread::cpu_task()
 #endif
 	start_time = 0;
 
+#ifdef __ANDROID__
+	step_pulse.tid = static_cast<u32>(gettid());
+#endif
+
 	// Get next PC and SPU Interrupt status
 	pc = status_npc.load().npc;
 
@@ -3053,6 +3064,8 @@ void spu_thread::do_dma_transfer(spu_thread* _this, const spu_mfc_cmd& args, u8*
 	u32 eal = args.eal;
 	u32 lsa = args.lsa & 0x3ffff;
 
+	ecc::event_trace::add(ecc::event_trace::kind(is_get ? 0 : 1), eal, args.size, lsa, _this ? _this->lv2_id : 0);
+
 	// The SPU half of the PPU store watch. A SPURS job signals completion by writing a flag in
 	// main memory, which reaches it as a PUT and through none of the paths a PPU store takes,
 	// so a field with no PPU writer is expected to turn up here.
@@ -4018,6 +4031,8 @@ bool spu_thread::do_list_transfer(spu_mfc_cmd& args)
 
 	perf_meter<"MFC_LIST"_u64> perf0(nullptr);
 
+	keep_step(!(args.cmd & MFC_GET_CMD));
+
 	// Amount of elements to fetch in one go
 	constexpr u32 fetch_size = 6;
 
@@ -4087,6 +4102,15 @@ bool spu_thread::do_list_transfer(spu_mfc_cmd& args)
 			std::memcpy(&items[sizeof(v128) / sizeof(list_element) * 0], &data0, sizeof(v128));
 			std::memcpy(&items[sizeof(v128) / sizeof(list_element) * 1], &data1, sizeof(v128));
 			std::memcpy(&items[sizeof(v128) / sizeof(list_element) * 2], &data2, sizeof(v128));
+
+			if constexpr (ecc::debug_tools)
+			{
+				// The inlined copies below do not get to do_dma_transfer
+				for (u32 i = 0; i < std::min(fetch_size, arg_size / 8); i++)
+				{
+					ecc::event_trace::add((transfer.cmd & MFC_GET_CMD) ? ecc::event_trace::kind::spu_get : ecc::event_trace::kind::spu_put, items[i].ea, items[i].ts & ts_mask, arg_lsa, lv2_id);
+				}
+			}
 
 			u32 s_size = data0._u32[0];
 
@@ -4678,6 +4702,156 @@ std::string spu_putllc_barrier_sites()
 	return out;
 }
 
+#ifdef __ANDROID__
+namespace
+{
+	struct step_host
+	{
+		lv2_spu_group& group;
+		const u64 ticks_per_us;
+
+		u64 now() const
+		{
+			return utils::get_tsc() / ticks_per_us;
+		}
+
+		u64 seen(u32 i) const
+		{
+			const auto& spu = group.threads[i];
+			return spu ? spu->step_pulse.seen.observe() : 0;
+		}
+
+		// Ready to run, and the time it has run for stands still
+		bool has_no_core(u32 i) const
+		{
+			const u32 tid = group.threads[i]->step_pulse.tid.observe();
+			const clockid_t clock = static_cast<clockid_t>((~tid << 3) | 6); // what pthread_getcpuclockid makes of a thread
+
+			timespec before{}, after{};
+
+			if (!tid || clock_gettime(clock, &before) != 0)
+			{
+				return false;
+			}
+
+			char text[128];
+			std::snprintf(text, sizeof(text), "/proc/self/task/%u/stat", tid);
+
+			const int file = ::open(text, O_RDONLY | O_CLOEXEC);
+
+			if (file < 0)
+			{
+				return false;
+			}
+
+			const auto size = ::read(file, text, sizeof(text) - 1);
+			::close(file);
+			text[size > 0 ? size : 0] = 0;
+
+			// "<tid> (<name>) <state> ..."
+			const char* state = std::strrchr(text, ')');
+
+			if (!state || state[1] != ' ' || clock_gettime(clock, &after) != 0)
+			{
+				return false;
+			}
+
+			const bool stands = before.tv_sec == after.tv_sec && before.tv_nsec == after.tv_nsec;
+			ecc::event_trace::add(ecc::event_trace::kind::step, tid, static_cast<u32>(now() - seen(i)), static_cast<u8>(state[2]), stands);
+			return state[2] == 'R' && stands;
+		}
+
+		void pause() const
+		{
+			// Asleep, so that this core is free for it
+			const timespec time{0, 50'000};
+			nanosleep(&time, nullptr);
+		}
+	};
+}
+#endif
+
+// See SPUKeepStep.h. ECC_SPU_STEP=0|1 in driver_env.txt is for a comparison.
+void spu_thread::keep_step([[maybe_unused]] bool is_write)
+{
+#ifdef __ANDROID__
+	static const char* const s_env = ecc::debug_env("ECC_SPU_STEP");
+
+	if (!group || !(s_env ? s_env[0] == '1' : g_cfg.core.spu_keep_step.get())) [[likely]]
+	{
+		return;
+	}
+
+	static const u64 s_ticks_per_us = std::max<u64>(utils::get_tsc_freq() / 1'000'000, 1);
+
+	step_host host{*group, s_ticks_per_us};
+	step_pulse.seen.release(host.now());
+
+	if (!is_write)
+	{
+		return;
+	}
+
+	if (const u64 waited = step_watcher.wait_for_others(host, index, ::size32(group->threads)); waited > 100)
+	{
+		step_pulse.seen.release(host.now());
+
+		if constexpr (ecc::debug_tools)
+		{
+			static atomic_t<u64> s_waits{0}, s_time{0};
+			const u64 time = s_time += waited;
+
+			if (const u64 count = ++s_waits; count % 256 == 0)
+			{
+				spu_log.success("Kept step with other SPUs %u times, for %u ms in all", count, time / 1000);
+			}
+		}
+	}
+#endif
+}
+
+// See SPUIdlePoll.h. ECC_SPU_IDLE_SLEEP=0 in driver_env.txt turns it off.
+void spu_thread::on_putllc_success(bool changed)
+{
+	static const bool s_enabled = [] { const char* v = ecc::debug_env("ECC_SPU_IDLE_SLEEP"); return !(v && v[0] == '0'); }();
+
+	if (!group || !s_enabled)
+	{
+		return;
+	}
+
+	static const u64 s_ticks_per_us = std::max<u64>(utils::get_tsc_freq() / 1'000'000, 1);
+
+	auto& idle = group->idle_poll;
+
+	switch (changed ? idle_poll.on_work(idle, index) : idle_poll.on_unchanged(idle, index, utils::get_tsc() / s_ticks_per_us))
+	{
+	case spu_idle::action::none:
+	{
+		return;
+	}
+	case spu_idle::action::wake_others:
+	{
+		idle.wakeups++;
+		idle.wakeups.notify_all();
+		return;
+	}
+	case spu_idle::action::sleep:
+	{
+		const u32 wakeups = idle.wakeups;
+
+		state += cpu_flag::wait;
+		idle.sleepers++;
+		idle.wakeups.wait(wakeups, atomic_wait_timeout{spu_idle::max_sleep * 1000});
+		idle.sleepers--;
+		static_cast<void>(test_stopped());
+
+		idle_poll.on_sleep_end(utils::get_tsc() / s_ticks_per_us);
+		return;
+	}
+	}
+}
+
 bool spu_thread::do_putllc(const spu_mfc_cmd& args)
 {
 	const ppu_watch_putll_report watch_report_{*this, args.eal, "PUTLLC"};
@@ -4923,36 +5097,16 @@ bool spu_thread::do_putllc(const spu_mfc_cmd& args)
 			}
 
 #ifdef ARCH_ARM64
-			// A store that changes one 16-byte chunk commits with a 16-byte compare-and-swap under the
-			// range lock, then rereads the line. Any other chunk changed since the comparison means a
-			// plain store raced it, so the swap is undone and the store fails as the full lock would.
+			// See SPULineCommit.h. The range lock keeps the page protection protocol.
 			// ECC_PUTLLC_CHUNK=0 in driver_env.txt turns this off.
 			static const bool s_chunk_commit = [] { const char* v = ecc::debug_env("ECC_PUTLLC_CHUNK"); return !(v && v[0] == '0'); }();
 
 			if (diff16_pos != umax && s_chunk_commit)
 			{
 				vm::range_lock<128>(range_lock, addr, 128);
-
-				u128 expected = *cast_as_const(rdata, diff16_pos);
-
-				if (!cmp_rdata(rdata, super_data) || !atomic_storage<u128>::compare_exchange(*cast_as(super_data, diff16_pos), expected, *cast_as_const(to_write, diff16_pos)))
-				{
-					range_lock->release(0);
-					return false;
-				}
-
-				if (cmp_rdata(to_write, super_data))
-				{
-					range_lock->release(0);
-					return true;
-				}
-
-				u128 committed = *cast_as_const(to_write, diff16_pos);
-				const bool undone = atomic_storage<u128>::compare_exchange(*cast_as(super_data, diff16_pos), committed, *cast_as_const(rdata, diff16_pos));
+				const bool ok = spu_line::commit_chunk(reinterpret_cast<u8*>(&super_data), reinterpret_cast<const u8*>(&rdata), reinterpret_cast<const u8*>(&to_write), diff16_pos);
 				range_lock->release(0);
-
-				// Not undone means a later store already replaced the chunk, so the commit stood
-				return !undone;
+				return ok;
 			}
 
 #endif
@@ -4984,6 +5138,8 @@ bool spu_thread::do_putllc(const spu_mfc_cmd& args)
 		return success;
 	}())
 	{
+		const bool changed = raddr != 0;
+
 		if (raddr)
 		{
 			// Always notify.
@@ -5033,6 +5189,7 @@ bool spu_thread::do_putllc(const spu_mfc_cmd& args)
 
 		putllc_fail_streak = 0;
 		perf0.reset();
+		on_putllc_success(changed);
 		return true;
 	}
 	else
@@ -5741,6 +5898,13 @@ static u64 getllar_loop_window_ticks()
 }
 
 // Counts the spins the limit above ends, for a line in the log every ten seconds or more.
+static u32 getllar_busy_percentage()
+{
+	// For a comparison
+	static const char* s_percent = ecc::debug_env("ECC_GETLLAR_BUSY");
+	return s_percent ? std::min<u32>(std::atoi(s_percent), 100) : static_cast<u32>(g_cfg.core.spu_getllar_busy_waiting_percentage);
+}
+
 static atomic_t<u32> s_getllar_spins_ended{0};
 static atomic_t<u64> s_getllar_spins_report_us{0};
 
@@ -5763,7 +5927,7 @@ static void note_getllar_spin_ended()
 	}
 }
 
-u32 evaluate_spin_optimization(std::span<u8> stats, u64 evaluate_time, const cfg::uint<0, 100>& wait_percent, bool inclined_for_responsiveness = false)
+u32 evaluate_spin_optimization(std::span<u8> stats, u64 evaluate_time, u32 wait_percent, bool inclined_for_responsiveness = false)
 {
 	ensure(stats.size() >= 2 && stats.size() <= 16);
 
@@ -5976,7 +6140,7 @@ bool spu_thread::process_mfc_cmd()
 					// Need to check twice for it to be accurate, the code is before and not after this check for:
 					// 1. Reduce time between reservation accesses so TSX panelty would be lowered
 					// 2. Increase the chance of change detection: if GETLLAR has been called again new data is probably wanted
-					if (rdata_fence() && this_time == res && cmp_rdata(rdata, data))
+					if (rdata_fence() && this_time == res.load_acquire() && cmp_rdata(rdata, data))
 					{
 						if (this_time != rtime)
 						{
@@ -6081,7 +6245,7 @@ bool spu_thread::process_mfc_cmd()
 									auto& history = getllar_wait_time[(addr % SPU_LS_SIZE) / 128];
 
 									getllar_busy_waiting_switch =
-										evaluate_spin_optimization({ history.data(), history.size() }, getllar_evaluate_time, g_cfg.core.spu_getllar_busy_waiting_percentage);
+										evaluate_spin_optimization({ history.data(), history.size() }, getllar_evaluate_time, getllar_busy_percentage());
 								}
 								else
 								{
@@ -6183,7 +6347,7 @@ bool spu_thread::process_mfc_cmd()
 						// Quick check if there were reservation changes
 						const u64 new_time = res;
 
-						if (new_time % 128 == 0 && cmp_rdata(rdata, data) && rdata_fence() && res == new_time && cmp_rdata(rdata, data))
+						if (new_time % 128 == 0 && cmp_rdata(rdata, data) && rdata_fence() && res.load_acquire() == new_time && cmp_rdata(rdata, data))
 						{
 							if (g_cfg.core.mfc_debug)
 							{
@@ -6346,7 +6510,6 @@ bool spu_thread::process_mfc_cmd()
 			}
 
 			mov_rdata(rdata, data);
-			atomic_fence_acquire();
 
 			// The snapshot is only valid if these loads are bracketed by the two timestamp
 			// reads. x86-TSO gives that for free; on a weakly ordered machine the copy above
@@ -6354,7 +6517,7 @@ bool spu_thread::process_mfc_cmd()
 			// belongs to a later epoch. The PPU LARX path already fences here.
 			atomic_fence_acquire();
 
-			if (u64 time0 = vm::reservation_acquire(addr); ntime != time0)
+			if (u64 time0 = vm::reservation_acquire(addr).load_acquire(); ntime != time0)
 			{
 				// Reservation data has been modified recently
 				if (time0 & vm::rsrv_unique_lock) i += 12;
@@ -6622,6 +6785,8 @@ bool spu_thread::process_mfc_cmd()
 			std::memcpy(dump.data, _ptr<u8>(ch_mfc_cmd.lsa & 0x3ff80), 128);
 		}
 
+		// The ordered read of the state is needed: it waits until the store above is visible, so a GET after this
+		// PUTLLC cannot read memory from before it. The console finishes one before it starts the other.
 		static_cast<void>(test_stopped());
 		return true;
 	}

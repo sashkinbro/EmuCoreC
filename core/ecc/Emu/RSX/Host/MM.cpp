@@ -4,6 +4,7 @@
 
 #include "stdafx.h"
 #include "MM.h"
+#include "util/event_trace.hpp"
 #include <array>
 #include <atomic>
 #include <Emu/RSX/Common/simple_array.hpp>
@@ -92,6 +93,7 @@ namespace rsx
 		{
 			auto& block = g_deferred_mprotect_queue[i];
 			ensure(block.range.valid());
+			ecc::event_trace::add(ecc::event_trace::kind::protect, static_cast<u32>(block.range.start - reinterpret_cast<u64>(vm::base(0))), static_cast<u32>(block.range.length()), static_cast<u32>(block.prot));
 
 			utils::memory_protect(reinterpret_cast<void*>(block.range.start), block.range.length(), block.prot);
 			mm_track_protection(block.range.start, block.range.length(), block.prot);
@@ -217,12 +219,14 @@ namespace rsx
 				}
 			}
 
+			ecc::event_trace::add(ecc::event_trace::kind::protect, static_cast<u32>(reinterpret_cast<u64>(ptr) - reinterpret_cast<u64>(vm::base(0))), static_cast<u32>(length), static_cast<u32>(prot));
 			utils::memory_protect(ptr, length, prot);
 			mm_track_protection(reinterpret_cast<u64>(ptr), length, prot);
 			return;
 		}
 
 		// No, Ro, etc.
+		ecc::event_trace::add(ecc::event_trace::kind::defer, static_cast<u32>(reinterpret_cast<u64>(ptr) - reinterpret_cast<u64>(vm::base(0))), static_cast<u32>(length), static_cast<u32>(prot));
 		mm_defer_mprotect_internal(start, length, prot);
 		mm_track_protection(start, length, prot);
 	}
@@ -243,6 +247,7 @@ namespace rsx
 			}
 		}
 
+		ecc::event_trace::add(ecc::event_trace::kind::protect, static_cast<u32>(reinterpret_cast<u64>(ptr) - reinterpret_cast<u64>(vm::base(0))), static_cast<u32>(length), static_cast<u32>(prot));
 		utils::memory_protect(ptr, length, prot);
 		mm_track_protection(start, length, prot);
 #else

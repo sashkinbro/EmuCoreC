@@ -3,6 +3,7 @@
 // Copyright (C) 2026 EmuCore Team and the original authors, see NOTICE.
 
 #include "stdafx.h"
+#include "util/event_trace.hpp"
 #include "Emu/RSX/RSXOffload.h"
 #include "nv3089.h"
 
@@ -587,9 +588,25 @@ namespace rsx
 			const u16 out_w = REGS(ctx)->blit_engine_output_width();
 			const u16 out_h = REGS(ctx)->blit_engine_output_height();
 
-			// Lock here. RSX cannot execute any locking operations from this point, including ZCULL read barriers
 			const u32 read_length = src.pitch * src.height;
 			const u32 write_length = dst.pitch * dst.clip_height;
+			ecc::event_trace::add(ecc::event_trace::kind::blit, dst.rsx_address, write_length, src.rsx_address, read_length);
+
+			if (!g_cfg.video.force_cpu_blit_processing &&
+				(dst.dma == CELL_GCM_CONTEXT_DMA_MEMORY_FRAME_BUFFER || src.dma == CELL_GCM_CONTEXT_DMA_MEMORY_FRAME_BUFFER))
+			{
+				// Lock here. RSX cannot execute any locking operations from this point, including ZCULL read barriers
+				auto res = ::rsx::reservation_lock<true>(
+					dst.rsx_address, write_length,
+					src.rsx_address, read_length);
+
+				if (RSX(ctx)->renderer()->scaled_image_from_memory(src, dst, in_inter == blit_engine::transfer_interpolator::foh))
+				{
+					// HW-accelerated blit
+					return;
+				}
+			}
+
 #ifdef __ANDROID__
 			// A CPU blit can touch RSX-protected source or destination pages. Resolve
 			// them on the normal RSX stack before entering memcpy/tiled conversion;
@@ -598,20 +615,14 @@ namespace rsx
 			// Resolve the destination first: its invalidation can flush/re-protect
 			// texture-cache ranges which overlap the source. Prepare the source last,
 			// immediately before taking the reservation and starting the blit.
+			// Only now, when the GPU has turned the blit down: bringing a render target back to guest memory
+			// waits for the GPU. The Last of Us spent 150 ms of every frame on that for 21 blits.
 			prepare_guest_write(dst.rsx_address, write_length);
 			prepare_guest_read(src.rsx_address, read_length);
 #endif
 			auto res = ::rsx::reservation_lock<true>(
 				dst.rsx_address, write_length,
 				src.rsx_address, read_length);
-
-			if (!g_cfg.video.force_cpu_blit_processing &&
-				(dst.dma == CELL_GCM_CONTEXT_DMA_MEMORY_FRAME_BUFFER || src.dma == CELL_GCM_CONTEXT_DMA_MEMORY_FRAME_BUFFER) &&
-				RSX(ctx)->renderer()->scaled_image_from_memory(src, dst, in_inter == blit_engine::transfer_interpolator::foh))
-			{
-				// HW-accelerated blit
-				return;
-			}
 
 			// Conservative MM flush
 			rsx::simple_array<utils::address_range64> flush_mm_ranges =

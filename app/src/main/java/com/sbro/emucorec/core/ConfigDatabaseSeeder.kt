@@ -28,9 +28,16 @@ object ConfigDatabaseSeeder {
     private const val TAG = "EmuCoreC-ConfigDb"
     private const val ASSET_NAME = "rpcs3_config_db.json"
     private const val VERSION_NAME = ".version"
-    private const val LOCAL_REVISION = 2
+    private const val LOCAL_REVISION = 3
 
     private val coreOverrides = buildMap {
+        // The Last of Us: its SPUs share the lighting of a frame and rely on running at the same pace. With fewer
+        // cores than SPUs some fall behind, and blocks of the picture flash.
+        listOf(
+            "BCES01584", "BCES01585", "BCUS98174", "BCAS20270", "BCJS37010", "NPEA00435", "NPEA00454", "NPEA00521",
+            "NPEA90122", "NPHA80243", "NPHA80246", "NPJM00012", "NPUA30134", "NPUA70257", "NPUA81175",
+        )
+            .forEach { put(it, mapOf("SPU Keep In Step" to "true")) }
         listOf("BLUS31202", "BLES01885", "BLES01886", "BLUS30778", "BLES01329", "BLES01330")
             .forEach { put(it, mapOf("Accurate SPU Reservations" to "false")) }
         listOf("BLUS30490", "BLES00875", "BLJM60180", "BLUD80019")

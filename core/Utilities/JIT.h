@@ -538,6 +538,12 @@ struct jit_obj_cache_stats
 	atomic_t<u64> evicted{0};
 	atomic_t<u64> validate_ns{0};
 	atomic_t<u64> walk_ns{0};
+
+	// Time of all threads together in each step of getting a function ready
+	atomic_t<u64> analyse_ns{0};
+	atomic_t<u64> ir_ns{0};
+	atomic_t<u64> object_ns{0};
+	atomic_t<u64> publish_ns{0};
 #if defined(__ANDROID__) || defined(__APPLE__)
 	// Set once free space fell under the write margin; no more objects are written this boot.
 	atomic_t<bool> disk_low{false};

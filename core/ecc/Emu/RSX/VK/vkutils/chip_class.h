@@ -95,9 +95,9 @@ namespace vk
 	static inline bool is_AMD(chip_class chip) { return chip >= chip_class::AMD_gcn_generic && chip < chip_class::_AMD_ENUM_MAX_; }
 	static inline bool is_INTEL(chip_class chip) { return chip >= chip_class::INTEL_generic && chip < chip_class::_INTEL_ENUM_MAX_; }
 
-	static inline bool is_NVIDIA(driver_vendor vendor) { return vendor == driver_vendor::NVIDIA || vendor == driver_vendor::NVK; }
-	static inline bool is_AMD(driver_vendor vendor) { return vendor == driver_vendor::AMD || vendor == driver_vendor::RADV; }
-	static inline bool is_INTEL(driver_vendor vendor) { return vendor == driver_vendor::INTEL || vendor == driver_vendor::ANV; }
+	static constexpr bool is_NVIDIA(driver_vendor vendor) { return vendor == driver_vendor::NVIDIA || vendor == driver_vendor::NVK; }
+	static constexpr bool is_AMD(driver_vendor vendor) { return vendor == driver_vendor::AMD || vendor == driver_vendor::RADV; }
+	static constexpr bool is_INTEL(driver_vendor vendor) { return vendor == driver_vendor::INTEL || vendor == driver_vendor::ANV; }
 
 	/// Adreno, either driver. Turnip and the proprietary stack differ in
 	/// extension support but share the same tiler architecture, so most tuning
@@ -117,5 +117,41 @@ namespace vk
 		       vendor == driver_vendor::POWERVR || vendor == driver_vendor::XCLIPSE ||
 		       vendor == driver_vendor::BROADCOM || vendor == driver_vendor::VERISILICON ||
 		       vendor == driver_vendor::V3DV;
+	}
+
+	// Mobile drivers whose compiler takes shaders with half floats. Others report the feature and then refuse
+	// every pipeline. The versions are the oldest ones seen working; each vendor numbers its own way.
+	constexpr bool has_working_native_fp16(driver_vendor vendor, u32 driver_version)
+	{
+		switch (vendor)
+		{
+		case driver_vendor::TURNIP: return true;
+		case driver_vendor::ADRENO: return driver_version >= ((512u << 22) | (676u << 12) | 53u); // 512.676.53
+		case driver_vendor::ARM_MALI: return driver_version >= (40u << 22);                       // r40p0
+		default: return false;
+		}
+	}
+
+	// The shader that interprets every RSX program at once is too much for the compiler of ARM's own driver: it
+	// crashes, and the whole app with it. Seen on r40p0 (Mali-G57), three seconds into any game.
+	constexpr bool can_compile_shader_interpreter(driver_vendor vendor)
+	{
+		return vendor != driver_vendor::ARM_MALI;
+	}
+
+	// ARM's own driver takes cull mode, depth test and the like as dynamic state, and the GPU then hangs in the middle
+	// of an ordinary pass: Red Dead Redemption on r40p0 (Mali-G57) lost the device after one to four minutes
+	// in most runs. With the same state in the pipelines it never did.
+	constexpr bool has_working_extended_dynamic_state(driver_vendor vendor)
+	{
+		return vendor != driver_vendor::ARM_MALI;
+	}
+
+	// Without VK_EXT_conditional_rendering the vertex shader can read the occlusion result itself. That takes a
+	// buffer that is filled, with barriers, before the draws. Each barrier ends a render pass, which costs a tiler
+	// more than the draws it saves, and MoltenVK cannot build the buffer at all. The draws are then simply done.
+	constexpr bool can_emulate_conditional_rendering(driver_vendor vendor)
+	{
+		return is_AMD(vendor) || is_NVIDIA(vendor) || is_INTEL(vendor) || vendor == driver_vendor::DOZEN || vendor == driver_vendor::LAVAPIPE;
 	}
 }

@@ -4,6 +4,7 @@
 
 #include "stdafx.h"
 #include "util/debug_tools.hpp"
+#include "util/event_trace.hpp"
 #include <charconv>
 #include "SPURecompiler.h"
 
@@ -2163,6 +2164,7 @@ public:
 		m_engine->clearAllGlobalMappings();
 
 		// Create LLVM module
+		[[maybe_unused]] const u64 ir_start = utils::get_tsc();
 		std::unique_ptr<Module> _module = std::make_unique<Module>(m_hash + object_suffix, m_context);
 		_module->setTargetTriple(Triple(jit_compiler::triple2()));
 		_module->setDataLayout(m_jit.get_engine().getTargetMachine()->createDataLayout());
@@ -4758,6 +4760,8 @@ public:
 		} _jit_guard;
 #endif
 
+		[[maybe_unused]] const u64 object_start = utils::get_tsc();
+
 		{
 #ifdef ARCH_ARM64
 			const bool recoverable = !!g_spu_llvm_compile_context;
@@ -4879,8 +4883,21 @@ public:
 		add_loc->llvm_state = spu_item::llvm_build_state::built;
 		add_loc->llvm_state.notify_all();
 
+#if (defined(__APPLE__) || defined(__ANDROID__)) && defined(ARCH_ARM64)
+		const auto step_ns = [](u64 from, u64 to) { return (to - from) * 1'000'000 / (utils::get_tsc_freq() / 1000); };
+		const u64 publish_start = utils::get_tsc();
+		m_spurt->obj_cache_stats.ir_ns += step_ns(ir_start, object_start);
+		m_spurt->obj_cache_stats.object_ns += step_ns(object_start, publish_start);
+#endif
+
 		// Rebuild trampoline if necessary
-		if (!m_spurt->rebuild_ubertrampoline(func.data[0]))
+		const bool in_tree = m_spurt->rebuild_ubertrampoline(func.data[0]);
+
+#if (defined(__APPLE__) || defined(__ANDROID__)) && defined(ARCH_ARM64)
+		m_spurt->obj_cache_stats.publish_ns += step_ns(publish_start, utils::get_tsc());
+#endif
+
+		if (!in_tree)
 		{
 			if (auto& cache = g_fxo->get<spu_cache>())
 			{
@@ -6123,12 +6140,23 @@ public:
 			_spu->unsavable = true;
 		}
 
-		if (!_spu->process_mfc_cmd() || _spu->state & cpu_flag::again)
+		// GETLLAR and PUTLLC order their own accesses before they return, a second barrier here was 6% of all
+		// SPU time on Cortex-A76. Transfers and lists come here too and may rely on it.
+		const u32 cmd = _spu->ch_mfc_cmd.cmd;
+		const bool ordered = cmd == MFC_GETLLAR_CMD || cmd == MFC_PUTLLC_CMD;
+
+		const bool done = _spu->process_mfc_cmd();
+		const auto state = ordered ? _spu->state.observe() : _spu->state.load();
+
+		if (!done || state & cpu_flag::again)
 		{
 			fmt::throw_exception("exec_mfc_cmd(): Should not abort!");
 		}
 
-		static_cast<void>(_spu->test_stopped());
+		if (state) [[unlikely]]
+		{
+			static_cast<void>(_spu->check_state());
+		}
 
 		if constexpr (!Saveable)
 		{
@@ -6466,6 +6494,19 @@ public:
 					call("spu_exec_mfc_cmd", &exec_mfc_cmd<false>, m_thread);
 					m_ir->CreateBr(next);
 					m_ir->SetInsertPoint(copy);
+
+					// ECC_TRACE_DMA=1: a frame dump shows the copies below as well (event_trace.hpp). Needs ECC_SPU_OBJ_CACHE=0.
+					static const bool s_trace_dma = !!ecc::debug_env("ECC_TRACE_DMA");
+
+					if (s_trace_dma)
+					{
+						constexpr auto trace = [](u32 addr, u32 bytes, u32 what, u32 from)
+						{
+							ecc::event_trace::add(ecc::event_trace::kind(what), addr, bytes, from, umax);
+						};
+
+						call("spu_trace_dma", +trace, eal.value, m_ir->CreateZExt(size.value, get_type<u32>()), m_ir->getInt32(cmd & MFC_GET_CMD ? 0 : 1), m_ir->getInt32(m_pos));
+					}
 
 					llvm::Type* vtype = get_type<u8[16]>();
 

@@ -1432,6 +1432,8 @@ void spu_cache::initialize(bool build_existing_cache)
 		progress_dialog.emplace(get_localized_string(localized_string_id::PROGRESS_DIALOG_BUILDING_SPU_CACHE));
 	}
 
+	[[maybe_unused]] auto& stats_runtime = g_fxo->get<spu_runtime>();
+
 	named_thread_group workers("SPU Worker ", worker_count, [&]() -> uint
 	{
 #ifdef __APPLE__
@@ -1529,7 +1531,11 @@ void spu_cache::initialize(bool build_existing_cache)
 			}
 
 			// Call analyser
+			[[maybe_unused]] const u64 analyse_start = utils::get_tsc();
 			spu_program func2 = compiler->analyse(ls.data(), func.entry_point);
+#if (defined(__APPLE__) || defined(__ANDROID__)) && defined(ARCH_ARM64)
+			stats_runtime.obj_cache_stats.analyse_ns += (utils::get_tsc() - analyse_start) * 1'000'000 / (utils::get_tsc_freq() / 1000);
+#endif
 
 			if (func2 != func)
 			{
@@ -1780,9 +1786,10 @@ void spu_cache::initialize(bool build_existing_cache)
 	if (const auto spurt = g_fxo->try_get<spu_runtime>(); spurt && !spurt->get_obj_cache_path().empty())
 	{
 		const jit_obj_cache_stats& st = spurt->obj_cache_stats;
-		spu_log.notice("SPU object cache: hits=%u misses=%u rejected=%u not_persisted=%u written=%u write_failed=%u evicted=%u validate_ms=%.1f walk_ms=%.1f",
+		spu_log.success("SPU object cache: hits=%u misses=%u rejected=%u not_persisted=%u written=%u write_failed=%u evicted=%u validate_ms=%.1f walk_ms=%.1f, all threads together: analyse %.0f ms, IR %.0f ms, objects %.0f ms, publish %.0f ms",
 			st.hits.load(), st.misses.load(), st.rejected.load(), st.not_persisted.load(), st.written.load(), st.write_failed.load(), st.evicted.load(),
-			st.validate_ns.load() / 1e6, st.walk_ns.load() / 1e6);
+			st.validate_ns.load() / 1e6, st.walk_ns.load() / 1e6,
+			st.analyse_ns.load() / 1e6, st.ir_ns.load() / 1e6, st.object_ns.load() / 1e6, st.publish_ns.load() / 1e6);
 #if defined(__ANDROID__) || defined(__APPLE__)
 		if (const u64 skipped = st.skipped_low_space.load())
 		{

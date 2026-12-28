@@ -8,6 +8,7 @@
 #include "image.h"
 #include "../VKRenderPass.h"
 #include "../../Utils/color_utils.hpp"
+#include "util/debug_tools.hpp"
 
 namespace vk
 {
@@ -43,6 +44,12 @@ namespace vk
 	void change_image_layout(const vk::command_buffer& cmd, VkImage image, VkImageLayout current_layout, VkImageLayout new_layout, const VkImageSubresourceRange& range,
 		u32 src_queue_family, u32 dst_queue_family, u32 src_access_mask_bits, u32 dst_access_mask_bits)
 	{
+		if constexpr (ecc::debug_tools)
+		{
+			// Qualcomm's driver dies on a null pointer inside vkCmdPipelineBarrier, which names no culprit
+			ensure(cmd.is_recording());
+		}
+
 		if (vk::is_renderpass_open(cmd))
 		{
 			if (rsx::prof::enabled()) [[unlikely]]

@@ -300,6 +300,7 @@ struct lv2_spu_group
 	atomic_t<u32> join_state; // flags used to detect exit cause and signal
 	atomic_t<u32> running = 0; // Number of running threads
 	atomic_t<u32> spurs_running = 0;
+	spu_idle::group_state idle_poll; // SPUs that find no work
 	atomic_t<u32> stop_count = 0;
 	atomic_t<u32> wait_term_count = 0; 
 	u32 waiter_spu_index = -1; // Index of SPU executing a waiting syscall

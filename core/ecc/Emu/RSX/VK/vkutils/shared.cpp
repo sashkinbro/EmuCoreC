@@ -4,6 +4,7 @@
 
 #include "device.h"
 #include "shared.h"
+#include "gpu_trail.h"
 #include "util/logs.hpp"
 
 #ifndef _WIN32
@@ -250,6 +251,7 @@ namespace vk
 			if (!ensure(g_render_device)->device_lost()) return true;
 
 			print_debug_markers();
+			gpu_trail::report();
 			if (!message.empty()) message += "\n\n";
 
 			if (!can_device_recover())

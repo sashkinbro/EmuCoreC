@@ -168,6 +168,12 @@ extern "C" void emucorec_setLogLevelFloor(int level) {
 }
 
 extern "C" int emucorec_log_level_floor() {
+  // ECC_LOG_FLOOR=<level> in driver_env.txt: a test build without the debuggable flag keeps errors
+  // only, and the profiler reports below them
+  if (const char* floor = ecc::debug_env("ECC_LOG_FLOOR")) {
+    return std::atoi(floor);
+  }
+
   return g_log_level_floor.load(std::memory_order_relaxed);
 }
 static std::mutex g_virtual_pad_mutex;
