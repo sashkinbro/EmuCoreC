@@ -147,7 +147,7 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
         audio = Ps3XmbAudio(this)
 
         if (!Ps3XmbNative.load()) {
-            Toast.makeText(this, "PS3 native shell unavailable", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.ps3_mode_open_failed), Toast.LENGTH_LONG).show()
             exitToLibrary()
             return
         }
@@ -454,7 +454,7 @@ class Ps3NativeShellHostActivity : Activity(), Ps3NativeLibraryMode.ReturnTarget
         glReady = ok
         if (!ok) {
             runOnUiThread {
-                Toast.makeText(this, "Failed to initialize PS3 UI", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, getString(R.string.ps3_mode_open_failed), Toast.LENGTH_LONG).show()
                 exitToLibrary()
             }
             return

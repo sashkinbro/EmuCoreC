@@ -1153,13 +1153,11 @@ Changing these values requires a restart of the game.
 The manual setting will use your selected formats while the automatic setting will let the game choose from all available formats.</string>
     <string name="core_help_audio_audio_provider" formatted="false">Controls which PS3 audio API is used.
 Games use CellAudio, while VSH requires RSXAudio.</string>
-    <string name="core_help_audio_renderer" formatted="false">Selects the audio output backend. Keep the platform default unless troubleshooting missing or broken sound. Changing the backend requires restarting the game; the Null backend disables sound.</string>
+    <string name="core_help_audio_renderer" formatted="false">Selects the audio output backend. Keep the platform default unless troubleshooting missing or broken sound. Changing the backend requires restarting the game; Disabled turns the sound off.</string>
     <string name="core_help_input_output_background_input_enabled" formatted="false">Allows pad and keyboard input while the game window is unfocused.</string>
     <string name="core_help_net_bind_address" formatted="false">Interface IP Address to bind to.
 Only available in custom configurations.</string>
-    <string name="core_help_input_output_buzz_emulated_controller" formatted="false">Buzz! support.
-Select 1 or 2 controllers if the game requires Buzz! controllers and you don\'t have real controllers.
-Select Null if the game has support for DualShock or if you have real Buzz! controllers.</string>
+    <string name="core_help_input_output_buzz_emulated_controller" formatted="false">Support for Buzz! controllers. Select 1 or 2 controllers if the game requires Buzz! controllers and you don\'t have real ones. Select Disabled if the game supports DualShock or if you have real Buzz! controllers.</string>
     <string name="core_help_input_output_camera" formatted="false">Android supports a fake PS3 camera connection without a real camera image, or no camera. Physical camera capture is not implemented; Fake can satisfy some connection checks but cannot provide live video.</string>
     <string name="core_help_input_output_camera_flip" formatted="false">Flips the camera image either horizontally, vertically, or on both axes.</string>
     <string name="core_help_input_output_camera_id" formatted="false">Select the camera that you want to use during gameplay.</string>
@@ -1168,8 +1166,7 @@ Select Null if the game has support for DualShock or if you have real Buzz! cont
 Affects software which uses system time to calculate things such as dynamic timesteps.</string>
     <string name="core_help_savestate_compatible_savestate_mode" formatted="false">When this mode is on, SPU emulation prioritizes savestate compatibility, however, it may reduce performance slightly.
 When this mode is off, some games may not allow making a savestate and show an SPU pause error in the log.</string>
-    <string name="core_help_system_console_time_offset_s" formatted="false">Sets the time to be used within the console. This will be applied as an offset that tracks wall clock time.
-Can be reset to current wall clock time by clicking &quot;Set to Now&quot;.</string>
+    <string name="core_help_system_console_time_offset_s" formatted="false">Sets the time used inside the console. It is applied as an offset from the device clock; 0 means the current time.</string>
     <string name="core_help_audio_convert_to_16_bit" formatted="false">Uses 16-bit audio samples instead of default 32-bit floating point.
 Use with buggy audio drivers if you have no sound or completely broken sound.</string>
     <string name="core_help_video_custom_anaglyph_matrices_matrix_left" formatted="false">Custom 3×3 color conversion matrix for this eye in anaglyph 3D output. Adjust only for specific colored glasses or calibration; unsuitable values can distort colors. It does not affect ordinary 2D output.</string>
@@ -1177,10 +1174,7 @@ Use with buggy audio drivers if you have no sound or completely broken sound.</s
     <string name="core_help_system_date_format" formatted="false">Select the PS3\'s date format.</string>
     <string name="core_help_core_debug_console_mode" formatted="false">Increases the amount of usable system memory to match a DECR console and more.
 Causes some software to behave differently than on retail hardware.</string>
-    <string name="core_help_video_debug_output" formatted="false">Enables the selected API\'s inbuilt debugging functionality.
-Will cause severe performance degradation especially with Vulkan.
-Only useful to developers.
-If unsure, don\'t use this option.</string>
+    <string name="core_help_video_debug_output" formatted="false">Enables the selected API\'s built-in debugging. Causes a severe slowdown, especially with Vulkan. Only useful to developers. If unsure, don\'t use this option.</string>
     <string name="core_help_video_debug_overlay" formatted="false">Provides a graphical overlay of various debugging information.
 If unsure, don\'t use this option.</string>
     <string name="core_help_net_derive_mac_from_psid" formatted="false">Derive the MAC address from the PSID.</string>
@@ -1188,10 +1182,8 @@ If unsure, don\'t use this option.</string>
 This can cause severe performance degradation and stuttering in some games.
 This option is only needed by developers to debug problems with texture cache memory protection.</string>
     <string name="core_help_video_disable_fifo_reordering" formatted="false">Disables RSX FIFO optimizations completely. Draws are processed as they are received by the DMA puller.</string>
-    <string name="core_help_video_disable_hardware_colorspace_remapping" formatted="false">Disables use of hardware-native color-space remapping formats such as _sRGB and _SNORM suffixes.
-Disabling this option increases accuracy compared to PS3 but can also introduce some noise due to how the software emulation works.</string>
-    <string name="core_help_video_disable_msl_fast_math" formatted="false">Disables Fast Math for MSL shaders, which may violate the IEEE 754 standard.
-Disabling it may fix some artifacts, especially on Apple GPUs, at the cost of performance.</string>
+    <string name="core_help_video_disable_hardware_colorspace_remapping" formatted="false">Stops using the GPU\'s native color space formats, such as those with the _sRGB and _SNORM suffixes. The picture is closer to the PS3, but the software emulation can add some noise.</string>
+    <string name="core_help_video_disable_msl_fast_math" formatted="false">Disables Fast Math for MSL shaders, which may violate the IEEE 754 standard. This may fix some artifacts, especially on Apple GPUs, at the cost of performance.</string>
     <string name="core_help_video_disable_zcull_occlusion_queries" formatted="false">Disables running occlusion queries. Minor to moderate performance boost.
 Might introduce issues with broken occlusion e.g missing geometry and extreme pop-in.</string>
     <string name="core_help_video_disable_on_disk_shader_cache" formatted="false">Disables the loading and saving of shaders from and to the shader cache in the data directory.</string>
@@ -1209,34 +1201,26 @@ Its only use case is to evaluate performance on CELL for development.</string>
 Increasing wakeup delay improves stability, but very high values can lower RSX/GPU performance.
 It is recommended to adjust this in 20µs to 40µs increments until the best value for optimal stability is reached.</string>
     <string name="core_help_audio_dump_to_file" formatted="false">Saves all audio as a raw wave file. If unsure, leave this unchecked.</string>
-    <string name="core_help_vfs_empty_dev_hdd0_tmp" formatted="false">Required for some Homebrew or Game Mods.
-If unsure, do not use this option</string>
+    <string name="core_help_vfs_empty_dev_hdd0_tmp" formatted="false">Required for some homebrew or game mods. If unsure, do not use this option.</string>
     <string name="core_help_video_emulate_special_depth_comparison" formatted="false">Emulate depth comparison operations where desktop hardware behavior differs from PS3, usually EQUAL comparison modes.
 Fixes excessive shadow flickering and Z-fighting in some games.
 This is most obvious in some games where the Z prepass depth format is different from the rasterization depth format, a scenario that will never work out correctly on compliant desktop hardware.</string>
     <string name="core_help_audio_enable_buffering" formatted="false">Enables audio buffering, which reduces crackle/stutter but increases audio latency.</string>
     <string name="core_help_net_clans_enabled" formatted="false">Enable connection to the Clans server.
 Only affects games supporting the Clans feature.</string>
-    <string name="core_help_core_spu_reservation_busy_waiting_enabled" formatted="false">Enable SPU RdEventStat spin.
-This increases CPU usage, this setting is beneficial for high-threaded CPUs (12+) with select number of games.</string>
+    <string name="core_help_core_spu_reservation_busy_waiting_enabled" formatted="false">Enables active waiting for SPU RdEventStat. This increases CPU usage, but can help some games on CPUs with many threads (12 or more).</string>
     <string name="core_help_miscellaneous_enable_gamemode" formatted="false">Activate Feral Interactive\'s GameMode.
 This is a series of CPU and GPU optimizations and can potentially benefit game performance on some systems.</string>
-    <string name="core_help_vfs_enable_host_root" formatted="false">Required for some Homebrew.
-If unsure, do not use this option.</string>
+    <string name="core_help_vfs_enable_host_root" formatted="false">Required for some homebrew. If unsure, do not use this option.</string>
     <string name="core_help_audio_enable_time_stretching" formatted="false">Enables time stretching - requires buffering to be enabled.
 Reduces crackle/stutter further, but may cause a very noticeable reduction in audio quality on slower CPUs.</string>
-    <string name="core_help_net_upnp_enabled" formatted="false">Enable UPNP.
-This will automatically forward ports bound on 0.0.0.0 if your router has UPNP enabled.</string>
-    <string name="core_help_system_enter_button_assignment" formatted="false">The button used for enter/accept/confirm in system dialogs.
-Change this to use the Circle button instead, which is the default configuration on Japanese systems and in many Japanese games.
-In these cases having the cross button assigned can often lead to confusion.</string>
+    <string name="core_help_net_upnp_enabled" formatted="false">Enables UPnP. If UPnP is enabled on your router, the ports bound to 0.0.0.0 are forwarded automatically.</string>
+    <string name="core_help_system_enter_button_assignment" formatted="false">The button used to confirm in system dialogs. Choose the Circle button to match Japanese systems and many Japanese games, where using the Cross button to confirm can be confusing.</string>
     <string name="core_help_video_vulkan_exclusive_fullscreen_mode" formatted="false">Controls which fullscreen mode ECC requests from drivers when using Vulkan renderer.
 Automatic will let the driver choose an appropriate mode, while the other options will hint the drivers on whether they should use exclusive or borderless fullscreen.
 Using Prefer borderless fullscreen option can help if you have issues with streaming ECC gameplay or if your system incorrectly enables HDR mode when using fullscreen.</string>
     <string name="core_help_miscellaneous_exit_rpcs3_when_process_finishes" formatted="false">Automatically close ECC when closing a game, or when a game closes itself.</string>
-    <string name="core_help_core_rsx_fifo_fetch_accuracy" formatted="false">&quot;Fast&quot; is the least accurate setting, RSX does not emulate atomic FIFO buffer.
-&quot;Atomic&quot; benefits stability greatly in many games with little performance penalty.
-&quot;Atomic &amp; Ordered&quot; is the most accurate but it is the slowest and without much stability benefit in games.</string>
+    <string name="core_help_core_rsx_fifo_fetch_accuracy" formatted="false">Fast is the least accurate setting: the RSX does not emulate the atomic FIFO buffer. Atomic makes many games much more stable at a small performance cost. Ordered &amp; Atomic is the most accurate, but also the slowest, and adds little stability in games.</string>
     <string name="core_help_video_force_cpu_blit" formatted="false">Forces emulation of all blit and image manipulation operations on the CPU.
 Requires \'Write Color Buffers\' option to also be enabled in most cases to avoid missing graphics.
 Significantly degrades performance but is more accurate in some cases.
@@ -1251,17 +1235,13 @@ This option incurs a performance penalty as well as the risk of visual artifacts
 · Prefer Color keeps the color binding when color-write is enabled and depth-write is not. Fixes missing geometry in some deferred renderers (e.g. Starhawk) at the cost of skipping depth test for that draw.
 · Prefer Depth is the same as Auto for now.</string>
     <string name="core_help_video_frame_limit" formatted="false">Limits game frames per second. PS3 Native follows console timing; fixed values can change game speed or physics. Off removes the limit but can increase heat or break games that expect a cap.</string>
-    <string name="core_help_video_fidelityfx_cas_sharpening_intensity" formatted="false">Control the sharpening strength applied by FidelityFX Super Resolution. Higher values will give sharper output but may introduce artifacts.</string>
-    <string name="core_help_input_output_ghltar_emulated_controller" formatted="false">Guitar Hero Live (GHL) Guitar controller support.
-Select 1 or 2 controllers if the game requires GHL Guitar controllers and you don\'t have real guitar controllers.
-Select Null if the game has support for DualShock or if you have real guitar controllers.
-A real guitar controller can be used at the same time as an emulated guitar controller.</string>
+    <string name="core_help_video_fidelityfx_cas_sharpening_intensity" formatted="false">Controls how strongly FidelityFX Super Resolution sharpens the picture. Higher values give a sharper picture but may add artifacts.</string>
+    <string name="core_help_input_output_ghltar_emulated_controller" formatted="false">Support for the Guitar Hero Live (GHL) guitar. Select 1 or 2 controllers if the game requires GHL guitars and you don\'t have real ones. Select Disabled if the game supports DualShock or if you have a real guitar. A real guitar can be used at the same time as an emulated one.</string>
     <string name="core_help_video_use_gpu_texture_scaling" formatted="false">Force all texture transfer, scaling and conversion operations on the GPU.
 May cause texture corruption in some cases.</string>
-    <string name="core_help_video_handle_rsx_memory_tiling" formatted="false">Obey RSX memory tiling configuration when writing GPU data to vm memory.
-This can fix graphics corruption observed when Read Color or Read Depth options are enabled.</string>
-    <string name="core_help_core_hook_static_functions" formatted="false">Allows to hook some functions like \'memcpy\' replacing them with high-level implementations. May do nothing or break things. Experimental.</string>
-    <string name="core_help_net_internet_enabled" formatted="false">If set to Connected, ECC will allow programs to use your internet connection.</string>
+    <string name="core_help_video_handle_rsx_memory_tiling" formatted="false">Follows the RSX memory tiling configuration when writing GPU data to the emulated memory. This can fix corrupted graphics when Read Color Buffers or Read Depth Buffer is enabled.</string>
+    <string name="core_help_core_hook_static_functions" formatted="false">Replaces some functions, such as \'memcpy\', with high-level implementations. May do nothing or break things. Experimental.</string>
+    <string name="core_help_net_internet_enabled" formatted="false">Allows games to use your internet connection.</string>
     <string name="core_help_input_output_io_debug_overlay" formatted="false">Provides a graphical overlay with pad input values for player 1.
 This is only shown if the debug overlay is disabled.
 If unsure, don\'t use this option.</string>
@@ -1293,23 +1273,14 @@ Games can use the cache folder to temporarily store data outside of system memor
 
 This setting is only available in the global configuration.</string>
     <string name="core_help_core_max_llvm_compile_threads" formatted="false">Maximum parallel jobs for initial PPU/SPU compilation. 0 selects automatic scheduling according to available CPU and memory. A lower manual value can slow compilation; a higher value increases memory use and heat.</string>
-    <string name="core_help_core_max_cpu_preempt_count" formatted="false">Reduces CPU usage and power consumption, improving battery life on mobile devices. (0 means disabled)
-Higher values cause a more pronounced effect, but may cause audio or performance issues. A value of 50 or less is recommended.
-This option forces an FPS limit because it\'s active when framerate is stable.
-The lighter the game is on the hardware, the more power is saved by it. (until the preemption count barrier is reached)</string>
+    <string name="core_help_core_max_cpu_preempt_count" formatted="false">Reduces CPU usage and power consumption, so the battery lasts longer on mobile devices. 0 turns it off. Higher values have a stronger effect but may cause audio or performance issues; 50 or less is recommended. It works when the frame rate is stable, so it also acts as an FPS limit. The lighter the game, the more power is saved, up to the limit set here.</string>
     <string name="core_help_core_max_spurs_threads" formatted="false">Limits the maximum number of SPURS threads in each thread group.
 May improve performance in some cases, especially on systems with limited number of hardware threads.
 Limiting the number of threads is likely to cause crashes; it\'s recommended to keep this at the default value.</string>
-    <string name="core_help_core_mfc_commands_shuffling_limit" formatted="false">Forces delaying any odd MFC command, waits for at least 2 pending commands to execute them in a random order.
-Severely degrades performance! If unsure, don\'t use this option.</string>
-    <string name="core_help_core_mfc_debug" formatted="false">Creates MFC logs.
-Only useful to developers.
-Never use this.</string>
+    <string name="core_help_core_mfc_commands_shuffling_limit" formatted="false">Delays MFC commands until at least 2 are waiting, then runs them in a random order. Severely degrades performance! If unsure, don\'t use this option.</string>
+    <string name="core_help_core_mfc_debug" formatted="false">Creates MFC logs. Only useful to developers; leave it off.</string>
     <string name="core_help_audio_microphone_devices" formatted="false">Chooses the physical recording device used by the emulated microphone. Android microphone permission is required. The microphone type determines which PS3 accessory the game sees; this option chooses its audio source.</string>
-    <string name="core_help_audio_microphone_type" formatted="false">Standard should be used for most games.
-SingStar emulates a SingStar device and should be used with SingStar games.
-Real SingStar should only be used with a REAL SingStar device with SingStar games.
-Rocksmith should be used with a Rocksmith dongle.</string>
+    <string name="core_help_audio_microphone_type" formatted="false">Standard suits most games. SingStar emulates a SingStar device for SingStar games. Physical SingStar is only for a real SingStar device with SingStar games. Rocksmith is for a Rocksmith dongle.</string>
     <string name="core_help_input_output_emulated_midi_devices" formatted="false">Select up to 3 emulated MIDI devices and their types.</string>
     <string name="core_help_video_minimum_scalable_dimension" formatted="false">Only framebuffers greater than this size will be upscaled.
 Increasing this value might fix problems with missing graphics when upscaling, especially when Write Color Buffers is enabled.
@@ -1334,21 +1305,16 @@ This may not be able to play all audio formats.</string>
     <string name="core_help_core_ppu_threads" formatted="false">Affects maximum amount of PPU threads running concurrently, the value of 1 has very low compatibility with games.
 2 is the default, if unsure do not modify this setting.
 Warning: changing this value invalidates the compiled PPU/SPU cache. The full module compilation will be repeated on the next launch.</string>
-    <string name="core_help_video_output_scaling_mode" formatted="false">Final image filtering. Nearest applies no filtering, Bilinear smooths the image, and FidelityFX Super Resolution enhances upscaled images.
-If the game is rendering at an internal resolution lower than your window resolution, FidelityFX will handle the upscale.
-FidelityFX can cause visual artifacts.
-FidelityFX does not work with stereo 3D output for now.</string>
+    <string name="core_help_video_output_scaling_mode" formatted="false">Final image filtering. Nearest applies no filtering, Bilinear smooths the image, and FidelityFX Super Resolution improves upscaled images: when the game renders below the screen resolution, FidelityFX does the upscaling. FidelityFX can cause visual artifacts and does not work with stereoscopic 3D output for now.</string>
     <string name="core_help_input_output_keep_pads_connected" formatted="false">Shows all configured pads as always connected ingame even if they are physically disconnected.</string>
-    <string name="core_help_input_output_pad_handler_mode" formatted="false">Single-threaded: All pad handlers run on the same thread sequentially.
-Multi-threaded: Each pad handler has its own thread.
-Only use multi-threaded if you can spare the extra threads.</string>
+    <string name="core_help_input_output_pad_handler_mode" formatted="false">Single-threaded: all gamepads are polled one after another on the same thread. Multi-threaded: each gamepad has its own thread. Use multi-threaded only if the CPU has threads to spare.</string>
     <string name="core_help_miscellaneous_pause_emulation_during_home_menu" formatted="false">When enabled, opening the home menu will also pause emulation.
 While most games pause themselves while the home menu is shown, some do not.
 In that case it can be helpful to pause the emulation whenever the home menu is open.</string>
     <string name="core_help_miscellaneous_pause_emulation_on_rpcs3_focus_loss" formatted="false">Automatically pause emulation when ECC loses its focus or the application is inactive in order to save power and reduce CPU usage.
 Do note that emulation pausing in general is not perfect and may not be compatible with all games.
 Although it currently also pauses gameplay, it is not recommended to rely on it as this behavior may be changed in the future and it is not the purpose of this setting.</string>
-    <string name="core_help_core_enable_performance_report" formatted="false">Measure certain events and print a chart after the emulator is stopped. Don\'t enable if not asked to.</string>
+    <string name="core_help_core_enable_performance_report" formatted="false">Measures certain events and shows a chart after the emulator is stopped. Don\'t enable it unless asked to.</string>
     <string name="core_help_video_performance_overlay_center_horizontally" formatted="false">Centers the performance overlay horizontally and overrides the horizontal margin.</string>
     <string name="core_help_video_performance_overlay_center_vertically" formatted="false">Centers the performance overlay vertically and overrides the vertical margin.</string>
     <string name="core_help_video_performance_overlay_detail_level" formatted="false">Controls the amount of information displayed on the performance overlay.</string>
@@ -1370,25 +1336,16 @@ Setting this to 16 milliseconds will refresh the performance overlay at roughly 
 The performance overlay refresh rate does not affect the frame graph statistics and can only be as fast as the current game allows.</string>
     <string name="core_help_video_performance_overlay_use_window_space" formatted="false">Position overlay relative to the full window surface, enabling placement outside game\'s render area.</string>
     <string name="core_help_miscellaneous_play_music_during_boot_sequence" formatted="false">Play music during boot sequence if available.</string>
-    <string name="core_help_core_ppu_debug" formatted="false">Creates PPU logs.
-Only useful to developers.
-Never use this.</string>
+    <string name="core_help_core_ppu_debug" formatted="false">Creates PPU logs. Only useful to developers; leave it off.</string>
     <string name="core_help_core_ppu_decoder" formatted="false">Selects how PPU code executes. LLVM usually offers better speed and reuses compiled modules until code or relevant settings change. Try an interpreter only for a specific compatibility problem.</string>
-    <string name="core_help_core_ppu_reservation_priority_over_spus" formatted="false">Give PPUs an execution advantage when the SPUs are using reservations.
-This setting is recommended only for a few game for improving performance.
-DO NOT use it without being advised to due to potential performance degradation.</string>
-    <string name="core_help_core_ppu_vector_nan_handling" formatted="false">Fixup NaN results in vector instructions in PPU backends.
-If unsure, do not modify this setting.</string>
+    <string name="core_help_core_ppu_reservation_priority_over_spus" formatted="false">Gives PPUs an execution advantage when the SPUs are using reservations. It improves performance only in a few games and can reduce it in the rest, so do not enable it unless advised to.</string>
+    <string name="core_help_core_ppu_vector_nan_handling" formatted="false">Corrects NaN results of vector instructions in the PPU backends. If unsure, do not modify this setting.</string>
     <string name="core_help_video_accurate_zcull_stats" formatted="false">Changes ZCULL report synchronization behaviour. Experiment to find the best option for your game. Approximate mode is recommended for most games.
 · Precise is the most accurate to PS3 behaviour. Required for accurate visuals in some titles such as Demon\'s Souls and The Darkness.
 · Approximate is a much faster way to generate occlusion data which may not always match what the PS3 would generate. Works well with most PS3 games.
 · Relaxed changes the synchronization method completely and can greatly improve performance in some games or completely break others.</string>
-    <string name="core_help_core_preferred_spu_threads" formatted="false">Some SPU stages are sensitive to race conditions and allowing a limited number at a time helps alleviate performance stalls.
-Setting this to a smaller value might improve performance and reduce stuttering in some games.
-Leave this on auto if performance is negatively affected when setting a small value.</string>
-    <string name="core_help_miscellaneous_prevent_display_sleep_while_running_games" formatted="false">Prevent the display from sleeping while a game is running.
-This requires the org.freedesktop.ScreenSaver D-Bus service on Linux.
-This option will be disabled if the current platform does not support display sleep control.</string>
+    <string name="core_help_core_preferred_spu_threads" formatted="false">Some SPU stages are sensitive to race conditions, and running only a limited number of threads at a time helps avoid stalls. A smaller value may improve performance and reduce stuttering in some games. Leave this on Auto if a small value makes the game slower.</string>
+    <string name="core_help_miscellaneous_prevent_display_sleep_while_running_games" formatted="false">Keeps the screen from turning off while a game is running.</string>
     <string name="core_help_net_psn_country" formatted="false">Changes the RPCN country.</string>
     <string name="core_help_net_psn_status" formatted="false">If set to RPCN, ECC will use the RPCN server as PSN connection if the game is supported.
 If set to Simulated, ECC will try to fake the PSN connection, but any actual attempt at using the PSN functionality may result in errors or crashes.
@@ -1405,18 +1362,14 @@ This also affects screenshots.</string>
 Also allows Vulkan to use debug markers for nicer Renderdoc captures.
 If unsure, don\'t use this option.</string>
     <string name="core_help_video_renderer" formatted="false">Vulkan is recommended on Android. OpenGL uses the OpenGL ES compatibility backend and can help with game-specific graphics issues.</string>
-    <string name="core_help_video_resolution" formatted="false">This setting will be ignored if the Resolution Scale is set to anything other than 100%!
-Leave this on 1280x720. Every PS3 game is compatible with this resolution.
-Only use 1920x1080 if the game supports it.
-Rarely due to emulation bugs some games will only render at low resolutions like 480p.</string>
+    <string name="core_help_video_resolution" formatted="false">This setting is ignored if Resolution Scale is set to anything other than 100%! Leave it at 1280x720: every PS3 game works with this resolution. Use 1920x1080 only if the game supports it. In rare cases, because of emulation bugs, a game renders only at low resolutions such as 480p.</string>
     <string name="core_help_video_resolution_scale" formatted="false">Scales the game\'s resolution by the given percentage.
 The base resolution is always 1280x720.
 Set this value to 100% if you want to use the normal Resolution options.
 Values below 100% will usually not improve performance.</string>
     <string name="core_help_video_screen_size_in_inches" formatted="false">Reports the display diagonal, in inches, to games through the PS3 video API. Used by games that calibrate stereoscopic output; it does not change Android resolution or image scaling.</string>
     <string name="core_help_input_output_load_sdl_gamecontroller_mappings" formatted="false">Loads the SDL GameController database for improved gamepad compatibility. Only used in the SDL pad handler.</string>
-    <string name="core_help_core_set_daz_and_ftz" formatted="false">Sets special MXCSR flags to debug errors in SSE operations.
-Accelerates PPU performance at the cost of accuracy.</string>
+    <string name="core_help_core_set_daz_and_ftz" formatted="false">Sets the DAZ and FTZ processor flags. This makes PPU emulation faster at the cost of accuracy.</string>
     <string name="core_help_video_shader_compiler_threads" formatted="false">Number of threads to use for the shader compiler backend.
 Only has an impact when shader mode is set to one of the asynchronous modes.</string>
     <string name="core_help_video_shader_loading_dialog_blur_effect_strength" formatted="false">Changes the background image blur effect strength of the native shader loading dialog.
@@ -1447,9 +1400,7 @@ Can affect performance in unexpected ways.</string>
     <string name="core_help_core_spu_block_size" formatted="false">This option controls the SPU analyser, particularly the size of compiled units. The Mega and Giga modes may improve performance by tying smaller units together, decreasing the number of compiled units but increasing their size.
 Use the Safe mode for maximum compatibility.</string>
     <string name="core_help_core_spu_cache" formatted="false">Saves discovered SPU programs and warms their cache before gameplay. This reduces repeated compilation on later launches. New code can still compile during play; disabling this may increase stutter.</string>
-    <string name="core_help_core_spu_debug" formatted="false">Creates SPU logs.
-Only useful to developers.
-Never use this.</string>
+    <string name="core_help_core_spu_debug" formatted="false">Creates SPU logs. Only useful to developers; leave it off.</string>
     <string name="core_help_core_spu_decoder" formatted="false">Selects how SPU code executes. LLVM compiles native code for better speed; interpreters are mainly for compatibility checks and can be much slower. A decoder change may require rebuilding its cache.</string>
     <string name="core_help_core_spu_loop_detection" formatted="false">Try to detect loop conditions in SPU kernels and use them as scheduling hints.
 Improves performance and reduces CPU usage.
@@ -1478,48 +1429,36 @@ If unsure, don\'t use this option.</string>
     <string name="core_help_savestate_suspend_emulation_savestate_mode" formatted="false">When this mode is on, emulation exits when saving and the savestate file is concealed after its load, preventing reuse by ECC.
 This mode is like hibernation of emulation: if you don\'t want to be able to cheat using savestates when playing the game, consider using this mode.
 Do note that the savestate file is not gone completely, just ignored by ECC. You can manually relaunch it if needed.</string>
-    <string name="core_help_video_texture_lod_bias_addend" formatted="false">Changes Texture sampling accuracy. (Small changes have a big effect.)
-Avoid using values outside the range of -12 to +12 if you\'re unsure.
--3 to +3 is plenty for most usecases</string>
+    <string name="core_help_video_texture_lod_bias_addend" formatted="false">Changes the accuracy of texture sampling. Small changes have a big effect. If unsure, stay between -12 and +12; -3 to +3 is plenty for most cases.</string>
     <string name="core_help_core_thread_scheduler_mode" formatted="false">Control how ECC utilizes the threads of your system.
 Each option heavily depends on the game and on your CPU. It\'s recommended to try each option to find out which performs the best.
 Changing the thread scheduler is not supported on CPUs with less than 12 threads.</string>
     <string name="core_help_system_time_format" formatted="false">Select the PS3\'s time format.</string>
     <string name="core_help_audio_time_stretching_threshold" formatted="false">Buffer fill level (in percentage) below which time stretching will start.</string>
-    <string name="core_help_input_output_turntable_emulated_controller" formatted="false">DJ Hero Turntable controller support.
-Select 1 or 2 controllers if the game requires DJ Hero Turntable controllers and you don\'t have real turntable controllers.
-Select Null if the game has support for DualShock or if you have real turntable controllers.
-A real turntable controller can be used at the same time as an emulated turntable controller.</string>
+    <string name="core_help_input_output_turntable_emulated_controller" formatted="false">Support for the DJ Hero turntable. Select 1 or 2 controllers if the game requires DJ Hero turntables and you don\'t have real ones. Select Disabled if the game supports DualShock or if you have a real turntable. A real turntable can be used at the same time as an emulated one.</string>
     <string name="core_help_miscellaneous_use_native_user_interface" formatted="false">Enables use of native HUD within the game window that can interact with game controllers.
 When disabled, regular Qt dialogs are used instead.
 Currently, the on-screen keyboard only supports the English key layout.</string>
     <string name="core_help_video_vulkan_use_re_bar_for_gpu_uploads" formatted="false">Chooses coherent host-visible memory for timing-sensitive Vulkan uploads. On Android this uses shared system RAM, not desktop PCIe Re-BAR hardware. Performance depends on the GPU driver; compare the same scene when troubleshooting.</string>
     <string name="core_help_miscellaneous_use_recursive_scan" formatted="false">Enables use of recursive scan on subfolders when scanning games from the selected folder.
 When disabled, games are scanned only on the selected folder.</string>
-    <string name="core_help_video_vblank_ntsc_fixup" formatted="false">Multiplies the rate of VBLANK by 1000/1001 for values like 59.94Hz.
-Known to fix the rhythm game Space Channel 5 Part 2</string>
+    <string name="core_help_video_vblank_ntsc_fixup" formatted="false">Multiplies the VBLANK rate by 1000/1001, for values like 59.94 Hz. Known to fix the rhythm game Space Channel 5 Part 2.</string>
     <string name="core_help_video_vblank_rate" formatted="false">Adjusts the frequency of vertical blanking signals that the emulator sends.
 Affects timing of events which rely on these signals.</string>
-    <string name="core_help_video_vsync_mode" formatted="false">Enables vertical synchronization to eliminate tearing.
-Adaptive Mode - Prefers keeping up performance. It may skip frames or even tear to avoid reducing the game\'s framerate.
-Full Mode - No tearing allowed even if performance is reduced. This mode will by default limit your framerate to the display\'s refresh rate unless overriden in the driver control panel.</string>
+    <string name="core_help_video_vsync_mode" formatted="false">Enables vertical synchronization to eliminate tearing. Adaptive favors performance: it may skip frames or even tear to avoid lowering the game\'s frame rate. Full allows no tearing even if performance drops, and normally limits the frame rate to the display\'s refresh rate.</string>
     <string name="core_help_video_vulkan_adapter" formatted="false">On multi GPU systems select which GPU to use in ECC when using Vulkan.
 This is not needed when using OpenGL.</string>
     <string name="core_help_video_vulkan_asynchronous_queue_scheduler" formatted="false">Determines how to schedule GPU async compute jobs when using asynchronous streaming.
 Use \'Safe\' mode for more spec compliant behavior at the cost of some CPU overhead. This setting works with all devices.
 Use \'Fast\' to use a faster but hacky version. This option is internally disabled for NVIDIA GPUs due to causing GPU hangs.</string>
-    <string name="core_help_video_vulkan_asynchronous_texture_streaming" formatted="false">Stream textures to GPU in parallel with 3D rendering using asynchronous compute.
-Can improve performance on more powerful GPUs that have spare headroom.
-Only works with Vulkan renderer and greatly benefits from having MTRSX enabled if you have a capable CPU.</string>
+    <string name="core_help_video_vulkan_asynchronous_texture_streaming" formatted="false">Streams textures to the GPU in parallel with 3D rendering, using asynchronous compute. Can improve performance on powerful GPUs with headroom to spare. Works only with the Vulkan renderer and helps most together with Multithreaded RSX on a capable CPU.</string>
     <string name="core_help_miscellaneous_window_title_format" formatted="false">Configure the game window title.
 Changing this and/or adding the framerate may cause buggy or outdated recording software to not notice ECC.</string>
     <string name="core_help_video_write_color_buffers" formatted="false">Enable this option if you get missing graphics or broken lighting ingame.
 Might degrade performance and introduce stuttering in some cases.
 Required for Demon\'s Souls.</string>
     <string name="core_help_video_write_depth_buffer" formatted="false">Writes rendered depth values back to emulated PS3 memory. Some games need this for effects or visibility checks. Enable for a specific graphical problem because readback can be expensive.</string>
-    <string name="core_help_core_spu_xfloat_accuracy" formatted="false">Control accuracy to SPU float vectors processing.
-Fixes bugs in various games at the cost of performance.
-This setting is only applied when SPU Decoder is set to Dynamic or LLVM.</string>
+    <string name="core_help_core_spu_xfloat_accuracy" formatted="false">Controls the accuracy of SPU float vector processing. Higher accuracy fixes bugs in various games at the cost of performance. Applies only when SPU Decoder is set to Dynamic or LLVM.</string>
     <string name="core_label_chinese_simplified">Chinese (Simplified)</string>
     <string name="core_label_chinese_traditional">Chinese (Traditional)</string>
     <string name="core_label_chinese_keyboard_simplified">Chinese keyboard (Simplified)</string>
@@ -2045,7 +1984,7 @@ This setting is only applied when SPU Decoder is set to Dynamic or LLVM.</string
     <string name="core_label_shader_preset_resolution" formatted="false">Shader Resolution</string>
     <string name="core_help_video_shader_preset_resolution" formatted="false">Runs the shader at a lower resolution, then scales its picture up to the screen. Lower is much faster with heavy presets and looks a little softer.</string>
     <string name="core_label_cardboard_vr" formatted="false">Cardboard VR</string>
-    <string name="core_help_video_cardboard_vr" formatted="false">Shows the game twice, side by side, one picture for each eye, for a phone in a Cardboard-style VR viewer. Hold the phone in landscape. Games with stereo 3D give each eye its own view when 3D Display Enabled is on in All Core Settings and the PS3 resolution is 1280x720. RetroArch shaders and SGSR are skipped while this is on; FSR still works.</string>
+    <string name="core_help_video_cardboard_vr" formatted="false">Shows the game twice, side by side, one picture for each eye, for a phone in a Cardboard-style VR viewer. Hold the phone in landscape. Games with stereo 3D give each eye its own view when 3D Display Enabled is on and the PS3 resolution is 1280x720. RetroArch shaders and SGSR are skipped while this is on; FSR still works.</string>
     <string name="core_label_vr_picture_size" formatted="false">VR Picture Size</string>
     <string name="core_help_video_vr_picture_size" formatted="false">How much of its half of the screen each picture fills.</string>
     <string name="core_label_vr_eye_spacing" formatted="false">VR Eye Spacing</string>
@@ -2147,7 +2086,7 @@ This setting is only applied when SPU Decoder is set to Dynamic or LLVM.</string
     <string name="hub_close">Close</string>
     <string name="hub_empty_favorites">Saved articles, manuals, and videos will appear here.</string>
     <string name="hub_empty_history">No history articles are available yet.</string>
-    <string name="hub_empty_manuals">No PS2 emulation manuals are available yet.</string>
+    <string name="hub_empty_manuals">No PS3 emulation manuals are available yet.</string>
     <string name="hub_empty_news">No news is available yet.</string>
     <string name="hub_empty_state_title">Nothing here yet</string>
     <string name="hub_empty_videos">No videos are available yet.</string>
@@ -2190,7 +2129,7 @@ This setting is only applied when SPU Decoder is set to Dynamic or LLVM.</string
     <string name="hub_source_count">%1$d sources</string>
     <string name="hub_sources">Sources</string>
     <string name="hub_tab_favorites">Saved</string>
-    <string name="hub_tab_history">PS2 History</string>
+    <string name="hub_tab_history">PS3 History</string>
     <string name="hub_tab_manuals">Manuals</string>
     <string name="hub_tab_news">News</string>
     <string name="hub_tab_videos">Videos</string>
@@ -2205,7 +2144,7 @@ This setting is only applied when SPU Decoder is set to Dynamic or LLVM.</string
     <string name="hub_theme_installed">Installed</string>
     <string name="hub_theme_requires_newer_app">Requires a newer app version</string>
     <string name="hub_theme_update_available">Update available</string>
-    <string name="hub_title">EmuCore - Hub</string>
+    <string name="hub_title">EmuCore — Hub</string>
     <string name="hub_title_short">Hub</string>
     <string name="hub_watch_video">Watch video</string>
     <string name="pro_reminder_later">Later</string>
@@ -2364,7 +2303,7 @@ This setting is only applied when SPU Decoder is set to Dynamic or LLVM.</string
     <string name="emulation_quick_load">Load</string>
     <string name="emulation_quick_save">Save</string>
     <string name="game_dock_actions_count">Shown: %1$d of %2$d</string>
-    <string name="game_dock_actions_desc">Choose what the quick-actions panel shows and in which order. \"Buttons\" hides or shows the on-screen controls.</string>
+    <string name="game_dock_actions_desc">Choose what the quick-actions panel shows and in which order. “Buttons” hides or shows the on-screen controls.</string>
     <string name="game_dock_actions_reset">Reset buttons</string>
     <string name="game_dock_actions_title">Quick-action buttons</string>
     <string name="game_dock_controls">Buttons</string>
@@ -2406,10 +2345,10 @@ This setting is only applied when SPU Decoder is set to Dynamic or LLVM.</string
     <string name="settings_help_gamepad_stick_negative_deadzone" formatted="false">Expands small stick movements before the deadzone is applied, so the stick leaves the deadzone sooner and steering or aiming reacts earlier. Raise it when a game or controller has a large built-in deadzone; 0% keeps the standard response.</string>
     <string name="settings_gamepad_hide_overlay">Hide Overlay on Gamepad</string>
     <string name="settings_help_hide_overlay_on_gamepad">Hides the touch overlay whenever a physical controller is active. This makes the screen cleaner, but turn it off if you still want touch buttons available while a controller is connected.</string>
-    <string name="game_menu_handle_gestures_help">Quick actions is a small panel next to the handle: quick save, quick load, screenshot, the home menu and the game menu, without pausing the game. Choose which gesture opens it and which opens the full game menu. With \"Quick actions only\", the menu is one button away in the panel. Screenshots go to Pictures/EmuCoreC.</string>
+    <string name="game_menu_handle_gestures_help">Quick actions is a small panel next to the handle: quick save, quick load, screenshot, the home menu and the game menu, without pausing the game. Choose which gesture opens it and which opens the full game menu. With “Quick actions only”, the menu is one button away in the panel. Screenshots go to Pictures/EmuCoreC.</string>
     <string name="game_dock_home">Home</string>
     <string name="controls_editor_reset_all_confirm">Every control goes back to its default place, size and opacity, and custom buttons are removed.</string>
-    <string name="controls_walk_remap_help">Remap any button to \"Walk modifier\": while it is held, the left stick tilt is limited to this value.</string>
+    <string name="controls_walk_remap_help">Remap any button to “Walk modifier”: while it is held, the left stick tilt is limited to this value.</string>
     <string name="store_tab_game_menu">Game menu</string>
     <string name="game_menu_motion">Menu animation</string>
     <string name="game_menu_motion_help">How the game menu appears and hides. More animations are in the Store, on the Game menu tab.</string>
@@ -2757,4 +2696,5 @@ This setting is only applied when SPU Decoder is set to Dynamic or LLVM.</string
     <string name="files_place_patches">Patches</string>
     <string name="files_place_firmware">Firmware</string>
     <string name="files_place_service">Service files</string>
+    <string name="ps3_mode_open_failed">Couldn\'t open PS3 mode</string>
 </resources>
