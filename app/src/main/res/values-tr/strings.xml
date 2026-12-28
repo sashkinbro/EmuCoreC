@@ -132,6 +132,11 @@
     <string name="settings_help_display_resolution">Ekrana gönderilen görüntünün çözünürlüğünü düşürür; ekran da görüntüyü kendisi tam boyuta büyütür. GPU daha az piksel doldurur, böylece zayıf cihazlar oyunları daha hızlı çalıştırabilir, daha az ısınabilir ve daha az pil harcayabilir. “Ekran” tam kaliteyi korur, 1080p buna yakındır, 720p dengelidir, 540p ise en hızlı ama en az keskin olanıdır. Menüler ve dokunmatik kontroller keskin kalır.</string>
     <string name="settings_gpu_driver_manage">Sürücüleri yönet</string>
     <string name="settings_gpu_driver_manager_title">GPU sürücüleri</string>
+    <string name="settings_gpu_driver_notice_title">Sürücüyü değiştirmeden önce</string>
+    <string name="settings_gpu_driver_notice_first">Önce oyunu sistem sürücüsüyle başlatın. Özel sürücüyü yalnızca grafik hataları görürseniz veya oyun çok yavaşsa açın.</string>
+    <string name="settings_gpu_driver_notice_why">Bazı cihazlarda özel sürücü düzgün çalışmayabilir: oyun kapanabilir, görüntü bozulabilir veya hız düşebilir. Bu normaldir: geliştiriciler sürücüleri her cihazda test etmez ve sizinki uyumlu olmayabilir.</string>
+    <string name="settings_gpu_driver_notice_back">Durum kötüleşirse aynı ekrandan sistem sürücüsüne dönün.</string>
+    <string name="settings_gpu_driver_notice_button">Anladım</string>
     <string name="settings_gpu_driver_manager_subtitle">Adreno sürücülerini yükleyin, indirin, uygulayın veya kaldırın.</string>
     <string name="settings_gpu_driver_active_title">Aktif sürücü</string>
     <string name="settings_gpu_driver_install_from_file">Dosyadan yükle</string>

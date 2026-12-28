@@ -347,6 +347,11 @@
     <string name="settings_help_display_resolution">화면으로 보내는 영상의 해상도를 낮추고, 디스플레이가 직접 전체 크기로 늘립니다. GPU가 채우는 픽셀이 줄어 성능이 낮은 기기에서 게임이 더 빨라지고 발열과 배터리 소모가 줄어들 수 있습니다. ‘화면’은 전체 화질을 유지하고, 1080p는 그에 가깝고, 720p는 균형형이며, 540p는 가장 빠르지만 가장 흐릿합니다. 메뉴와 터치 버튼은 선명하게 유지됩니다.</string>
     <string name="settings_gpu_driver_manage">드라이버 관리</string>
     <string name="settings_gpu_driver_manager_title">GPU 드라이버</string>
+    <string name="settings_gpu_driver_notice_title">드라이버를 바꾸기 전에</string>
+    <string name="settings_gpu_driver_notice_first">먼저 시스템 드라이버로 게임을 실행해 보세요. 그래픽 오류가 보이거나 게임이 너무 느릴 때만 사용자 지정 드라이버를 켜세요.</string>
+    <string name="settings_gpu_driver_notice_why">일부 기기에서는 사용자 지정 드라이버가 제대로 작동하지 않아 게임이 종료되거나 화면이 깨지거나 속도가 떨어질 수 있습니다. 이는 정상입니다. 드라이버 개발자가 모든 기기에서 테스트하지는 않으며, 사용 중인 기기가 호환되지 않을 수 있습니다.</string>
+    <string name="settings_gpu_driver_notice_back">상태가 더 나빠지면 이 화면에서 시스템 드라이버로 되돌리세요.</string>
+    <string name="settings_gpu_driver_notice_button">확인</string>
     <string name="settings_gpu_driver_game_title">게임 GPU 드라이버</string>
     <string name="settings_gpu_driver_manager_subtitle">Adreno 드라이버를 설치, 다운로드, 적용 또는 제거합니다.</string>
     <string name="settings_gpu_driver_active_title">활성 드라이버</string>

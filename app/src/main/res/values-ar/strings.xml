@@ -256,6 +256,11 @@
     <string name="settings_help_display_resolution">يقلل دقة الصورة المرسلة إلى الشاشة، ثم تمدّها الشاشة نفسها إلى الحجم الكامل. يملأ معالج الرسوميات عددًا أقل من البكسلات، لذلك يمكن للأجهزة الضعيفة تشغيل الألعاب بسرعة أكبر وبحرارة أقل واستهلاك أقل للبطارية. «الشاشة» تحافظ على الجودة الكاملة، و1080p قريب منها، و720p حل متوازن، و540p هو الأسرع والأقل حدة. تبقى القوائم وأزرار اللمس حادة.</string>
     <string name="settings_gpu_driver_manage">إدارة التعريفات</string>
     <string name="settings_gpu_driver_manager_title">تعريفات وحدة معالجة الرسومات (GPU)</string>
+    <string name="settings_gpu_driver_notice_title">قبل تغيير برنامج التشغيل</string>
+    <string name="settings_gpu_driver_notice_first">شغّل اللعبة أولًا ببرنامج تشغيل النظام. فعّل برنامج تشغيل مخصصًا فقط إذا ظهرت أخطاء في الرسوم أو كانت اللعبة بطيئة جدًا.</string>
+    <string name="settings_gpu_driver_notice_why">قد لا يعمل برنامج التشغيل المخصص جيدًا على بعض الأجهزة: قد تتوقف اللعبة أو تتشوه الصورة أو تنخفض السرعة. هذا طبيعي: المطورون لا يختبرون برامج التشغيل على كل الأجهزة، وقد يكون جهازك غير متوافق.</string>
+    <string name="settings_gpu_driver_notice_back">إذا ساء الأمر، فارجع إلى برنامج تشغيل النظام من هذه الشاشة نفسها.</string>
+    <string name="settings_gpu_driver_notice_button">فهمت</string>
     <string name="settings_gpu_driver_manager_subtitle">تثبيت، تنزيل، تطبيق، أو إزالة تعريفات Adreno.</string>
     <string name="settings_gpu_driver_active_title">التعريف النشط</string>
     <string name="settings_gpu_driver_install_from_file">تثبيت من ملف</string>
