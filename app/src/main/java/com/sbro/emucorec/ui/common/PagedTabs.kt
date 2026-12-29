@@ -3,6 +3,8 @@
 
 package com.sbro.emucorec.ui.common
 
+import com.sbro.emucorec.ui.theme.neon.neonChipShape
+import com.sbro.emucorec.ui.theme.style.PassingChip
 import androidx.compose.foundation.ExperimentalFoundationApi
 import com.sbro.emucorec.core.motionPageFling
 import com.sbro.emucorec.core.MotionKind
@@ -522,7 +524,7 @@ internal fun <T : Any> PagedTabStrip(
     }
 
     val colors = appFilterChipColors()
-    val scheme = MaterialTheme.colorScheme
+    val shape = neonChipShape()
     CompositionLocalProvider(LocalBringIntoViewSpec provides bringIntoView) { Layout(
         modifier = modifier
             .fillMaxWidth()
@@ -538,22 +540,15 @@ internal fun <T : Any> PagedTabStrip(
                     selected = true,
                     onClick = {},
                     label = {},
+                    shape = shape,
                     colors = colors,
                     modifier = Modifier.layoutId(MARK).focusProperties { canFocus = false }.clearAndSetSemantics { }
                 )
-                val passing = androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                    containerColor = Color.Transparent,
-                    labelColor = scheme.onPrimaryContainer,
-                    iconColor = scheme.onPrimaryContainer
-                )
                 tabs.forEachIndexed { index, tab ->
-                    androidx.compose.material3.FilterChip(
-                        selected = false,
-                        onClick = {},
+                    PassingChip(
+                        shape = shape,
                         label = { TabLabel(label(tab)) },
                         leadingIcon = icon?.let { { TabIcon(it(tab)) } },
-                        colors = passing,
-                        border = null,
                         modifier = Modifier
                             .layoutId(PASSING)
                             .focusProperties { canFocus = false }
@@ -568,6 +563,7 @@ internal fun <T : Any> PagedTabStrip(
                     onClick = { onSelected(tab) },
                     label = { TabLabel(label(tab)) },
                     leadingIcon = icon?.let { { TabIcon(it(tab)) } },
+                    shape = shape,
                     colors = colors,
                     modifier = Modifier
                         .layoutId(CHIP)
