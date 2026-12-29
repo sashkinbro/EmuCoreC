@@ -2552,4 +2552,21 @@
     <string name="files_place_firmware">펌웨어</string>
     <string name="files_place_service">내부 파일</string>
     <string name="ps3_mode_open_failed">PS3 모드를 열지 못했습니다</string>
+    <string name="game_picker_all_filter">전체</string>
+    <string name="game_picker_change_game">게임 변경</string>
+    <string name="settings_look_sections">섹션으로 보기</string>
+    <string name="settings_look_tabs">탭으로 보기</string>
+    <string name="settings_sections_hint">섹션을 선택하세요</string>
+    <string name="settings_section_customization_desc">테마, 라이브러리 모양, 홈 배경, 글꼴</string>
+    <string name="settings_section_dual_screen_desc">두 번째 화면에 표시할 내용</string>
+    <string name="settings_section_updates_desc">앱 버전과 업데이트 확인</string>
+    <string name="settings_section_about_desc">버전, 링크, 개인정보 처리방침</string>
+    <string name="settings_section_general_desc">언어, 화면, 빠른 실행 바, 메뉴 손잡이</string>
+    <string name="settings_section_graphics_desc">GPU 드라이버, 해상도, 필터, 셰이더</string>
+    <string name="settings_section_overlay_desc">성능 통계와 화면 알림</string>
+    <string name="settings_section_audio_desc">볼륨, 버퍼링, 마이크</string>
+    <string name="settings_section_controls_desc">화면 버튼, 게임패드, 진동</string>
+    <string name="settings_section_storage_desc">게임 폴더, 데이터 폴더, 백업, 캐시</string>
+    <string name="settings_section_network_desc">인터넷 연결, 온라인 계정, 네트워크 옵션</string>
+    <string name="settings_section_advanced_desc">프로세서 모드, 호환성, 개발자 옵션</string>
 </resources>

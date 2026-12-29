@@ -2550,4 +2550,21 @@
     <string name="files_place_firmware">Firmware</string>
     <string name="files_place_service">File sistem aplikasi</string>
     <string name="ps3_mode_open_failed">Mode PS3 tidak dapat dibuka</string>
+    <string name="game_picker_all_filter">Semua</string>
+    <string name="game_picker_change_game">Ganti game</string>
+    <string name="settings_look_sections">Tampilkan sebagai bagian</string>
+    <string name="settings_look_tabs">Tampilkan sebagai tab</string>
+    <string name="settings_sections_hint">Pilih bagian</string>
+    <string name="settings_section_customization_desc">Tema, tampilan pustaka, latar beranda, dan font</string>
+    <string name="settings_section_dual_screen_desc">Apa yang ditampilkan di layar kedua</string>
+    <string name="settings_section_updates_desc">Versi aplikasi dan pemeriksaan pembaruan</string>
+    <string name="settings_section_about_desc">Versi, tautan, dan kebijakan privasi</string>
+    <string name="settings_section_general_desc">Bahasa, layar, bilah cepat, dan pegangan menu</string>
+    <string name="settings_section_graphics_desc">Driver GPU, resolusi, filter, dan shader</string>
+    <string name="settings_section_overlay_desc">Statistik performa dan pemberitahuan di layar</string>
+    <string name="settings_section_audio_desc">Volume, buffering, dan mikrofon</string>
+    <string name="settings_section_controls_desc">Tombol di layar, gamepad, dan getaran</string>
+    <string name="settings_section_storage_desc">Folder game, folder data, cadangan, dan cache</string>
+    <string name="settings_section_network_desc">Koneksi internet, akun online, dan opsi jaringan</string>
+    <string name="settings_section_advanced_desc">Mode prosesor, kompatibilitas, dan opsi pengembang</string>
 </resources>

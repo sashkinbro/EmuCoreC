@@ -271,6 +271,21 @@ class AppPreferences(context: Context) {
             awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
         }.distinctUntilChanged()
 
+    /** The settings as tabs (0) or as a list of sections (1). */
+    var settingsLook: Int
+        get() = prefs.getInt(KEY_SETTINGS_LOOK, 0)
+        set(value) = prefs.edit { putInt(KEY_SETTINGS_LOOK, value) }
+
+    val settingsLookFlow: Flow<Int>
+        get() = callbackFlow {
+            val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == KEY_SETTINGS_LOOK) trySend(settingsLook)
+            }
+            prefs.registerOnSharedPreferenceChangeListener(listener)
+            trySend(settingsLook)
+            awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+        }
+
     var appLanguage: AppLanguage
         get() = AppLanguage.fromStorageValue(prefs.getInt(KEY_APP_LANGUAGE, AppLanguage.SYSTEM.storageValue))
         set(value) = prefs.edit { putInt(KEY_APP_LANGUAGE, value.storageValue) }
@@ -514,6 +529,7 @@ class AppPreferences(context: Context) {
         .put("gamepadHotkeys", encodeHotkeys(gamepadHotkeys))
         .put("keepScreenOn", keepScreenOn)
         .put("showEmulationQuickBar", showEmulationQuickBar)
+        .put("settingsLook", settingsLook)
         .put("helpPreviewScene", prefs.getString(KEY_HELP_PREVIEW_SCENE, null) ?: "race")
         .put(
             "companionDisplay",
@@ -567,6 +583,7 @@ class AppPreferences(context: Context) {
             setCompanionKeepMainOverlay(companion.optBoolean("keepMainOverlay", false))
         }
         if (json.has("showEmulationQuickBar")) showEmulationQuickBar = json.optBoolean("showEmulationQuickBar", false)
+        if (json.has("settingsLook")) settingsLook = json.optInt("settingsLook", 0)
     }
 
     var gameDirectories: Set<String>
@@ -858,6 +875,7 @@ class AppPreferences(context: Context) {
         private const val KEY_TV_INTERFACE_MODE = "tv_interface_mode"
         private const val KEY_THEME_PACKAGE_ID = "theme_package_id"
         private const val KEY_TOUCH_CONTROL_SKIN_PACK = "touch_control_skin_pack"
+        private const val KEY_SETTINGS_LOOK = "settings_look"
         private const val KEY_APP_LANGUAGE = "app_language"
         private const val KEY_SKIPPED_UPDATE_TAG = "skipped_update_tag"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"

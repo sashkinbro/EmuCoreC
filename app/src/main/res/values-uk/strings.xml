@@ -2564,4 +2564,21 @@
     <string name="files_place_firmware">Прошивка</string>
     <string name="files_place_service">Службові файли</string>
     <string name="ps3_mode_open_failed">Не вдалося відкрити режим PS3</string>
+    <string name="game_picker_all_filter">Усі</string>
+    <string name="game_picker_change_game">Змінити гру</string>
+    <string name="settings_look_sections">Показати розділами</string>
+    <string name="settings_look_tabs">Показати вкладками</string>
+    <string name="settings_sections_hint">Оберіть розділ</string>
+    <string name="settings_section_customization_desc">Тема, вигляд бібліотеки, тло головного екрана та шрифти</string>
+    <string name="settings_section_dual_screen_desc">Що показувати на другому екрані</string>
+    <string name="settings_section_updates_desc">Версія застосунку й перевірка оновлень</string>
+    <string name="settings_section_about_desc">Версія, посилання й політика конфіденційності</string>
+    <string name="settings_section_general_desc">Мова, екран, швидка панель і ручка меню</string>
+    <string name="settings_section_graphics_desc">Драйвер GPU, роздільність, фільтри та шейдери</string>
+    <string name="settings_section_overlay_desc">Статистика продуктивності та сповіщення на екрані</string>
+    <string name="settings_section_audio_desc">Гучність, буферизація та мікрофон</string>
+    <string name="settings_section_controls_desc">Кнопки на екрані, геймпад і вібрація</string>
+    <string name="settings_section_storage_desc">Теки з іграми, тека даних, резервні копії та кеш</string>
+    <string name="settings_section_network_desc">Підключення до інтернету, мережевий обліковий запис і параметри мережі</string>
+    <string name="settings_section_advanced_desc">Режими процесора, сумісність і параметри розробника</string>
 </resources>

@@ -90,8 +90,8 @@ import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import com.sbro.emucorec.ui.theme.style.Button
 import androidx.compose.material3.CircularProgressIndicator
-import com.sbro.emucorec.ui.theme.style.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import com.sbro.emucorec.ui.common.AppMenu
+import com.sbro.emucorec.ui.common.AppMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.sbro.emucorec.ui.theme.style.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -1377,14 +1377,15 @@ private fun ProfileFriendsDialog(
                             IconButton(enabled = !isLoading, onClick = { menuOpen = true }) {
                                 Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.profile_friend_remove_action))
                             }
-                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.profile_friend_remove_action)) },
+                            AppMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, minWidth = 200.dp) {
+                                AppMenuItem(
+                                    text = stringResource(R.string.profile_friend_remove_action),
+                                    icon = Icons.Rounded.Delete,
+                                    danger = true,
                                     onClick = {
                                         menuOpen = false
                                         pendingRemove = friendship
-                                    },
-                                    leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null) }
+                                    }
                                 )
                             }
                         }

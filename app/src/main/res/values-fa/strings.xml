@@ -2552,4 +2552,21 @@
     <string name="files_place_firmware">فرم‌ور</string>
     <string name="files_place_service">فایل‌های برنامه</string>
     <string name="ps3_mode_open_failed">حالت PS3 باز نشد</string>
+    <string name="game_picker_all_filter">همه</string>
+    <string name="game_picker_change_game">تغییر بازی</string>
+    <string name="settings_look_sections">نمایش به شکل بخش</string>
+    <string name="settings_look_tabs">نمایش به شکل زبانه</string>
+    <string name="settings_sections_hint">یک بخش را انتخاب کنید</string>
+    <string name="settings_section_customization_desc">تم، ظاهر کتابخانه، پس‌زمینهٔ خانه و قلم‌ها</string>
+    <string name="settings_section_dual_screen_desc">آنچه روی صفحهٔ دوم نشان داده می‌شود</string>
+    <string name="settings_section_updates_desc">نسخهٔ برنامه و بررسی به‌روزرسانی</string>
+    <string name="settings_section_about_desc">نسخه، پیوندها و سیاست حریم خصوصی</string>
+    <string name="settings_section_general_desc">زبان، صفحه‌نمایش، نوار سریع و دستگیرهٔ منو</string>
+    <string name="settings_section_graphics_desc">درایور GPU، وضوح تصویر، فیلترها و شیدرها</string>
+    <string name="settings_section_overlay_desc">آمار کارایی و اعلان‌های روی صفحه</string>
+    <string name="settings_section_audio_desc">بلندی صدا، بافر و میکروفون</string>
+    <string name="settings_section_controls_desc">دکمه‌های روی صفحه، دسته و لرزش</string>
+    <string name="settings_section_storage_desc">پوشه‌های بازی، پوشهٔ داده، پشتیبان‌ها و حافظهٔ پنهان</string>
+    <string name="settings_section_network_desc">اتصال اینترنت، حساب آنلاین و گزینه‌های شبکه</string>
+    <string name="settings_section_advanced_desc">حالت‌های پردازنده، سازگاری و گزینه‌های توسعه‌دهنده</string>
 </resources>

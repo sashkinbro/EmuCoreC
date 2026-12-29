@@ -3,6 +3,8 @@
 
 package com.sbro.emucorec.ui.catalog
 
+import com.sbro.emucorec.ui.common.AppMenuItem
+import com.sbro.emucorec.ui.common.AppMenu
 import androidx.compose.foundation.focusGroup
 import com.sbro.emucorec.core.LocalTvUiEnvironment
 import com.sbro.emucorec.tv.tvBackToTop
@@ -58,8 +60,6 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.CircularProgressIndicator
 import com.sbro.emucorec.ui.theme.style.Button
-import com.sbro.emucorec.ui.theme.style.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.sbro.emucorec.ui.theme.style.IconButton
@@ -450,16 +450,18 @@ private fun CatalogFiltersPanel(
                     expanded = showGenreMenu,
                     onExpandedChange = onGenreMenu
                 ) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.catalog_filter_all_genres)) },
+                    AppMenuItem(
+                        text = stringResource(R.string.catalog_filter_all_genres),
+                        selected = selectedGenre == null,
                         onClick = {
                             onGenreMenu(false)
                             onGenre(null)
                         }
                     )
                     availableGenres.forEach { genre ->
-                        DropdownMenuItem(
-                            text = { Text(genre) },
+                        AppMenuItem(
+                            text = genre,
+                            selected = selectedGenre == genre,
                             onClick = {
                                 onGenreMenu(false)
                                 onGenre(genre)
@@ -474,16 +476,18 @@ private fun CatalogFiltersPanel(
                     expanded = showYearMenu,
                     onExpandedChange = onYearMenu
                 ) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.catalog_filter_all_years)) },
+                    AppMenuItem(
+                        text = stringResource(R.string.catalog_filter_all_years),
+                        selected = selectedYear == null,
                         onClick = {
                             onYearMenu(false)
                             onYear(null)
                         }
                     )
                     availableYears.forEach { year ->
-                        DropdownMenuItem(
-                            text = { Text(year.toString()) },
+                        AppMenuItem(
+                            text = year.toString(),
+                            selected = selectedYear == year,
                             onClick = {
                                 onYearMenu(false)
                                 onYear(year)
@@ -498,16 +502,18 @@ private fun CatalogFiltersPanel(
                     expanded = showRatingMenu,
                     onExpandedChange = onRatingMenu
                 ) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.catalog_filter_any_rating)) },
+                    AppMenuItem(
+                        text = stringResource(R.string.catalog_filter_any_rating),
+                        selected = minRating == null,
                         onClick = {
                             onRatingMenu(false)
                             onMinRating(null)
                         }
                     )
                     listOf(60f, 70f, 80f, 90f).forEach { rating ->
-                        DropdownMenuItem(
-                            text = { Text(formatRatingFilter(rating)) },
+                        AppMenuItem(
+                            text = formatRatingFilter(rating),
+                            selected = minRating == rating,
                             onClick = {
                                 onRatingMenu(false)
                                 onMinRating(rating)
@@ -553,9 +559,10 @@ private fun FilterMenuChip(
                 )
             }
         }
-        DropdownMenu(
+        AppMenu(
             expanded = expanded,
-            onDismissRequest = { onExpandedChange(false) }
+            onDismissRequest = { onExpandedChange(false) },
+            minWidth = 200.dp
         ) {
             content()
         }

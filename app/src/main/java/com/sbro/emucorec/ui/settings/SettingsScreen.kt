@@ -97,7 +97,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -118,6 +117,21 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sbro.emucorec.R
+import com.sbro.emucorec.ui.profile.CloudProfilesDialog
+import com.sbro.emucorec.ui.common.AppMenuDivider
+import com.sbro.emucorec.ui.common.AppMenuItem
+import com.sbro.emucorec.ui.common.AppMenu
+import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.CloudSync
+import androidx.compose.material.icons.rounded.SettingsBackupRestore
+import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.ViewCarousel
+import androidx.compose.material.icons.rounded.ViewAgenda
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.activity.compose.BackHandler
 import com.sbro.emucorec.core.Ps3CoreConfig
 import com.sbro.emucorec.ui.common.StickyTabHeader
 import com.sbro.emucorec.ui.common.stickyTabTopInset
@@ -136,7 +150,6 @@ import com.sbro.emucorec.ui.common.FadingLazyColumn
 private val SettingsRowHorizontalPadding = ScreenHorizontalPadding
 private val SettingsRowInnerHorizontalPadding = 14.dp
 private val SettingsRowInnerVerticalPadding = 10.dp
-private val SettingsBlockGap = 18.dp
 
 enum class SettingsTab(@param:StringRes val titleRes: Int, val icon: ImageVector) {
     General(R.string.settings_tab_general, Icons.Rounded.Tune),
@@ -168,19 +181,44 @@ fun SettingsScreen(
     val uiState by viewModel.uiState.collectAsState()
     val defaults = remember { Ps3CoreConfig() }
     val secondaryDisplay = rememberSecondaryDisplay()
-    var selectedTab by rememberSaveable(initialTab) { mutableStateOf(initialTab) }
-    LaunchedEffect(secondaryDisplay != null, selectedTab) {
-        if (secondaryDisplay == null && selectedTab == SettingsTab.DualScreen) selectedTab = SettingsTab.General
-    }
+    val tvUi = LocalTvUiEnvironment.current.enabled
+    val preferences = remember(context) { AppPreferences(context) }
+    val lookValue by preferences.settingsLookFlow.collectAsState(initial = preferences.settingsLook)
+    // A TV has the tabs alone.
+    val look = if (tvUi) SettingsLook.TABS else SettingsLook.of(lookValue)
     val tabs = remember(secondaryDisplay != null) {
         SettingsTab.entries.filter { it != SettingsTab.DualScreen || secondaryDisplay != null }
     }
+    val pages = rememberSettingsPagesState(tabs, initialTab, direct = initialTab != SettingsTab.General)
+    // The pages get them before they are laid out, so that a tab this device does not have never shows.
+    remember(pages, tabs) { pages.tabs.update(tabs) }
+    val scope = rememberCoroutineScope()
     val tabFocus = remember { FocusRequester() }
     TvPageStart { tabFocus.requestFocus() }
-    fun step(by: Int) {
-        selectedTab = tabs[(tabs.indexOf(selectedTab).coerceAtLeast(0) + by + tabs.size) % tabs.size]
+    fun openTab(tab: SettingsTab) {
+        if (tvUi) pages.tabs.snapTo(tab) else pages.tabs.goTo(tab, scope)
     }
-    ProvideGamepadShoulderActions(onPrevious = { step(-1) }, onNext = { step(1) })
+    fun openSection(tab: SettingsTab) {
+        pages.tabs.snapTo(tab)
+        pages.openedDirectly = false
+        pages.sectionOpen = true
+    }
+    /** From outside the tabs: in the list of sections it opens the section too. */
+    fun jumpTo(tab: SettingsTab) {
+        if (look == SettingsLook.SECTIONS && !pages.sectionOpen) openSection(tab) else openTab(tab)
+    }
+    fun step(by: Int) {
+        val at = tabs.indexOf(pages.tabs.aimedAt).coerceAtLeast(0)
+        // From inside a page the focus goes up first, to the tabs.
+        if (!tvUi && look == SettingsLook.TABS) { runCatching { tabFocus.requestFocus() } }
+        openTab(tabs[(at + by + tabs.size) % tabs.size])
+    }
+    // Over the list of sections there is nothing to turn.
+    ProvideGamepadShoulderActions(
+        enabled = look == SettingsLook.TABS || pages.sectionOpen,
+        onPrevious = { step(-1) },
+        onNext = { step(1) }
+    )
     val topInset = WindowInsets.statusBarsIgnoringVisibility.asPaddingValues().calculateTopPadding()
     val backupCreatedMessage = stringResource(R.string.settings_backup_created)
 
@@ -230,33 +268,57 @@ fun SettingsScreen(
     val resetSettingsClick = rememberDebouncedClick(onClick = viewModel::resetCoreSettingsToDefaults)
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
     var showRestoreBackupDialog by rememberSaveable { mutableStateOf(false) }
+    var showDriveBackupDialog by rememberSaveable { mutableStateOf(false) }
     val addGameFolder: () -> Unit = {
         tvFiles?.expect(TvFilePurpose.GAMES)
         gameFolderLauncher.safeLaunch(null) { context.showNoDocumentPickerMessage() }
     }
-    val tvUi = LocalTvUiEnvironment.current.enabled
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        val listState = rememberLazyListState()
         val stickyInset = stickyTabTopInset()
-        val tabsPinned = rememberStickyTabHeaderPinned(listState, "settings-tabs")
-        var previousTab by remember { mutableStateOf(selectedTab) }
-        LaunchedEffect(selectedTab) {
-            if (previousTab != selectedTab) {
-                previousTab = selectedTab
-                // Keep an expanded header expanded; otherwise start below the pinned tabs.
-                listState.scrollToItem(if (listState.firstVisibleItemIndex == 0) 0 else 1)
-            }
+        // A section another screen led to goes back to that screen; one opened here goes back to the list.
+        val toSections = look == SettingsLook.SECTIONS && pages.sectionOpen && !pages.openedDirectly
+        val closeSection = { pages.sectionOpen = false }
+        BackHandler(enabled = toSections) { closeSection() }
+        val sectionList = look == SettingsLook.SECTIONS && !pages.sectionOpen
+        val topBar = @Composable {
+            val current = stringResource(pages.tabs.current.titleRes)
+            val settings = stringResource(R.string.settings_title)
+            SettingsCompactTopBar(
+                title = if (look == SettingsLook.SECTIONS && !sectionList) current else settings,
+                subtitle = when {
+                    sectionList -> stringResource(R.string.settings_sections_hint)
+                    look == SettingsLook.SECTIONS -> settings
+                    else -> current
+                },
+                topInset = (topInset - stickyInset).coerceAtLeast(0.dp),
+                onBackClick = if (toSections) closeSection else backClick,
+                onResetSettingsClick = { showResetDialog = true },
+                menu = if (tvUi) null else SettingsMenuActions(
+                    language = onOpenLanguageSettings,
+                    backup = createBackupClick,
+                    restore = { showRestoreBackupDialog = true },
+                    drive = { showDriveBackupDialog = true },
+                    updates = { jumpTo(SettingsTab.Updates) },
+                    about = { jumpTo(SettingsTab.About) }
+                ),
+                look = if (tvUi) null else look,
+                onLookChange = { chosen ->
+                    // From the tabs to the list of sections, and back to the tab that was open in it.
+                    pages.sectionOpen = false
+                    pages.bar.show()
+                    preferences.settingsLook = chosen.preferenceValue
+                }
+            )
         }
-        // A TV shows a tab as whole cards; elsewhere every row is a list item of its own.
-        val blocks = if (tvUi) null else key(selectedTab) {
+        val blocks: @Composable (SettingsTab) -> List<SettingsBlock> = { tab ->
             settingsTabBlocks(
                 secondaryDisplay = secondaryDisplay,
-                selectedTab = selectedTab,
+                selectedTab = tab,
                 uiState = uiState,
                 defaults = defaults,
                 viewModel = viewModel,
@@ -269,55 +331,79 @@ fun SettingsScreen(
                 restoreBackupClick = { showRestoreBackupDialog = true }
             )
         }
-        val rowHeights = remember(selectedTab) { HashMap<String, Int>() }
-        FadingLazyColumn(
-            state = listState,
-            modifier = Modifier
-                .testTag("settings-scroll")
-                .fillMaxSize()
-                .padding(top = stickyInset)
-                .navigationBarsPadding(),
-            contentPadding = PaddingValues(bottom = 110.dp)
-        ) {
-            item(key = "settings-header") {
-                Box(Modifier.testTag("settings-header")) {
-                    SettingsCompactTopBar(
-                        title = stringResource(R.string.settings_title),
-                        topInset = (topInset - stickyInset).coerceAtLeast(0.dp),
-                        onBackClick = backClick,
-                        onResetSettingsClick = { showResetDialog = true }
-                    )
+        if (tvUi) {
+            val selectedTab = pages.tabs.current
+            val listState = rememberLazyListState()
+            val tabsPinned = rememberStickyTabHeaderPinned(listState, "settings-tabs")
+            var previousTab by remember { mutableStateOf(selectedTab) }
+            LaunchedEffect(selectedTab) {
+                if (previousTab != selectedTab) {
+                    previousTab = selectedTab
+                    // Keep an expanded header expanded; otherwise start below the pinned tabs.
+                    listState.scrollToItem(if (listState.firstVisibleItemIndex == 0) 0 else 1)
                 }
             }
-            stickyHeader(key = "settings-tabs") {
-                StickyTabHeader(showDivider = tabsPinned, modifier = Modifier.testTag("settings-tabs")) {
-                    SettingsTabRow(tabs = tabs, selectedTab = selectedTab, selectedTabFocusRequester = tabFocus, onSelected = { selectedTab = it })
+            FadingLazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .testTag("settings-scroll")
+                    .fillMaxSize()
+                    .padding(top = stickyInset)
+                    .navigationBarsPadding(),
+                contentPadding = PaddingValues(bottom = 110.dp)
+            ) {
+                item(key = "settings-header") {
+                    Box(Modifier.testTag("settings-header")) { topBar() }
+                }
+                stickyHeader(key = "settings-tabs") {
+                    StickyTabHeader(showDivider = tabsPinned, modifier = Modifier.testTag("settings-tabs")) {
+                        SettingsTabRow(tabs = tabs, selectedTab = selectedTab, selectedTabFocusRequester = tabFocus, onSelected = ::openTab)
+                    }
+                }
+                item(key = "settings-content-$selectedTab") {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(18.dp)
+                    ) {
+                        SettingsTabContent(
+                            secondaryDisplay = secondaryDisplay,
+                            selectedTab = selectedTab,
+                            uiState = uiState,
+                            defaults = defaults,
+                            viewModel = viewModel,
+                            onOpenLanguageSettings = onOpenLanguageSettings,
+                            onOpenFileManager = onOpenFileManager,
+                            onOpenGpuDriverSettings = onOpenGpuDriverSettings,
+                            onOpenTouchControlsEditor = onOpenTouchControlsEditor,
+                            onAddGameFolder = addGameFolder,
+                            createBackupClick = createBackupClick,
+                            restoreBackupClick = { showRestoreBackupDialog = true }
+                        )
+                    }
                 }
             }
-            if (blocks == null) item(key = "settings-content-$selectedTab") {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(SettingsBlockGap)
-                ) {
-                    SettingsTabContent(
-                        secondaryDisplay = secondaryDisplay,
-                        selectedTab = selectedTab,
-                        uiState = uiState,
-                        defaults = defaults,
-                        viewModel = viewModel,
-                        onOpenLanguageSettings = onOpenLanguageSettings,
-                        onOpenFileManager = onOpenFileManager,
-                        onOpenGpuDriverSettings = onOpenGpuDriverSettings,
-                        onOpenTouchControlsEditor = onOpenTouchControlsEditor,
-                        onAddGameFolder = addGameFolder,
-                        createBackupClick = createBackupClick,
-                        restoreBackupClick = { showRestoreBackupDialog = true }
-                    )
-                }
-            } else {
-                item(key = "settings-content-top") { Spacer(Modifier.height(12.dp)) }
-                settingsBlocks(blocks, rowHeights, SettingsBlockGap)
-            }
+        } else {
+            SettingsPages(
+                state = pages,
+                look = look,
+                onTab = ::openTab,
+                onOpenSection = ::openSection,
+                focusRequester = tabFocus,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .navigationBarsPadding()
+                    .padding(top = stickyInset),
+                topBar = topBar,
+                content = blocks
+            )
+        }
+
+        if (showDriveBackupDialog) {
+            CloudProfilesDialog(
+                onDismiss = { showDriveBackupDialog = false },
+                firebaseAvailable = false,
+                initialDrive = true
+            )
         }
 
         if (showResetDialog) {
@@ -372,9 +458,14 @@ fun settingsTabFromRoute(value: String?): SettingsTab {
 @Composable
 private fun SettingsCompactTopBar(
     title: String,
+    subtitle: String,
     topInset: androidx.compose.ui.unit.Dp,
     onBackClick: () -> Unit,
-    onResetSettingsClick: () -> Unit
+    onResetSettingsClick: () -> Unit,
+    /** Null on a TV, which keeps the short menu. */
+    menu: SettingsMenuActions?,
+    look: SettingsLook?,
+    onLookChange: (SettingsLook) -> Unit
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
 
@@ -413,8 +504,33 @@ private fun SettingsCompactTopBar(
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
+                    // Next to two buttons a long word is made smaller rather than cut.
+                    autoSize = if (look == null) null else TextAutoSize.StepBased(
+                        minFontSize = 13.sp,
+                        maxFontSize = MaterialTheme.typography.titleLarge.fontSize,
+                        stepSize = 1.sp
+                    ),
                     overflow = TextOverflow.Ellipsis
                 )
+                if (look != null) Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (look != null) {
+                val other = if (look == SettingsLook.TABS) SettingsLook.SECTIONS else SettingsLook.TABS
+                SettingsHeaderIconButton(onClick = { onLookChange(other) }) {
+                    Icon(
+                        imageVector = if (other == SettingsLook.SECTIONS) Icons.Rounded.ViewAgenda else Icons.Rounded.ViewCarousel,
+                        contentDescription = stringResource(
+                            if (other == SettingsLook.SECTIONS) R.string.settings_look_sections else R.string.settings_look_tabs
+                        ),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
             Box {
                 SettingsHeaderIconButton(onClick = { menuExpanded = true }) {
@@ -424,26 +540,66 @@ private fun SettingsCompactTopBar(
                         modifier = Modifier.size(20.dp)
                     )
                 }
-                DropdownMenu(
-                    expanded = menuExpanded,
-                    onDismissRequest = { menuExpanded = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.settings_reset_defaults_menu)) },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Rounded.Restore,
-                                contentDescription = null
-                            )
-                        },
-                        onClick = {
-                            menuExpanded = false
-                            onResetSettingsClick()
-                        }
-                    )
+                if (menu != null) {
+                    SettingsMenu(menuExpanded, { menuExpanded = false }, menu, onResetSettingsClick)
+                } else {
+                    DropdownMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { menuExpanded = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.settings_reset_defaults_menu)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Rounded.Restore,
+                                    contentDescription = null
+                                )
+                            },
+                            onClick = {
+                                menuExpanded = false
+                                onResetSettingsClick()
+                            }
+                        )
+                    }
                 }
             }
         }
+    }
+}
+
+/** What the menu of the settings leads to. */
+private class SettingsMenuActions(
+    val language: () -> Unit,
+    val backup: () -> Unit,
+    val restore: () -> Unit,
+    val drive: () -> Unit,
+    val updates: () -> Unit,
+    val about: () -> Unit
+)
+
+@Composable
+private fun SettingsMenu(expanded: Boolean, onDismiss: () -> Unit, actions: SettingsMenuActions, onReset: () -> Unit) {
+    AppMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        @Composable
+        fun line(text: Int, icon: ImageVector, action: () -> Unit, danger: Boolean = false) = AppMenuItem(
+            text = stringResource(text),
+            icon = icon,
+            danger = danger,
+            onClick = {
+                onDismiss()
+                action()
+            }
+        )
+        line(R.string.settings_app_language, Icons.Rounded.Language, actions.language)
+        AppMenuDivider()
+        line(R.string.settings_backup_create, Icons.Rounded.Save, actions.backup)
+        line(R.string.settings_backup_restore, Icons.Rounded.SettingsBackupRestore, actions.restore)
+        line(R.string.drive_title, Icons.Rounded.CloudSync, actions.drive)
+        AppMenuDivider()
+        line(R.string.settings_tab_updates, Icons.Rounded.SystemUpdateAlt, actions.updates)
+        line(R.string.settings_tab_about, Icons.Rounded.Info, actions.about)
+        AppMenuDivider()
+        line(R.string.settings_reset_defaults_menu, Icons.Rounded.RestartAlt, onReset, danger = true)
     }
 }
 

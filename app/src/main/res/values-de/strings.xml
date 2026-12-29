@@ -2559,4 +2559,21 @@
     <string name="files_place_firmware">Firmware</string>
     <string name="files_place_service">Systemdateien der App</string>
     <string name="ps3_mode_open_failed">PS3-Modus konnte nicht geöffnet werden</string>
+    <string name="game_picker_all_filter">Alle</string>
+    <string name="game_picker_change_game">Spiel wechseln</string>
+    <string name="settings_look_sections">Als Bereiche anzeigen</string>
+    <string name="settings_look_tabs">Als Tabs anzeigen</string>
+    <string name="settings_sections_hint">Wähle einen Bereich</string>
+    <string name="settings_section_customization_desc">Design, Ansicht der Bibliothek, Startbildschirm-Hintergrund und Schriften</string>
+    <string name="settings_section_dual_screen_desc">Was auf dem zweiten Bildschirm erscheint</string>
+    <string name="settings_section_updates_desc">App-Version und Suche nach Updates</string>
+    <string name="settings_section_about_desc">Version, Links und Datenschutzerklärung</string>
+    <string name="settings_section_general_desc">Sprache, Bildschirm, Schnellleiste und Menügriff</string>
+    <string name="settings_section_graphics_desc">GPU-Treiber, Auflösung, Filter und Shader</string>
+    <string name="settings_section_overlay_desc">Leistungsstatistiken und Hinweise auf dem Bildschirm</string>
+    <string name="settings_section_audio_desc">Lautstärke, Pufferung und Mikrofon</string>
+    <string name="settings_section_controls_desc">Tasten auf dem Bildschirm, Gamepad und Vibration</string>
+    <string name="settings_section_storage_desc">Spieleordner, Datenordner, Sicherungen und Cache</string>
+    <string name="settings_section_network_desc">Internetverbindung, Online-Konto und Netzwerkoptionen</string>
+    <string name="settings_section_advanced_desc">Prozessormodi, Kompatibilität und Entwickleroptionen</string>
 </resources>

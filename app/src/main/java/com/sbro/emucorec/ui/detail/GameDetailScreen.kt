@@ -3,6 +3,9 @@
 
 package com.sbro.emucorec.ui.detail
 
+import com.sbro.emucorec.ui.common.AppMenuDivider
+import com.sbro.emucorec.ui.common.AppMenuItem
+import com.sbro.emucorec.ui.common.AppMenu
 import androidx.compose.ui.focus.FocusRequester
 import com.sbro.emucorec.core.LocalTvUiEnvironment
 import androidx.compose.ui.focus.focusRequester
@@ -72,8 +75,6 @@ import androidx.compose.material.icons.rounded.SmartDisplay
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.VideoLibrary
 import com.sbro.emucorec.ui.theme.style.Button
-import com.sbro.emucorec.ui.theme.style.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import com.sbro.emucorec.ui.theme.style.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -234,35 +235,27 @@ fun GameDetailScreen(
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
-                    DropdownMenu(
+                    AppMenu(
                         expanded = showOverflowMenu,
                         onDismissRequest = { showOverflowMenu = false }
                     ) {
-                        DropdownMenuItem(
-                            text = { Text(manageSaveDataLabel) },
+                        AppMenuItem(
+                            text = manageSaveDataLabel,
+                            icon = Icons.Rounded.Save,
                             onClick = {
                                 showOverflowMenu = false
                                 onOpenSaveManager(game.titleId)
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Rounded.Save,
-                                    contentDescription = null
-                                )
                             }
                         )
                         if (!game.isCustomFolderGame) {
-                            DropdownMenuItem(
-                                text = { Text(deleteGameLabel) },
+                            AppMenuDivider()
+                            AppMenuItem(
+                                text = deleteGameLabel,
+                                icon = Icons.Rounded.Delete,
+                                danger = true,
                                 onClick = {
                                     showOverflowMenu = false
                                     showDeleteDialog = true
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Delete,
-                                        contentDescription = null
-                                    )
                                 }
                             )
                         }

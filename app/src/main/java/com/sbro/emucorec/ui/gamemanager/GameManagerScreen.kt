@@ -73,6 +73,17 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sbro.emucorec.R
+import com.sbro.emucorec.ui.common.rememberTabbedScreen
+import com.sbro.emucorec.ui.common.SwipedPages
+import com.sbro.emucorec.ui.common.SwipedPageList
+import com.sbro.emucorec.ui.common.PagedTabStrip
+import com.sbro.emucorec.ui.common.GamePickerButton
+import com.sbro.emucorec.ui.common.CollapsingHeaderLayout
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.layout.imePadding
+import androidx.annotation.StringRes
 import com.sbro.emucorec.core.GpuDriverCompatibility
 import com.sbro.emucorec.core.InstalledGpuDriver
 import com.sbro.emucorec.core.Ps3CoreConfig
@@ -126,7 +137,11 @@ fun GameManagerScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val resumeTitleId by rememberUpdatedState(initialTitleId ?: uiState.selectedTitleId)
     val topInset = WindowInsets.statusBarsIgnoringVisibility.asPaddingValues().calculateTopPadding()
-    var selectedTab by remember { mutableStateOf(GameManagerTab.General) }
+    val tvUi = LocalTvUiEnvironment.current.enabled
+    val touch = touchSettingsShown()
+    val tabs = remember(touch) { GameManagerTab.entries.filter { touch || it != GameManagerTab.Controls } }
+    val tabbed = rememberTabbedScreen(tabs, GameManagerTab.General)
+    remember(tabbed, tabs) { tabbed.tabs.update(tabs) }
 
     androidx.compose.runtime.LaunchedEffect(initialTitleId) {
         initialTitleId?.takeIf(String::isNotBlank)?.let(viewModel::selectGame)
@@ -145,21 +160,144 @@ fun GameManagerScreen(
     val listState = rememberLazyListState()
     val stickyInset = stickyTabTopInset()
     val tabsPinned = rememberStickyTabHeaderPinned(listState, "game-manager-tabs")
-    // Switching tabs used to leave the list at whatever scroll offset the
+    // A TV keeps one long list: switching tabs used to leave it at whatever scroll offset the
     // previous tab was read at, so the new tab's content appeared mid-screen.
     // Bring the (sticky) tab header back to the top on every change instead.
-    var lastSelectedTab by remember { mutableStateOf(selectedTab) }
-    LaunchedEffect(selectedTab, uiState.games.size) {
-        if (lastSelectedTab != selectedTab) {
-            lastSelectedTab = selectedTab
+    var lastSelectedTab by remember { mutableStateOf(tabbed.tabs.current) }
+    LaunchedEffect(tabbed.tabs.current, uiState.games.size) {
+        if (tvUi && lastSelectedTab != tabbed.tabs.current) {
+            lastSelectedTab = tabbed.tabs.current
             if (listState.layoutInfo.totalItemsCount > GAME_MANAGER_TABS_ITEM_INDEX) {
                 listState.animateScrollToItem(GAME_MANAGER_TABS_ITEM_INDEX)
             }
         }
     }
 
+    /** What [tab] holds. */
+    @Composable
+    fun GameManagerTabContent(tab: GameManagerTab) {
+        when (tab) {
+            GameManagerTab.General -> GameCoreSettings(Ps3CoreSettingsCategory.General, uiState.selectedTitleId, viewModel::refreshCustomProfileFlag)
+            GameManagerTab.Graphics -> {
+                GraphicsProfileSection(
+                    config = uiState.config,
+                    defaults = uiState.defaults,
+                    installedGpuDrivers = uiState.installedGpuDrivers,
+                    customDriverOverride = uiState.customDriverOverride,
+                    onOpenGpuDriverManager = { onOpenGpuDriverManager(uiState.selectedTitleId) },
+                    onDriverOverrideSelected = viewModel::selectCustomDriverOverride
+                )
+                DisplayResolutionSection(uiState.config, uiState.defaults, viewModel::updateSelected)
+                GameCoreSettings(
+                    Ps3CoreSettingsCategory.Graphics,
+                    uiState.selectedTitleId,
+                    viewModel::refreshCustomProfileFlag,
+                )
+            }
+            GameManagerTab.Overlay -> GameCoreSettings(Ps3CoreSettingsCategory.Overlay, uiState.selectedTitleId, viewModel::refreshCustomProfileFlag)
+            GameManagerTab.Audio -> GameCoreSettings(Ps3CoreSettingsCategory.Audio, uiState.selectedTitleId, viewModel::refreshCustomProfileFlag)
+            GameManagerTab.Controls -> {
+                GamepadProfileSection(
+                    uiState.config,
+                    uiState.defaults,
+                    viewModel::updateSelected,
+                    onOpenTouchControlsEditor = {
+                        onOpenTouchControlsEditor(uiState.selectedTitleId)
+                    }
+                )
+                PerGameKeyboardMouseSettingsSection(
+                    override = uiState.keyboardMouse,
+                    globalSettings = globalKeyboardMouseSettings,
+                    onOverrideChange = viewModel::updateKeyboardMouse
+                )
+                GameCoreSettings(Ps3CoreSettingsCategory.Controls, uiState.selectedTitleId, viewModel::refreshCustomProfileFlag)
+            }
+            GameManagerTab.Network -> GameCoreSettings(Ps3CoreSettingsCategory.Network, uiState.selectedTitleId, viewModel::refreshCustomProfileFlag)
+            GameManagerTab.Advanced -> GameCoreSettings(Ps3CoreSettingsCategory.Advanced, uiState.selectedTitleId, viewModel::refreshCustomProfileFlag)
+        }
+    }
+
     val showLoading = rememberDelayedLoading(uiState.isLoading && !uiState.hasLoadedOnce)
-    FadingLazyColumn(
+
+    // A phone or a tablet: the bar with the chosen game scrolls away, the tabs stay and their pages are swiped.
+    if (!tvUi && !showLoading && uiState.games.isNotEmpty()) {
+        val scope = rememberCoroutineScope()
+        val tabFocus = remember { FocusRequester() }
+        LaunchedEffect(tabbed) { snapshotFlow { tabbed.tabs.settled }.collect(tabbed.tabs::rewindOthers) }
+        CollapsingHeaderLayout(
+            state = tabbed.bar,
+            list = { tabbed.tabs.list(tabbed.tabs.current) },
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .navigationBarsPadding()
+                .padding(top = stickyInset),
+            bar = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = (topInset + 12.dp - stickyInset).coerceAtLeast(0.dp), bottom = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    ScreenTopBar(
+                        title = stringResource(R.string.game_manager_title),
+                        onBackClick = onBackClick,
+                        onMenuClick = onMenuClick,
+                        modifier = Modifier.padding(horizontal = ScreenHorizontalPadding)
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenHorizontalPadding),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        GamePickerButton(
+                            games = uiState.games,
+                            selectedTitleId = uiState.selectedTitleId,
+                            onSelected = { viewModel.selectGame(it.titleId) },
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(onClick = viewModel::resetSelectedToGlobal, enabled = uiState.hasCustomProfile) {
+                            Icon(
+                                imageVector = Icons.Rounded.RestartAlt,
+                                contentDescription = stringResource(R.string.game_manager_reset_global)
+                            )
+                        }
+                    }
+                }
+            },
+            strip = {
+                StickyTabHeader(showDivider = tabbed.bar.pinned) {
+                    PagedTabStrip(
+                        state = tabbed.tabs,
+                        onSelected = { tabbed.tabs.goTo(it, scope) },
+                        label = { stringResource(it.title) },
+                        icon = null,
+                        selectedTabFocusRequester = tabFocus,
+                        modifier = Modifier.padding(vertical = 6.dp)
+                    )
+                }
+            },
+            pages = {
+                SwipedPages(tabbed.tabs) { tab, pageModifier ->
+                    SwipedPageList(
+                        list = tabbed.tabs.list(tab),
+                        modifier = pageModifier,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                            top = 8.dp,
+                            bottom = ScreenContentBottomPadding
+                        )
+                    ) {
+                        item(key = "content") {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().imePadding(),
+                                verticalArrangement = Arrangement.spacedBy(14.dp)
+                            ) { GameManagerTabContent(tab) }
+                        }
+                    }
+                }
+            }
+        )
+    } else FadingLazyColumn(
         state = listState,
         modifier = Modifier
             .fillMaxSize()
@@ -209,49 +347,11 @@ fun GameManagerScreen(
             }
             stickyHeader(key = "game-manager-tabs") {
                 StickyTabHeader(showDivider = tabsPinned) {
-                    GameManagerTabs(selectedTab = selectedTab, onSelected = { selectedTab = it })
+                    GameManagerTabs(tabbed.tabs.current, tabs, onSelected = tabbed.tabs::snapTo)
                 }
             }
             item {
-                when (selectedTab) {
-                    GameManagerTab.General -> GameCoreSettings(Ps3CoreSettingsCategory.General, uiState.selectedTitleId, viewModel::refreshCustomProfileFlag)
-                    GameManagerTab.Graphics -> {
-                        GraphicsProfileSection(
-                            config = uiState.config,
-                            defaults = uiState.defaults,
-                            installedGpuDrivers = uiState.installedGpuDrivers,
-                            customDriverOverride = uiState.customDriverOverride,
-                            onOpenGpuDriverManager = { onOpenGpuDriverManager(uiState.selectedTitleId) },
-                            onDriverOverrideSelected = viewModel::selectCustomDriverOverride
-                        )
-                        DisplayResolutionSection(uiState.config, uiState.defaults, viewModel::updateSelected)
-                        GameCoreSettings(
-                            Ps3CoreSettingsCategory.Graphics,
-                            uiState.selectedTitleId,
-                            viewModel::refreshCustomProfileFlag,
-                        )
-                    }
-                    GameManagerTab.Overlay -> GameCoreSettings(Ps3CoreSettingsCategory.Overlay, uiState.selectedTitleId, viewModel::refreshCustomProfileFlag)
-                    GameManagerTab.Audio -> GameCoreSettings(Ps3CoreSettingsCategory.Audio, uiState.selectedTitleId, viewModel::refreshCustomProfileFlag)
-                    GameManagerTab.Controls -> {
-                        GamepadProfileSection(
-                            uiState.config,
-                            uiState.defaults,
-                            viewModel::updateSelected,
-                            onOpenTouchControlsEditor = {
-                                onOpenTouchControlsEditor(uiState.selectedTitleId)
-                            }
-                        )
-                        PerGameKeyboardMouseSettingsSection(
-                            override = uiState.keyboardMouse,
-                            globalSettings = globalKeyboardMouseSettings,
-                            onOverrideChange = viewModel::updateKeyboardMouse
-                        )
-                        GameCoreSettings(Ps3CoreSettingsCategory.Controls, uiState.selectedTitleId, viewModel::refreshCustomProfileFlag)
-                    }
-                    GameManagerTab.Network -> GameCoreSettings(Ps3CoreSettingsCategory.Network, uiState.selectedTitleId, viewModel::refreshCustomProfileFlag)
-                    GameManagerTab.Advanced -> GameCoreSettings(Ps3CoreSettingsCategory.Advanced, uiState.selectedTitleId, viewModel::refreshCustomProfileFlag)
-                }
+                GameManagerTabContent(tabbed.tabs.current)
             }
         }
     }
@@ -260,14 +360,14 @@ fun GameManagerScreen(
 // LazyColumn layout: 0 = top bar, 1 = game picker, 2 = (sticky) tab header.
 private const val GAME_MANAGER_TABS_ITEM_INDEX = 2
 
-private enum class GameManagerTab {
-    General,
-    Graphics,
-    Overlay,
-    Audio,
-    Controls,
-    Network,
-    Advanced,
+private enum class GameManagerTab(@param:StringRes val title: Int) {
+    General(R.string.settings_tab_general),
+    Graphics(R.string.settings_tab_graphics),
+    Overlay(R.string.settings_tab_overlay),
+    Audio(R.string.settings_tab_audio),
+    Controls(R.string.settings_tab_controls),
+    Network(R.string.settings_tab_network),
+    Advanced(R.string.settings_tab_advanced)
 }
 
 @Composable
@@ -290,10 +390,9 @@ private fun GameCoreSettings(
 @Composable
 private fun GameManagerTabs(
     selectedTab: GameManagerTab,
+    tabs: List<GameManagerTab>,
     onSelected: (GameManagerTab) -> Unit
 ) {
-    val touch = touchSettingsShown()
-    val tabs = remember(touch) { GameManagerTab.entries.filter { touch || it != GameManagerTab.Controls } }
     val listState = rememberLazyListState()
     LaunchedEffect(selectedTab) {
         val selectedIndex = tabs.indexOf(selectedTab).coerceAtLeast(0)
@@ -310,21 +409,7 @@ private fun GameManagerTabs(
                 selected = selectedTab == tab,
                 onClick = { onSelected(tab) },
                 colors = appFilterChipColors(),
-                label = {
-                    Text(
-                        text = when (tab) {
-                            GameManagerTab.General -> stringResource(R.string.settings_tab_general)
-                            GameManagerTab.Graphics -> stringResource(R.string.settings_tab_graphics)
-                            GameManagerTab.Overlay -> stringResource(R.string.settings_tab_overlay)
-                            GameManagerTab.Audio -> stringResource(R.string.settings_tab_audio)
-                            GameManagerTab.Controls -> stringResource(R.string.settings_tab_controls)
-                            GameManagerTab.Network -> stringResource(R.string.settings_tab_network)
-                            GameManagerTab.Advanced -> stringResource(R.string.settings_tab_advanced)
-                        },
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
+                label = { Text(text = stringResource(tab.title), maxLines = 1, softWrap = false) }
             )
         }
     }
