@@ -378,21 +378,23 @@ internal fun customizationBlocks(
                     else stringResource(R.string.settings_animation_separate_changed, changed)
                 ) {
                     val off = stringResource(R.string.settings_animation_off)
-                    MotionKind.entries.forEach { kind ->
-                        val speed = speeds.of(kind)
-                        SettingSliderRow(
-                            title = stringResource(kind.title),
-                            description = stringResource(kind.help),
-                            valueText = if (speed == 0f) off else "${formatTimes(speed)}x",
-                            onResetDefault = { viewModel.setAnimationSpeed(kind, AnimationSpeeds.NORMAL) }
-                        ) {
-                            SyncedSlider(
-                                colors = appSliderColors(),
-                                value = speed,
-                                onValueChange = { viewModel.setAnimationSpeed(kind, it) },
-                                valueRange = 0f..AnimationSpeeds.MAX,
-                                steps = 11
-                            )
+                    Column(Modifier.padding(horizontal = 14.dp)) {
+                        MotionKind.entries.forEach { kind ->
+                            val speed = speeds.of(kind)
+                            SettingSliderRow(
+                                title = stringResource(kind.title),
+                                description = stringResource(kind.help),
+                                valueText = if (speed == 0f) off else "${formatTimes(speed)}x",
+                                onResetDefault = { viewModel.setAnimationSpeed(kind, AnimationSpeeds.NORMAL) }
+                            ) {
+                                SyncedSlider(
+                                    colors = appSliderColors(),
+                                    value = speed,
+                                    onValueChange = { viewModel.setAnimationSpeed(kind, it) },
+                                    valueRange = 0f..AnimationSpeeds.MAX,
+                                    steps = 11
+                                )
+                            }
                         }
                     }
                 }
