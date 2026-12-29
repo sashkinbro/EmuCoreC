@@ -69,6 +69,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sbro.emucorec.R
+import com.sbro.emucorec.core.LocalTvUiEnvironment
 import com.sbro.emucorec.data.InstalledGameRepository
 import com.sbro.emucorec.data.InstalledPs3Game
 import com.sbro.emucorec.feedback.FeedbackAttachment
@@ -223,18 +224,18 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
                 title = stringResource(R.string.feedback_title),
                 subtitle = stringResource(R.string.feedback_subtitle),
                 onBackClick = requestBack,
-                modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth(),
+                modifier = Modifier.tvColumn().fillMaxWidth(),
                 titleMaxLines = 2,
                 subtitleMaxLines = 2
             )
         }
         if (!FeedbackUploadScheduler.isConfigured) {
-            item { FeedbackConfigurationWarning(Modifier.widthIn(max = 760.dp)) }
+            item { FeedbackConfigurationWarning(Modifier.tvColumn().fillMaxWidth()) }
         }
         item {
             FeedbackCard(
                 title = stringResource(R.string.feedback_category_title),
-                modifier = Modifier.widthIn(max = 760.dp)
+                modifier = Modifier.tvColumn()
             ) {
                 // One horizontally scrolling row with the inset applied inside the scroll
                 // content (not on the container), matching the settings chip rows.
@@ -260,7 +261,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
         item {
             FeedbackCard(
                 title = stringResource(R.string.feedback_details_title),
-                modifier = Modifier.widthIn(max = 760.dp)
+                modifier = Modifier.tvColumn()
             ) {
                 OutlinedTextField(
                     value = selectedGame?.let { "${it.title} · ${it.titleId}" } ?: manualGame,
@@ -348,7 +349,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
         item {
             FeedbackCard(
                 title = stringResource(R.string.feedback_attachments_title),
-                modifier = Modifier.widthIn(max = 760.dp)
+                modifier = Modifier.tvColumn()
             ) {
                 Text(
                     text = stringResource(
@@ -378,7 +379,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
         item {
             FeedbackCard(
                 title = stringResource(R.string.feedback_tip_title),
-                modifier = Modifier.widthIn(max = 760.dp)
+                modifier = Modifier.tvColumn()
             ) {
                 Text(
                     text = stringResource(R.string.feedback_tip_body),
@@ -400,7 +401,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
             Button(shape = neonButtonShape(),
                 onClick = submitFeedback,
                 enabled = !isQueueing && !isInspectingAttachments && FeedbackUploadScheduler.isConfigured,
-                modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth().height(52.dp)
+                modifier = Modifier.tvColumn().fillMaxWidth().height(52.dp)
             ) {
                 if (isQueueing) {
                     CircularProgressIndicator(
@@ -562,3 +563,8 @@ private fun formatFileSize(bytes: Long): String {
         String.format(Locale.getDefault(), "%.0f KB", bytes / 1024.0)
     }
 }
+
+/** A TV keeps the content in a column in the middle; phones and tablets give it the whole width. */
+@Composable
+private fun Modifier.tvColumn(): Modifier =
+    if (LocalTvUiEnvironment.current.enabled) widthIn(max = 760.dp) else this
