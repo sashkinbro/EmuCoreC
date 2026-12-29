@@ -1259,8 +1259,8 @@
     <string name="core_help_video_relaxed_zcull_sync" formatted="false">Меняет способ синхронизации отчётов ZCULL. Попробуйте разные варианты; для большинства игр подходит Approximate. · Precise точнее всего повторяет PS3. Нужен для правильного изображения в некоторых играх, например Demon\'s Souls и The Darkness. · Approximate намного быстрее получает данные о видимости, хотя они не всегда такие, как на PS3. Хорошо работает с большинством игр. · Relaxed совсем меняет синхронизацию: одни игры сильно ускоряет, а другие полностью ломает.</string>
     <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">Использует классические буферы OpenGL, чтобы с ECC работали средства захвата кадров, например RenderDoc. Для Vulkan также добавляет отладочные метки, с которыми записи RenderDoc удобнее. Если не уверены, не включайте.</string>
     <string name="core_help_video_renderer" formatted="false">На Android советуем Vulkan. OpenGL работает через OpenGL ES и может помочь, если в определённой игре есть графические проблемы.</string>
-    <string name="core_help_video_resolution" formatted="false">Не действует, если «Масштаб разрешения» не равен 100%! Оставьте 1280x720: с ним работает каждая игра PS3. 1920x1080 выбирайте, только если игра его поддерживает. Изредка из-за ошибок эмуляции игра показывается только в низком разрешении, например 480p.</string>
-    <string name="core_help_video_resolution_scale" formatted="false">Меняет разрешение игры на указанный процент. Основа — всегда 1280x720. Оставьте 100%, если хотите пользоваться обычным выбором разрешения. Значения меньше 100% обычно не ускоряют игру.</string>
+    <string name="core_help_video_resolution" formatted="false">Не действует, если «Масштаб разрешения» не равен 1x! Оставьте 1280x720: с ним работает каждая игра PS3. 1920x1080 выбирайте, только если игра его поддерживает. Изредка из-за ошибок эмуляции игра показывается только в низком разрешении, например 480p.</string>
+    <string name="core_help_video_resolution_scale" formatted="false">Во сколько раз изменить разрешение игры. Основа — всегда 1280x720. Оставьте 1x, если хотите пользоваться обычным выбором разрешения. Значения меньше 1x обычно не ускоряют игру.</string>
     <string name="core_help_video_screen_size_in_inches" formatted="false">Сообщает играм диагональ экрана в дюймах через API видео PS3. Нужно играм, которые настраивают стереоскопическое изображение; разрешение Android и масштаб изображения не меняются.</string>
     <string name="core_help_input_output_load_sdl_gamecontroller_mappings" formatted="false">Загружает базу SDL GameController, чтобы работало больше геймпадов. Действует только для обработчика SDL.</string>
     <string name="core_help_core_set_daz_and_ftz" formatted="false">Включает флаги процессора DAZ и FTZ. Эмуляция PPU работает быстрее, но менее точно.</string>
@@ -1819,9 +1819,9 @@
     <string name="core_label_snapdragon_game_super_resolution_edge_direction">Snapdragon Game Super Resolution (Edge Direction)</string>
 
     <string name="core_label_oboe">Oboe</string>
-    <string name="core_label_x2">x2</string>
-    <string name="core_label_x3">x3</string>
-    <string name="core_label_x4">x4</string>
+    <string name="core_label_x2">2x</string>
+    <string name="core_label_x3">3x</string>
+    <string name="core_label_x4">4x</string>
 
     <!-- Current Android renderer, audio and presentation settings. -->
     <string name="core_label_frame_generation" formatted="false">Генерация кадров</string>
@@ -2092,7 +2092,7 @@
     <string name="companion_status_paused">Приостановлено</string>
     <string name="companion_sound_on">Звук вкл.</string>
     <string name="companion_sound_muted">Без звука</string>
-    <string name="companion_speed_normal">Скорость 1×</string>
+    <string name="companion_speed_normal">Скорость 1x</string>
     <string name="companion_speed_fast">Без ограничения</string>
     <string name="settings_dual_screen_gameplay">Показывать игру на втором экране</string>
     <string name="picker_no_document_handler">Не найден файловый менеджер для выбора файлов или папок. Установите его и попробуйте ещё раз.</string>

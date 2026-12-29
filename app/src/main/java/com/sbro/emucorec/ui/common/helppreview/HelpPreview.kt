@@ -144,7 +144,7 @@ private val LESS_MORE = R.string.help_preview_less to R.string.help_preview_more
 /** Help texts that have a preview, by their string resource. Shared by Settings, the game profile and the in-game menu. */
 private val PREVIEW_BY_HELP_TEXT: List<KindPreview> = listOf(
     // ECC renders at a percentage of the game's own resolution: 100% vs. 300%.
-    KindPreview(R.string.core_help_video_resolution_scale, HelpPreviewKind.Upscale, labelText = previewTexts("100%", "300%")),
+    KindPreview(R.string.core_help_video_resolution_scale, HelpPreviewKind.Upscale, labelText = previewTexts("1x", "3x")),
     KindPreview(R.string.settings_help_display_resolution, HelpPreviewKind.DisplayResolution, labelText = PreviewLabelText {
         it.getString(R.string.settings_display_resolution_screen) to "540p"
     }),

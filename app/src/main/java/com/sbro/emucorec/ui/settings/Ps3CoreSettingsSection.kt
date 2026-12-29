@@ -628,6 +628,8 @@ private fun Ps3CoreSettingRow(
                 }
                 val displayValue = if (setting.path == "Core@@Max LLVM Compile Threads" && sliderValue.toInt() == 0) {
                     "0 (${localizedCoreLabel("Automatic")})"
+                } else if (setting.path == RESOLUTION_SCALE) {
+                    formatResolutionScale(sliderValue)
                 } else {
                     formatCoreNumber(setting.type, sliderValue)
                 }
@@ -643,7 +645,12 @@ private fun Ps3CoreSettingRow(
                         onValueChange = { sliderValue = it },
                         onValueChangeFinished = { onWrite(formatCoreNumber(setting.type, sliderValue)) },
                         valueRange = range.first.toFloat()..range.second.toFloat(),
-                        steps = if (isIntegerStep) ((range.second - range.first).toInt() - 1).coerceAtLeast(0) else 0,
+                        steps = when {
+                            // Quarters of the picture's own size, as in the other EmuCore apps.
+                            setting.path == RESOLUTION_SCALE -> ((range.second - range.first) / 25).toInt() - 1
+                            isIntegerStep -> ((range.second - range.first).toInt() - 1).coerceAtLeast(0)
+                            else -> 0
+                        },
                     )
                 }
             } else {
@@ -843,6 +850,12 @@ private fun coreResourceSlug(raw: String): String =
     raw.lowercase(Locale.ROOT)
         .replace(Regex("[^a-z0-9]+"), "_")
         .trim('_')
+
+private const val RESOLUTION_SCALE = "Video@@Resolution Scale"
+
+/** The core keeps the scale in percent; people read it as 1x, 1.5x, 2x. */
+internal fun formatResolutionScale(percent: Float): String =
+    java.math.BigDecimal(percent.roundToLong()).movePointLeft(2).stripTrailingZeros().toPlainString() + "x"
 
 private fun formatCoreNumber(type: String, value: Float): String = when (type) {
     "float" -> value.toString().trimEnd('0').trimEnd('.').ifEmpty { "0" }

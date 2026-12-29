@@ -1256,8 +1256,8 @@
     <string name="core_help_video_relaxed_zcull_sync" formatted="false">Mengubah cara sinkronisasi laporan ZCULL. Coba beberapa opsi; untuk kebanyakan game Approximate sudah cocok. · Precise paling akurat meniru PS3. Diperlukan agar gambar benar di beberapa game, misalnya Demon\'s Souls dan The Darkness. · Approximate mendapat data visibilitas jauh lebih cepat, meskipun tidak selalu sama dengan di PS3. Berjalan baik di kebanyakan game. · Relaxed mengubah total sinkronisasinya: beberapa game jadi jauh lebih cepat, yang lain rusak total.</string>
     <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">Memakai buffer OpenGL klasik agar alat perekam frame seperti RenderDoc bisa bekerja dengan ECC. Untuk Vulkan juga ditambahkan penanda debug yang membuat rekaman RenderDoc lebih rapi. Jika tidak yakin, jangan diaktifkan.</string>
     <string name="core_help_video_renderer" formatted="false">Di Android disarankan Vulkan. OpenGL berjalan lewat OpenGL ES dan bisa membantu jika game tertentu bermasalah pada grafisnya.</string>
-    <string name="core_help_video_resolution" formatted="false">Tidak berlaku jika “Skala resolusi” bukan 100%! Biarkan 1280x720: semua game PS3 berjalan dengannya. Pilih 1920x1080 hanya jika game mendukungnya. Kadang karena bug emulasi, game hanya tampil dalam resolusi rendah, misalnya 480p.</string>
-    <string name="core_help_video_resolution_scale" formatted="false">Mengubah resolusi game sebesar persentase yang diisi. Dasarnya selalu 1280x720. Biarkan 100% jika ingin memakai pilihan resolusi biasa. Nilai di bawah 100% biasanya tidak mempercepat game.</string>
+    <string name="core_help_video_resolution" formatted="false">Tidak berlaku jika “Skala resolusi” bukan 1x! Biarkan 1280x720: semua game PS3 berjalan dengannya. Pilih 1920x1080 hanya jika game mendukungnya. Kadang karena bug emulasi, game hanya tampil dalam resolusi rendah, misalnya 480p.</string>
+    <string name="core_help_video_resolution_scale" formatted="false">Mengalikan resolusi game. Dasarnya selalu 1280x720. Biarkan 1x jika ingin memakai pilihan resolusi biasa. Nilai di bawah 1x biasanya tidak mempercepat game.</string>
     <string name="core_help_video_screen_size_in_inches" formatted="false">Memberi tahu game ukuran diagonal layar dalam inci lewat API video PS3. Diperlukan game yang menyetel gambar stereoskopis; resolusi Android dan skala gambar tidak berubah.</string>
     <string name="core_help_input_output_load_sdl_gamecontroller_mappings" formatted="false">Memuat database SDL GameController agar lebih banyak gamepad berfungsi. Hanya berlaku untuk handler SDL.</string>
     <string name="core_help_core_set_daz_and_ftz" formatted="false">Mengaktifkan flag prosesor DAZ dan FTZ. Emulasi PPU berjalan lebih cepat, tetapi kurang akurat.</string>
@@ -1804,9 +1804,9 @@
     <string name="core_label_snapdragon_game_super_resolution_edge_direction">Snapdragon Game Super Resolution (Edge Direction)</string>
 
     <string name="core_label_oboe">Oboe</string>
-    <string name="core_label_x2">x2</string>
-    <string name="core_label_x3">x3</string>
-    <string name="core_label_x4">x4</string>
+    <string name="core_label_x2">2x</string>
+    <string name="core_label_x3">3x</string>
+    <string name="core_label_x4">4x</string>
 
     <!-- Current Android renderer, audio and presentation settings. -->
     <string name="core_label_frame_generation" formatted="false">Pembuatan frame</string>
@@ -2077,7 +2077,7 @@
     <string name="companion_status_paused">Dijeda</string>
     <string name="companion_sound_on">Suara aktif</string>
     <string name="companion_sound_muted">Tanpa suara</string>
-    <string name="companion_speed_normal">Kecepatan 1×</string>
+    <string name="companion_speed_normal">Kecepatan 1x</string>
     <string name="companion_speed_fast">Tanpa batas</string>
     <string name="settings_dual_screen_gameplay">Tampilkan game di layar kedua</string>
     <string name="picker_no_document_handler">Pengelola file untuk memilih file atau folder tidak ditemukan. Pasang salah satu lalu coba lagi.</string>

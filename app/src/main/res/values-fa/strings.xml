@@ -1256,8 +1256,8 @@
     <string name="core_help_video_relaxed_zcull_sync" formatted="false">روش هماهنگی گزارش‌های ZCULL را عوض می‌کند. گزینه‌ها را امتحان کنید؛ برای بیشتر بازی‌ها Approximate مناسب است. · Precise نزدیک‌ترین رفتار به PS3 را دارد. برای تصویر درست در بعضی بازی‌ها مثل Demon\'s Souls و The Darkness لازم است. · Approximate داده‌های دیده شدن را خیلی سریع‌تر می‌گیرد، هرچند همیشه مثل PS3 نیست. با بیشتر بازی‌ها خوب کار می‌کند. · Relaxed هماهنگی را کاملاً عوض می‌کند: بعضی بازی‌ها را خیلی سریع‌تر و بعضی را کاملاً خراب می‌کند.</string>
     <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">از بافرهای کلاسیک OpenGL استفاده می‌کند تا ابزارهای ضبط فریم مثل RenderDoc با ECC کار کنند. در Vulkan هم نشانگرهای دیباگ اضافه می‌کند تا ضبط‌های RenderDoc خواناتر شوند. اگر مطمئن نیستید روشنش نکنید.</string>
     <string name="core_help_video_renderer" formatted="false">روی Android، Vulkan پیشنهاد می‌شود. OpenGL از طریق OpenGL ES کار می‌کند و اگر بازی خاصی مشکل گرافیکی دارد ممکن است کمک کند.</string>
-    <string name="core_help_video_resolution" formatted="false">اگر «ضریب وضوح» 100% نباشد، این تنظیم اثر ندارد! روی 1280x720 بگذارید: همهٔ بازی‌های PS3 با آن کار می‌کنند. 1920x1080 را فقط وقتی انتخاب کنید که بازی پشتیبانی می‌کند. به‌ندرت، به خاطر خطای شبیه‌سازی، بازی فقط با وضوح کم مثل 480p نشان داده می‌شود.</string>
-    <string name="core_help_video_resolution_scale" formatted="false">وضوح بازی را با درصد تعیین‌شده تغییر می‌دهد. پایه همیشه 1280x720 است. برای استفاده از انتخاب معمولی وضوح، 100% بگذارید. مقدار کمتر از 100% معمولاً بازی را سریع‌تر نمی‌کند.</string>
+    <string name="core_help_video_resolution" formatted="false">اگر «ضریب وضوح» 1x نباشد، این تنظیم اثر ندارد! روی 1280x720 بگذارید: همهٔ بازی‌های PS3 با آن کار می‌کنند. 1920x1080 را فقط وقتی انتخاب کنید که بازی پشتیبانی می‌کند. به‌ندرت، به خاطر خطای شبیه‌سازی، بازی فقط با وضوح کم مثل 480p نشان داده می‌شود.</string>
+    <string name="core_help_video_resolution_scale" formatted="false">وضوح بازی را چند برابر می‌کند. پایه همیشه 1280x720 است. برای استفاده از انتخاب معمولی وضوح، 1x بگذارید. مقدار کمتر از 1x معمولاً بازی را سریع‌تر نمی‌کند.</string>
     <string name="core_help_video_screen_size_in_inches" formatted="false">قطر صفحه را به اینچ از راه API ویدیوی PS3 به بازی‌ها اعلام می‌کند. بازی‌هایی که تصویر استریوسکوپی را تنظیم می‌کنند به آن نیاز دارند؛ وضوح Android و اندازهٔ تصویر عوض نمی‌شود.</string>
     <string name="core_help_input_output_load_sdl_gamecontroller_mappings" formatted="false">پایگاه دادهٔ SDL GameController را بارگذاری می‌کند تا دسته‌های بیشتری کار کنند. فقط برای هندلر SDL.</string>
     <string name="core_help_core_set_daz_and_ftz" formatted="false">پرچم‌های DAZ و FTZ پردازنده را روشن می‌کند. شبیه‌سازی PPU سریع‌تر اما کم‌دقت‌تر می‌شود.</string>
@@ -1806,9 +1806,9 @@
     <string name="core_label_snapdragon_game_super_resolution_edge_direction">Snapdragon Game Super Resolution (Edge Direction)</string>
 
     <string name="core_label_oboe">Oboe</string>
-    <string name="core_label_x2">x2</string>
-    <string name="core_label_x3">x3</string>
-    <string name="core_label_x4">x4</string>
+    <string name="core_label_x2">2x</string>
+    <string name="core_label_x3">3x</string>
+    <string name="core_label_x4">4x</string>
 
     <!-- Current Android renderer, audio and presentation settings. -->
     <string name="core_label_frame_generation" formatted="false">تولید فریم</string>
@@ -2079,7 +2079,7 @@
     <string name="companion_status_paused">مکث‌شده</string>
     <string name="companion_sound_on">صدا روشن</string>
     <string name="companion_sound_muted">بی‌صدا</string>
-    <string name="companion_speed_normal">سرعت 1×</string>
+    <string name="companion_speed_normal">سرعت 1x</string>
     <string name="companion_speed_fast">نامحدود</string>
     <string name="settings_dual_screen_gameplay">نمایش بازی روی صفحهٔ دوم</string>
     <string name="picker_no_document_handler">برنامه‌ای برای انتخاب فایل یا پوشه پیدا نشد. یک مدیر فایل نصب کنید و دوباره امتحان کنید.</string>

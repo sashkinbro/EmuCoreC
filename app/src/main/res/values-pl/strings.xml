@@ -1258,8 +1258,8 @@
     <string name="core_help_video_relaxed_zcull_sync" formatted="false">Zmienia sposób synchronizacji raportów ZCULL. Wypróbuj różne opcje; do większości gier pasuje Approximate. · Precise najdokładniej odwzorowuje PS3. Potrzebny do poprawnego obrazu w niektórych grach, na przykład Demon\'s Souls i The Darkness. · Approximate znacznie szybciej pobiera dane o widoczności, choć nie zawsze są takie jak na PS3. Dobrze działa z większością gier. · Relaxed zupełnie zmienia synchronizację: jedne gry mocno przyspiesza, a inne całkiem psuje.</string>
     <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">Używa klasycznych buforów OpenGL, aby z ECC działały narzędzia do przechwytywania klatek, na przykład RenderDoc. Dla Vulkan dodaje też znaczniki debugowania, dzięki którym nagrania RenderDoc są czytelniejsze. Jeśli nie masz pewności, nie włączaj.</string>
     <string name="core_help_video_renderer" formatted="false">Na Androidzie zalecamy Vulkan. OpenGL działa przez OpenGL ES i może pomóc, gdy w danej grze są problemy z grafiką.</string>
-    <string name="core_help_video_resolution" formatted="false">Nie działa, jeśli „Skala rozdzielczości” jest inna niż 100%! Zostaw 1280x720: działa z nią każda gra PS3. 1920x1080 wybieraj tylko, jeśli gra to obsługuje. Rzadko przez błędy emulacji gra wyświetla się tylko w niskiej rozdzielczości, na przykład 480p.</string>
-    <string name="core_help_video_resolution_scale" formatted="false">Zmienia rozdzielczość gry o podany procent. Podstawą jest zawsze 1280x720. Zostaw 100%, jeśli chcesz korzystać ze zwykłego wyboru rozdzielczości. Wartości poniżej 100% zwykle nie przyspieszają gry.</string>
+    <string name="core_help_video_resolution" formatted="false">Nie działa, jeśli „Skala rozdzielczości” jest inna niż 1x! Zostaw 1280x720: działa z nią każda gra PS3. 1920x1080 wybieraj tylko, jeśli gra to obsługuje. Rzadko przez błędy emulacji gra wyświetla się tylko w niskiej rozdzielczości, na przykład 480p.</string>
+    <string name="core_help_video_resolution_scale" formatted="false">Określa, ile razy zwiększyć rozdzielczość gry. Podstawą jest zawsze 1280x720. Zostaw 1x, jeśli chcesz korzystać ze zwykłego wyboru rozdzielczości. Wartości poniżej 1x zwykle nie przyspieszają gry.</string>
     <string name="core_help_video_screen_size_in_inches" formatted="false">Podaje grom przekątną ekranu w calach przez API wideo PS3. Potrzebne grom, które dostrajają obraz stereoskopowy; rozdzielczość Androida i skala obrazu się nie zmieniają.</string>
     <string name="core_help_input_output_load_sdl_gamecontroller_mappings" formatted="false">Wczytuje bazę SDL GameController, aby działało więcej padów. Dotyczy tylko modułu obsługi SDL.</string>
     <string name="core_help_core_set_daz_and_ftz" formatted="false">Włącza flagi procesora DAZ i FTZ. Emulacja PPU działa szybciej, ale mniej dokładnie.</string>
@@ -1812,9 +1812,9 @@
     <string name="core_label_snapdragon_game_super_resolution_edge_direction">Snapdragon Game Super Resolution (Edge Direction)</string>
 
     <string name="core_label_oboe">Oboe</string>
-    <string name="core_label_x2">x2</string>
-    <string name="core_label_x3">x3</string>
-    <string name="core_label_x4">x4</string>
+    <string name="core_label_x2">2x</string>
+    <string name="core_label_x3">3x</string>
+    <string name="core_label_x4">4x</string>
 
     <!-- Current Android renderer, audio and presentation settings. -->
     <string name="core_label_frame_generation" formatted="false">Generowanie klatek</string>
@@ -2085,7 +2085,7 @@
     <string name="companion_status_paused">Wstrzymano</string>
     <string name="companion_sound_on">Dźwięk wł.</string>
     <string name="companion_sound_muted">Wyciszono</string>
-    <string name="companion_speed_normal">Szybkość 1×</string>
+    <string name="companion_speed_normal">Szybkość 1x</string>
     <string name="companion_speed_fast">Bez limitu</string>
     <string name="settings_dual_screen_gameplay">Pokazuj grę na drugim ekranie</string>
     <string name="picker_no_document_handler">Nie znaleziono menedżera plików do wyboru plików lub folderów. Zainstaluj go i spróbuj ponownie.</string>

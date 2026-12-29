@@ -1256,8 +1256,8 @@
     <string name="core_help_video_relaxed_zcull_sync" formatted="false">ZCULLレポートの同期方法を変えます。ゲームに合うものを試してください。ほとんどのゲームにはApproximateがおすすめです。・Accurate: PS3の動作に最も近く、Demon\'s SoulsやThe Darknessなどの正しい表示に必要です。・Approximate: 遮蔽データをずっと速く作りますが、PS3と同じ結果になるとは限りません。ほとんどのゲームで問題ありません。・Relaxed: 同期の方法を完全に変えます。とても速くなるゲームもあれば、まったく動かなくなるゲームもあります。</string>
     <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">従来のOpenGLバッファーを使い、RenderDocなどの解析ツールをECCで使えるようにします。Vulkanではデバッグマーカーも付くので、RenderDocで見やすくなります。よくわからないときはオンにしないでください。</string>
     <string name="core_help_video_renderer" formatted="false">AndroidではVulkanがおすすめです。OpenGLはOpenGL ESで動作し、一部のゲームの表示の問題に効くことがあります。</string>
-    <string name="core_help_video_resolution" formatted="false">「解像度の倍率」が100%以外のとき、この設定は使われません！1280x720のままにしてください。すべてのPS3ゲームが対応しています。1920x1080は、対応するゲームだけで使ってください。まれに、エミュレーションの不具合で480pなど低い解像度でしか描画できないゲームがあります。</string>
-    <string name="core_help_video_resolution_scale" formatted="false">ゲームの解像度を、指定した割合で変えます。基準はいつも1280x720です。普通の「解像度」の設定を使うには100%にしてください。100%より下げても、たいてい速くはなりません。</string>
+    <string name="core_help_video_resolution" formatted="false">「解像度の倍率」が1x以外のとき、この設定は使われません！1280x720のままにしてください。すべてのPS3ゲームが対応しています。1920x1080は、対応するゲームだけで使ってください。まれに、エミュレーションの不具合で480pなど低い解像度でしか描画できないゲームがあります。</string>
+    <string name="core_help_video_resolution_scale" formatted="false">ゲームの解像度を何倍にするかを決めます。基準はいつも1280x720です。普通の「解像度」の設定を使うには1xにしてください。1xより下げても、たいてい速くはなりません。</string>
     <string name="core_help_video_screen_size_in_inches" formatted="false">画面の対角の長さ（インチ）を、PS3の映像APIでゲームに伝えます。立体3Dを調整するゲームで使われ、Androidの解像度や画面の大きさは変わりません。</string>
     <string name="core_help_input_output_load_sdl_gamecontroller_mappings" formatted="false">SDL GameControllerのデータベースを読み込み、より多くのコントローラーに対応します。SDLでコントローラーを扱うときだけ使われます。</string>
     <string name="core_help_core_set_daz_and_ftz" formatted="false">プロセッサのDAZとFTZのフラグを設定します。PPUのエミュレーションが速くなりますが、正確さは下がります。</string>
@@ -1806,9 +1806,9 @@
     <string name="core_label_snapdragon_game_super_resolution_edge_direction">Snapdragon Game Super Resolution (Edge Direction)</string>
 
     <string name="core_label_oboe">Oboe</string>
-    <string name="core_label_x2">x2</string>
-    <string name="core_label_x3">x3</string>
-    <string name="core_label_x4">x4</string>
+    <string name="core_label_x2">2x</string>
+    <string name="core_label_x3">3x</string>
+    <string name="core_label_x4">4x</string>
 
     <!-- Current Android renderer, audio and presentation settings. -->
     <string name="core_label_frame_generation" formatted="false">フレーム生成</string>
@@ -2079,7 +2079,7 @@
     <string name="companion_status_paused">一時停止中</string>
     <string name="companion_sound_on">音声オン</string>
     <string name="companion_sound_muted">ミュート</string>
-    <string name="companion_speed_normal">1× 速度</string>
+    <string name="companion_speed_normal">1x 速度</string>
     <string name="companion_speed_fast">無制限</string>
     <string name="settings_dual_screen_gameplay">ゲームを2つ目の画面に表示</string>
     <string name="picker_no_document_handler">ファイルやフォルダーを選ぶためのファイルマネージャーがありません。ファイルマネージャーをインストールして、もう一度お試しください。</string>

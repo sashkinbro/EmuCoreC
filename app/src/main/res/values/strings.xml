@@ -1362,11 +1362,8 @@ This also affects screenshots.</string>
 Also allows Vulkan to use debug markers for nicer Renderdoc captures.
 If unsure, don\'t use this option.</string>
     <string name="core_help_video_renderer" formatted="false">Vulkan is recommended on Android. OpenGL uses the OpenGL ES compatibility backend and can help with game-specific graphics issues.</string>
-    <string name="core_help_video_resolution" formatted="false">This setting is ignored if Resolution Scale is set to anything other than 100%! Leave it at 1280x720: every PS3 game works with this resolution. Use 1920x1080 only if the game supports it. In rare cases, because of emulation bugs, a game renders only at low resolutions such as 480p.</string>
-    <string name="core_help_video_resolution_scale" formatted="false">Scales the game\'s resolution by the given percentage.
-The base resolution is always 1280x720.
-Set this value to 100% if you want to use the normal Resolution options.
-Values below 100% will usually not improve performance.</string>
+    <string name="core_help_video_resolution" formatted="false">This setting is ignored if Resolution Scale is set to anything other than 1x! Leave it at 1280x720: every PS3 game works with this resolution. Use 1920x1080 only if the game supports it. In rare cases, because of emulation bugs, a game renders only at low resolutions such as 480p.</string>
+    <string name="core_help_video_resolution_scale" formatted="false">How many times larger the game\'s picture is than 1280x720, which is always the base. Set it to 1x to use the normal Resolution option. Values below 1x usually do not make a game faster.</string>
     <string name="core_help_video_screen_size_in_inches" formatted="false">Reports the display diagonal, in inches, to games through the PS3 video API. Used by games that calibrate stereoscopic output; it does not change Android resolution or image scaling.</string>
     <string name="core_help_input_output_load_sdl_gamecontroller_mappings" formatted="false">Loads the SDL GameController database for improved gamepad compatibility. Only used in the SDL pad handler.</string>
     <string name="core_help_core_set_daz_and_ftz" formatted="false">Sets the DAZ and FTZ processor flags. This makes PPU emulation faster at the cost of accuracy.</string>
@@ -1954,9 +1951,9 @@ Required for Demon\'s Souls.</string>
     <string name="core_label_snapdragon_game_super_resolution_edge_direction">Snapdragon Game Super Resolution (Edge Direction)</string>
 
     <string name="core_label_oboe">Oboe</string>
-    <string name="core_label_x2">x2</string>
-    <string name="core_label_x3">x3</string>
-    <string name="core_label_x4">x4</string>
+    <string name="core_label_x2">2x</string>
+    <string name="core_label_x3">3x</string>
+    <string name="core_label_x4">4x</string>
 
     <!-- Current Android renderer, audio and presentation settings. -->
     <string name="core_label_frame_generation" formatted="false">Frame generation</string>
@@ -2227,7 +2224,7 @@ Required for Demon\'s Souls.</string>
     <string name="companion_status_paused">Paused</string>
     <string name="companion_sound_on">Sound on</string>
     <string name="companion_sound_muted">Muted</string>
-    <string name="companion_speed_normal">1× Speed</string>
+    <string name="companion_speed_normal">1x Speed</string>
     <string name="companion_speed_fast">Uncapped</string>
     <string name="settings_dual_screen_gameplay">Show game on second display</string>
     <string name="picker_no_document_handler">No file manager found to pick files or folders. Please install a file manager app and try again.</string>

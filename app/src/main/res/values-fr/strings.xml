@@ -1258,8 +1258,8 @@
     <string name="core_help_video_relaxed_zcull_sync" formatted="false">Change la synchronisation des rapports ZCULL. Essayez les différentes options ; Approximate convient à la plupart des jeux. · Precise est le plus fidèle à la PS3. Nécessaire pour une image correcte dans certains jeux, comme Demon\'s Souls et The Darkness. · Approximate obtient les données de visibilité bien plus vite, même si elles ne sont pas toujours identiques à celles de la PS3. Fonctionne bien avec la plupart des jeux. · Relaxed change complètement la synchronisation : accélère beaucoup certains jeux et en casse d\'autres totalement.</string>
     <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">Utilise les tampons OpenGL classiques pour que les outils de capture d\'images, comme RenderDoc, fonctionnent avec ECC. Avec Vulkan, ajoute des étiquettes de débogage qui facilitent les captures RenderDoc. En cas de doute, ne l\'activez pas.</string>
     <string name="core_help_video_renderer" formatted="false">Vulkan est recommandé sur Android. OpenGL passe par OpenGL ES et peut aider si un jeu précis a des problèmes graphiques.</string>
-    <string name="core_help_video_resolution" formatted="false">Sans effet si « Échelle de résolution » n\'est pas à 100 % ! Laissez 1280x720 : tous les jeux PS3 fonctionnent avec. Ne choisissez 1920x1080 que si le jeu l\'accepte. Dans de rares cas, à cause d\'erreurs d\'émulation, un jeu ne s\'affiche qu\'en basse résolution, par exemple 480p.</string>
-    <string name="core_help_video_resolution_scale" formatted="false">Change la résolution du jeu selon le pourcentage indiqué. La base est toujours 1280x720. Laissez 100 % pour utiliser le choix normal de résolution. Les valeurs inférieures à 100 % n\'accélèrent en général pas le jeu.</string>
+    <string name="core_help_video_resolution" formatted="false">Sans effet si « Échelle de résolution » n\'est pas à 1x ! Laissez 1280x720 : tous les jeux PS3 fonctionnent avec. Ne choisissez 1920x1080 que si le jeu l\'accepte. Dans de rares cas, à cause d\'erreurs d\'émulation, un jeu ne s\'affiche qu\'en basse résolution, par exemple 480p.</string>
+    <string name="core_help_video_resolution_scale" formatted="false">Multiplie la résolution du jeu. La base est toujours 1280x720. Laissez 1x pour utiliser le choix normal de résolution. Les valeurs inférieures à 1x n\'accélèrent en général pas le jeu.</string>
     <string name="core_help_video_screen_size_in_inches" formatted="false">Indique aux jeux la diagonale de l\'écran en pouces via l\'API vidéo de la PS3. Sert aux jeux qui ajustent l\'image stéréoscopique ; ne change ni la résolution d\'Android ni la taille de l\'image.</string>
     <string name="core_help_input_output_load_sdl_gamecontroller_mappings" formatted="false">Charge la base SDL GameController pour que davantage de manettes fonctionnent. N\'agit qu\'avec SDL.</string>
     <string name="core_help_core_set_daz_and_ftz" formatted="false">Active les indicateurs DAZ et FTZ du processeur. L\'émulation PPU est plus rapide, mais moins précise.</string>
@@ -1818,9 +1818,9 @@
     <string name="core_label_snapdragon_game_super_resolution_edge_direction">Snapdragon Game Super Resolution (Edge Direction)</string>
 
     <string name="core_label_oboe">Oboe</string>
-    <string name="core_label_x2">x2</string>
-    <string name="core_label_x3">x3</string>
-    <string name="core_label_x4">x4</string>
+    <string name="core_label_x2">2x</string>
+    <string name="core_label_x3">3x</string>
+    <string name="core_label_x4">4x</string>
 
     <!-- Current Android renderer, audio and presentation settings. -->
     <string name="core_label_frame_generation" formatted="false">Génération d\'images</string>
@@ -2091,7 +2091,7 @@
     <string name="companion_status_paused">En pause</string>
     <string name="companion_sound_on">Son activé</string>
     <string name="companion_sound_muted">Son coupé</string>
-    <string name="companion_speed_normal">Vitesse 1×</string>
+    <string name="companion_speed_normal">Vitesse 1x</string>
     <string name="companion_speed_fast">Illimitée</string>
     <string name="settings_dual_screen_gameplay">Afficher le jeu sur le second écran</string>
     <string name="picker_no_document_handler">Aucun gestionnaire de fichiers pour choisir des fichiers ou des dossiers. Installez-en un et réessayez.</string>

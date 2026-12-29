@@ -1257,8 +1257,8 @@
     <string name="core_help_video_relaxed_zcull_sync" formatted="false">ZCULL raporlarının eşitlenme biçimini değiştirir. Seçenekleri deneyin; çoğu oyun için Approximate uygundur. · Precise, PS3\'e en yakın olandır. Demon\'s Souls ve The Darkness gibi bazı oyunlarda doğru görüntü için gerekir. · Approximate görünürlük verilerini çok daha hızlı alır ama veriler her zaman PS3\'tekiyle aynı değildir. Çoğu oyunda iyi çalışır. · Relaxed eşitlemeyi tümüyle değiştirir: bazı oyunları çok hızlandırır, bazılarını tamamen bozar.</string>
     <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">RenderDoc gibi kare yakalama araçlarının ECC ile çalışması için klasik OpenGL tamponlarını kullanır. Vulkan\'da RenderDoc kayıtlarını daha okunaklı yapan hata ayıklama işaretleri de ekler. Emin değilseniz açmayın.</string>
     <string name="core_help_video_renderer" formatted="false">Android\'de Vulkan\'ı öneririz. OpenGL, OpenGL ES üzerinden çalışır ve belirli bir oyunda grafik sorunu varsa yardımcı olabilir.</string>
-    <string name="core_help_video_resolution" formatted="false">“Çözünürlük ölçeği” %100 değilse etkisizdir! 1280x720\'de bırakın: her PS3 oyunu bununla çalışır. 1920x1080\'i yalnızca oyun destekliyorsa seçin. Nadiren emülasyon hataları yüzünden oyun yalnızca 480p gibi düşük bir çözünürlükte görünür.</string>
-    <string name="core_help_video_resolution_scale" formatted="false">Oyunun çözünürlüğünü verilen yüzdeyle ölçekler. Temel her zaman 1280x720\'dir. Normal çözünürlük seçimini kullanmak istiyorsanız %100\'de bırakın. %100\'ün altındaki değerler genellikle oyunu hızlandırmaz.</string>
+    <string name="core_help_video_resolution" formatted="false">“Çözünürlük ölçeği” 1x değilse etkisizdir! 1280x720\'de bırakın: her PS3 oyunu bununla çalışır. 1920x1080\'i yalnızca oyun destekliyorsa seçin. Nadiren emülasyon hataları yüzünden oyun yalnızca 480p gibi düşük bir çözünürlükte görünür.</string>
+    <string name="core_help_video_resolution_scale" formatted="false">Oyunun çözünürlüğünün kaç katına çıkacağını belirler. Temel her zaman 1280x720\'dir. Normal çözünürlük seçimini kullanmak istiyorsanız 1x\'te bırakın. 1x\'in altındaki değerler genellikle oyunu hızlandırmaz.</string>
     <string name="core_help_video_screen_size_in_inches" formatted="false">Oyunlara PS3\'ün video API\'si üzerinden ekran köşegenini inç olarak bildirir. Stereoskopik görüntüyü ayarlayan oyunlara gerekir; Android çözünürlüğü ve görüntü ölçeği değişmez.</string>
     <string name="core_help_input_output_load_sdl_gamecontroller_mappings" formatted="false">Daha çok oyun kolu çalışsın diye SDL GameController veritabanını yükler. Yalnızca SDL işleyicisi için geçerlidir.</string>
     <string name="core_help_core_set_daz_and_ftz" formatted="false">İşlemcinin DAZ ve FTZ bayraklarını açar. PPU emülasyonu daha hızlı ama daha az doğru çalışır.</string>
@@ -1813,9 +1813,9 @@
     <string name="core_label_snapdragon_game_super_resolution_edge_direction">Snapdragon Game Super Resolution (Edge Direction)</string>
 
     <string name="core_label_oboe">Oboe</string>
-    <string name="core_label_x2">x2</string>
-    <string name="core_label_x3">x3</string>
-    <string name="core_label_x4">x4</string>
+    <string name="core_label_x2">2x</string>
+    <string name="core_label_x3">3x</string>
+    <string name="core_label_x4">4x</string>
 
     <!-- Current Android renderer, audio and presentation settings. -->
     <string name="core_label_frame_generation" formatted="false">Kare üretimi</string>
@@ -2086,7 +2086,7 @@
     <string name="companion_status_paused">Duraklatıldı</string>
     <string name="companion_sound_on">Ses açık</string>
     <string name="companion_sound_muted">Sessiz</string>
-    <string name="companion_speed_normal">Hız 1×</string>
+    <string name="companion_speed_normal">Hız 1x</string>
     <string name="companion_speed_fast">Sınırsız</string>
     <string name="settings_dual_screen_gameplay">Oyunu ikinci ekranda göster</string>
     <string name="picker_no_document_handler">Dosya veya klasör seçmek için dosya yöneticisi bulunamadı. Bir tane yükleyip tekrar deneyin.</string>

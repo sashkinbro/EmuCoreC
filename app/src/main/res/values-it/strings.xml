@@ -1258,8 +1258,8 @@
     <string name="core_help_video_relaxed_zcull_sync" formatted="false">Cambia il modo in cui vengono sincronizzati i rapporti ZCULL. Prova le varie opzioni; per la maggior parte dei giochi va bene Approximate. · Precise è il più vicino alla PS3. Serve per avere l\'immagine corretta in alcuni giochi, come Demon\'s Souls e The Darkness. · Approximate ottiene i dati di visibilità molto più in fretta, anche se non sempre uguali a quelli della PS3. Funziona bene con la maggior parte dei giochi. · Relaxed cambia del tutto la sincronizzazione: velocizza molto alcuni giochi e ne rompe altri completamente.</string>
     <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">Usa i buffer classici di OpenGL perché gli strumenti di cattura dei fotogrammi, come RenderDoc, funzionino con ECC. In Vulkan aggiunge etichette di debug che rendono più comode le catture di RenderDoc. Se non sei sicuro, non attivarla.</string>
     <string name="core_help_video_renderer" formatted="false">Su Android si consiglia Vulkan. OpenGL funziona tramite OpenGL ES e può aiutare se un certo gioco ha problemi grafici.</string>
-    <string name="core_help_video_resolution" formatted="false">Non ha effetto se «Scala della risoluzione» non è al 100%! Lascia 1280x720: tutti i giochi PS3 funzionano con questa. Scegli 1920x1080 solo se il gioco la supporta. In rari casi, per errori di emulazione, un gioco si vede solo a risoluzioni basse, come 480p.</string>
-    <string name="core_help_video_resolution_scale" formatted="false">Cambia la risoluzione del gioco secondo la percentuale indicata. La base è sempre 1280x720. Lascia 100% se vuoi usare la normale scelta della risoluzione. I valori sotto il 100% di solito non velocizzano il gioco.</string>
+    <string name="core_help_video_resolution" formatted="false">Non ha effetto se «Scala della risoluzione» non è a 1x! Lascia 1280x720: tutti i giochi PS3 funzionano con questa. Scegli 1920x1080 solo se il gioco la supporta. In rari casi, per errori di emulazione, un gioco si vede solo a risoluzioni basse, come 480p.</string>
+    <string name="core_help_video_resolution_scale" formatted="false">Moltiplica la risoluzione del gioco. La base è sempre 1280x720. Lascia 1x se vuoi usare la normale scelta della risoluzione. I valori sotto 1x di solito non velocizzano il gioco.</string>
     <string name="core_help_video_screen_size_in_inches" formatted="false">Comunica ai giochi la diagonale dello schermo in pollici tramite l\'API video della PS3. Serve ai giochi che regolano l\'immagine stereoscopica; non cambia la risoluzione di Android né la dimensione dell\'immagine.</string>
     <string name="core_help_input_output_load_sdl_gamecontroller_mappings" formatted="false">Carica il database SDL GameController perché funzionino più controller. Ha effetto solo con SDL.</string>
     <string name="core_help_core_set_daz_and_ftz" formatted="false">Attiva i flag DAZ e FTZ del processore. L\'emulazione PPU è più veloce, ma meno precisa.</string>
@@ -1814,9 +1814,9 @@
     <string name="core_label_snapdragon_game_super_resolution_edge_direction">Snapdragon Game Super Resolution (Edge Direction)</string>
 
     <string name="core_label_oboe">Oboe</string>
-    <string name="core_label_x2">x2</string>
-    <string name="core_label_x3">x3</string>
-    <string name="core_label_x4">x4</string>
+    <string name="core_label_x2">2x</string>
+    <string name="core_label_x3">3x</string>
+    <string name="core_label_x4">4x</string>
 
     <!-- Current Android renderer, audio and presentation settings. -->
     <string name="core_label_frame_generation" formatted="false">Generazione di fotogrammi</string>
@@ -2087,7 +2087,7 @@
     <string name="companion_status_paused">In pausa</string>
     <string name="companion_sound_on">Audio attivo</string>
     <string name="companion_sound_muted">Senza audio</string>
-    <string name="companion_speed_normal">Velocità 1×</string>
+    <string name="companion_speed_normal">Velocità 1x</string>
     <string name="companion_speed_fast">Senza limiti</string>
     <string name="settings_dual_screen_gameplay">Mostra il gioco sul secondo schermo</string>
     <string name="picker_no_document_handler">Non c\'è un file manager con cui scegliere file o cartelle. Installane uno e riprova.</string>

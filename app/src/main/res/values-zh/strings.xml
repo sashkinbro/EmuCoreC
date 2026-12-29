@@ -1256,8 +1256,8 @@
     <string name="core_help_video_relaxed_zcull_sync" formatted="false">改变 ZCULL 报告的同步方式。请尝试哪种最适合你的游戏。大多数游戏建议使用 Approximate。· Accurate 最接近 PS3。Demon\'s Souls 和 The Darkness 等游戏需要它才能正确显示。· Approximate 生成遮挡数据快得多，但结果不一定与 PS3 相同。适合大多数 PS3 游戏。· Relaxed 完全改变同步方式：有些游戏会大幅提速，有些则完全无法正常运行。</string>
     <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">使用传统的 OpenGL 缓冲区，让 RenderDoc 等抓取工具能与 ECC 配合使用。在 Vulkan 上还会添加调试标记，便于在 RenderDoc 中查看。不确定时请不要开启。</string>
     <string name="core_help_video_renderer" formatted="false">Android 上建议使用 Vulkan。OpenGL 通过 OpenGL ES 运行，可以帮助解决某些游戏的画面问题。</string>
-    <string name="core_help_video_resolution" formatted="false">如果分辨率倍率不是 100%，此设置不起作用！请保持 1280x720：所有 PS3 游戏都支持此分辨率。只有游戏支持时才使用 1920x1080。极少数情况下，由于模拟错误，有些游戏只能以 480p 等低分辨率渲染。</string>
-    <string name="core_help_video_resolution_scale" formatted="false">按百分比缩放游戏的分辨率。基准始终是 1280x720。想使用普通的“分辨率”设置，请设为 100%。低于 100% 通常不会更快。</string>
+    <string name="core_help_video_resolution" formatted="false">如果分辨率倍率不是 1x，此设置不起作用！请保持 1280x720：所有 PS3 游戏都支持此分辨率。只有游戏支持时才使用 1920x1080。极少数情况下，由于模拟错误，有些游戏只能以 480p 等低分辨率渲染。</string>
+    <string name="core_help_video_resolution_scale" formatted="false">将游戏的分辨率放大到几倍。基准始终是 1280x720。想使用普通的“分辨率”设置，请设为 1x。低于 1x 通常不会更快。</string>
     <string name="core_help_video_screen_size_in_inches" formatted="false">通过 PS3 视频 API 把屏幕对角线尺寸（英寸）告诉游戏。供需要校准立体 3D 的游戏使用；不改变 Android 的分辨率或画面大小。</string>
     <string name="core_help_input_output_load_sdl_gamecontroller_mappings" formatted="false">加载 SDL GameController 数据库，提高手柄兼容性。只在使用 SDL 处理手柄时有效。</string>
     <string name="core_help_core_set_daz_and_ftz" formatted="false">设置处理器的 DAZ 和 FTZ 标志。PPU 模拟会更快，但准确性降低。</string>
@@ -1812,9 +1812,9 @@
     <string name="core_label_snapdragon_game_super_resolution_edge_direction">Snapdragon Game Super Resolution (Edge Direction)</string>
 
     <string name="core_label_oboe">Oboe</string>
-    <string name="core_label_x2">x2</string>
-    <string name="core_label_x3">x3</string>
-    <string name="core_label_x4">x4</string>
+    <string name="core_label_x2">2x</string>
+    <string name="core_label_x3">3x</string>
+    <string name="core_label_x4">4x</string>
 
     <!-- Current Android renderer, audio and presentation settings. -->
     <string name="core_label_frame_generation" formatted="false">补帧</string>
@@ -2085,7 +2085,7 @@
     <string name="companion_status_paused">已暂停</string>
     <string name="companion_sound_on">声音已开启</string>
     <string name="companion_sound_muted">静音</string>
-    <string name="companion_speed_normal">1× 速度</string>
+    <string name="companion_speed_normal">1x 速度</string>
     <string name="companion_speed_fast">不限速</string>
     <string name="settings_dual_screen_gameplay">在副屏上显示游戏</string>
     <string name="picker_no_document_handler">没有可用来选择文件或文件夹的文件管理器。请安装一个，然后重试。</string>

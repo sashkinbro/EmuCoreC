@@ -1258,8 +1258,8 @@
     <string name="core_help_video_relaxed_zcull_sync" formatted="false">Muda a forma de sincronizar os relatórios ZCULL. Experimente as opções; para a maioria dos jogos serve Approximate. · Precise é o mais parecido com o PS3. É necessário para a imagem correta em alguns jogos, como Demon\'s Souls e The Darkness. · Approximate obtém os dados de visibilidade muito mais rápido, embora nem sempre sejam iguais aos do PS3. Funciona bem com a maioria dos jogos. · Relaxed muda totalmente a sincronização: acelera muito alguns jogos e quebra outros por completo.</string>
     <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">Usa os buffers clássicos do OpenGL para que ferramentas de captura de quadros, como RenderDoc, funcionem com o ECC. No Vulkan acrescenta marcas de depuração que facilitam as capturas do RenderDoc. Se não tiver certeza, não ative.</string>
     <string name="core_help_video_renderer" formatted="false">No Android recomenda-se Vulkan. OpenGL funciona com OpenGL ES e pode ajudar se um jogo específico tiver problemas gráficos.</string>
-    <string name="core_help_video_resolution" formatted="false">Não tem efeito se “Escala de resolução” não estiver em 100%! Deixe em 1280x720: todos os jogos de PS3 funcionam com ela. Escolha 1920x1080 só se o jogo aceitar. Em casos raros, por erros da emulação, um jogo só aparece em resoluções baixas, como 480p.</string>
-    <string name="core_help_video_resolution_scale" formatted="false">Muda a resolução do jogo conforme a porcentagem definida. A base é sempre 1280x720. Deixe 100% se quiser usar a escolha normal de resolução. Valores abaixo de 100% normalmente não aceleram o jogo.</string>
+    <string name="core_help_video_resolution" formatted="false">Não tem efeito se “Escala de resolução” não estiver em 1x! Deixe em 1280x720: todos os jogos de PS3 funcionam com ela. Escolha 1920x1080 só se o jogo aceitar. Em casos raros, por erros da emulação, um jogo só aparece em resoluções baixas, como 480p.</string>
+    <string name="core_help_video_resolution_scale" formatted="false">Multiplica a resolução do jogo. A base é sempre 1280x720. Deixe 1x se quiser usar a escolha normal de resolução. Valores abaixo de 1x normalmente não aceleram o jogo.</string>
     <string name="core_help_video_screen_size_in_inches" formatted="false">Informa aos jogos a diagonal da tela em polegadas pela API de vídeo do PS3. Serve para jogos que ajustam a imagem estereoscópica; não muda a resolução do Android nem o tamanho da imagem.</string>
     <string name="core_help_input_output_load_sdl_gamecontroller_mappings" formatted="false">Carrega o banco de dados SDL GameController para que mais controles funcionem. Só vale para SDL.</string>
     <string name="core_help_core_set_daz_and_ftz" formatted="false">Ativa os sinalizadores DAZ e FTZ do processador. A emulação de PPU fica mais rápida, mas menos exata.</string>
@@ -1814,9 +1814,9 @@
     <string name="core_label_snapdragon_game_super_resolution_edge_direction">Snapdragon Game Super Resolution (Edge Direction)</string>
 
     <string name="core_label_oboe">Oboe</string>
-    <string name="core_label_x2">x2</string>
-    <string name="core_label_x3">x3</string>
-    <string name="core_label_x4">x4</string>
+    <string name="core_label_x2">2x</string>
+    <string name="core_label_x3">3x</string>
+    <string name="core_label_x4">4x</string>
 
     <!-- Current Android renderer, audio and presentation settings. -->
     <string name="core_label_frame_generation" formatted="false">Geração de quadros</string>
@@ -2087,7 +2087,7 @@
     <string name="companion_status_paused">Pausado</string>
     <string name="companion_sound_on">Som ativado</string>
     <string name="companion_sound_muted">Sem som</string>
-    <string name="companion_speed_normal">Velocidade 1×</string>
+    <string name="companion_speed_normal">Velocidade 1x</string>
     <string name="companion_speed_fast">Sem limite</string>
     <string name="settings_dual_screen_gameplay">Mostrar o jogo na segunda tela</string>
     <string name="picker_no_document_handler">Não há um gerenciador de arquivos para escolher arquivos ou pastas. Instale um e tente de novo.</string>

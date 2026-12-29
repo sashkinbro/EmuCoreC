@@ -1256,8 +1256,8 @@
     <string name="core_help_video_relaxed_zcull_sync" formatted="false">ZCULL 보고서의 동기화 방식을 바꿉니다. 게임에 가장 맞는 것을 시험해 보세요. 대부분의 게임에는 Approximate를 권장합니다. · Accurate: PS3에 가장 가깝습니다. Demon\'s Souls, The Darkness 같은 게임이 올바르게 보이려면 필요합니다. · Approximate: 가려짐 데이터를 훨씬 빨리 만들지만 PS3와 결과가 다를 수 있습니다. 대부분의 PS3 게임에서 잘 됩니다. · Relaxed: 동기화 방식을 완전히 바꿉니다. 아주 빨라지는 게임도 있고 전혀 작동하지 않는 게임도 있습니다.</string>
     <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">기존 방식의 OpenGL 버퍼를 사용해 RenderDoc 같은 캡처 도구를 ECC와 함께 쓸 수 있게 합니다. Vulkan에서는 디버그 마커도 붙어 RenderDoc에서 보기 쉬워집니다. 잘 모르면 켜지 마세요.</string>
     <string name="core_help_video_renderer" formatted="false">Android에서는 Vulkan을 권장합니다. OpenGL은 OpenGL ES로 작동하며, 일부 게임의 그래픽 문제에 도움이 될 수 있습니다.</string>
-    <string name="core_help_video_resolution" formatted="false">“해상도 배율”이 100%가 아니면 이 설정은 무시됩니다! 1280x720으로 두세요. 모든 PS3 게임이 이 해상도에서 작동합니다. 1920x1080은 게임이 지원할 때만 사용하세요. 드물게 에뮬레이션 오류 때문에 480p 같은 낮은 해상도로만 렌더링되는 게임이 있습니다.</string>
-    <string name="core_help_video_resolution_scale" formatted="false">게임의 해상도를 지정한 비율로 바꿉니다. 기준은 항상 1280x720입니다. 일반 “해상도” 설정을 쓰려면 100%로 두세요. 100%보다 낮춰도 대개 빨라지지 않습니다.</string>
+    <string name="core_help_video_resolution" formatted="false">“해상도 배율”이 1x가 아니면 이 설정은 무시됩니다! 1280x720으로 두세요. 모든 PS3 게임이 이 해상도에서 작동합니다. 1920x1080은 게임이 지원할 때만 사용하세요. 드물게 에뮬레이션 오류 때문에 480p 같은 낮은 해상도로만 렌더링되는 게임이 있습니다.</string>
+    <string name="core_help_video_resolution_scale" formatted="false">게임의 해상도를 몇 배로 할지 정합니다. 기준은 항상 1280x720입니다. 일반 “해상도” 설정을 쓰려면 1x로 두세요. 1x보다 낮춰도 대개 빨라지지 않습니다.</string>
     <string name="core_help_video_screen_size_in_inches" formatted="false">PS3 비디오 API로 화면 대각선 길이(인치)를 게임에 알려 줍니다. 입체 3D를 보정하는 게임에서 쓰이며, Android의 해상도나 화면 크기는 바뀌지 않습니다.</string>
     <string name="core_help_input_output_load_sdl_gamecontroller_mappings" formatted="false">SDL GameController 데이터베이스를 불러와 컨트롤러 호환성을 높입니다. SDL로 컨트롤러를 처리할 때만 사용됩니다.</string>
     <string name="core_help_core_set_daz_and_ftz" formatted="false">프로세서의 DAZ와 FTZ 플래그를 설정합니다. PPU 에뮬레이션이 빨라지지만 정확도가 떨어집니다.</string>
@@ -1806,9 +1806,9 @@
     <string name="core_label_snapdragon_game_super_resolution_edge_direction">Snapdragon Game Super Resolution (Edge Direction)</string>
 
     <string name="core_label_oboe">Oboe</string>
-    <string name="core_label_x2">x2</string>
-    <string name="core_label_x3">x3</string>
-    <string name="core_label_x4">x4</string>
+    <string name="core_label_x2">2x</string>
+    <string name="core_label_x3">3x</string>
+    <string name="core_label_x4">4x</string>
 
     <!-- Current Android renderer, audio and presentation settings. -->
     <string name="core_label_frame_generation" formatted="false">프레임 생성</string>
@@ -2079,7 +2079,7 @@
     <string name="companion_status_paused">일시 정지됨</string>
     <string name="companion_sound_on">소리 켜짐</string>
     <string name="companion_sound_muted">음소거</string>
-    <string name="companion_speed_normal">1× 속도</string>
+    <string name="companion_speed_normal">1x 속도</string>
     <string name="companion_speed_fast">제한 없음</string>
     <string name="settings_dual_screen_gameplay">두 번째 화면에 게임 표시</string>
     <string name="picker_no_document_handler">파일이나 폴더를 선택할 파일 관리자가 없습니다. 파일 관리자 앱을 설치한 뒤 다시 시도하세요.</string>

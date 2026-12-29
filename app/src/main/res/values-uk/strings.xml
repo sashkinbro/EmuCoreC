@@ -1261,8 +1261,8 @@
     <string name="core_help_video_relaxed_zcull_sync" formatted="false">Змінює спосіб синхронізації звітів ZCULL. Спробуйте різні варіанти; для більшості ігор підходить Approximate. · Precise найточніше повторює PS3. Потрібен для правильного зображення в деяких іграх, наприклад Demon\'s Souls і The Darkness. · Approximate набагато швидше отримує дані про видимість, хоча вони не завжди такі, як на PS3. Добре працює з більшістю ігор. · Relaxed зовсім змінює синхронізацію: одні ігри сильно прискорює, а інші повністю ламає.</string>
     <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">Використовує класичні буфери OpenGL, щоб з ECC працювали засоби захоплення кадрів, наприклад RenderDoc. Для Vulkan також додає налагоджувальні мітки, з якими записи RenderDoc зручніші. Якщо не впевнені, не вмикайте.</string>
     <string name="core_help_video_renderer" formatted="false">На Android радимо Vulkan. OpenGL працює через OpenGL ES і може допомогти, якщо в певній грі є графічні проблеми.</string>
-    <string name="core_help_video_resolution" formatted="false">Не діє, якщо «Масштаб роздільної здатності» не дорівнює 100%! Залиште 1280x720: з нею працює кожна гра PS3. 1920x1080 вибирайте, лише якщо гра її підтримує. Зрідка через помилки емуляції гра показується лише з низькою роздільною здатністю, наприклад 480p.</string>
-    <string name="core_help_video_resolution_scale" formatted="false">Змінює роздільну здатність гри на вказаний відсоток. Основа — завжди 1280x720. Залиште 100%, якщо хочете користуватися звичайним вибором роздільної здатності. Значення, менші за 100%, зазвичай не прискорюють гру.</string>
+    <string name="core_help_video_resolution" formatted="false">Не діє, якщо «Масштаб роздільної здатності» не дорівнює 1x! Залиште 1280x720: з нею працює кожна гра PS3. 1920x1080 вибирайте, лише якщо гра її підтримує. Зрідка через помилки емуляції гра показується лише з низькою роздільною здатністю, наприклад 480p.</string>
+    <string name="core_help_video_resolution_scale" formatted="false">У скільки разів змінити роздільну здатність гри. Основа — завжди 1280x720. Залиште 1x, якщо хочете користуватися звичайним вибором роздільної здатності. Значення, менші за 1x, зазвичай не прискорюють гру.</string>
     <string name="core_help_video_screen_size_in_inches" formatted="false">Повідомляє іграм діагональ екрана в дюймах через API відео PS3. Потрібно іграм, які налаштовують стереоскопічне зображення; роздільна здатність Android і масштаб зображення не змінюються.</string>
     <string name="core_help_input_output_load_sdl_gamecontroller_mappings" formatted="false">Завантажує базу SDL GameController, щоб працювало більше геймпадів. Діє лише для обробника SDL.</string>
     <string name="core_help_core_set_daz_and_ftz" formatted="false">Вмикає прапорці процесора DAZ і FTZ. Емуляція PPU працює швидше, але менш точно.</string>
@@ -1818,9 +1818,9 @@
     <string name="core_label_snapdragon_game_super_resolution_edge_direction">Snapdragon Game Super Resolution (Edge Direction)</string>
 
     <string name="core_label_oboe">Oboe</string>
-    <string name="core_label_x2">x2</string>
-    <string name="core_label_x3">x3</string>
-    <string name="core_label_x4">x4</string>
+    <string name="core_label_x2">2x</string>
+    <string name="core_label_x3">3x</string>
+    <string name="core_label_x4">4x</string>
 
     <!-- Current Android renderer, audio and presentation settings. -->
     <string name="core_label_frame_generation" formatted="false">Генерація кадрів</string>
@@ -2091,7 +2091,7 @@
     <string name="companion_status_paused">Призупинено</string>
     <string name="companion_sound_on">Звук увімк.</string>
     <string name="companion_sound_muted">Без звуку</string>
-    <string name="companion_speed_normal">Швидкість 1×</string>
+    <string name="companion_speed_normal">Швидкість 1x</string>
     <string name="companion_speed_fast">Без обмеження</string>
     <string name="settings_dual_screen_gameplay">Показувати гру на другому екрані</string>
     <string name="picker_no_document_handler">Не знайдено файлового менеджера для вибору файлів або папок. Встановіть його та спробуйте ще раз.</string>

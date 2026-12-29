@@ -1257,8 +1257,8 @@
     <string name="core_help_video_relaxed_zcull_sync" formatted="false">ZCULL रिपोर्ट के तालमेल का तरीका बदलता है। अलग-अलग विकल्प आज़माएँ; ज़्यादातर गेम के लिए Approximate ठीक है। · Precise, PS3 के सबसे करीब है। Demon\'s Souls और The Darkness जैसे कुछ गेम में सही तस्वीर के लिए ज़रूरी है। · Approximate दिखने वाली चीज़ों की जानकारी बहुत तेज़ी से देता है, हालाँकि वह हमेशा PS3 जैसी नहीं होती। ज़्यादातर गेम में अच्छा चलता है। · Relaxed तालमेल को पूरी तरह बदल देता है: कुछ गेम बहुत तेज़ होते हैं, कुछ पूरी तरह बिगड़ जाते हैं।</string>
     <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">OpenGL के पुराने तरह के बफ़र इस्तेमाल करता है, ताकि RenderDoc जैसे फ़्रेम कैप्चर टूल ECC के साथ चलें। Vulkan में डिबग मार्कर भी जोड़ता है, जिससे RenderDoc की रिकॉर्डिंग समझना आसान होता है। समझ न आए तो चालू न करें।</string>
     <string name="core_help_video_renderer" formatted="false">Android पर Vulkan सुझाया गया है। OpenGL, OpenGL ES से चलता है और किसी खास गेम में ग्राफ़िक्स की दिक्कत हो तो मदद कर सकता है।</string>
-    <string name="core_help_video_resolution" formatted="false">“रिज़ॉल्यूशन स्केल” 100% न हो तो यह सेटिंग लागू नहीं होती! 1280x720 ही रखें: PS3 का हर गेम इसके साथ चलता है। 1920x1080 तभी चुनें जब गेम सपोर्ट करे। कभी-कभार एमुलेशन की गड़बड़ी से गेम सिर्फ़ कम रिज़ॉल्यूशन में दिखता है, जैसे 480p।</string>
-    <string name="core_help_video_resolution_scale" formatted="false">गेम का रिज़ॉल्यूशन दिए गए प्रतिशत से बदलता है। आधार हमेशा 1280x720 है। रिज़ॉल्यूशन का आम चुनाव इस्तेमाल करना हो तो 100% रखें। 100% से कम पर गेम आम तौर पर तेज़ नहीं होता।</string>
+    <string name="core_help_video_resolution" formatted="false">“रिज़ॉल्यूशन स्केल” 1x न हो तो यह सेटिंग लागू नहीं होती! 1280x720 ही रखें: PS3 का हर गेम इसके साथ चलता है। 1920x1080 तभी चुनें जब गेम सपोर्ट करे। कभी-कभार एमुलेशन की गड़बड़ी से गेम सिर्फ़ कम रिज़ॉल्यूशन में दिखता है, जैसे 480p।</string>
+    <string name="core_help_video_resolution_scale" formatted="false">गेम का रिज़ॉल्यूशन कितने गुना हो, यह तय करता है। आधार हमेशा 1280x720 है। रिज़ॉल्यूशन का आम चुनाव इस्तेमाल करना हो तो 1x रखें। 1x से कम पर गेम आम तौर पर तेज़ नहीं होता।</string>
     <string name="core_help_video_screen_size_in_inches" formatted="false">PS3 के वीडियो API से गेम को स्क्रीन का विकर्ण इंच में बताता है। उन गेम को चाहिए जो स्टीरियोस्कोपिक तस्वीर सेट करते हैं; Android का रिज़ॉल्यूशन और तस्वीर का आकार नहीं बदलता।</string>
     <string name="core_help_input_output_load_sdl_gamecontroller_mappings" formatted="false">SDL GameController डेटाबेस लोड करता है, ताकि ज़्यादा गेमपैड चलें। सिर्फ़ SDL हैंडलर पर लागू।</string>
     <string name="core_help_core_set_daz_and_ftz" formatted="false">CPU के DAZ और FTZ फ़्लैग चालू करता है। PPU का एमुलेशन तेज़ होता है, लेकिन कम सटीक।</string>
@@ -1813,9 +1813,9 @@
     <string name="core_label_snapdragon_game_super_resolution_edge_direction">Snapdragon Game Super Resolution (Edge Direction)</string>
 
     <string name="core_label_oboe">Oboe</string>
-    <string name="core_label_x2">x2</string>
-    <string name="core_label_x3">x3</string>
-    <string name="core_label_x4">x4</string>
+    <string name="core_label_x2">2x</string>
+    <string name="core_label_x3">3x</string>
+    <string name="core_label_x4">4x</string>
 
     <!-- Current Android renderer, audio and presentation settings. -->
     <string name="core_label_frame_generation" formatted="false">फ़्रेम जनरेशन</string>
@@ -2086,7 +2086,7 @@
     <string name="companion_status_paused">रुका हुआ</string>
     <string name="companion_sound_on">आवाज़ चालू</string>
     <string name="companion_sound_muted">आवाज़ बंद</string>
-    <string name="companion_speed_normal">1× रफ़्तार</string>
+    <string name="companion_speed_normal">1x रफ़्तार</string>
     <string name="companion_speed_fast">बिना सीमा</string>
     <string name="settings_dual_screen_gameplay">गेम दूसरी स्क्रीन पर दिखाएँ</string>
     <string name="picker_no_document_handler">फ़ाइल या फ़ोल्डर चुनने के लिए कोई फ़ाइल मैनेजर नहीं मिला। कोई फ़ाइल मैनेजर ऐप इंस्टॉल करके फिर कोशिश करें।</string>

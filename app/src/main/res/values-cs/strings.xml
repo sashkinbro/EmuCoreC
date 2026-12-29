@@ -1256,8 +1256,8 @@
     <string name="core_help_video_relaxed_zcull_sync" formatted="false">Mění způsob synchronizace hlášení ZCULL. Vyzkoušejte různé možnosti; pro většinu her se hodí Approximate. · Precise nejpřesněji odpovídá PS3. Je potřeba pro správný obraz v některých hrách, například Demon\'s Souls a The Darkness. · Approximate získá údaje o viditelnosti mnohem rychleji, i když nejsou vždy stejné jako na PS3. S většinou her funguje dobře. · Relaxed synchronizaci úplně změní: některé hry výrazně zrychlí, jiné zcela rozbije.</string>
     <string name="core_help_video_renderdoc_compatibility_mode" formatted="false">Používá klasické buffery OpenGL, aby s ECC fungovaly nástroje pro zachytávání snímků, například RenderDoc. U Vulkanu přidá i ladicí značky, se kterými jsou záznamy RenderDoc přehlednější. Pokud si nejste jisti, nezapínejte.</string>
     <string name="core_help_video_renderer" formatted="false">Na Androidu doporučujeme Vulkan. OpenGL běží přes OpenGL ES a může pomoct, když má určitá hra potíže s grafikou.</string>
-    <string name="core_help_video_resolution" formatted="false">Neplatí, pokud „Měřítko rozlišení“ není 100 %! Nechte 1280x720: s ním funguje každá hra pro PS3. 1920x1080 zvolte, jen když ho hra podporuje. Výjimečně se kvůli chybám emulace hra zobrazí jen v nízkém rozlišení, například 480p.</string>
-    <string name="core_help_video_resolution_scale" formatted="false">Změní rozlišení hry o zadané procento. Základ je vždy 1280x720. Nechte 100 %, pokud chcete používat běžný výběr rozlišení. Hodnoty pod 100 % hru obvykle nezrychlí.</string>
+    <string name="core_help_video_resolution" formatted="false">Neplatí, pokud „Měřítko rozlišení“ není 1x! Nechte 1280x720: s ním funguje každá hra pro PS3. 1920x1080 zvolte, jen když ho hra podporuje. Výjimečně se kvůli chybám emulace hra zobrazí jen v nízkém rozlišení, například 480p.</string>
+    <string name="core_help_video_resolution_scale" formatted="false">Kolikrát se zvětší rozlišení hry. Základ je vždy 1280x720. Nechte 1x, pokud chcete používat běžný výběr rozlišení. Hodnoty pod 1x hru obvykle nezrychlí.</string>
     <string name="core_help_video_screen_size_in_inches" formatted="false">Sděluje hrám úhlopříčku obrazovky v palcích přes video API PS3. Potřebují to hry, které nastavují stereoskopický obraz; rozlišení Androidu ani měřítko obrazu se nemění.</string>
     <string name="core_help_input_output_load_sdl_gamecontroller_mappings" formatted="false">Načte databázi SDL GameController, aby fungovalo víc gamepadů. Platí jen pro obslužný modul SDL.</string>
     <string name="core_help_core_set_daz_and_ftz" formatted="false">Zapne příznaky procesoru DAZ a FTZ. Emulace PPU běží rychleji, ale méně přesně.</string>
@@ -1810,9 +1810,9 @@
     <string name="core_label_snapdragon_game_super_resolution_edge_direction">Snapdragon Game Super Resolution (Edge Direction)</string>
 
     <string name="core_label_oboe">Oboe</string>
-    <string name="core_label_x2">x2</string>
-    <string name="core_label_x3">x3</string>
-    <string name="core_label_x4">x4</string>
+    <string name="core_label_x2">2x</string>
+    <string name="core_label_x3">3x</string>
+    <string name="core_label_x4">4x</string>
 
     <!-- Current Android renderer, audio and presentation settings. -->
     <string name="core_label_frame_generation" formatted="false">Generování snímků</string>
@@ -2083,7 +2083,7 @@
     <string name="companion_status_paused">Pozastaveno</string>
     <string name="companion_sound_on">Zvuk zap.</string>
     <string name="companion_sound_muted">Ztlumeno</string>
-    <string name="companion_speed_normal">Rychlost 1×</string>
+    <string name="companion_speed_normal">Rychlost 1x</string>
     <string name="companion_speed_fast">Bez limitu</string>
     <string name="settings_dual_screen_gameplay">Zobrazovat hru na druhém displeji</string>
     <string name="picker_no_document_handler">Nenalezen správce souborů pro výběr souborů a složek. Nainstalujte ho a zkuste to znovu.</string>
