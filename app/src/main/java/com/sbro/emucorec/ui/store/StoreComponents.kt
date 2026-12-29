@@ -3,6 +3,9 @@
 
 package com.sbro.emucorec.ui.store
 
+import com.sbro.emucorec.core.LocalTvUiEnvironment
+import com.sbro.emucorec.ui.common.focusFrame
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import com.sbro.emucorec.ui.common.tvFocusGroup
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -53,6 +56,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.sbro.emucorec.R
+import androidx.compose.ui.unit.Dp
 import com.sbro.emucorec.data.hub.HubRepository
 import com.sbro.emucorec.data.store.StoreFile
 import com.sbro.emucorec.data.store.StoreItem
@@ -70,11 +74,66 @@ import com.sbro.emucorec.ui.theme.style.Surface
 /** Opens the Store on a tab key ("themes", "wallpapers", "sounds", "controls", "gamemenu", "fonts"); null where there is no Store. */
 val LocalOpenStore = staticCompositionLocalOf<((String?) -> Unit)?> { null }
 
-/** Compact "Get more in Store" button used by the Settings sections; renders nothing without a Store host. */
+/** The way from a section of the settings to its shelf in the Store; nothing without a Store host. */
 @Composable
-fun StoreEntryButton(tab: String, modifier: Modifier = Modifier) {
+fun StoreEntryButton(tab: String, modifier: Modifier = Modifier, horizontalPadding: Dp = 16.dp) {
     val open = LocalOpenStore.current ?: return
-    Row(modifier = modifier.fillMaxWidth().tvFocusGroup().padding(horizontal = 16.dp, vertical = 6.dp)) {
+    if (LocalTvUiEnvironment.current.enabled) {
+        TvStoreEntryButton(tab, open, modifier, horizontalPadding)
+        return
+    }
+    val scheme = MaterialTheme.colorScheme
+    val shape = neonShape(18.dp)
+    val touches = remember { MutableInteractionSource() }
+    val shelf = when (tab) {
+        "wallpapers" -> R.string.store_tab_wallpapers
+        "sounds" -> R.string.store_tab_sounds
+        "controls" -> R.string.store_tab_controls
+        "fonts" -> R.string.store_tab_fonts
+        "gamemenu" -> R.string.store_tab_game_menu
+        else -> R.string.store_tab_themes
+    }
+    // A line among the options of its section: lower than they are and with the same background.
+    Surface(
+        onClick = { open(tab) },
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = horizontalPadding)
+            .pressScale(touches)
+            .focusFrame(shape),
+        shape = shape,
+        color = scheme.surfaceVariant.copy(alpha = 0.3f),
+        interactionSource = touches
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Rounded.Storefront, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(20.dp))
+            Text(
+                stringResource(R.string.store_get_more),
+                style = MaterialTheme.typography.bodyLarge,
+                color = scheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                stringResource(shelf),
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(18.dp))
+        }
+    }
+}
+
+/** A TV keeps the compact button. */
+@Composable
+private fun TvStoreEntryButton(tab: String, open: (String?) -> Unit, modifier: Modifier, horizontalPadding: Dp) {
+    // As wide as the rows around it, or the way down with a remote goes past it.
+    Row(modifier = modifier.fillMaxWidth().tvFocusGroup().padding(horizontal = horizontalPadding, vertical = 6.dp)) {
         FilledTonalButton(
             onClick = { open(tab) },
             shape = neonButtonShape(),
