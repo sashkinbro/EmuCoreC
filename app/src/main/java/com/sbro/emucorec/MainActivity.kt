@@ -8,7 +8,6 @@ import com.sbro.emucorec.core.InterfaceScale
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.SideEffect
 import com.sbro.emucorec.core.LocalTvUiEnvironment
 import com.sbro.emucorec.core.TvUiPolicy
 import com.sbro.emucorec.tv.TvSupport
@@ -52,7 +51,6 @@ import kotlin.time.Duration.Companion.milliseconds
 open class MainActivity : AppCompatActivity() {
     /** Whether a TV launcher opened the app; see [TvActivity]. */
     protected open val launchedFromTv: Boolean = false
-    private var tvUiEnabled = false
     /** The window as Android describes it, without [InterfaceScale]. */
     private var windowConfiguration = Configuration()
     private lateinit var customizationPreferences: CustomizationPreferences
@@ -128,7 +126,6 @@ open class MainActivity : AppCompatActivity() {
             val tvUiEnvironment = remember(tvInterfaceMode) {
                 TvUiPolicy.resolve(applicationContext, tvInterfaceMode, launchedFromTv)
             }
-            SideEffect { tvUiEnabled = tvUiEnvironment.enabled }
             CompositionLocalProvider(LocalTvUiEnvironment provides tvUiEnvironment) {
             EmuCoreCTheme(
                 themeMode = effectiveThemeMode,
@@ -212,7 +209,7 @@ open class MainActivity : AppCompatActivity() {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (KeyboardMouseManager.handleKeyBindingCapture(event)) return true
-        return tvUiEnabled && ShoulderButtons.handle(event) || super.dispatchKeyEvent(event)
+        return ShoulderButtons.handle(event) || super.dispatchKeyEvent(event)
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {

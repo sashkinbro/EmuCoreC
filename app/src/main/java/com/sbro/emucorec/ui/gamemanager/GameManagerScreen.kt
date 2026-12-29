@@ -73,6 +73,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sbro.emucorec.R
+import com.sbro.emucorec.ui.common.ProvideGamepadShoulderActions
 import com.sbro.emucorec.ui.common.rememberTabbedScreen
 import com.sbro.emucorec.ui.common.SwipedPages
 import com.sbro.emucorec.ui.common.SwipedPageList
@@ -224,6 +225,13 @@ fun GameManagerScreen(
         val scope = rememberCoroutineScope()
         val tabFocus = remember { FocusRequester() }
         LaunchedEffect(tabbed) { snapshotFlow { tabbed.tabs.settled }.collect(tabbed.tabs::rewindOthers) }
+        fun step(by: Int) {
+            val at = tabs.indexOf(tabbed.tabs.aimedAt).coerceAtLeast(0)
+            // From inside a page the focus goes up first, to the tabs.
+            runCatching { tabFocus.requestFocus() }
+            tabbed.tabs.goTo(tabs[(at + by + tabs.size) % tabs.size], scope)
+        }
+        ProvideGamepadShoulderActions(everywhere = true, onPrevious = { step(-1) }, onNext = { step(1) })
         CollapsingHeaderLayout(
             state = tabbed.bar,
             list = { tabbed.tabs.list(tabbed.tabs.current) },
