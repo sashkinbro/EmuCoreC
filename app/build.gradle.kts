@@ -333,6 +333,10 @@ android {
         abortOnError = false
         checkReleaseBuilds = false
     }
+    testOptions {
+        // The settings search test reads the app's own strings.
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 dependencies {

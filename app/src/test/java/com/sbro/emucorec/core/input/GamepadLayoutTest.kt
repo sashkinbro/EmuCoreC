@@ -3,6 +3,7 @@
 
 package com.sbro.emucorec.core.input
 
+import android.app.Application
 import android.view.InputDevice
 import android.view.KeyEvent.*
 import android.view.MotionEvent
@@ -16,7 +17,7 @@ import org.robolectric.annotation.Config
 
 /** The modes one and the same pad can be switched to, as Android passes them on. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@Config(sdk = [35], application = Application::class)
 class GamepadLayoutTest {
     private val sticks = mapOf(AXIS_X to -1f, AXIS_Y to -1f, AXIS_HAT_X to -1f, AXIS_HAT_Y to -1f)
     private val zPair = mapOf(AXIS_Z to -1f, AXIS_RZ to -1f)

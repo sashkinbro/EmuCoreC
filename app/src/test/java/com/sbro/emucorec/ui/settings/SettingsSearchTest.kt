@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config
 
 /** The settings search finds every option, and a result leads to the option's own list item. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@Config(sdk = [35], application = Application::class)
 class SettingsSearchTest {
     private val app: Application = RuntimeEnvironment.getApplication()
 
