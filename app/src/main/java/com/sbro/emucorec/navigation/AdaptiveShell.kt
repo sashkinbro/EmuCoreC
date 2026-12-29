@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -356,8 +355,8 @@ private fun CompactAdaptiveShell(
             ModalDrawerSheet(
                 modifier = Modifier
                     .fillMaxHeight()
-                    .fillMaxWidth(drawerWidthFraction)
-                    .widthIn(min = 292.dp, max = 360.dp),
+                    // A wider one would stick out from the edge while closed.
+                    .width((configuration.screenWidthDp * drawerWidthFraction).dp.coerceIn(292.dp, 360.dp)),
                 drawerShape = when (drawerVisualStyle) {
                     DrawerVisualStyle.COMPACT -> neonShapeCorners(topEnd = 12.dp, bottomEnd = 12.dp)
                     DrawerVisualStyle.GLASS -> neonShapeCorners(topEnd = 38.dp, bottomEnd = 38.dp)
