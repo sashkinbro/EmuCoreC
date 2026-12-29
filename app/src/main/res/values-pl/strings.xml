@@ -1586,7 +1586,7 @@
     <string name="profile_leaderboard_load_failed">Nie udało się wczytać rankingu.</string>
     <string name="profile_leaderboard_no_results">Nie znaleziono pasujących graczy.</string>
     <string name="profile_leaderboard_refresh">Odśwież ranking</string>
-    <string name="profile_leaderboard_search_help">Wpisz co najmniej 2 znaki lub pełne ID, np. EX-A7K4P2.</string>
+    <string name="profile_leaderboard_search_help">Wpisz co najmniej 2 znaki lub pełne ID, np. EV-A7C40F2.</string>
     <string name="profile_leaderboard_search_hint">Nazwa lub ID</string>
     <string name="profile_more_games_failed">Nie udało się wczytać kolejnych gier.</string>
     <string name="profile_name_character_count">Znaki: %1$d/32</string>

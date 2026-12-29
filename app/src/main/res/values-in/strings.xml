@@ -1578,7 +1578,7 @@
     <string name="profile_leaderboard_load_failed">Gagal memuat papan peringkat.</string>
     <string name="profile_leaderboard_no_results">Tidak ada pemain yang cocok.</string>
     <string name="profile_leaderboard_refresh">Perbarui peringkat</string>
-    <string name="profile_leaderboard_search_help">Masukkan minimal 2 karakter atau ID lengkap, misalnya EX-A7K4P2.</string>
+    <string name="profile_leaderboard_search_help">Masukkan minimal 2 karakter atau ID lengkap, misalnya EV-A7C40F2.</string>
     <string name="profile_leaderboard_search_hint">Nama atau ID</string>
     <string name="profile_more_games_failed">Gagal memuat game lainnya.</string>
     <string name="profile_name_character_count">Karakter: %1$d/32</string>

@@ -1534,7 +1534,7 @@ private fun MenuHeader(
                     text = gameId.ifBlank { stringResource(R.string.emulation_menu_subtitle) },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth()
                 )

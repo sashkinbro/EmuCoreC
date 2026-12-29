@@ -1594,7 +1594,7 @@
     <string name="profile_leaderboard_load_failed">Не вдалося завантажити таблицю лідерів.</string>
     <string name="profile_leaderboard_no_results">Відповідних гравців не знайдено.</string>
     <string name="profile_leaderboard_refresh">Оновити рейтинг</string>
-    <string name="profile_leaderboard_search_help">Введіть щонайменше 2 символи або повний ID, наприклад EX-A7K4P2.</string>
+    <string name="profile_leaderboard_search_help">Введіть щонайменше 2 символи або повний ID, наприклад EV-A7C40F2.</string>
     <string name="profile_leaderboard_search_hint">Ім’я або ID</string>
     <string name="profile_more_games_failed">Не вдалося завантажити інші ігри.</string>
     <string name="profile_name_character_count">Символів: %1$d/32</string>
