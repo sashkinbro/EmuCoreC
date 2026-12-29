@@ -2583,4 +2583,6 @@
     <string name="settings_search_start_hint">輸入選項、模式或分區的名稱，也可以用英文搜尋。</string>
     <string name="settings_search_no_results">未找到匹配的设置。</string>
     <string name="settings_search_no_results_hint">试试更短的词，或该选项的其他名称。</string>
+    <string name="play_time_duration_hours_minutes">%1$d 小时 %2$d 分</string>
+    <string name="play_time_duration_minutes_seconds">%1$d 分 %2$d 秒</string>
 </resources>

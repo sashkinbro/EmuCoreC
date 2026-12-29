@@ -2583,4 +2583,6 @@
     <string name="settings_search_start_hint">Wpisz nazwę opcji, trybu lub sekcji. Możesz też szukać po angielsku.</string>
     <string name="settings_search_no_results">Nie znaleziono takich ustawień.</string>
     <string name="settings_search_no_results_hint">Spróbuj krótszego słowa albo innej nazwy opcji.</string>
+    <string name="play_time_duration_hours_minutes">%1$d godz. %2$d min</string>
+    <string name="play_time_duration_minutes_seconds">%1$d min %2$d s</string>
 </resources>

@@ -2575,4 +2575,6 @@
     <string name="settings_search_start_hint">Ketik nama opsi, mode, atau bagian. Anda juga bisa mencari dalam bahasa Inggris.</string>
     <string name="settings_search_no_results">Pengaturan seperti itu tidak ditemukan.</string>
     <string name="settings_search_no_results_hint">Coba kata yang lebih pendek atau nama lain opsi itu.</string>
+    <string name="play_time_duration_hours_minutes">%1$d j %2$d mnt</string>
+    <string name="play_time_duration_minutes_seconds">%1$d mnt %2$d dtk</string>
 </resources>

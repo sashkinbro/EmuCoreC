@@ -2590,4 +2590,6 @@
     <string name="settings_search_start_hint">Введите название опции, режима или раздела. Можно искать и на английском.</string>
     <string name="settings_search_no_results">Подходящих настроек не найдено.</string>
     <string name="settings_search_no_results_hint">Попробуйте слово покороче или другое название опции.</string>
+    <string name="play_time_duration_hours_minutes">%1$d ч %2$d мин</string>
+    <string name="play_time_duration_minutes_seconds">%1$d мин %2$d с</string>
 </resources>

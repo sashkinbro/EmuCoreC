@@ -2577,4 +2577,6 @@
     <string name="settings_search_start_hint">نام یک گزینه، حالت یا بخش را بنویسید. به انگلیسی هم می‌توانید جستجو کنید.</string>
     <string name="settings_search_no_results">تنظیمی با این نام پیدا نشد.</string>
     <string name="settings_search_no_results_hint">یک واژهٔ کوتاه‌تر یا نام دیگری برای گزینه امتحان کنید.</string>
+    <string name="play_time_duration_hours_minutes">%1$d س %2$d د</string>
+    <string name="play_time_duration_minutes_seconds">%1$d د %2$d ث</string>
 </resources>

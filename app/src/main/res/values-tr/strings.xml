@@ -2584,4 +2584,6 @@
     <string name="settings_search_start_hint">Bir seçenek, mod veya bölüm adı yazın. İngilizce de arayabilirsiniz.</string>
     <string name="settings_search_no_results">Böyle bir ayar bulunamadı.</string>
     <string name="settings_search_no_results_hint">Daha kısa bir kelime veya seçeneğin başka bir adını deneyin.</string>
+    <string name="play_time_duration_hours_minutes">%1$d sa %2$d dk</string>
+    <string name="play_time_duration_minutes_seconds">%1$d dk %2$d sn</string>
 </resources>

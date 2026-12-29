@@ -2577,4 +2577,6 @@
     <string name="settings_search_start_hint">옵션, 모드 또는 섹션 이름을 입력하세요. 영어로도 검색할 수 있습니다.</string>
     <string name="settings_search_no_results">일치하는 설정을 찾을 수 없습니다.</string>
     <string name="settings_search_no_results_hint">더 짧은 단어나 다른 이름으로 검색해 보세요.</string>
+    <string name="play_time_duration_hours_minutes">%1$d시간 %2$d분</string>
+    <string name="play_time_duration_minutes_seconds">%1$d분 %2$d초</string>
 </resources>

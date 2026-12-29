@@ -2584,4 +2584,6 @@
     <string name="settings_search_start_hint">Gib eine Option, einen Modus oder einen Bereich ein. Du kannst auch auf Englisch suchen.</string>
     <string name="settings_search_no_results">Keine passenden Einstellungen gefunden.</string>
     <string name="settings_search_no_results_hint">Versuche es mit einem kürzeren Wort oder einem anderen Namen der Option.</string>
+    <string name="play_time_duration_hours_minutes">%1$d Std. %2$d Min.</string>
+    <string name="play_time_duration_minutes_seconds">%1$d Min. %2$d Sek.</string>
 </resources>
