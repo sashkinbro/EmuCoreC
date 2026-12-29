@@ -3,6 +3,13 @@
 
 package com.sbro.emucorec.ui.saves
 
+import com.sbro.emucorec.ui.common.AppMenuDivider
+import com.sbro.emucorec.ui.common.AppMenuItem
+import com.sbro.emucorec.ui.common.AppMenu
+import com.sbro.emucorec.core.LocalTvUiEnvironment
+import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material3.CircularProgressIndicator
 import com.sbro.emucorec.ui.common.DestructiveConfirmDialog
 import com.sbro.emucorec.ui.common.EmptyStateCard
 import android.net.Uri
@@ -199,6 +206,20 @@ fun SaveDataScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    val television = LocalTvUiEnvironment.current.enabled
+    val canBackUp = !uiState.bulkBusy && !uiState.isLoading && uiState.totalSaveCount > 0
+    val backUpAll = {
+        val timestamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date())
+        bulkExportLauncher.safeLaunch("emucorec-saves-$timestamp.zip") { context.showNoDocumentPickerMessage() }
+    }
+    val restoreAll = {
+        bulkRestoreLauncher.safeLaunch(arrayOf("application/zip", "application/octet-stream", "*/*")) { context.showNoDocumentPickerMessage() }
+    }
+    val importArchive = {
+        pendingImportSaveId = uiState.focusTarget?.saveId
+        importLauncher.safeLaunch(arrayOf("application/zip", "application/octet-stream", "*/*")) { context.showNoDocumentPickerMessage() }
+    }
+
     val showLoading = rememberDelayedLoading(uiState.isLoading && !uiState.hasLoadedOnce)
     FadingLazyColumn(
         modifier = Modifier
@@ -226,9 +247,18 @@ fun SaveDataScreen(
                     searchExpanded = !searchExpanded
                 },
                 onRefreshClick = { viewModel.refresh(focusTitleId) },
-                onImportClick = {
-                    pendingImportSaveId = uiState.focusTarget?.saveId
-                    importLauncher.safeLaunch(arrayOf("application/zip", "application/octet-stream", "*/*")) { context.showNoDocumentPickerMessage() }
+                onImportClick = importArchive.takeIf { television },
+                menu = {
+                    if (!television) {
+                        if (uiState.bulkBusy) CircularProgressIndicator(Modifier.padding(horizontal = 4.dp).size(20.dp), strokeWidth = 2.dp)
+                        SaveManagerMenu(
+                            onImport = importArchive,
+                            canBackUp = canBackUp,
+                            canRestore = !uiState.bulkBusy,
+                            onBackUp = backUpAll,
+                            onRestore = restoreAll
+                        )
+                    }
                 }
             )
         
@@ -259,18 +289,14 @@ fun SaveDataScreen(
         
  }
  }
-        item {
+        // On a phone both are in the menu of the bar.
+        if (television) item {
             SaveBackupCard(
                 busy = uiState.bulkBusy,
-                exportEnabled = !uiState.bulkBusy && !uiState.isLoading && uiState.totalSaveCount > 0,
+                exportEnabled = canBackUp,
                 restoreEnabled = !uiState.bulkBusy,
-                onBackupAll = {
-                    val timestamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date())
-                    bulkExportLauncher.safeLaunch("emucorec-saves-$timestamp.zip") { context.showNoDocumentPickerMessage() }
-                },
-                onRestoreAll = {
-                    bulkRestoreLauncher.safeLaunch(arrayOf("application/zip", "application/octet-stream", "*/*")) { context.showNoDocumentPickerMessage() }
-                }
+                onBackupAll = backUpAll,
+                onRestoreAll = restoreAll
             )
         }
         if (showLoading) {
@@ -294,10 +320,7 @@ fun SaveDataScreen(
                     )
                 } else EmptySaveState(
                     focusTitle = uiState.focusTarget?.title,
-                    onImportClick = {
-                        pendingImportSaveId = uiState.focusTarget?.saveId
-                        importLauncher.safeLaunch(arrayOf("application/zip", "application/octet-stream", "*/*")) { context.showNoDocumentPickerMessage() }
-                    }
+                    onImportClick = importArchive
                 )
             }
         } else {
@@ -421,7 +444,9 @@ private fun SaveManagerHeader(
     onBackClick: () -> Unit,
     onSearchClick: () -> Unit,
     onRefreshClick: () -> Unit,
-    onImportClick: () -> Unit
+    /** Only for a TV: on a phone it is in the menu, to leave the title its room. */
+    onImportClick: (() -> Unit)?,
+    menu: @Composable () -> Unit
 ) {
     ScreenTopBar(
         title = stringResource(R.string.save_manager_title),
@@ -436,11 +461,43 @@ private fun SaveManagerHeader(
             IconButton(onClick = onRefreshClick) {
                 Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.library_refresh))
             }
-            IconButton(onClick = onImportClick) {
+            if (onImportClick != null) IconButton(onClick = onImportClick) {
                 Icon(Icons.Rounded.FolderOpen, contentDescription = stringResource(R.string.save_manager_import))
             }
+            menu()
         }
     )
+}
+
+@Composable
+private fun SaveManagerMenu(
+    onImport: () -> Unit,
+    canBackUp: Boolean,
+    canRestore: Boolean,
+    onBackUp: () -> Unit,
+    onRestore: () -> Unit
+) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.settings_more_options))
+        }
+        AppMenu(expanded = open, onDismissRequest = { open = false }) {
+            AppMenuItem(
+                text = stringResource(R.string.save_manager_import), icon = Icons.Rounded.FolderOpen,
+                onClick = { open = false; onImport() }
+            )
+            AppMenuDivider()
+            AppMenuItem(
+                text = stringResource(R.string.save_manager_backup_all), icon = Icons.Rounded.Save, enabled = canBackUp,
+                onClick = { open = false; onBackUp() }
+            )
+            AppMenuItem(
+                text = stringResource(R.string.save_manager_restore_all), icon = Icons.Rounded.Restore, enabled = canRestore,
+                onClick = { open = false; onRestore() }
+            )
+        }
+    }
 }
 
 @Composable
