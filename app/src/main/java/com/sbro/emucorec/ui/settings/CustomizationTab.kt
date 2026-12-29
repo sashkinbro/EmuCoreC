@@ -81,10 +81,10 @@ import com.sbro.emucorec.ui.common.safeLaunch
 import com.sbro.emucorec.ui.common.showNoDocumentPickerMessage
 
 @Composable
-fun CustomizationTab(
+internal fun customizationBlocks(
     settings: CustomizationSettings,
     viewModel: SettingsViewModel
-) {
+): List<SettingsBlock> {
     val context = LocalContext.current
     val preferences = remember(context) { AppPreferences(context) }
     val themeMode by preferences.themeModeFlow.collectAsState(initial = preferences.themeMode)
@@ -120,192 +120,7 @@ fun CustomizationTab(
         }
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        CustomizationPreview(settings)
-
-        SectionCard(
-            title = stringResource(R.string.settings_theme),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)
-        ) {
-            TitleWithHelp(
-                text = stringResource(R.string.customization_theme_help),
-                helpText = stringResource(R.string.help_app_theme),
-                helpTitle = stringResource(R.string.settings_theme),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                ThemeChip(
-                    selected = themeMode == ThemeMode.SYSTEM,
-                    label = stringResource(R.string.settings_theme_system),
-                    onClick = { preferences.themeMode = ThemeMode.SYSTEM }
-                )
-                ThemeChip(
-                    selected = themeMode == ThemeMode.LIGHT,
-                    label = stringResource(R.string.settings_theme_light),
-                    onClick = { preferences.themeMode = ThemeMode.LIGHT }
-                )
-                ThemeChip(
-                    selected = themeMode == ThemeMode.DARK,
-                    label = stringResource(R.string.settings_theme_dark),
-                    onClick = { preferences.themeMode = ThemeMode.DARK }
-                )
-                ThemeChip(
-                    selected = themeMode == ThemeMode.NEON,
-                    label = stringResource(R.string.settings_theme_neon),
-                    onClick = { preferences.themeMode = ThemeMode.NEON }
-                )
-                installedThemePackages.filter { it.isSupported }.forEach { pkg ->
-                    ThemeChip(
-                        selected = themeMode == ThemeMode.PACKAGE && themePackageId == pkg.id,
-                        label = pkg.spec.displayName(themeLocale),
-                        onClick = { preferences.applyThemePackage(pkg.id) }
-                    )
-                }
-            }
-            StoreEntryButton(tab = "themes")
-            LiveThemeBackgroundsToggle()
-        }
-
-        SectionCard(
-            title = stringResource(R.string.customization_home_background),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)
-        ) {
-            CustomizationActionRow(
-                icon = if (settings.backgroundPath == null) {
-                    Icons.Rounded.Image
-                } else {
-                    Icons.Rounded.CheckCircle
-                },
-                title = stringResource(
-                    if (settings.backgroundPath == null) {
-                        R.string.customization_background_select
-                    } else {
-                        R.string.customization_background_selected
-                    }
-                ),
-                subtitle = settings.backgroundPath?.let { File(it).name }
-                    ?: stringResource(R.string.customization_background_default),
-                selected = settings.backgroundPath != null,
-                onClick = { backgroundPicker.safeLaunch(arrayOf("image/*", "video/*")) { context.showNoDocumentPickerMessage() } }
-            )
-            CustomizationHelpText(stringResource(R.string.customization_background_help))
-            StoreEntryButton(tab = "wallpapers")
-        }
-
-        SectionCard(
-            title = stringResource(R.string.customization_library_layout),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)
-        ) {
-            CustomizationSlider(
-                title = stringResource(R.string.customization_cover_size),
-                help = stringResource(R.string.customization_cover_size_help),
-                valueLabel = stringResource(
-                    R.string.customization_percent_value,
-                    settings.coverSizePercent
-                ),
-                value = settings.coverSizePercent,
-                range = CustomizationSettings.MIN_COVER_SIZE_PERCENT..
-                    CustomizationSettings.MAX_COVER_SIZE_PERCENT,
-                onValueChange = viewModel::updateCoverSizePercent
-            )
-        }
-
-        if (touchSettingsShown()) {
-            TouchControlStyleSection(
-                settings = settings,
-                onStyleSelected = viewModel::updateTouchControlVisualStyle,
-                onPressEffectSelected = viewModel::updateTouchControlPressEffect
-            )
-            StoreEntryButton(tab = "controls")
-        }
-
-        DrawerStyleSection(
-            selected = settings.drawerVisualStyle,
-            onSelected = viewModel::updateDrawerVisualStyle
-        )
-
-        GameMenuStyleSection(
-            selected = settings.gameMenuLayoutStyle,
-            onSelected = viewModel::updateGameMenuLayoutStyle
-        )
-        GameMenuMotionPicker()
-
-        SectionCard(
-            title = stringResource(R.string.customization_text_and_fonts),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)
-        ) {
-            TitleWithHelp(
-                text = stringResource(R.string.customization_app_font),
-                helpText = stringResource(R.string.customization_font_help),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                modifier = Modifier.fillMaxWidth()
-            )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                FontChip(
-                    selected = settings.appFont == AppFont.SYSTEM,
-                    label = stringResource(R.string.customization_font_system),
-                    onClick = { viewModel.updateAppFont(AppFont.SYSTEM) }
-                )
-                FontChip(
-                    selected = settings.appFont == AppFont.RUBIK,
-                    label = "Rubik",
-                    onClick = { viewModel.updateAppFont(AppFont.RUBIK) }
-                )
-                FontChip(
-                    selected = settings.appFont == AppFont.EXO2,
-                    label = "Exo 2",
-                    onClick = { viewModel.updateAppFont(AppFont.EXO2) }
-                )
-                if (settings.customFontPath != null) {
-                    FontChip(
-                        selected = settings.appFont == AppFont.CUSTOM,
-                        label = stringResource(R.string.customization_font_custom),
-                        onClick = { viewModel.updateAppFont(AppFont.CUSTOM) }
-                    )
-                }
-            }
-            CustomizationActionRow(
-                icon = Icons.Rounded.Folder,
-                title = stringResource(R.string.customization_import_font),
-                subtitle = stringResource(R.string.customization_import_font_hint),
-                onClick = { fontPicker.safeLaunch(arrayOf("font/ttf", "font/otf", "application/x-font-ttf", "application/x-font-opentype")) { context.showNoDocumentPickerMessage() } }
-            )
-            StoreEntryButton(tab = "fonts")
-            CustomizationSlider(
-                title = stringResource(R.string.customization_text_size),
-                help = stringResource(R.string.customization_text_size_help),
-                valueLabel = stringResource(
-                    R.string.customization_percent_value,
-                    settings.textSizePercent
-                ),
-                value = settings.textSizePercent,
-                range = CustomizationSettings.MIN_TEXT_SIZE_PERCENT..
-                    CustomizationSettings.MAX_TEXT_SIZE_PERCENT,
-                onValueChange = viewModel::updateTextSizePercent
-            )
-            InterfaceScaleSlider(settings.interfaceScalePercent, viewModel::updateInterfaceScalePercent)
-        }
-
-        SectionCard(
-            title = stringResource(R.string.customization_reset_section),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)
-        ) {
-            CustomizationActionRow(
-                icon = Icons.Rounded.Restore,
-                title = stringResource(R.string.customization_reset),
-                subtitle = stringResource(R.string.customization_reset_description),
-                onClick = { showResetDialog = true }
-            )
-        }
-    }
-
+    val touch = touchSettingsShown()
     if (showResetDialog) {
         DestructiveConfirmDialog(
             title = stringResource(R.string.customization_reset_confirm_title),
@@ -318,6 +133,201 @@ fun CustomizationTab(
             onDismissRequest = { showResetDialog = false },
             icon = Icons.Rounded.Restore
         )
+    }
+    return settingsBlocks {
+        block("preview") {
+            CustomizationPreview(settings)
+        }
+        block("theme", searchAs(R.string.settings_theme, R.string.customization_theme_help, R.string.help_app_theme, R.string.settings_theme_system, R.string.settings_theme_light, R.string.settings_theme_dark, R.string.settings_theme_neon), searchAs(R.string.settings_live_theme_background, R.string.settings_live_theme_background_help), name = R.string.settings_theme) {
+            SectionCard(
+                title = stringResource(R.string.settings_theme),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)
+            ) {
+                TitleWithHelp(
+                    text = stringResource(R.string.customization_theme_help),
+                    helpText = stringResource(R.string.help_app_theme),
+                    helpTitle = stringResource(R.string.settings_theme),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ThemeChip(
+                        selected = themeMode == ThemeMode.SYSTEM,
+                        label = stringResource(R.string.settings_theme_system),
+                        onClick = { preferences.themeMode = ThemeMode.SYSTEM }
+                    )
+                    ThemeChip(
+                        selected = themeMode == ThemeMode.LIGHT,
+                        label = stringResource(R.string.settings_theme_light),
+                        onClick = { preferences.themeMode = ThemeMode.LIGHT }
+                    )
+                    ThemeChip(
+                        selected = themeMode == ThemeMode.DARK,
+                        label = stringResource(R.string.settings_theme_dark),
+                        onClick = { preferences.themeMode = ThemeMode.DARK }
+                    )
+                    ThemeChip(
+                        selected = themeMode == ThemeMode.NEON,
+                        label = stringResource(R.string.settings_theme_neon),
+                        onClick = { preferences.themeMode = ThemeMode.NEON }
+                    )
+                    installedThemePackages.filter { it.isSupported }.forEach { pkg ->
+                        ThemeChip(
+                            selected = themeMode == ThemeMode.PACKAGE && themePackageId == pkg.id,
+                            label = pkg.spec.displayName(themeLocale),
+                            onClick = { preferences.applyThemePackage(pkg.id) }
+                        )
+                    }
+                }
+                StoreEntryButton(tab = "themes")
+                LiveThemeBackgroundsToggle()
+            }
+        }
+        block("background", searchAs(R.string.customization_home_background, R.string.customization_background_help, R.string.customization_background_select), name = R.string.customization_home_background) {
+            SectionCard(
+                title = stringResource(R.string.customization_home_background),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)
+            ) {
+                CustomizationActionRow(
+                    icon = if (settings.backgroundPath == null) {
+                        Icons.Rounded.Image
+                    } else {
+                        Icons.Rounded.CheckCircle
+                    },
+                    title = stringResource(
+                        if (settings.backgroundPath == null) {
+                            R.string.customization_background_select
+                        } else {
+                            R.string.customization_background_selected
+                        }
+                    ),
+                    subtitle = settings.backgroundPath?.let { File(it).name }
+                        ?: stringResource(R.string.customization_background_default),
+                    selected = settings.backgroundPath != null,
+                    onClick = { backgroundPicker.safeLaunch(arrayOf("image/*", "video/*")) { context.showNoDocumentPickerMessage() } }
+                )
+                CustomizationHelpText(stringResource(R.string.customization_background_help))
+                StoreEntryButton(tab = "wallpapers")
+            }
+        }
+        block("library-layout", searchAs(R.string.customization_cover_size, R.string.customization_cover_size_help), name = R.string.customization_library_layout) {
+            SectionCard(
+                title = stringResource(R.string.customization_library_layout),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)
+            ) {
+                CustomizationSlider(
+                    title = stringResource(R.string.customization_cover_size),
+                    help = stringResource(R.string.customization_cover_size_help),
+                    valueLabel = stringResource(
+                        R.string.customization_percent_value,
+                        settings.coverSizePercent
+                    ),
+                    value = settings.coverSizePercent,
+                    range = CustomizationSettings.MIN_COVER_SIZE_PERCENT..
+                        CustomizationSettings.MAX_COVER_SIZE_PERCENT,
+                    onValueChange = viewModel::updateCoverSizePercent
+                )
+            }
+        }
+        if (touch) block("touch-style", searchAs(R.string.settings_customization_touch_controls_style, R.string.settings_customization_touch_controls_help), searchAs(R.string.settings_customization_touch_press_effect, R.string.settings_customization_touch_press_effect_help), name = R.string.settings_customization_touch_controls_section) {
+                TouchControlStyleSection(
+                    settings = settings,
+                    onStyleSelected = viewModel::updateTouchControlVisualStyle,
+                    onPressEffectSelected = viewModel::updateTouchControlPressEffect
+                )
+                StoreEntryButton(tab = "controls")
+        }
+        block("drawer-style", searchAs(R.string.settings_customization_drawer_style, R.string.settings_customization_drawer_help), name = R.string.settings_customization_drawer_section) {
+            DrawerStyleSection(
+                selected = settings.drawerVisualStyle,
+                onSelected = viewModel::updateDrawerVisualStyle
+            )
+        }
+        block("menu-style", searchAs(R.string.settings_game_menu_tab, R.string.settings_game_menu_layout_help), name = R.string.settings_game_menu_tab) {
+            GameMenuStyleSection(
+                selected = settings.gameMenuLayoutStyle,
+                onSelected = viewModel::updateGameMenuLayoutStyle
+            )
+        }
+        block("menu-motion", searchAs(R.string.game_menu_motion, R.string.game_menu_motion_help)) {
+            GameMenuMotionPicker()
+        }
+        block("fonts", searchAs(R.string.customization_app_font, R.string.customization_font_help, R.string.customization_font_system), searchAs(R.string.customization_import_font, R.string.customization_import_font_hint), searchAs(R.string.customization_text_size, R.string.customization_text_size_help), searchAs(R.string.customization_interface_scale, R.string.customization_interface_scale_help), name = R.string.customization_text_and_fonts) {
+            SectionCard(
+                title = stringResource(R.string.customization_text_and_fonts),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)
+            ) {
+                TitleWithHelp(
+                    text = stringResource(R.string.customization_app_font),
+                    helpText = stringResource(R.string.customization_font_help),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FontChip(
+                        selected = settings.appFont == AppFont.SYSTEM,
+                        label = stringResource(R.string.customization_font_system),
+                        onClick = { viewModel.updateAppFont(AppFont.SYSTEM) }
+                    )
+                    FontChip(
+                        selected = settings.appFont == AppFont.RUBIK,
+                        label = "Rubik",
+                        onClick = { viewModel.updateAppFont(AppFont.RUBIK) }
+                    )
+                    FontChip(
+                        selected = settings.appFont == AppFont.EXO2,
+                        label = "Exo 2",
+                        onClick = { viewModel.updateAppFont(AppFont.EXO2) }
+                    )
+                    if (settings.customFontPath != null) {
+                        FontChip(
+                            selected = settings.appFont == AppFont.CUSTOM,
+                            label = stringResource(R.string.customization_font_custom),
+                            onClick = { viewModel.updateAppFont(AppFont.CUSTOM) }
+                        )
+                    }
+                }
+                CustomizationActionRow(
+                    icon = Icons.Rounded.Folder,
+                    title = stringResource(R.string.customization_import_font),
+                    subtitle = stringResource(R.string.customization_import_font_hint),
+                    onClick = { fontPicker.safeLaunch(arrayOf("font/ttf", "font/otf", "application/x-font-ttf", "application/x-font-opentype")) { context.showNoDocumentPickerMessage() } }
+                )
+                StoreEntryButton(tab = "fonts")
+                CustomizationSlider(
+                    title = stringResource(R.string.customization_text_size),
+                    help = stringResource(R.string.customization_text_size_help),
+                    valueLabel = stringResource(
+                        R.string.customization_percent_value,
+                        settings.textSizePercent
+                    ),
+                    value = settings.textSizePercent,
+                    range = CustomizationSettings.MIN_TEXT_SIZE_PERCENT..
+                        CustomizationSettings.MAX_TEXT_SIZE_PERCENT,
+                    onValueChange = viewModel::updateTextSizePercent
+                )
+                InterfaceScaleSlider(settings.interfaceScalePercent, viewModel::updateInterfaceScalePercent)
+            }
+        }
+        block("reset", searchAs(R.string.customization_reset, R.string.customization_reset_description), name = R.string.customization_reset_section) {
+            SectionCard(
+                title = stringResource(R.string.customization_reset_section),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)
+            ) {
+                CustomizationActionRow(
+                    icon = Icons.Rounded.Restore,
+                    title = stringResource(R.string.customization_reset),
+                    subtitle = stringResource(R.string.customization_reset_description),
+                    onClick = { showResetDialog = true }
+                )
+            }
+        }
     }
 }
 

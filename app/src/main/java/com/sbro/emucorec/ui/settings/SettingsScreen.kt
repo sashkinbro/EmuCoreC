@@ -49,6 +49,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -96,6 +97,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -134,6 +136,7 @@ import com.sbro.emucorec.ui.common.FadingLazyColumn
 private val SettingsRowHorizontalPadding = ScreenHorizontalPadding
 private val SettingsRowInnerHorizontalPadding = 14.dp
 private val SettingsRowInnerVerticalPadding = 10.dp
+private val SettingsBlockGap = 18.dp
 
 enum class SettingsTab(@param:StringRes val titleRes: Int, val icon: ImageVector) {
     General(R.string.settings_tab_general, Icons.Rounded.Tune),
@@ -227,6 +230,11 @@ fun SettingsScreen(
     val resetSettingsClick = rememberDebouncedClick(onClick = viewModel::resetCoreSettingsToDefaults)
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
     var showRestoreBackupDialog by rememberSaveable { mutableStateOf(false) }
+    val addGameFolder: () -> Unit = {
+        tvFiles?.expect(TvFilePurpose.GAMES)
+        gameFolderLauncher.safeLaunch(null) { context.showNoDocumentPickerMessage() }
+    }
+    val tvUi = LocalTvUiEnvironment.current.enabled
 
     Box(
         modifier = Modifier
@@ -244,6 +252,24 @@ fun SettingsScreen(
                 listState.scrollToItem(if (listState.firstVisibleItemIndex == 0) 0 else 1)
             }
         }
+        // A TV shows a tab as whole cards; elsewhere every row is a list item of its own.
+        val blocks = if (tvUi) null else key(selectedTab) {
+            settingsTabBlocks(
+                secondaryDisplay = secondaryDisplay,
+                selectedTab = selectedTab,
+                uiState = uiState,
+                defaults = defaults,
+                viewModel = viewModel,
+                onOpenLanguageSettings = onOpenLanguageSettings,
+                onOpenFileManager = onOpenFileManager,
+                onOpenGpuDriverSettings = onOpenGpuDriverSettings,
+                onOpenTouchControlsEditor = onOpenTouchControlsEditor,
+                onAddGameFolder = addGameFolder,
+                createBackupClick = createBackupClick,
+                restoreBackupClick = { showRestoreBackupDialog = true }
+            )
+        }
+        val rowHeights = remember(selectedTab) { HashMap<String, Int>() }
         FadingLazyColumn(
             state = listState,
             modifier = Modifier
@@ -268,10 +294,10 @@ fun SettingsScreen(
                     SettingsTabRow(tabs = tabs, selectedTab = selectedTab, selectedTabFocusRequester = tabFocus, onSelected = { selectedTab = it })
                 }
             }
-            item(key = "settings-content-$selectedTab") {
+            if (blocks == null) item(key = "settings-content-$selectedTab") {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                    verticalArrangement = Arrangement.spacedBy(SettingsBlockGap)
                 ) {
                     SettingsTabContent(
                         secondaryDisplay = secondaryDisplay,
@@ -283,14 +309,14 @@ fun SettingsScreen(
                         onOpenFileManager = onOpenFileManager,
                         onOpenGpuDriverSettings = onOpenGpuDriverSettings,
                         onOpenTouchControlsEditor = onOpenTouchControlsEditor,
-                        onAddGameFolder = {
-                            tvFiles?.expect(TvFilePurpose.GAMES)
-                            gameFolderLauncher.safeLaunch(null) { context.showNoDocumentPickerMessage() }
-                        },
+                        onAddGameFolder = addGameFolder,
                         createBackupClick = createBackupClick,
                         restoreBackupClick = { showRestoreBackupDialog = true }
                     )
                 }
+            } else {
+                item(key = "settings-content-top") { Spacer(Modifier.height(12.dp)) }
+                settingsBlocks(blocks, rowHeights, SettingsBlockGap)
             }
         }
 

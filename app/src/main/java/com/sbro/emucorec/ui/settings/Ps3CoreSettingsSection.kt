@@ -210,18 +210,28 @@ internal fun preloadCoreSettings(context: Context) {
     if (Ps3Core.initialized) CoreSettingsUiCache.load(context.applicationContext, Ps3CoreSettingsScope.Global, null)
 }
 
-/** Renders one logical slice of the live ECC config tree inside EmuCoreC's own tabs. */
+/** One logical slice of the live ECC config tree and what can be done with it. */
+private class CoreSettingsSlice(
+    val loading: Boolean,
+    val error: String?,
+    val restartNeeded: Boolean,
+    val restarting: Boolean,
+    val groups: List<Pair<CoreSettingsGroup, List<Ps3CoreSetting>>>,
+    val restart: () -> Unit,
+    val write: (Ps3CoreSetting, String) -> Unit,
+    val reset: (Ps3CoreSetting) -> Unit,
+)
+
 @Composable
-fun Ps3CoreSettingsSection(
+private fun rememberCoreSettingsSlice(
     category: Ps3CoreSettingsCategory,
     scope: Ps3CoreSettingsScope,
-    modifier: Modifier = Modifier,
-    titleId: String? = null,
-    additionalCategories: Set<Ps3CoreSettingsCategory> = emptySet(),
-    surface: Ps3CoreSettingsSurface = Ps3CoreSettingsSurface.FullSettings,
-    hiddenSections: Set<String> = emptySet(),
-    onOverridesChanged: () -> Unit = {},
-) {
+    titleId: String?,
+    additionalCategories: Set<Ps3CoreSettingsCategory>,
+    surface: Ps3CoreSettingsSurface,
+    hiddenSections: Set<String>,
+    onOverridesChanged: () -> Unit,
+): CoreSettingsSlice {
     val context = LocalContext.current
     val resources = LocalResources.current
     val coroutineScope = rememberCoroutineScope()
@@ -359,50 +369,94 @@ fun Ps3CoreSettingsSection(
         }
     }
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        if (settings.isEmpty() && error == null) {
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
-        }
-        error?.let {
-            Text(
-                it,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
-        }
-        if (userFacingSettings.any { it.pendingRestart } &&
-            Ps3Runtime.state() != EmulatorState.Stopped
-        ) {
-            // The button already names the outcome, so the caption that used to sit above it
-            // is gone; it inherited the menu's unset content colour and read as dark-on-dark.
-            // The action itself spans the content width instead of floating inset and pill-sized.
-            Button(
-                enabled = !restarting,
-                onClick = {
-                    restarting = true
-                    coroutineScope.launch {
-                        if (!Ps3LaunchBridge.restartRunningGame(context)) {
-                            error = resources.getString(R.string.game_launch_failed)
-                            restarting = false
-                        }
-                    }
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp),
-                shape = neonButtonShape(),
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.ps3_core_apply_restart),
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                )
-            }
-        }
+    val groups = remember(userFacingSettings) {
         userFacingSettings.groupBy { coreSettingsGroup(it.path) }
-            .toSortedMap(compareBy(CoreSettingsGroup::ordinal)).forEach { (group, groupSettings) ->
-            val sectionSettings = groupSettings.sortedWith(compareBy({ coreSettingOrder(it.path) }, Ps3CoreSetting::path))
+            .toSortedMap(compareBy(CoreSettingsGroup::ordinal))
+            .map { (group, groupSettings) ->
+                group to groupSettings.sortedWith(compareBy({ coreSettingOrder(it.path) }, Ps3CoreSetting::path))
+            }
+    }
+    return CoreSettingsSlice(
+        loading = settings.isEmpty() && error == null,
+        error = error,
+        restartNeeded = userFacingSettings.any { it.pendingRestart } && Ps3Runtime.state() != EmulatorState.Stopped,
+        restarting = restarting,
+        groups = groups,
+        restart = {
+            restarting = true
+            coroutineScope.launch {
+                if (!Ps3LaunchBridge.restartRunningGame(context)) {
+                    error = resources.getString(R.string.game_launch_failed)
+                    restarting = false
+                }
+            }
+        },
+        write = ::writeWithPermission,
+        reset = { setting ->
+            if (scope == Ps3CoreSettingsScope.Game) resetGameSetting(setting)
+            else write(setting, setting.default)
+        },
+    )
+}
+
+@Composable
+private fun CoreSettingsLoading() = LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+
+@Composable
+private fun CoreSettingsError(error: String) = Text(
+    error,
+    color = MaterialTheme.colorScheme.error,
+    style = MaterialTheme.typography.bodySmall,
+    modifier = Modifier.padding(horizontal = 16.dp),
+)
+
+@Composable
+private fun CoreSettingsRestart(restarting: Boolean, onRestart: () -> Unit) {
+    // The button already names the outcome, so the caption that used to sit above it
+    // is gone; it inherited the menu's unset content colour and read as dark-on-dark.
+    // The action itself spans the content width instead of floating inset and pill-sized.
+    Button(
+        enabled = !restarting,
+        onClick = onRestart,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp),
+        shape = neonButtonShape(),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.ps3_core_apply_restart),
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+        )
+    }
+}
+
+@Composable
+private fun MicrophoneTestOf(settings: List<Ps3CoreSetting>) {
+    val device = settings.firstOrNull { it.path == "Audio@@Microphone Devices" }
+        ?.value?.substringBefore("@@@")?.ifBlank { "Default" } ?: "Default"
+    MicrophoneTest(device)
+}
+
+/** Renders one logical slice of the live ECC config tree inside EmuCoreC's own tabs. */
+@Composable
+fun Ps3CoreSettingsSection(
+    category: Ps3CoreSettingsCategory,
+    scope: Ps3CoreSettingsScope,
+    modifier: Modifier = Modifier,
+    titleId: String? = null,
+    additionalCategories: Set<Ps3CoreSettingsCategory> = emptySet(),
+    surface: Ps3CoreSettingsSurface = Ps3CoreSettingsSurface.FullSettings,
+    hiddenSections: Set<String> = emptySet(),
+    onOverridesChanged: () -> Unit = {},
+) {
+    val slice = rememberCoreSettingsSlice(category, scope, titleId, additionalCategories, surface, hiddenSections, onOverridesChanged)
+
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (slice.loading) CoreSettingsLoading()
+        slice.error?.let { CoreSettingsError(it) }
+        if (slice.restartNeeded) CoreSettingsRestart(slice.restarting, slice.restart)
+        slice.groups.forEach { (group, sectionSettings) ->
             if (surface == Ps3CoreSettingsSurface.InGame) {
                 // In-game the tabs already name the area and every row carries its own title,
                 // so the section labels were repeated noise and are not rendered at all.
@@ -411,11 +465,8 @@ fun Ps3CoreSettingsSection(
                         Ps3CoreSettingRow(
                             setting = setting,
                             inGame = true,
-                            onWrite = { writeWithPermission(setting, it) },
-                            onReset = {
-                                if (scope == Ps3CoreSettingsScope.Game) resetGameSetting(setting)
-                                else write(setting, setting.default)
-                            },
+                            onWrite = { slice.write(setting, it) },
+                            onReset = { slice.reset(setting) },
                         )
                     }
                 }
@@ -427,19 +478,60 @@ fun Ps3CoreSettingsSection(
                     sectionSettings.forEach { setting ->
                         Ps3CoreSettingRow(
                             setting = setting,
-                            inGame = surface == Ps3CoreSettingsSurface.InGame,
-                            onWrite = { writeWithPermission(setting, it) },
-                            onReset = {
-                                if (scope == Ps3CoreSettingsScope.Game) resetGameSetting(setting)
-                                else write(setting, setting.default)
-                            },
+                            inGame = false,
+                            onWrite = { slice.write(setting, it) },
+                            onReset = { slice.reset(setting) },
                         )
                     }
                     if (group == CoreSettingsGroup.Microphone && surface == Ps3CoreSettingsSurface.FullSettings) {
-                        val device = sectionSettings.firstOrNull { it.path == "Audio@@Microphone Devices" }
-                            ?.value?.substringBefore("@@@")?.ifBlank { "Default" } ?: "Default"
-                        MicrophoneTest(device)
+                        MicrophoneTestOf(sectionSettings)
                     }
+                }
+            }
+        }
+    }
+}
+
+/** The global core settings of one tab of the Settings list, the same cards as [Ps3CoreSettingsSection] draws. */
+@Composable
+internal fun ps3CoreSettingsBlocks(category: Ps3CoreSettingsCategory): List<SettingsBlock> {
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    val slice = rememberCoreSettingsSlice(
+        category, Ps3CoreSettingsScope.Global, null, emptySet(), Ps3CoreSettingsSurface.FullSettings, emptySet(), {},
+    )
+    fun resourceId(name: String) = CoreSettingsTreeCache.resourceId(name) {
+        resources.getIdentifier(name, "string", context.packageName)
+    }
+    val titles = slice.groups.map { (group, _) -> stringResource(group.titleRes) }
+    val prefix = "core-${category.name}"
+    return settingsBlocks {
+        if (slice.loading) block("$prefix-loading") { CoreSettingsLoading() }
+        slice.error?.let { error -> block("$prefix-error") { CoreSettingsError(error) } }
+        if (slice.restartNeeded) block("$prefix-restart") { CoreSettingsRestart(slice.restarting, slice.restart) }
+        slice.groups.forEachIndexed { index, (group, sectionSettings) ->
+            section("$prefix-${group.name}", titles[index], padding = 14.dp, name = group.titleRes) {
+                sectionSettings.forEach { setting ->
+                    val label = resourceId(coreLabelResourceName(if (setting.path == "Audio@@Renderer") "Audio Renderer" else setting.name))
+                    val help = resourceId(coreHelpResourceName(setting.path))
+                    val words = buildList {
+                        add(help)
+                        setting.variants.forEach { variant ->
+                            resourceId(coreLabelResourceName(variant)).takeIf { it != 0 }?.let(::add)
+                        }
+                    }
+                    val terms = if (label == 0) emptyArray() else arrayOf(SearchTerms(label, words))
+                    row(setting.path, *terms) {
+                        Ps3CoreSettingRow(
+                            setting = setting,
+                            inGame = false,
+                            onWrite = { slice.write(setting, it) },
+                            onReset = { slice.reset(setting) },
+                        )
+                    }
+                }
+                if (group == CoreSettingsGroup.Microphone) {
+                    row("microphone-test") { MicrophoneTestOf(sectionSettings) }
                 }
             }
         }

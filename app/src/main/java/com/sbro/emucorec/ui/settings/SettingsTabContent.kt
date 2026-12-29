@@ -15,6 +15,7 @@ import com.sbro.emucorec.data.AppPreferences
 import com.sbro.emucorec.core.TvInterfaceMode
 import android.view.Display
 import com.sbro.emucorec.ui.emulation.SecondaryDisplaySettingsRows
+import com.sbro.emucorec.ui.emulation.LocalSecondaryDisplaySession
 import com.sbro.emucorec.ui.common.TitleWithHelp
 import com.sbro.emucorec.ui.common.SyncedSlider
 import com.sbro.emucorec.ui.common.appSliderColors
@@ -111,6 +112,7 @@ private const val SashkinAppsPlayStoreUrl = "https://play.google.com/store/apps/
 private const val EccSourceUrl = "$EmuCoreRepositoryUrl/tree/master/core"
 private const val PrivacyPolicyUrl = "https://emucorec.web.app/privacy.html"
 
+/** A tab as one column of whole cards: what a TV shows. */
 @Composable
 fun SettingsTabContent(
     secondaryDisplay: Display? = null,
@@ -126,85 +128,137 @@ fun SettingsTabContent(
     createBackupClick: () -> Unit,
     restoreBackupClick: () -> Unit
 ) {
-    when (selectedTab) {
-        SettingsTab.General -> {
-            GeneralTab(uiState, viewModel, onOpenLanguageSettings)
-            Ps3CoreSettingsSection(
-                category = Ps3CoreSettingsCategory.General,
-                scope = Ps3CoreSettingsScope.Global,
-            )
-        }
-        SettingsTab.Customization -> CustomizationTab(uiState.customization, viewModel)
-        SettingsTab.Graphics -> {
-            GraphicsTab(uiState, defaults, viewModel, onOpenGpuDriverSettings)
-            Ps3CoreSettingsSection(Ps3CoreSettingsCategory.Graphics, scope = Ps3CoreSettingsScope.Global)
-        }
-        SettingsTab.Overlay -> Ps3CoreSettingsSection(Ps3CoreSettingsCategory.Overlay, scope = Ps3CoreSettingsScope.Global)
-        SettingsTab.Audio -> Ps3CoreSettingsSection(Ps3CoreSettingsCategory.Audio, scope = Ps3CoreSettingsScope.Global)
-        SettingsTab.Controls -> {
-            ControlsTab(
-                uiState = uiState,
-                defaults = defaults,
-                viewModel = viewModel,
-                onOpenTouchControlsEditor = onOpenTouchControlsEditor
-            )
-            Ps3CoreSettingsSection(Ps3CoreSettingsCategory.Controls, scope = Ps3CoreSettingsScope.Global)
-        }
-        SettingsTab.Storage -> {
-            StorageTab(
-                uiState = uiState,
-                viewModel = viewModel,
-                onOpenFileManager = onOpenFileManager,
-                selectStorageLocation = viewModel::selectStorageLocation,
-                dismissStorageMigrationDialog = viewModel::dismissStorageMigrationDialog,
-                onAddGameFolder = onAddGameFolder,
-                createBackupClick = createBackupClick,
-                restoreBackupClick = restoreBackupClick
-            )
-            Ps3CoreSettingsSection(Ps3CoreSettingsCategory.Storage, scope = Ps3CoreSettingsScope.Global)
-        }
-        SettingsTab.Network -> Ps3CoreSettingsSection(Ps3CoreSettingsCategory.Network, scope = Ps3CoreSettingsScope.Global)
-        SettingsTab.Advanced -> Ps3CoreSettingsSection(Ps3CoreSettingsCategory.Advanced, scope = Ps3CoreSettingsScope.Global)
-        SettingsTab.About -> AboutTab()
-        SettingsTab.DualScreen -> {
-            secondaryDisplay?.let { SecondaryDisplaySettingsRows(it, Modifier.padding(16.dp)) }
-        }
-        SettingsTab.Updates -> AppUpdateTab(
-            state = uiState.appUpdate,
-            onLoadReleaseHistory = { forceRefresh ->
-                viewModel.loadAppReleaseHistory(showErrors = true, forceRefresh = forceRefresh)
+    val blocks = settingsTabBlocks(
+        secondaryDisplay, selectedTab, uiState, defaults, viewModel, onOpenLanguageSettings, onOpenFileManager,
+        onOpenGpuDriverSettings, onOpenTouchControlsEditor, onAddGameFolder, createBackupClick, restoreBackupClick
+    )
+    SettingsBlocksColumn(blocks)
+}
+
+/** What a tab holds; its dialogs and everything that has to outlive a scrolled away row are remembered here. */
+@Composable
+internal fun settingsTabBlocks(
+    secondaryDisplay: Display? = null,
+    selectedTab: SettingsTab,
+    uiState: SettingsUiState,
+    defaults: Ps3CoreConfig,
+    viewModel: SettingsViewModel,
+    onOpenLanguageSettings: () -> Unit,
+    onOpenFileManager: () -> Unit = {},
+    onOpenGpuDriverSettings: () -> Unit = {},
+    onOpenTouchControlsEditor: () -> Unit = {},
+    onAddGameFolder: () -> Unit = {},
+    createBackupClick: () -> Unit,
+    restoreBackupClick: () -> Unit
+): List<SettingsBlock> = when (selectedTab) {
+    SettingsTab.General -> generalBlocks(uiState, viewModel, onOpenLanguageSettings) +
+        ps3CoreSettingsBlocks(Ps3CoreSettingsCategory.General)
+    SettingsTab.Customization -> customizationBlocks(uiState.customization, viewModel)
+    SettingsTab.Graphics -> graphicsBlocks(uiState, defaults, viewModel, onOpenGpuDriverSettings) +
+        ps3CoreSettingsBlocks(Ps3CoreSettingsCategory.Graphics)
+    SettingsTab.Overlay -> ps3CoreSettingsBlocks(Ps3CoreSettingsCategory.Overlay)
+    SettingsTab.Audio -> ps3CoreSettingsBlocks(Ps3CoreSettingsCategory.Audio)
+    SettingsTab.Controls -> controlsBlocks(uiState, defaults, viewModel, onOpenTouchControlsEditor) +
+        ps3CoreSettingsBlocks(Ps3CoreSettingsCategory.Controls)
+    SettingsTab.Storage -> storageBlocks(
+        uiState = uiState,
+        viewModel = viewModel,
+        onOpenFileManager = onOpenFileManager,
+        selectStorageLocation = viewModel::selectStorageLocation,
+        dismissStorageMigrationDialog = viewModel::dismissStorageMigrationDialog,
+        onAddGameFolder = onAddGameFolder,
+        createBackupClick = createBackupClick,
+        restoreBackupClick = restoreBackupClick
+    ) + ps3CoreSettingsBlocks(Ps3CoreSettingsCategory.Storage)
+    SettingsTab.Network -> ps3CoreSettingsBlocks(Ps3CoreSettingsCategory.Network)
+    SettingsTab.Advanced -> ps3CoreSettingsBlocks(Ps3CoreSettingsCategory.Advanced)
+    SettingsTab.About -> aboutBlocks()
+    SettingsTab.DualScreen -> {
+        val session = LocalSecondaryDisplaySession.current
+        settingsBlocks {
+            secondaryDisplay?.let { display ->
+                val terms = listOfNotNull(
+                    searchAs(R.string.settings_dual_screen_gameplay, R.string.help_dual_show_game).takeIf { session != null },
+                    searchAs(R.string.dual_start_on_second, R.string.help_dual_start_on_second),
+                    searchAs(
+                        R.string.settings_companion_display_mode,
+                        R.string.settings_companion_display_mode_desc,
+                        R.string.help_dual_mode
+                    ),
+                    searchAs(R.string.nav_play_time, R.string.settings_companion_show_performance_desc),
+                    searchAs(R.string.dual_keep_main_overlay, R.string.help_dual_keep_main_overlay),
+                    searchAs(R.string.dual_touchpad_sensitivity, R.string.help_dual_touchpad_sensitivity)
+                ).toTypedArray()
+                block("dual-screen", *terms) { SecondaryDisplaySettingsRows(display, Modifier.padding(16.dp)) }
             }
-        )
+        }
+    }
+    SettingsTab.Updates -> settingsBlocks {
+        block("updates", searchAs(R.string.settings_updates_history_title, R.string.settings_updates_history_body)) {
+            AppUpdateTab(
+                state = uiState.appUpdate,
+                onLoadReleaseHistory = { forceRefresh ->
+                    viewModel.loadAppReleaseHistory(showErrors = true, forceRefresh = forceRefresh)
+                }
+            )
+        }
     }
 }
 
 @Composable
-private fun GeneralTab(
+private fun generalBlocks(
     uiState: SettingsUiState,
     viewModel: SettingsViewModel,
     onOpenLanguageSettings: () -> Unit
-) {
-    SectionCard(title = stringResource(R.string.settings_tab_general), contentPadding = androidx.compose.foundation.layout.PaddingValues(SettingsSectionContentPadding)) {
-        AppLanguageSettingRow(
-            selectedLanguage = uiState.appLanguage,
-            onClick = onOpenLanguageSettings
-        )
-        KeepScreenOnSettingRow(
-            keepScreenOn = uiState.keepScreenOn,
-            onCheckedChange = viewModel::updateKeepScreenOn
-        )
-        TvInterfaceRow()
-        // Two taps on the game screen show it.
-        if (touchSettingsShown()) Toggle(
-            icon = Icons.Rounded.Bolt,
-            title = stringResource(R.string.settings_show_quick_bar),
-            description = stringResource(R.string.settings_help_show_quick_bar),
-            checked = uiState.showEmulationQuickBar,
-            onCheckedChange = viewModel::updateShowEmulationQuickBar,
-            onResetDefault = { viewModel.updateShowEmulationQuickBar(false) }
-        )
+): List<SettingsBlock> {
+    val title = stringResource(R.string.settings_tab_general)
+    // Two taps on the game screen show the quick bar.
+    val touch = touchSettingsShown()
+    return settingsBlocks {
+        section("general", title, name = R.string.settings_tab_general) {
+            row("language", searchAs(R.string.settings_app_language, R.string.help_app_language)) {
+                AppLanguageSettingRow(
+                    selectedLanguage = uiState.appLanguage,
+                    onClick = onOpenLanguageSettings
+                )
+            }
+            row("keep-screen-on", searchAs(R.string.settings_keep_screen_on, R.string.settings_keep_screen_on_summary)) {
+                KeepScreenOnSettingRow(
+                    keepScreenOn = uiState.keepScreenOn,
+                    onCheckedChange = viewModel::updateKeepScreenOn
+                )
+            }
+            row(
+                "tv",
+                searchAs(R.string.settings_tv_interface, R.string.settings_help_tv_interface, R.string.settings_tv_interface_auto, R.string.settings_tv_interface_standard, R.string.settings_tv_interface_tv)
+            ) {
+                TvInterfaceRow()
+            }
+            if (touch) {
+                row("quick-bar", searchAs(R.string.settings_show_quick_bar, R.string.settings_help_show_quick_bar)) {
+                    Toggle(
+                        icon = Icons.Rounded.Bolt,
+                        title = stringResource(R.string.settings_show_quick_bar),
+                        description = stringResource(R.string.settings_help_show_quick_bar),
+                        checked = uiState.showEmulationQuickBar,
+                        onCheckedChange = viewModel::updateShowEmulationQuickBar,
+                        onResetDefault = { viewModel.updateShowEmulationQuickBar(false) }
+                    )
+                }
+            }
+        }
+        if (touch) {
+            block(
+                "edge-handle",
+                searchAs(R.string.game_menu_edge_handle, R.string.game_menu_edge_handle_help),
+                searchAs(R.string.game_menu_handle_style),
+                searchAs(R.string.game_menu_handle_gestures, R.string.game_menu_handle_gestures_help),
+                searchAs(R.string.game_menu_handle_side, R.string.help_input_handle_side),
+                searchAs(R.string.game_menu_handle_size, R.string.help_input_handle_size),
+                searchAs(R.string.game_menu_handle_opacity, R.string.help_input_handle_opacity)
+            ) { GameMenuEdgeHandleSection() }
+        }
     }
-    if (touchSettingsShown()) GameMenuEdgeHandleSection()
 }
 
 @Composable
@@ -235,46 +289,66 @@ private fun TvInterfaceRow() {
 }
 
 @Composable
-private fun GraphicsTab(uiState: SettingsUiState, defaults: Ps3CoreConfig, viewModel: SettingsViewModel, onOpenGpuDriverSettings: () -> Unit) {
+private fun graphicsBlocks(
+    uiState: SettingsUiState,
+    defaults: Ps3CoreConfig,
+    viewModel: SettingsViewModel,
+    onOpenGpuDriverSettings: () -> Unit
+): List<SettingsBlock> {
     val selectedDriver = uiState.installedGpuDrivers.firstOrNull { it.name == uiState.coreConfig.customDriverName }
     val customDriversSupported = remember { GpuDriverCompatibility.supportsAdrenoToolsCustomDrivers() }
-
-    SectionCard(title = stringResource(R.string.settings_tab_graphics), contentPadding = androidx.compose.foundation.layout.PaddingValues(SettingsSectionContentPadding)) {
-        if (customDriversSupported) {
-            Chips(
-                title = stringResource(R.string.settings_gpu_driver),
-                description = stringResource(R.string.settings_help_gpu_driver),
-                onResetDefault = { viewModel.updateCoreSettings { it.copy(customDriverName = defaults.customDriverName) } }
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    GpuDriverStatus(
-                        selectedDriver = selectedDriver,
-                        configuredName = uiState.coreConfig.customDriverName,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Button(
-                        shape = neonButtonShape(),
-                        onClick = onOpenGpuDriverSettings,
-                        modifier = Modifier.fillMaxWidth()
+    val title = stringResource(R.string.settings_tab_graphics)
+    return settingsBlocks {
+        section("graphics", title, name = R.string.settings_tab_graphics) {
+            if (customDriversSupported) {
+                row(
+                    "driver",
+                    searchAs(R.string.settings_gpu_driver, R.string.settings_help_gpu_driver),
+                    searchAs(R.string.settings_gpu_driver_manage)
+                ) {
+                    Chips(
+                        title = stringResource(R.string.settings_gpu_driver),
+                        description = stringResource(R.string.settings_help_gpu_driver),
+                        onResetDefault = { viewModel.updateCoreSettings { it.copy(customDriverName = defaults.customDriverName) } }
                     ) {
-                        Text(stringResource(R.string.settings_gpu_driver_manage))
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            GpuDriverStatus(
+                                selectedDriver = selectedDriver,
+                                configuredName = uiState.coreConfig.customDriverName,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Button(
+                                shape = neonButtonShape(),
+                                onClick = onOpenGpuDriverSettings,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(stringResource(R.string.settings_gpu_driver_manage))
+                            }
+                        }
                     }
                 }
             }
-        }
-        Text(
-            text = stringResource(R.string.settings_gpu_driver_manager_subtitle),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = SettingsSectionRowPadding)
-        )
-        Chips(
-            title = stringResource(R.string.settings_display_resolution),
-            description = stringResource(R.string.settings_help_display_resolution),
-            onResetDefault = { viewModel.updateCoreSettings { it.copy(displayResolution = defaults.displayResolution) } }
-        ) {
-            DisplayResolution.options(stringResource(R.string.settings_display_resolution_screen)).forEach { (value, label) ->
-                IntChip(value, label, uiState.coreConfig.displayResolution, viewModel) { config, chosen -> config.copy(displayResolution = chosen) }
+            row("driver-note") {
+                Text(
+                    text = stringResource(R.string.settings_gpu_driver_manager_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = SettingsSectionRowPadding)
+                )
+            }
+            row(
+                "display-resolution",
+                searchAs(R.string.settings_display_resolution, R.string.settings_help_display_resolution)
+            ) {
+                Chips(
+                    title = stringResource(R.string.settings_display_resolution),
+                    description = stringResource(R.string.settings_help_display_resolution),
+                    onResetDefault = { viewModel.updateCoreSettings { it.copy(displayResolution = defaults.displayResolution) } }
+                ) {
+                    DisplayResolution.options(stringResource(R.string.settings_display_resolution_screen)).forEach { (value, label) ->
+                        IntChip(value, label, uiState.coreConfig.displayResolution, viewModel) { config, chosen -> config.copy(displayResolution = chosen) }
+                    }
+                }
             }
         }
     }
@@ -324,208 +398,292 @@ private fun GpuDriverStatus(
 }
 
 @Composable
-private fun ControlsTab(
+private fun controlsBlocks(
     uiState: SettingsUiState,
     defaults: Ps3CoreConfig,
     viewModel: SettingsViewModel,
     onOpenTouchControlsEditor: () -> Unit
-) {
+): List<SettingsBlock> {
     val context = LocalContext.current
     val gamepadConnected = remember {
         InputDevice.getDeviceIds().any { id ->
             InputDeviceClassifier.isPhysicalGameController(id)
         }
     }
-    if (touchSettingsShown()) SectionCard(title = stringResource(R.string.settings_touch_controls_section), contentPadding = androidx.compose.foundation.layout.PaddingValues(SettingsSectionContentPadding)) {
-        ActionRow(
-            title = stringResource(R.string.settings_edit_touch_controls),
-            description = stringResource(R.string.settings_help_edit_touch_controls),
-            onClick = onOpenTouchControlsEditor
-        )
-        Toggle(stringResource(R.string.settings_core_gamepad_overlay), stringResource(R.string.settings_help_gamepad_overlay), uiState.coreConfig.enableGamepadOverlay, { enabled -> viewModel.updateCoreSettings { it.copy(enableGamepadOverlay = enabled) } }, { viewModel.updateCoreSettings { it.copy(enableGamepadOverlay = defaults.enableGamepadOverlay) } })
-        SliderRow(stringResource(R.string.settings_core_overlay_scale_label), stringResource(R.string.settings_help_overlay_scale), stringResource(R.string.settings_core_overlay_scale_value, uiState.coreConfig.overlayScale), { viewModel.updateCoreSettings { it.copy(overlayScale = defaults.overlayScale) } }) {
-            SyncedSlider(colors = appSliderColors(), value = uiState.coreConfig.overlayScale, onValueChange = { value -> viewModel.updateCoreSettings { it.copy(overlayScale = (value * 10).roundToInt() / 10f) } }, valueRange = 0.5f..2f, steps = 14)
-        }
-        SliderRow(stringResource(R.string.settings_core_overlay_opacity_label), stringResource(R.string.settings_help_overlay_opacity), stringResource(R.string.settings_core_overlay_opacity_value, uiState.coreConfig.overlayOpacity), { viewModel.updateCoreSettings { it.copy(overlayOpacity = defaults.overlayOpacity) } }) {
-            SyncedSlider(colors = appSliderColors(), value = uiState.coreConfig.overlayOpacity.toFloat(), onValueChange = { value -> viewModel.updateCoreSettings { it.copy(overlayOpacity = value.roundToInt()) } }, valueRange = 10f..100f, steps = 8)
-        }
-        Toggle(
-            stringResource(R.string.settings_touch_haptics),
-            stringResource(R.string.settings_help_touch_haptics),
-            uiState.coreConfig.touchHaptics,
-            { enabled -> viewModel.updateCoreSettings { it.copy(touchHaptics = enabled) } },
-            { viewModel.updateCoreSettings { it.copy(touchHaptics = defaults.touchHaptics) } }
-        )
-        // Preset, strength and the test only matter while touch haptics are on.
-        if (uiState.coreConfig.touchHaptics) {
-            Chips(
-                stringResource(R.string.settings_touch_haptics_preset),
-                stringResource(R.string.settings_help_touch_haptics_preset),
-                { viewModel.updateCoreSettings { it.copy(touchHapticsPreset = defaults.touchHapticsPreset) } }
-            ) {
-                IntChip(Ps3CoreConfig.TOUCH_HAPTICS_PRESET_SOFT, stringResource(R.string.settings_touch_haptics_preset_soft), uiState.coreConfig.touchHapticsPreset, viewModel, enabled = uiState.coreConfig.touchHaptics) { config, value -> config.copy(touchHapticsPreset = value) }
-                IntChip(Ps3CoreConfig.TOUCH_HAPTICS_PRESET_BALANCED, stringResource(R.string.settings_touch_haptics_preset_balanced), uiState.coreConfig.touchHapticsPreset, viewModel, enabled = uiState.coreConfig.touchHaptics) { config, value -> config.copy(touchHapticsPreset = value) }
-                IntChip(Ps3CoreConfig.TOUCH_HAPTICS_PRESET_CRISP, stringResource(R.string.settings_touch_haptics_preset_crisp), uiState.coreConfig.touchHapticsPreset, viewModel, enabled = uiState.coreConfig.touchHaptics) { config, value -> config.copy(touchHapticsPreset = value) }
-                IntChip(Ps3CoreConfig.TOUCH_HAPTICS_PRESET_STRONG, stringResource(R.string.settings_touch_haptics_preset_strong), uiState.coreConfig.touchHapticsPreset, viewModel, enabled = uiState.coreConfig.touchHaptics) { config, value -> config.copy(touchHapticsPreset = value) }
-            }
-            SliderRow(
-                stringResource(R.string.settings_touch_haptics_strength),
-                stringResource(R.string.settings_help_touch_haptics_strength),
-                stringResource(R.string.settings_gamepad_percent_value, uiState.coreConfig.touchHapticsStrength),
-                { viewModel.updateCoreSettings { it.copy(touchHapticsStrength = defaults.touchHapticsStrength) } }
-            ) {
-                SyncedSlider(colors = appSliderColors(),
-                    enabled = uiState.coreConfig.touchHaptics,
-                    value = uiState.coreConfig.touchHapticsStrength.toFloat(),
-                    onValueChange = { value -> viewModel.updateCoreSettings { it.copy(touchHapticsStrength = value.roundToInt().coerceIn(10, 100)) } },
-                    valueRange = 10f..100f,
-                    steps = 17
+    val touch = touchSettingsShown()
+    val gyro = gyroSettingsShown()
+    val touchTitle = stringResource(R.string.settings_touch_controls_section)
+    val gamepadTitle = stringResource(R.string.settings_gamepad_section)
+    val vibrationTitle = stringResource(R.string.settings_vibration_section)
+    val gyroTitle = stringResource(R.string.settings_gyro_mode)
+    val config = uiState.coreConfig
+    return settingsBlocks {
+        if (touch) section("touch", touchTitle, name = R.string.settings_touch_controls_section) {
+            row("edit-touch", searchAs(R.string.settings_edit_touch_controls, R.string.settings_help_edit_touch_controls)) {
+                ActionRow(
+                    title = stringResource(R.string.settings_edit_touch_controls),
+                    description = stringResource(R.string.settings_help_edit_touch_controls),
+                    onClick = onOpenTouchControlsEditor
                 )
             }
-            VibrationTestRow(
-                title = stringResource(R.string.settings_touch_haptics_test),
-                description = stringResource(R.string.settings_help_touch_haptics_test),
-                enabled = uiState.coreConfig.touchHaptics,
-                onClick = viewModel::testTouchHaptics
-            )
-        }
-        RemapAndTouchFeelRows(
-            config = uiState.coreConfig,
-            defaults = defaults,
-            onUpdate = viewModel::updateCoreSettings,
-            rows = SettingsControlRows
-        )
-    }
-    GlobalKeyboardMouseSettingsSection()
-    SectionCard(title = stringResource(R.string.settings_gamepad_section), contentPadding = androidx.compose.foundation.layout.PaddingValues(SettingsSectionContentPadding)) {
-        Text(
-            text = stringResource(
-                if (gamepadConnected) R.string.settings_gamepad_connected
-                else R.string.settings_gamepad_disconnected
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = SettingsSectionRowPadding)
-        )
-        SliderRow(stringResource(R.string.settings_core_analog_multiplier_label), stringResource(R.string.settings_help_analog_multiplier), stringResource(R.string.settings_core_analog_multiplier_value, uiState.coreConfig.analogMultiplier), { viewModel.updateCoreSettings { it.copy(analogMultiplier = defaults.analogMultiplier) } }) {
-            SyncedSlider(colors = appSliderColors(), value = uiState.coreConfig.analogMultiplier, onValueChange = { value -> viewModel.updateCoreSettings { it.copy(analogMultiplier = (value * 10).roundToInt() / 10f) } }, valueRange = 0.5f..2f, steps = 14)
-        }
-        SliderRow(stringResource(R.string.settings_gamepad_deadzone), stringResource(R.string.settings_help_gamepad_deadzone), stringResource(R.string.settings_gamepad_percent_value, (uiState.coreConfig.gamepadDeadzone * 100f).toInt()), { viewModel.updateCoreSettings { it.copy(gamepadDeadzone = defaults.gamepadDeadzone) } }) {
-            SyncedSlider(colors = appSliderColors(), enabled = gamepadConnected, value = uiState.coreConfig.gamepadDeadzone, onValueChange = { value -> viewModel.updateCoreSettings { it.copy(gamepadDeadzone = (value * 100).roundToInt() / 100f) } }, valueRange = 0f..0.45f, steps = 8)
-        }
-        SliderRow(stringResource(R.string.settings_gamepad_trigger_threshold), stringResource(R.string.settings_help_gamepad_trigger_threshold), stringResource(R.string.settings_gamepad_percent_value, (uiState.coreConfig.gamepadTriggerThreshold * 100f).toInt()), { viewModel.updateCoreSettings { it.copy(gamepadTriggerThreshold = defaults.gamepadTriggerThreshold) } }) {
-            SyncedSlider(colors = appSliderColors(), enabled = gamepadConnected, value = uiState.coreConfig.gamepadTriggerThreshold, onValueChange = { value -> viewModel.updateCoreSettings { it.copy(gamepadTriggerThreshold = (value * 100).roundToInt() / 100f) } }, valueRange = 0f..0.9f, steps = 8)
-        }
-        Chips(stringResource(R.string.settings_gamepad_button_profile), stringResource(R.string.settings_help_gamepad_button_profile), { viewModel.updateCoreSettings { it.copy(gamepadButtonProfile = defaults.gamepadButtonProfile) } }) {
-            TextChip(Ps3CoreConfig.GAMEPAD_PROFILE_STANDARD, stringResource(R.string.settings_gamepad_profile_standard), uiState.coreConfig.gamepadButtonProfile, viewModel, enabled = gamepadConnected) { config, value -> config.copy(gamepadButtonProfile = value) }
-            TextChip(Ps3CoreConfig.GAMEPAD_PROFILE_SWAP_CROSS_CIRCLE, stringResource(R.string.settings_gamepad_profile_swap_cross_circle), uiState.coreConfig.gamepadButtonProfile, viewModel, enabled = gamepadConnected) { config, value -> config.copy(gamepadButtonProfile = value) }
-            TextChip(Ps3CoreConfig.GAMEPAD_PROFILE_NINTENDO_FACE, stringResource(R.string.settings_gamepad_profile_nintendo_face), uiState.coreConfig.gamepadButtonProfile, viewModel, enabled = gamepadConnected) { config, value -> config.copy(gamepadButtonProfile = value) }
-        }
-        Toggle(stringResource(R.string.settings_gamepad_swap_sticks), stringResource(R.string.settings_help_gamepad_swap_sticks), uiState.coreConfig.gamepadSwapSticks, { enabled -> if (gamepadConnected) viewModel.updateCoreSettings { it.copy(gamepadSwapSticks = enabled) } }, { viewModel.updateCoreSettings { it.copy(gamepadSwapSticks = defaults.gamepadSwapSticks) } })
-        Toggle(stringResource(R.string.settings_gamepad_invert_left_y), stringResource(R.string.settings_help_gamepad_invert_y), uiState.coreConfig.gamepadInvertLeftY, { enabled -> if (gamepadConnected) viewModel.updateCoreSettings { it.copy(gamepadInvertLeftY = enabled) } }, { viewModel.updateCoreSettings { it.copy(gamepadInvertLeftY = defaults.gamepadInvertLeftY) } })
-        Toggle(stringResource(R.string.settings_gamepad_invert_right_y), stringResource(R.string.settings_help_gamepad_invert_y), uiState.coreConfig.gamepadInvertRightY, { enabled -> if (gamepadConnected) viewModel.updateCoreSettings { it.copy(gamepadInvertRightY = enabled) } }, { viewModel.updateCoreSettings { it.copy(gamepadInvertRightY = defaults.gamepadInvertRightY) } })
-        // On a TV there is no touch section that has the buttons' remapping.
-        if (!touchSettingsShown()) RemapAndTouchFeelRows(
-            config = uiState.coreConfig,
-            defaults = defaults,
-            onUpdate = viewModel::updateCoreSettings,
-            rows = SettingsControlRows
-        )
-        GamepadStickTuningRows(
-            config = uiState.coreConfig,
-            defaults = defaults,
-            onUpdate = viewModel::updateCoreSettings,
-            rows = SettingsControlRows,
-            enabled = gamepadConnected
-        )
-        GamepadHotkeyRows(rows = SettingsControlRows)
-    }
-    SectionCard(title = stringResource(R.string.settings_vibration_section), contentPadding = androidx.compose.foundation.layout.PaddingValues(SettingsSectionContentPadding)) {
-        Toggle(
-            stringResource(R.string.settings_vibration_enable),
-            stringResource(R.string.settings_help_vibration_enable),
-            uiState.coreConfig.gamepadVibration,
-            { enabled -> viewModel.updateCoreSettings { it.copy(gamepadVibration = enabled) } },
-            { viewModel.updateCoreSettings { it.copy(gamepadVibration = defaults.gamepadVibration) } }
-        )
-        SliderRow(
-            stringResource(R.string.settings_vibration_strength),
-            stringResource(R.string.settings_help_vibration_strength),
-            stringResource(R.string.settings_gamepad_percent_value, uiState.coreConfig.gamepadVibrationStrength),
-            { viewModel.updateCoreSettings { it.copy(gamepadVibrationStrength = defaults.gamepadVibrationStrength) } }
-        ) {
-            SyncedSlider(colors = appSliderColors(),
-                enabled = uiState.coreConfig.gamepadVibration,
-                value = uiState.coreConfig.gamepadVibrationStrength.toFloat(),
-                onValueChange = { value -> viewModel.updateCoreSettings { it.copy(gamepadVibrationStrength = value.roundToInt().coerceIn(0, 100)) } },
-                valueRange = 0f..100f,
-                steps = 19
-            )
-        }
-        VibrationTestRow(
-            title = stringResource(R.string.settings_test_vibration),
-            description = stringResource(R.string.settings_help_test_vibration),
-            enabled = uiState.coreConfig.gamepadVibration && uiState.coreConfig.gamepadVibrationStrength > 0,
-            onClick = {
-                viewModel.testVibration()
+            row("overlay", searchAs(R.string.settings_core_gamepad_overlay, R.string.settings_help_gamepad_overlay)) {
+                Toggle(stringResource(R.string.settings_core_gamepad_overlay), stringResource(R.string.settings_help_gamepad_overlay), uiState.coreConfig.enableGamepadOverlay, { enabled -> viewModel.updateCoreSettings { it.copy(enableGamepadOverlay = enabled) } }, { viewModel.updateCoreSettings { it.copy(enableGamepadOverlay = defaults.enableGamepadOverlay) } })
             }
-        )
-        Toggle(
-            stringResource(R.string.settings_device_vibration_fallback),
-            stringResource(R.string.settings_help_device_vibration_fallback),
-            uiState.coreConfig.deviceVibrationFallback,
-            { enabled -> viewModel.updateCoreSettings { it.copy(deviceVibrationFallback = enabled) } },
-            { viewModel.updateCoreSettings { it.copy(deviceVibrationFallback = defaults.deviceVibrationFallback) } }
-        )
-    }
-    if (gyroSettingsShown()) SectionCard(title = stringResource(R.string.settings_gyro_mode), contentPadding = androidx.compose.foundation.layout.PaddingValues(SettingsSectionContentPadding)) {
-        Chips(
-            stringResource(R.string.settings_gyro_mode),
-            stringResource(R.string.settings_help_gyro_mode),
-            { viewModel.updateCoreSettings { it.copy(gyroMode = defaults.gyroMode) } }
-        ) {
-            IntChip(Ps3CoreConfig.GYRO_MODE_OFF, stringResource(R.string.settings_gyro_off), uiState.coreConfig.gyroMode, viewModel) { config, value -> config.copy(gyroMode = value) }
-            IntChip(Ps3CoreConfig.GYRO_MODE_AIM, stringResource(R.string.settings_gyro_aim), uiState.coreConfig.gyroMode, viewModel) { config, value -> config.copy(gyroMode = value) }
-            IntChip(Ps3CoreConfig.GYRO_MODE_STEERING, stringResource(R.string.settings_gyro_steering), uiState.coreConfig.gyroMode, viewModel) { config, value -> config.copy(gyroMode = value) }
+            row("overlay-scale", searchAs(R.string.settings_core_overlay_scale_label, R.string.settings_help_overlay_scale)) {
+                SliderRow(stringResource(R.string.settings_core_overlay_scale_label), stringResource(R.string.settings_help_overlay_scale), stringResource(R.string.settings_core_overlay_scale_value, uiState.coreConfig.overlayScale), { viewModel.updateCoreSettings { it.copy(overlayScale = defaults.overlayScale) } }) {
+                    SyncedSlider(colors = appSliderColors(), value = uiState.coreConfig.overlayScale, onValueChange = { value -> viewModel.updateCoreSettings { it.copy(overlayScale = (value * 10).roundToInt() / 10f) } }, valueRange = 0.5f..2f, steps = 14)
+                }
+            }
+            row("overlay-opacity", searchAs(R.string.settings_core_overlay_opacity_label, R.string.settings_help_overlay_opacity)) {
+                SliderRow(stringResource(R.string.settings_core_overlay_opacity_label), stringResource(R.string.settings_help_overlay_opacity), stringResource(R.string.settings_core_overlay_opacity_value, uiState.coreConfig.overlayOpacity), { viewModel.updateCoreSettings { it.copy(overlayOpacity = defaults.overlayOpacity) } }) {
+                    SyncedSlider(colors = appSliderColors(), value = uiState.coreConfig.overlayOpacity.toFloat(), onValueChange = { value -> viewModel.updateCoreSettings { it.copy(overlayOpacity = value.roundToInt()) } }, valueRange = 10f..100f, steps = 8)
+                }
+            }
+            row("haptics", searchAs(R.string.settings_touch_haptics, R.string.settings_help_touch_haptics)) {
+                Toggle(
+                    stringResource(R.string.settings_touch_haptics),
+                    stringResource(R.string.settings_help_touch_haptics),
+                    uiState.coreConfig.touchHaptics,
+                    { enabled -> viewModel.updateCoreSettings { it.copy(touchHaptics = enabled) } },
+                    { viewModel.updateCoreSettings { it.copy(touchHaptics = defaults.touchHaptics) } }
+                )
+            }
+            // Preset, strength and the test only matter while touch haptics are on.
+            if (config.touchHaptics) {
+                row("haptics-preset", searchAs(R.string.settings_touch_haptics_preset, R.string.settings_help_touch_haptics_preset, R.string.settings_touch_haptics_preset_soft, R.string.settings_touch_haptics_preset_balanced, R.string.settings_touch_haptics_preset_crisp, R.string.settings_touch_haptics_preset_strong)) {
+                    Chips(
+                        stringResource(R.string.settings_touch_haptics_preset),
+                        stringResource(R.string.settings_help_touch_haptics_preset),
+                        { viewModel.updateCoreSettings { it.copy(touchHapticsPreset = defaults.touchHapticsPreset) } }
+                    ) {
+                        IntChip(Ps3CoreConfig.TOUCH_HAPTICS_PRESET_SOFT, stringResource(R.string.settings_touch_haptics_preset_soft), uiState.coreConfig.touchHapticsPreset, viewModel, enabled = uiState.coreConfig.touchHaptics) { config, value -> config.copy(touchHapticsPreset = value) }
+                        IntChip(Ps3CoreConfig.TOUCH_HAPTICS_PRESET_BALANCED, stringResource(R.string.settings_touch_haptics_preset_balanced), uiState.coreConfig.touchHapticsPreset, viewModel, enabled = uiState.coreConfig.touchHaptics) { config, value -> config.copy(touchHapticsPreset = value) }
+                        IntChip(Ps3CoreConfig.TOUCH_HAPTICS_PRESET_CRISP, stringResource(R.string.settings_touch_haptics_preset_crisp), uiState.coreConfig.touchHapticsPreset, viewModel, enabled = uiState.coreConfig.touchHaptics) { config, value -> config.copy(touchHapticsPreset = value) }
+                        IntChip(Ps3CoreConfig.TOUCH_HAPTICS_PRESET_STRONG, stringResource(R.string.settings_touch_haptics_preset_strong), uiState.coreConfig.touchHapticsPreset, viewModel, enabled = uiState.coreConfig.touchHaptics) { config, value -> config.copy(touchHapticsPreset = value) }
+                    }
+                }
+                row("haptics-strength", searchAs(R.string.settings_touch_haptics_strength, R.string.settings_help_touch_haptics_strength)) {
+                    SliderRow(
+                        stringResource(R.string.settings_touch_haptics_strength),
+                        stringResource(R.string.settings_help_touch_haptics_strength),
+                        stringResource(R.string.settings_gamepad_percent_value, uiState.coreConfig.touchHapticsStrength),
+                        { viewModel.updateCoreSettings { it.copy(touchHapticsStrength = defaults.touchHapticsStrength) } }
+                    ) {
+                        SyncedSlider(colors = appSliderColors(),
+                            enabled = uiState.coreConfig.touchHaptics,
+                            value = uiState.coreConfig.touchHapticsStrength.toFloat(),
+                            onValueChange = { value -> viewModel.updateCoreSettings { it.copy(touchHapticsStrength = value.roundToInt().coerceIn(10, 100)) } },
+                            valueRange = 10f..100f,
+                            steps = 17
+                        )
+                    }
+                }
+                row("haptics-test", searchAs(R.string.settings_touch_haptics_test, R.string.settings_help_touch_haptics_test)) {
+                    VibrationTestRow(
+                        title = stringResource(R.string.settings_touch_haptics_test),
+                        description = stringResource(R.string.settings_help_touch_haptics_test),
+                        enabled = uiState.coreConfig.touchHaptics,
+                        onClick = viewModel::testTouchHaptics
+                    )
+                }
+            } else {
+                hidden("haptics", searchAs(R.string.settings_touch_haptics_preset, R.string.settings_help_touch_haptics_preset, R.string.settings_touch_haptics_preset_soft, R.string.settings_touch_haptics_preset_balanced, R.string.settings_touch_haptics_preset_crisp, R.string.settings_touch_haptics_preset_strong))
+                hidden("haptics", searchAs(R.string.settings_touch_haptics_strength, R.string.settings_help_touch_haptics_strength))
+                hidden("haptics", searchAs(R.string.settings_touch_haptics_test, R.string.settings_help_touch_haptics_test))
+            }
+            row("remap", searchAs(R.string.controls_remap_title, R.string.controls_remap_desc), searchAs(R.string.settings_gamepad_hide_overlay, R.string.settings_help_hide_overlay_on_gamepad), searchAs(R.string.controls_floating_left_stick, R.string.controls_floating_stick_desc), searchAs(R.string.controls_floating_right_stick, R.string.controls_floating_stick_desc), searchAs(R.string.controls_touch_stick_deadzone, R.string.controls_touch_stick_deadzone_help), searchAs(R.string.controls_touch_stick_response, R.string.controls_touch_stick_response_help), searchAs(R.string.controls_touch_stick_snap8, R.string.controls_touch_stick_snap8_desc), searchAs(R.string.controls_overlay_auto_dim, R.string.controls_overlay_auto_dim_help), searchAs(R.string.controls_overlay_dim_opacity, R.string.help_input_overlay_dim_opacity)) {
+                RemapAndTouchFeelRows(
+                    config = uiState.coreConfig,
+                    defaults = defaults,
+                    onUpdate = viewModel::updateCoreSettings,
+                    rows = SettingsControlRows
+                )
+            }
         }
-        if (uiState.coreConfig.gyroMode != Ps3CoreConfig.GYRO_MODE_OFF &&
-            !AndroidGyroscopeInput.isModeAvailable(context, uiState.coreConfig.gyroMode)
-        ) {
-            Text(
-                text = stringResource(R.string.settings_gyro_unavailable),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(horizontal = SettingsSectionRowPadding)
-            )
+        block(
+            "keyboard-mouse",
+            searchAs(R.string.settings_keyboard_mouse_section),
+            searchAs(R.string.settings_keyboard_input, R.string.settings_keyboard_input_desc),
+            searchAs(R.string.settings_mouse_input, R.string.settings_mouse_input_desc),
+            name = R.string.settings_keyboard_mouse_section
+        ) { GlobalKeyboardMouseSettingsSection() }
+        section("gamepad", gamepadTitle, name = R.string.settings_gamepad_section) {
+            row("pad-state") {
+                Text(
+                    text = stringResource(
+                        if (gamepadConnected) R.string.settings_gamepad_connected
+                        else R.string.settings_gamepad_disconnected
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = SettingsSectionRowPadding)
+                )
+            }
+            row("analog", searchAs(R.string.settings_core_analog_multiplier_label, R.string.settings_help_analog_multiplier)) {
+                SliderRow(stringResource(R.string.settings_core_analog_multiplier_label), stringResource(R.string.settings_help_analog_multiplier), stringResource(R.string.settings_core_analog_multiplier_value, uiState.coreConfig.analogMultiplier), { viewModel.updateCoreSettings { it.copy(analogMultiplier = defaults.analogMultiplier) } }) {
+                    SyncedSlider(colors = appSliderColors(), value = uiState.coreConfig.analogMultiplier, onValueChange = { value -> viewModel.updateCoreSettings { it.copy(analogMultiplier = (value * 10).roundToInt() / 10f) } }, valueRange = 0.5f..2f, steps = 14)
+                }
+            }
+            row("deadzone", searchAs(R.string.settings_gamepad_deadzone, R.string.settings_help_gamepad_deadzone)) {
+                SliderRow(stringResource(R.string.settings_gamepad_deadzone), stringResource(R.string.settings_help_gamepad_deadzone), stringResource(R.string.settings_gamepad_percent_value, (uiState.coreConfig.gamepadDeadzone * 100f).toInt()), { viewModel.updateCoreSettings { it.copy(gamepadDeadzone = defaults.gamepadDeadzone) } }) {
+                    SyncedSlider(colors = appSliderColors(), enabled = gamepadConnected, value = uiState.coreConfig.gamepadDeadzone, onValueChange = { value -> viewModel.updateCoreSettings { it.copy(gamepadDeadzone = (value * 100).roundToInt() / 100f) } }, valueRange = 0f..0.45f, steps = 8)
+                }
+            }
+            row("trigger", searchAs(R.string.settings_gamepad_trigger_threshold, R.string.settings_help_gamepad_trigger_threshold)) {
+                SliderRow(stringResource(R.string.settings_gamepad_trigger_threshold), stringResource(R.string.settings_help_gamepad_trigger_threshold), stringResource(R.string.settings_gamepad_percent_value, (uiState.coreConfig.gamepadTriggerThreshold * 100f).toInt()), { viewModel.updateCoreSettings { it.copy(gamepadTriggerThreshold = defaults.gamepadTriggerThreshold) } }) {
+                    SyncedSlider(colors = appSliderColors(), enabled = gamepadConnected, value = uiState.coreConfig.gamepadTriggerThreshold, onValueChange = { value -> viewModel.updateCoreSettings { it.copy(gamepadTriggerThreshold = (value * 100).roundToInt() / 100f) } }, valueRange = 0f..0.9f, steps = 8)
+                }
+            }
+            row("profile", searchAs(R.string.settings_gamepad_button_profile, R.string.settings_help_gamepad_button_profile, R.string.settings_gamepad_profile_standard, R.string.settings_gamepad_profile_swap_cross_circle, R.string.settings_gamepad_profile_nintendo_face)) {
+                Chips(stringResource(R.string.settings_gamepad_button_profile), stringResource(R.string.settings_help_gamepad_button_profile), { viewModel.updateCoreSettings { it.copy(gamepadButtonProfile = defaults.gamepadButtonProfile) } }) {
+                    TextChip(Ps3CoreConfig.GAMEPAD_PROFILE_STANDARD, stringResource(R.string.settings_gamepad_profile_standard), uiState.coreConfig.gamepadButtonProfile, viewModel, enabled = gamepadConnected) { config, value -> config.copy(gamepadButtonProfile = value) }
+                    TextChip(Ps3CoreConfig.GAMEPAD_PROFILE_SWAP_CROSS_CIRCLE, stringResource(R.string.settings_gamepad_profile_swap_cross_circle), uiState.coreConfig.gamepadButtonProfile, viewModel, enabled = gamepadConnected) { config, value -> config.copy(gamepadButtonProfile = value) }
+                    TextChip(Ps3CoreConfig.GAMEPAD_PROFILE_NINTENDO_FACE, stringResource(R.string.settings_gamepad_profile_nintendo_face), uiState.coreConfig.gamepadButtonProfile, viewModel, enabled = gamepadConnected) { config, value -> config.copy(gamepadButtonProfile = value) }
+                }
+            }
+            row("swap-sticks", searchAs(R.string.settings_gamepad_swap_sticks, R.string.settings_help_gamepad_swap_sticks)) {
+                Toggle(stringResource(R.string.settings_gamepad_swap_sticks), stringResource(R.string.settings_help_gamepad_swap_sticks), uiState.coreConfig.gamepadSwapSticks, { enabled -> if (gamepadConnected) viewModel.updateCoreSettings { it.copy(gamepadSwapSticks = enabled) } }, { viewModel.updateCoreSettings { it.copy(gamepadSwapSticks = defaults.gamepadSwapSticks) } })
+            }
+            row("invert-left", searchAs(R.string.settings_gamepad_invert_left_y, R.string.settings_help_gamepad_invert_y)) {
+                Toggle(stringResource(R.string.settings_gamepad_invert_left_y), stringResource(R.string.settings_help_gamepad_invert_y), uiState.coreConfig.gamepadInvertLeftY, { enabled -> if (gamepadConnected) viewModel.updateCoreSettings { it.copy(gamepadInvertLeftY = enabled) } }, { viewModel.updateCoreSettings { it.copy(gamepadInvertLeftY = defaults.gamepadInvertLeftY) } })
+            }
+            row("invert-right", searchAs(R.string.settings_gamepad_invert_right_y, R.string.settings_help_gamepad_invert_y)) {
+                Toggle(stringResource(R.string.settings_gamepad_invert_right_y), stringResource(R.string.settings_help_gamepad_invert_y), uiState.coreConfig.gamepadInvertRightY, { enabled -> if (gamepadConnected) viewModel.updateCoreSettings { it.copy(gamepadInvertRightY = enabled) } }, { viewModel.updateCoreSettings { it.copy(gamepadInvertRightY = defaults.gamepadInvertRightY) } })
+            }
+            // On a TV there is no touch section that has the buttons' remapping.
+            if (!touch) {
+                row("remap", searchAs(R.string.controls_remap_title, R.string.controls_remap_desc)) {
+                    RemapAndTouchFeelRows(
+                    config = uiState.coreConfig,
+                    defaults = defaults,
+                    onUpdate = viewModel::updateCoreSettings,
+                    rows = SettingsControlRows
+                )
+                }
+            }
+            row("stick-tuning", searchAs(R.string.settings_gamepad_left_stick_negative_deadzone, R.string.settings_help_gamepad_stick_negative_deadzone), searchAs(R.string.settings_gamepad_right_stick_negative_deadzone, R.string.settings_help_gamepad_stick_negative_deadzone), searchAs(R.string.settings_gamepad_left_stick_anti_deadzone, R.string.settings_help_gamepad_stick_anti_deadzone), searchAs(R.string.settings_gamepad_right_stick_anti_deadzone, R.string.settings_help_gamepad_stick_anti_deadzone), searchAs(R.string.settings_gamepad_left_stick_curve, R.string.settings_help_gamepad_stick_curve), searchAs(R.string.settings_gamepad_right_stick_curve, R.string.settings_help_gamepad_stick_curve)) {
+                GamepadStickTuningRows(
+                    config = uiState.coreConfig,
+                    defaults = defaults,
+                    onUpdate = viewModel::updateCoreSettings,
+                    rows = SettingsControlRows,
+                    enabled = gamepadConnected
+                )
+            }
+            row("hotkeys", searchAs(R.string.controls_hotkeys, R.string.controls_hotkeys_help), searchAs(R.string.controls_hotkeys_configure, R.string.controls_hotkeys_configure_desc)) {
+                GamepadHotkeyRows(rows = SettingsControlRows)
+            }
         }
-        if (uiState.coreConfig.gyroMode != Ps3CoreConfig.GYRO_MODE_OFF) {
-            SliderRow(
-                stringResource(R.string.settings_gyro_sensitivity),
-                stringResource(R.string.settings_help_gyro_sensitivity),
-                stringResource(R.string.settings_gamepad_percent_value, uiState.coreConfig.gyroSensitivity),
-                { viewModel.updateCoreSettings { it.copy(gyroSensitivity = defaults.gyroSensitivity) } }
+        section("vibration", vibrationTitle, name = R.string.settings_vibration_section) {
+            row("vibration", searchAs(R.string.settings_vibration_enable, R.string.settings_help_vibration_enable)) {
+                Toggle(
+                    stringResource(R.string.settings_vibration_enable),
+                    stringResource(R.string.settings_help_vibration_enable),
+                    uiState.coreConfig.gamepadVibration,
+                    { enabled -> viewModel.updateCoreSettings { it.copy(gamepadVibration = enabled) } },
+                    { viewModel.updateCoreSettings { it.copy(gamepadVibration = defaults.gamepadVibration) } }
+                )
+            }
+            row("vibration-strength", searchAs(R.string.settings_vibration_strength, R.string.settings_help_vibration_strength)) {
+                SliderRow(
+                    stringResource(R.string.settings_vibration_strength),
+                    stringResource(R.string.settings_help_vibration_strength),
+                    stringResource(R.string.settings_gamepad_percent_value, uiState.coreConfig.gamepadVibrationStrength),
+                    { viewModel.updateCoreSettings { it.copy(gamepadVibrationStrength = defaults.gamepadVibrationStrength) } }
+                ) {
+                    SyncedSlider(colors = appSliderColors(),
+                        enabled = uiState.coreConfig.gamepadVibration,
+                        value = uiState.coreConfig.gamepadVibrationStrength.toFloat(),
+                        onValueChange = { value -> viewModel.updateCoreSettings { it.copy(gamepadVibrationStrength = value.roundToInt().coerceIn(0, 100)) } },
+                        valueRange = 0f..100f,
+                        steps = 19
+                    )
+                }
+            }
+            row("vibration-test", searchAs(R.string.settings_test_vibration, R.string.settings_help_test_vibration)) {
+                VibrationTestRow(
+                    title = stringResource(R.string.settings_test_vibration),
+                    description = stringResource(R.string.settings_help_test_vibration),
+                    enabled = uiState.coreConfig.gamepadVibration && uiState.coreConfig.gamepadVibrationStrength > 0,
+                    onClick = {
+                        viewModel.testVibration()
+                    }
+                )
+            }
+            row("vibration-fallback", searchAs(R.string.settings_device_vibration_fallback, R.string.settings_help_device_vibration_fallback)) {
+                Toggle(
+                    stringResource(R.string.settings_device_vibration_fallback),
+                    stringResource(R.string.settings_help_device_vibration_fallback),
+                    uiState.coreConfig.deviceVibrationFallback,
+                    { enabled -> viewModel.updateCoreSettings { it.copy(deviceVibrationFallback = enabled) } },
+                    { viewModel.updateCoreSettings { it.copy(deviceVibrationFallback = defaults.deviceVibrationFallback) } }
+                )
+            }
+        }
+        if (gyro) section("gyro", gyroTitle, name = R.string.settings_gyro_mode) {
+            row("gyro-mode", searchAs(R.string.settings_gyro_mode, R.string.settings_help_gyro_mode, R.string.settings_gyro_off, R.string.settings_gyro_aim, R.string.settings_gyro_steering)) {
+                Chips(
+                    stringResource(R.string.settings_gyro_mode),
+                    stringResource(R.string.settings_help_gyro_mode),
+                    { viewModel.updateCoreSettings { it.copy(gyroMode = defaults.gyroMode) } }
+                ) {
+                    IntChip(Ps3CoreConfig.GYRO_MODE_OFF, stringResource(R.string.settings_gyro_off), uiState.coreConfig.gyroMode, viewModel) { config, value -> config.copy(gyroMode = value) }
+                    IntChip(Ps3CoreConfig.GYRO_MODE_AIM, stringResource(R.string.settings_gyro_aim), uiState.coreConfig.gyroMode, viewModel) { config, value -> config.copy(gyroMode = value) }
+                    IntChip(Ps3CoreConfig.GYRO_MODE_STEERING, stringResource(R.string.settings_gyro_steering), uiState.coreConfig.gyroMode, viewModel) { config, value -> config.copy(gyroMode = value) }
+                }
+            }
+            if (config.gyroMode != Ps3CoreConfig.GYRO_MODE_OFF &&
+                !AndroidGyroscopeInput.isModeAvailable(context, config.gyroMode)
             ) {
-                SyncedSlider(colors = appSliderColors(), value = uiState.coreConfig.gyroSensitivity.toFloat(), onValueChange = { value -> viewModel.updateCoreSettings { it.copy(gyroSensitivity = value.roundToInt()) } }, valueRange = 25f..300f, steps = 10)
+                row("gyro-unavailable") {
+                        Text(
+                            text = stringResource(R.string.settings_gyro_unavailable),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(horizontal = SettingsSectionRowPadding)
+                        )
+                }
             }
-            SliderRow(
-                stringResource(R.string.settings_gyro_smoothing),
-                stringResource(R.string.settings_help_gyro_smoothing),
-                stringResource(R.string.settings_gamepad_percent_value, uiState.coreConfig.gyroSmoothing),
-                { viewModel.updateCoreSettings { it.copy(gyroSmoothing = defaults.gyroSmoothing) } }
-            ) {
-                SyncedSlider(colors = appSliderColors(), value = uiState.coreConfig.gyroSmoothing.toFloat(), onValueChange = { value -> viewModel.updateCoreSettings { it.copy(gyroSmoothing = value.roundToInt()) } }, valueRange = 0f..90f, steps = 8)
-            }
-            Toggle(stringResource(R.string.settings_gyro_invert_x), stringResource(R.string.settings_gyro_invert_x_desc), uiState.coreConfig.gyroInvertX, { enabled -> viewModel.updateCoreSettings { it.copy(gyroInvertX = enabled) } }, { viewModel.updateCoreSettings { it.copy(gyroInvertX = defaults.gyroInvertX) } })
-            if (uiState.coreConfig.gyroMode == Ps3CoreConfig.GYRO_MODE_AIM) {
-                Toggle(stringResource(R.string.settings_gyro_invert_y), stringResource(R.string.settings_gyro_invert_y_desc), uiState.coreConfig.gyroInvertY, { enabled -> viewModel.updateCoreSettings { it.copy(gyroInvertY = enabled) } }, { viewModel.updateCoreSettings { it.copy(gyroInvertY = defaults.gyroInvertY) } })
+            if (config.gyroMode != Ps3CoreConfig.GYRO_MODE_OFF) {
+                row("gyro-sensitivity", searchAs(R.string.settings_gyro_sensitivity, R.string.settings_help_gyro_sensitivity)) {
+                    SliderRow(
+                        stringResource(R.string.settings_gyro_sensitivity),
+                        stringResource(R.string.settings_help_gyro_sensitivity),
+                        stringResource(R.string.settings_gamepad_percent_value, uiState.coreConfig.gyroSensitivity),
+                        { viewModel.updateCoreSettings { it.copy(gyroSensitivity = defaults.gyroSensitivity) } }
+                    ) {
+                        SyncedSlider(colors = appSliderColors(), value = uiState.coreConfig.gyroSensitivity.toFloat(), onValueChange = { value -> viewModel.updateCoreSettings { it.copy(gyroSensitivity = value.roundToInt()) } }, valueRange = 25f..300f, steps = 10)
+                    }
+                }
+                row("gyro-smoothing", searchAs(R.string.settings_gyro_smoothing, R.string.settings_help_gyro_smoothing)) {
+                    SliderRow(
+                        stringResource(R.string.settings_gyro_smoothing),
+                        stringResource(R.string.settings_help_gyro_smoothing),
+                        stringResource(R.string.settings_gamepad_percent_value, uiState.coreConfig.gyroSmoothing),
+                        { viewModel.updateCoreSettings { it.copy(gyroSmoothing = defaults.gyroSmoothing) } }
+                    ) {
+                        SyncedSlider(colors = appSliderColors(), value = uiState.coreConfig.gyroSmoothing.toFloat(), onValueChange = { value -> viewModel.updateCoreSettings { it.copy(gyroSmoothing = value.roundToInt()) } }, valueRange = 0f..90f, steps = 8)
+                    }
+                }
+                row("gyro-invert-x", searchAs(R.string.settings_gyro_invert_x, R.string.settings_gyro_invert_x_desc)) {
+                    Toggle(stringResource(R.string.settings_gyro_invert_x), stringResource(R.string.settings_gyro_invert_x_desc), uiState.coreConfig.gyroInvertX, { enabled -> viewModel.updateCoreSettings { it.copy(gyroInvertX = enabled) } }, { viewModel.updateCoreSettings { it.copy(gyroInvertX = defaults.gyroInvertX) } })
+                }
+                if (config.gyroMode == Ps3CoreConfig.GYRO_MODE_AIM) {
+                    row("gyro-invert-y", searchAs(R.string.settings_gyro_invert_y, R.string.settings_gyro_invert_y_desc)) {
+                        Toggle(stringResource(R.string.settings_gyro_invert_y), stringResource(R.string.settings_gyro_invert_y_desc), uiState.coreConfig.gyroInvertY, { enabled -> viewModel.updateCoreSettings { it.copy(gyroInvertY = enabled) } }, { viewModel.updateCoreSettings { it.copy(gyroInvertY = defaults.gyroInvertY) } })
+                    }
+                }
+            } else {
+                hidden("gyro-mode", searchAs(R.string.settings_gyro_sensitivity, R.string.settings_help_gyro_sensitivity))
+                hidden("gyro-mode", searchAs(R.string.settings_gyro_smoothing, R.string.settings_help_gyro_smoothing))
+                hidden("gyro-mode", searchAs(R.string.settings_gyro_invert_x, R.string.settings_gyro_invert_x_desc))
             }
         }
     }
-
 }
 
 @Composable
-private fun StorageTab(
+private fun storageBlocks(
     uiState: SettingsUiState,
     viewModel: SettingsViewModel,
     onOpenFileManager: () -> Unit,
@@ -534,7 +692,7 @@ private fun StorageTab(
     onAddGameFolder: () -> Unit,
     createBackupClick: () -> Unit,
     restoreBackupClick: () -> Unit
-) {
+): List<SettingsBlock> {
     val context = LocalContext.current
     val preferences = remember(context) { com.sbro.emucorec.data.AppPreferences(context) }
     var gameFolders by remember { mutableStateOf(preferences.gameDirectories.toList()) }
@@ -571,120 +729,6 @@ private fun StorageTab(
     var pendingStorageRootPath by rememberSaveable { mutableStateOf<String?>(null) }
     val pendingStorageLocation = uiState.storageLocations.firstOrNull { it.rootPath == pendingStorageRootPath }
 
-    SectionCard(
-        title = stringResource(R.string.settings_library_folders_title),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(SettingsSectionContentPadding)
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                text = stringResource(R.string.settings_library_folders_desc),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            if (gameFolders.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.settings_library_no_folders),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                )
-            } else {
-                gameFolders.forEach { folderUri ->
-                    val displayName = com.sbro.emucorec.core.DocumentPathResolver.getDisplayName(context, folderUri)
-                    Surface(
-                        shape = neonShape(16.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.22f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = androidx.compose.material.icons.Icons.Rounded.FolderOpen,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(24.dp)
-                            )
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(horizontal = 12.dp)
-                            ) {
-                                Text(
-                                    text = displayName,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                val resolvedPath = com.sbro.emucorec.core.DocumentPathResolver.resolveDirectoryPath(context, folderUri)
-                                    ?: com.sbro.emucorec.core.DocumentPathResolver.resolveFilePath(context, folderUri)
-                                if (resolvedPath != null && resolvedPath != displayName) {
-                                    Text(
-                                        text = resolvedPath,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                            androidx.compose.material3.IconButton(
-                                // A remote stops at this button first, so there it asks.
-                                onClick = { if (tv) folderToRemove = folderUri else removeFolder(folderUri) }
-                            ) {
-                                Icon(
-                                    imageVector = androidx.compose.material.icons.Icons.Rounded.Delete,
-                                    contentDescription = stringResource(R.string.settings_library_remove_folder),
-                                    tint = MaterialTheme.colorScheme.error
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            Button(shape = neonButtonShape(),
-                onClick = onAddGameFolder,
-                modifier = Modifier.fillMaxWidth().focusRequester(addFolderFocus)
-            ) {
-                Icon(androidx.compose.material.icons.Icons.Rounded.FolderOpen, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.settings_library_add_folder))
-            }
-        }
-    }
-
-    SectionCard(title = stringResource(R.string.settings_storage_title), contentPadding = androidx.compose.foundation.layout.PaddingValues(SettingsSectionContentPadding)) {
-        Text(text = stringResource(R.string.settings_storage_body), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.82f))
-        if (uiState.storageLocations.size > 1) {
-            Text(
-                text = stringResource(R.string.settings_storage_change_note),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(top = 10.dp)
-            )
-        }
-        Text(text = uiState.storagePath, modifier = Modifier.padding(top = 12.dp), color = MaterialTheme.colorScheme.primary)
-        if (uiState.storageChangeInProgress) {
-            Text(
-                text = stringResource(R.string.settings_storage_migrating),
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(top = 8.dp)
-            )
-        }
-        Button(shape = neonButtonShape(),
-            onClick = { storagePickerVisible = true },
-            enabled = !uiState.storageChangeInProgress,
-            modifier = Modifier.padding(top = 12.dp)
-        ) {
-            Text(stringResource(R.string.settings_change_storage))
-        }
-    }
-    FileManagerSettingRow(onClick = onOpenFileManager)
     SettingsStorageDialog(
         visible = storagePickerVisible,
         storageLocations = uiState.storageLocations,
@@ -713,20 +757,159 @@ private fun StorageTab(
         inProgress = uiState.storageChangeInProgress,
         onDismiss = dismissStorageMigrationDialog
     )
-    SectionCard(title = stringResource(R.string.settings_backup_title), contentPadding = androidx.compose.foundation.layout.PaddingValues(SettingsSectionContentPadding)) {
-        Text(
-            text = stringResource(R.string.settings_backup_body),
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.82f)
-        )
-        Button(shape = neonButtonShape(), onClick = restoreBackupClick, modifier = Modifier.padding(top = 12.dp)) {
-            Text(stringResource(R.string.settings_backup_restore))
+    val foldersTitle = stringResource(R.string.settings_library_folders_title)
+    val storageTitle = stringResource(R.string.settings_storage_title)
+    val backupTitle = stringResource(R.string.settings_backup_title)
+    return settingsBlocks {
+        section("folders", foldersTitle, name = R.string.settings_library_folders_title) {
+            row("folders", searchAs(R.string.settings_library_add_folder, R.string.settings_library_folders_desc)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_library_folders_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    if (gameFolders.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.settings_library_no_folders),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                        )
+                    } else {
+                        gameFolders.forEach { folderUri ->
+                            val displayName = com.sbro.emucorec.core.DocumentPathResolver.getDisplayName(context, folderUri)
+                            Surface(
+                                shape = neonShape(16.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.22f),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = androidx.compose.material.icons.Icons.Rounded.FolderOpen,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                    Column(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .padding(horizontal = 12.dp)
+                                    ) {
+                                        Text(
+                                            text = displayName,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        val resolvedPath = com.sbro.emucorec.core.DocumentPathResolver.resolveDirectoryPath(context, folderUri)
+                                            ?: com.sbro.emucorec.core.DocumentPathResolver.resolveFilePath(context, folderUri)
+                                        if (resolvedPath != null && resolvedPath != displayName) {
+                                            Text(
+                                                text = resolvedPath,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+                                    androidx.compose.material3.IconButton(
+                                        // A remote stops at this button first, so there it asks.
+                                        onClick = { if (tv) folderToRemove = folderUri else removeFolder(folderUri) }
+                                    ) {
+                                        Icon(
+                                            imageVector = androidx.compose.material.icons.Icons.Rounded.Delete,
+                                            contentDescription = stringResource(R.string.settings_library_remove_folder),
+                                            tint = MaterialTheme.colorScheme.error
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Button(shape = neonButtonShape(),
+                        onClick = onAddGameFolder,
+                        modifier = Modifier.fillMaxWidth().focusRequester(addFolderFocus)
+                    ) {
+                        Icon(androidx.compose.material.icons.Icons.Rounded.FolderOpen, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.settings_library_add_folder))
+                    }
+                }
+            }
         }
-        Button(shape = neonButtonShape(), onClick = createBackupClick, modifier = Modifier.padding(top = 8.dp)) {
-            Text(stringResource(R.string.settings_backup_create))
+        section("storage", storageTitle, name = R.string.settings_storage_title) {
+            row("location", searchAs(R.string.settings_change_storage, R.string.settings_storage_body, R.string.settings_storage_change_note)) {
+                Column {
+                    Text(text = stringResource(R.string.settings_storage_body), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.82f))
+                    if (uiState.storageLocations.size > 1) {
+                        Text(
+                            text = stringResource(R.string.settings_storage_change_note),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 10.dp)
+                        )
+                    }
+                    Text(text = uiState.storagePath, modifier = Modifier.padding(top = 12.dp), color = MaterialTheme.colorScheme.primary)
+                    if (uiState.storageChangeInProgress) {
+                        Text(
+                            text = stringResource(R.string.settings_storage_migrating),
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                    }
+                    Button(shape = neonButtonShape(),
+                        onClick = { storagePickerVisible = true },
+                        enabled = !uiState.storageChangeInProgress,
+                        modifier = Modifier.padding(top = 12.dp)
+                    ) {
+                        Text(stringResource(R.string.settings_change_storage))
+                    }
+                }
+            }
         }
+        block("file-manager", searchAs(R.string.files_title, R.string.files_desc, R.string.files_help)) {
+            FileManagerSettingRow(onClick = onOpenFileManager)
+        }
+        section("backup", backupTitle, name = R.string.settings_backup_title) {
+            row(
+                "backup",
+                searchAs(R.string.settings_backup_create, R.string.settings_backup_body),
+                searchAs(R.string.settings_backup_restore, R.string.settings_backup_body)
+            ) {
+                Column {
+                    Text(
+                        text = stringResource(R.string.settings_backup_body),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.82f)
+                    )
+                    Button(shape = neonButtonShape(), onClick = restoreBackupClick, modifier = Modifier.padding(top = 12.dp)) {
+                        Text(stringResource(R.string.settings_backup_restore))
+                    }
+                    Button(shape = neonButtonShape(), onClick = createBackupClick, modifier = Modifier.padding(top = 8.dp)) {
+                        Text(stringResource(R.string.settings_backup_create))
+                    }
+                }
+            }
+        }
+        block(
+            "clear-cache",
+            searchAs(R.string.settings_clear_cache_title, R.string.settings_clear_cache_body),
+            name = R.string.settings_clear_cache_title
+        ) { ClearCacheSection(cacheSizeBytes = uiState.cacheSizeBytes, viewModel = viewModel) }
+        block(
+            "clear-cover-cache",
+            searchAs(R.string.settings_clear_cover_cache_title, R.string.settings_clear_cover_cache_body),
+            name = R.string.settings_clear_cover_cache_title
+        ) { ClearCoverCacheSection(coverCacheSizeBytes = uiState.coverCacheSizeBytes, viewModel = viewModel) }
     }
-    ClearCacheSection(cacheSizeBytes = uiState.cacheSizeBytes, viewModel = viewModel)
-    ClearCoverCacheSection(coverCacheSizeBytes = uiState.coverCacheSizeBytes, viewModel = viewModel)
 }
 
 @Composable
@@ -1045,7 +1228,7 @@ private fun storageLocationLabel(location: Ps3StorageLocation, index: Int): Stri
 }
 
 @Composable
-private fun AboutTab() {
+private fun aboutBlocks(): List<SettingsBlock> {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val packageInfo = remember {
@@ -1057,95 +1240,106 @@ private fun AboutTab() {
     }
     val versionName = packageInfo?.versionName ?: "1.0.0"
 
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        SectionCard(
-            title = stringResource(R.string.settings_about_title),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(SettingsSectionContentPadding)
-        ) {
-            LinkItem(
-                icon = Icons.Rounded.Info,
-                title = stringResource(R.string.settings_about_version),
-                subtitle = stringResource(R.string.settings_about_version_value, versionName),
-                enabled = false,
-            )
-            LinkItem(
-                icon = Icons.Rounded.Memory,
-                title = stringResource(R.string.settings_emulation_core),
-                subtitle = ProfileDeviceInfoProvider.CORE_VERSION,
-                enabled = false,
-            )
-            Text(
-                text = stringResource(R.string.settings_about_body_extended),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = SettingsSectionRowPadding)
-            )
+    val aboutTitle = stringResource(R.string.settings_about_title)
+    val communityTitle = stringResource(R.string.settings_about_community_title)
+    val developerTitle = stringResource(R.string.settings_developer)
+    val sourceTitle = stringResource(R.string.settings_core_source_code)
+    return settingsBlocks {
+        section("about", aboutTitle, name = R.string.settings_about_title) {
+            row("version", searchAs(R.string.settings_about_version)) {
+                LinkItem(
+                    icon = Icons.Rounded.Info,
+                    title = stringResource(R.string.settings_about_version),
+                    subtitle = stringResource(R.string.settings_about_version_value, versionName),
+                    enabled = false,
+                )
+            }
+            row("core", searchAs(R.string.settings_emulation_core)) {
+                LinkItem(
+                    icon = Icons.Rounded.Memory,
+                    title = stringResource(R.string.settings_emulation_core),
+                    subtitle = ProfileDeviceInfoProvider.CORE_VERSION,
+                    enabled = false,
+                )
+            }
+            row("body") {
+                Text(
+                    text = stringResource(R.string.settings_about_body_extended),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = SettingsSectionRowPadding)
+                )
+            }
         }
-
-        SectionCard(
-            title = stringResource(R.string.settings_about_community_title),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(SettingsSectionContentPadding)
-        ) {
-            LinkItem(
-                icon = Icons.Rounded.Language,
-                title = stringResource(R.string.settings_about_website),
-                subtitle = stringResource(R.string.settings_about_website_desc),
-                onClick = { uriHandler.openUri(EmuCoreWebsiteUrl) }
-            )
-            LinkItem(
-                icon = Icons.Rounded.Code,
-                title = stringResource(R.string.settings_about_repository),
-                subtitle = stringResource(R.string.settings_about_repository_desc),
-                onClick = { uriHandler.openUri(EmuCoreRepositoryUrl) }
-            )
-            LinkItem(
-                icon = Icons.Rounded.Favorite,
-                title = stringResource(R.string.settings_about_support),
-                subtitle = stringResource(R.string.settings_about_support_desc),
-                onClick = { uriHandler.openUri(EmuCoreSupportUrl) }
-            )
-            LinkItem(
-                icon = Icons.Rounded.Info,
-                title = stringResource(R.string.settings_about_privacy_policy),
-                subtitle = stringResource(R.string.settings_about_privacy_policy_desc),
-                onClick = { uriHandler.openUri(PrivacyPolicyUrl) }
-            )
+        section("community", communityTitle, name = R.string.settings_about_community_title) {
+            row("website", searchAs(R.string.settings_about_website, R.string.settings_about_website_desc)) {
+                LinkItem(
+                    icon = Icons.Rounded.Language,
+                    title = stringResource(R.string.settings_about_website),
+                    subtitle = stringResource(R.string.settings_about_website_desc),
+                    onClick = { uriHandler.openUri(EmuCoreWebsiteUrl) }
+                )
+            }
+            row("repository", searchAs(R.string.settings_about_repository, R.string.settings_about_repository_desc)) {
+                LinkItem(
+                    icon = Icons.Rounded.Code,
+                    title = stringResource(R.string.settings_about_repository),
+                    subtitle = stringResource(R.string.settings_about_repository_desc),
+                    onClick = { uriHandler.openUri(EmuCoreRepositoryUrl) }
+                )
+            }
+            row("support", searchAs(R.string.settings_about_support, R.string.settings_about_support_desc)) {
+                LinkItem(
+                    icon = Icons.Rounded.Favorite,
+                    title = stringResource(R.string.settings_about_support),
+                    subtitle = stringResource(R.string.settings_about_support_desc),
+                    onClick = { uriHandler.openUri(EmuCoreSupportUrl) }
+                )
+            }
+            row("privacy", searchAs(R.string.settings_about_privacy_policy, R.string.settings_about_privacy_policy_desc)) {
+                LinkItem(
+                    icon = Icons.Rounded.Info,
+                    title = stringResource(R.string.settings_about_privacy_policy),
+                    subtitle = stringResource(R.string.settings_about_privacy_policy_desc),
+                    onClick = { uriHandler.openUri(PrivacyPolicyUrl) }
+                )
+            }
         }
-
-        SectionCard(
-            title = stringResource(R.string.settings_developer),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(SettingsSectionContentPadding)
-        ) {
-            Text(
-                text = stringResource(R.string.settings_created_by_sbro),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = SettingsSectionRowPadding)
-            )
-            LinkItem(
-                icon = Icons.Rounded.Link,
-                title = stringResource(R.string.settings_play_store_profile),
-                subtitle = stringResource(R.string.settings_play_store_profile_desc),
-                onClick = { uriHandler.openUri(SashkinAppsPlayStoreUrl) }
-            )
+        section("developer", developerTitle, name = R.string.settings_developer) {
+            row("made-by") {
+                Text(
+                    text = stringResource(R.string.settings_created_by_sbro),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = SettingsSectionRowPadding)
+                )
+            }
+            row("store", searchAs(R.string.settings_play_store_profile, R.string.settings_play_store_profile_desc)) {
+                LinkItem(
+                    icon = Icons.Rounded.Link,
+                    title = stringResource(R.string.settings_play_store_profile),
+                    subtitle = stringResource(R.string.settings_play_store_profile_desc),
+                    onClick = { uriHandler.openUri(SashkinAppsPlayStoreUrl) }
+                )
+            }
         }
-
-        SectionCard(
-            title = stringResource(R.string.settings_core_source_code),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(SettingsSectionContentPadding)
-        ) {
-            Text(
-                text = stringResource(R.string.settings_core_source_description),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = SettingsSectionRowPadding)
-            )
-            LinkItem(
-                icon = Icons.Rounded.Link,
-                title = "ECC",
-                subtitle = stringResource(R.string.settings_about_repository_desc),
-                onClick = { uriHandler.openUri(EccSourceUrl) }
-            )
+        section("source", sourceTitle, name = R.string.settings_core_source_code) {
+            row("source-note") {
+                Text(
+                    text = stringResource(R.string.settings_core_source_description),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = SettingsSectionRowPadding)
+                )
+            }
+            row("ecc", searchAs(R.string.settings_core_source_code, R.string.settings_core_source_description)) {
+                LinkItem(
+                    icon = Icons.Rounded.Link,
+                    title = "ECC",
+                    subtitle = stringResource(R.string.settings_about_repository_desc),
+                    onClick = { uriHandler.openUri(EccSourceUrl) }
+                )
+            }
         }
     }
 }
