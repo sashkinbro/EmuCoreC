@@ -68,6 +68,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -97,6 +101,9 @@ private enum class MobileLeadingAction {
     Drawer,
     Back
 }
+
+/** Puts every setting back to its default after the question that the drawer asks; null hides the drawer entry. */
+val LocalResetAllSettings = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 private val LocalDrawerVisualStyle = staticCompositionLocalOf { DrawerVisualStyle.CLASSIC }
 
@@ -129,6 +136,8 @@ fun AdaptiveShell(
 ) {
     val drawerVisualStyle = LocalCustomizationSettings.current.drawerVisualStyle
     if (LocalTvUiEnvironment.current.enabled) {
+        val resetAllSettings = LocalResetAllSettings.current
+        var showResetDialog by remember { mutableStateOf(false) }
         fun item(icon: ImageVector, label: String, destination: PrimaryDestination?, onClick: (() -> Unit)?) =
             onClick?.let { TvMenuItem(icon, label, selected = destination == selected, onClick = it) }
         TvShell(
@@ -169,7 +178,10 @@ fun AdaptiveShell(
                     listOfNotNull(
                         item(Icons.Rounded.Settings, stringResource(R.string.nav_settings), PrimaryDestination.Settings, onNavigateSettings),
                         item(Icons.Rounded.Apps, stringResource(R.string.projects_title), PrimaryDestination.Projects, onNavigateProjects),
-                        item(Icons.Rounded.Feedback, stringResource(R.string.feedback_title), PrimaryDestination.Feedback, onNavigateFeedback)
+                        item(Icons.Rounded.Feedback, stringResource(R.string.feedback_title), PrimaryDestination.Feedback, onNavigateFeedback),
+                        resetAllSettings?.let {
+                            TvMenuItem(Icons.Rounded.Restore, stringResource(R.string.settings_reset_all_action), destructive = true) { showResetDialog = true }
+                        }
                     )
                 )
             ),
@@ -178,6 +190,9 @@ fun AdaptiveShell(
             itemShape = neonShape(if (drawerVisualStyle == DrawerVisualStyle.COMPACT) 12.dp else 18.dp),
             content = { content(null) }
         )
+        if (showResetDialog && resetAllSettings != null) {
+            ResetSettingsDialog(resetAllSettings) { showResetDialog = false }
+        }
         return
     }
     val navContent: @Composable () -> Unit = {
@@ -484,6 +499,11 @@ private fun SideNavigation(
         onCloseDrawer()
         onNavigateDiscord()
     }
+    val onResetAllSettings = LocalResetAllSettings.current
+    var showResetDialog by rememberSaveable { mutableStateOf(false) }
+    val resetAllSettings = onResetAllSettings?.let {
+        rememberDebouncedClick { showResetDialog = true }
+    }
     val navigateFeedback = rememberDebouncedClick {
         onCloseDrawer()
         onNavigateFeedback()
@@ -704,9 +724,26 @@ private fun SideNavigation(
                 selected = selected == PrimaryDestination.Feedback,
                 onClick = navigateFeedback
             )
+            if (resetAllSettings != null) {
+                ShellAction(
+                    icon = Icons.Rounded.Restore,
+                    label = stringResource(R.string.settings_reset_all_action),
+                    destructive = true,
+                    onClick = resetAllSettings
+                )
+            }
         }
     }
 
+    if (showResetDialog && onResetAllSettings != null) {
+        ResetSettingsDialog(
+            onReset = {
+                onCloseDrawer()
+                onResetAllSettings()
+            },
+            onClose = { showResetDialog = false }
+        )
+    }
     CompositionLocalProvider(LocalDrawerVisualStyle provides drawerVisualStyle) {
         if (wrapInSurface) {
             Surface(
@@ -741,6 +778,21 @@ private fun ShellAction(
     onClick: () -> Unit
 ) {
     ShellItem(icon = icon, label = label, selected = false, destructive = destructive, onClick = onClick)
+}
+
+/** Asks once more before every setting goes back to its default. */
+@Composable
+private fun ResetSettingsDialog(onReset: () -> Unit, onClose: () -> Unit) {
+    com.sbro.emucorec.ui.common.DestructiveConfirmDialog(
+        title = stringResource(R.string.settings_reset_all_action),
+        message = stringResource(R.string.settings_reset_all_confirm),
+        confirmLabel = stringResource(R.string.settings_reset_all_confirm_button),
+        onConfirm = {
+            onClose()
+            onReset()
+        },
+        onDismissRequest = onClose
+    )
 }
 
 /** A section heading in the drawer; one style for every section. */

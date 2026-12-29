@@ -29,6 +29,7 @@ import com.sbro.emucorec.core.Ps3StorageLocation
 import com.sbro.emucorec.core.VibrationTestController
 import com.sbro.emucorec.data.AppLanguage
 import com.sbro.emucorec.data.AppPreferences
+import com.sbro.emucorec.data.AppSettingsReset
 import com.sbro.emucorec.data.AppFont
 import com.sbro.emucorec.data.CustomizationFileStore
 import com.sbro.emucorec.data.CustomizationPreferences
@@ -254,6 +255,16 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
         refreshCacheSize()
         refreshCoverCacheSize()
+    }
+
+    /** Everything the user has set, back to its default; [onDone] runs on the main thread before the language changes. */
+    fun resetAllSettings(onDone: () -> Unit) {
+        viewModelScope.launch {
+            AppSettingsReset.run(getApplication())
+            refreshCoreSettings()
+            onDone()
+            preferences.applyAppLanguage()
+        }
     }
 
     fun resetCoreSettingsToDefaults() {

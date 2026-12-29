@@ -281,6 +281,15 @@ class AppPreferences(context: Context) {
 
     fun packagesFolderUriAsUri(): Uri? = packagesFolderUri?.let(Uri::parse)
 
+    /**
+     * Every choice of the user back to its default. What the setup gave (folders, the finished onboarding), the
+     * games played last and the notices that were already shown are not settings: they stay.
+     */
+    fun resetSettings() {
+        val reset = prefs.all.keys.filterNot(::survivesSettingsReset)
+        prefs.edit { reset.forEach(::remove) }
+    }
+
     fun applyAppLanguage() {
         val tag = if (appLanguage == AppLanguage.SYSTEM) "" else appLanguage.languageTag
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -834,6 +843,12 @@ class AppPreferences(context: Context) {
             KEY_MOUSE_WHEEL_MODE,
             KEY_MOUSE_WHEEL_PULSE_MS
         )
+        /** Left alone by [resetSettings]. */
+        internal fun survivesSettingsReset(key: String): Boolean = key in setOf(
+            KEY_PACKAGES_FOLDER_URI, KEY_PS3_STORAGE_ROOT_PATH, KEY_GAME_DIRECTORIES, KEY_ONBOARDING_COMPLETED,
+            KEY_LAST_CORE_BINARY_FINGERPRINT, KEY_SKIPPED_UPDATE_TAG
+        )
+
         private const val KEY_PACKAGES_FOLDER_URI = "packages_folder_uri"
         private const val KEY_PS3_STORAGE_ROOT_PATH = "ps3_storage_root_path"
         private const val KEY_GAME_DIRECTORIES = "game_directories"

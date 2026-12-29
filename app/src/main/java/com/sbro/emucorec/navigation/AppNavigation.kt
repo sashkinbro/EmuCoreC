@@ -164,6 +164,15 @@ fun AppNavigation(
     val preferences = remember(context) { AppPreferences(context) }
     val installViewModel: SetupInstallViewModel = viewModel()
     val settingsViewModel: SettingsViewModel = viewModel()
+    // The setup survives the reset, so the library is the right place to land.
+    val resetAllSettings: () -> Unit = {
+        settingsViewModel.resetAllSettings {
+            navController.navigate(ROUTE_LIBRARY) {
+                launchSingleTop = true
+                popUpTo(navController.graph.id) { inclusive = true }
+            }
+        }
+    }
     val installUiState by installViewModel.uiState.collectAsState()
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route
@@ -317,6 +326,7 @@ fun AppNavigation(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
+        CompositionLocalProvider(LocalResetAllSettings provides resetAllSettings) {
         NavHost(
             navController = navController,
             startDestination = startDestination,
@@ -1308,6 +1318,7 @@ fun AppNavigation(
                     onBack = { navController.popBackStack() }
                 )
             }
+        }
         }
     }
 
