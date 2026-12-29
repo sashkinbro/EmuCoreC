@@ -2576,4 +2576,12 @@
     <string name="settings_section_storage_desc">Spieleordner, Datenordner, Sicherungen und Cache</string>
     <string name="settings_section_network_desc">Internetverbindung, Online-Konto und Netzwerkoptionen</string>
     <string name="settings_section_advanced_desc">Prozessormodi, Kompatibilität und Entwickleroptionen</string>
+    <string name="settings_search">In den Einstellungen suchen</string>
+    <string name="settings_search_placeholder">In den Einstellungen suchen</string>
+    <string name="settings_search_recent">Zuletzt gefunden</string>
+    <string name="settings_search_recent_clear">Leeren</string>
+    <string name="settings_search_start_title">Jede Option finden</string>
+    <string name="settings_search_start_hint">Gib eine Option, einen Modus oder einen Bereich ein. Du kannst auch auf Englisch suchen.</string>
+    <string name="settings_search_no_results">Keine passenden Einstellungen gefunden.</string>
+    <string name="settings_search_no_results_hint">Versuche es mit einem kürzeren Wort oder einem anderen Namen der Option.</string>
 </resources>

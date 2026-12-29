@@ -171,22 +171,28 @@ internal fun LazyListScope.settingsBlocks(blocks: List<SettingsBlock>, rowHeight
     blocks.forEach { block ->
         when (block) {
             is SettingsBlock.Whole -> item(key = block.key, contentType = "settings-block") {
-                Column(
-                    modifier = Modifier.fillMaxWidth().gapBelow(gap),
-                    verticalArrangement = Arrangement.spacedBy(gap)
-                ) { block.content() }
+                CompositionLocalProvider(LocalSettingsItemKey provides block.key) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().gapBelow(gap).settingsJumpRow(block.key),
+                        verticalArrangement = Arrangement.spacedBy(gap)
+                    ) { block.content() }
+                }
             }
             is SettingsBlock.Section -> {
                 val titleKey = block.key + SECTION_TITLE_KEY
                 item(key = titleKey, contentType = "settings-section-title") {
-                    SettingsSectionTitle(block.title, block.helpText)
+                    CompositionLocalProvider(LocalSettingsItemKey provides titleKey) {
+                        Box(Modifier.settingsJumpRow(titleKey)) { SettingsSectionTitle(block.title, block.helpText) }
+                    }
                 }
                 val keys = block.rows.map { "${block.key}:${it.key}" }
                 block.rows.forEachIndexed { index, row ->
                     val slice = CardSlice.of(index, block.rows.size)
                     item(key = keys[index], contentType = "settings-row") {
-                        Box(Modifier.padding(bottom = if (slice.bottom) gap else 0.dp)) {
-                            SettingsCardSlice(slice, block.padding, CardPlace(keys, index, rowHeights)) { row.content() }
+                        CompositionLocalProvider(LocalSettingsItemKey provides keys[index]) {
+                            Box(Modifier.padding(bottom = if (slice.bottom) gap else 0.dp).settingsJumpRow(keys[index])) {
+                                SettingsCardSlice(slice, block.padding, CardPlace(keys, index, rowHeights)) { row.content() }
+                            }
                         }
                     }
                 }
@@ -439,6 +445,3 @@ private val CARD_TONAL_ELEVATION = 2.dp
 /** A row's height before any row of its card was on screen. */
 private val UNSEEN_ROW_HEIGHT = 80.dp
 private val SECTION_TITLE_GAP = 10.dp
-
-/** How the key of a section's title ends. */
-internal const val SECTION_TITLE_KEY = ":title"

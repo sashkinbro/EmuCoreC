@@ -2577,4 +2577,12 @@
     <string name="settings_section_storage_desc">Cartelle dei giochi, cartella dati, backup e cache</string>
     <string name="settings_section_network_desc">Connessione a Internet, account online e opzioni di rete</string>
     <string name="settings_section_advanced_desc">Modalità del processore, compatibilità e opzioni sviluppatore</string>
+    <string name="settings_search">Cerca impostazioni</string>
+    <string name="settings_search_placeholder">Cerca impostazioni</string>
+    <string name="settings_search_recent">Trovate di recente</string>
+    <string name="settings_search_recent_clear">Cancella</string>
+    <string name="settings_search_start_title">Trova qualsiasi opzione</string>
+    <string name="settings_search_start_hint">Scrivi un’opzione, una modalità o una sezione. Puoi cercare anche in inglese.</string>
+    <string name="settings_search_no_results">Nessuna impostazione corrispondente trovata.</string>
+    <string name="settings_search_no_results_hint">Prova una parola più breve o un altro nome dell\'opzione.</string>
 </resources>

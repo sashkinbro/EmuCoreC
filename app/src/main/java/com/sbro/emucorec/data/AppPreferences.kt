@@ -272,6 +272,13 @@ class AppPreferences(context: Context) {
         }.distinctUntilChanged()
 
     /** The settings as tabs (0) or as a list of sections (1). */
+    /** The options of the settings that were last found by the search, newest first. */
+    var settingsFound: List<String>
+        get() = prefs.getString(KEY_SETTINGS_FOUND, null).orEmpty().split('\n').filter { it.isNotEmpty() }
+        set(value) = prefs.edit {
+            if (value.isEmpty()) remove(KEY_SETTINGS_FOUND) else putString(KEY_SETTINGS_FOUND, value.joinToString("\n"))
+        }
+
     var settingsLook: Int
         get() = prefs.getInt(KEY_SETTINGS_LOOK, 0)
         set(value) = prefs.edit { putInt(KEY_SETTINGS_LOOK, value) }
@@ -876,6 +883,7 @@ class AppPreferences(context: Context) {
         private const val KEY_THEME_PACKAGE_ID = "theme_package_id"
         private const val KEY_TOUCH_CONTROL_SKIN_PACK = "touch_control_skin_pack"
         private const val KEY_SETTINGS_LOOK = "settings_look"
+        private const val KEY_SETTINGS_FOUND = "settings_found"
         private const val KEY_APP_LANGUAGE = "app_language"
         private const val KEY_SKIPPED_UPDATE_TAG = "skipped_update_tag"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"

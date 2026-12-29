@@ -1430,7 +1430,7 @@ internal fun ActionRow(
 ) {
     Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().settingsJumpAnchor(title),
         shape = neonShape(18.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.22f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
@@ -1471,7 +1471,8 @@ private fun VibrationTestRow(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = SettingsSectionRowPadding),
+            .padding(horizontal = SettingsSectionRowPadding)
+            .settingsJumpAnchor(title),
         shape = neonShape(18.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.22f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
@@ -1512,7 +1513,8 @@ private fun FileManagerSettingRow(onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .helpAside(aside, true)
-            .padding(horizontal = SettingsSectionRowPadding),
+            .padding(horizontal = SettingsSectionRowPadding)
+            .settingsJumpAnchor(stringResource(R.string.files_title)),
         shape = neonShape(18.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
@@ -1571,7 +1573,8 @@ private fun AppLanguageSettingRow(
         modifier = Modifier
             .fillMaxWidth()
             .helpAside(aside, true)
-            .padding(horizontal = SettingsSectionRowPadding),
+            .padding(horizontal = SettingsSectionRowPadding)
+            .settingsJumpAnchor(stringResource(R.string.settings_app_language)),
         shape = neonShape(18.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
@@ -1628,7 +1631,8 @@ private fun KeepScreenOnSettingRow(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = SettingsSectionRowPadding),
+            .padding(horizontal = SettingsSectionRowPadding)
+            .settingsJumpAnchor(stringResource(R.string.settings_keep_screen_on)),
         shape = neonShape(18.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.22f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),

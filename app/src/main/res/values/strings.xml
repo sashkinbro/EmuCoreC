@@ -2714,4 +2714,12 @@ Required for Demon\'s Souls.</string>
     <string name="settings_section_storage_desc">Game folders, data folder, backups and cache</string>
     <string name="settings_section_network_desc">Internet connection, online account and network options</string>
     <string name="settings_section_advanced_desc">Processor modes, compatibility and developer options</string>
+    <string name="settings_search">Search settings</string>
+    <string name="settings_search_placeholder">Search settings</string>
+    <string name="settings_search_recent">Recently found</string>
+    <string name="settings_search_recent_clear">Clear</string>
+    <string name="settings_search_start_title">Find any option</string>
+    <string name="settings_search_start_hint">Type an option, a mode or a section.</string>
+    <string name="settings_search_no_results">No matching settings found.</string>
+    <string name="settings_search_no_results_hint">Try a shorter word or another name for the option.</string>
 </resources>

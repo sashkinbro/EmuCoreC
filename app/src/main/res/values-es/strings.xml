@@ -2581,4 +2581,12 @@
     <string name="settings_section_storage_desc">Carpetas de juegos, carpeta de datos, copias de seguridad y caché</string>
     <string name="settings_section_network_desc">Conexión a Internet, cuenta en línea y opciones de red</string>
     <string name="settings_section_advanced_desc">Modos del procesador, compatibilidad y opciones de desarrollador</string>
+    <string name="settings_search">Buscar ajustes</string>
+    <string name="settings_search_placeholder">Buscar ajustes</string>
+    <string name="settings_search_recent">Encontrados hace poco</string>
+    <string name="settings_search_recent_clear">Borrar</string>
+    <string name="settings_search_start_title">Encuentra cualquier opción</string>
+    <string name="settings_search_start_hint">Escribe una opción, un modo o una sección. También puedes buscar en inglés.</string>
+    <string name="settings_search_no_results">No se encontraron ajustes coincidentes.</string>
+    <string name="settings_search_no_results_hint">Prueba con una palabra más corta u otro nombre de la opción.</string>
 </resources>

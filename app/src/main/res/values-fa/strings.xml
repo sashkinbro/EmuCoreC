@@ -2569,4 +2569,12 @@
     <string name="settings_section_storage_desc">پوشه‌های بازی، پوشهٔ داده، پشتیبان‌ها و حافظهٔ پنهان</string>
     <string name="settings_section_network_desc">اتصال اینترنت، حساب آنلاین و گزینه‌های شبکه</string>
     <string name="settings_section_advanced_desc">حالت‌های پردازنده، سازگاری و گزینه‌های توسعه‌دهنده</string>
+    <string name="settings_search">جست‌وجو در تنظیمات</string>
+    <string name="settings_search_placeholder">جست‌وجو در تنظیمات</string>
+    <string name="settings_search_recent">پیداشده‌های اخیر</string>
+    <string name="settings_search_recent_clear">پاک کردن</string>
+    <string name="settings_search_start_title">هر گزینه‌ای را پیدا کنید</string>
+    <string name="settings_search_start_hint">نام یک گزینه، حالت یا بخش را بنویسید. به انگلیسی هم می‌توانید جستجو کنید.</string>
+    <string name="settings_search_no_results">تنظیمی با این نام پیدا نشد.</string>
+    <string name="settings_search_no_results_hint">یک واژهٔ کوتاه‌تر یا نام دیگری برای گزینه امتحان کنید.</string>
 </resources>

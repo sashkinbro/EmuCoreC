@@ -2573,4 +2573,12 @@
     <string name="settings_section_storage_desc">Složky her, datová složka, zálohy a mezipaměť</string>
     <string name="settings_section_network_desc">Připojení k internetu, online účet a síťové volby</string>
     <string name="settings_section_advanced_desc">Režimy procesoru, kompatibilita a vývojářské volby</string>
+    <string name="settings_search">Hledat v nastavení</string>
+    <string name="settings_search_placeholder">Hledat v nastavení</string>
+    <string name="settings_search_recent">Naposledy nalezené</string>
+    <string name="settings_search_recent_clear">Vymazat</string>
+    <string name="settings_search_start_title">Najděte jakoukoli možnost</string>
+    <string name="settings_search_start_hint">Napište název volby, režimu nebo sekce. Hledat můžete i anglicky.</string>
+    <string name="settings_search_no_results">Žádné takové nastavení nebylo nalezeno.</string>
+    <string name="settings_search_no_results_hint">Zkuste kratší slovo nebo jiný název volby.</string>
 </resources>

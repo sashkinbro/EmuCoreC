@@ -2575,4 +2575,12 @@
     <string name="settings_section_storage_desc">Foldery gier, folder danych, kopie zapasowe i pamięć podręczna</string>
     <string name="settings_section_network_desc">Połączenie z internetem, konto online i opcje sieci</string>
     <string name="settings_section_advanced_desc">Tryby procesora, zgodność i opcje deweloperskie</string>
+    <string name="settings_search">Szukaj w ustawieniach</string>
+    <string name="settings_search_placeholder">Szukaj w ustawieniach</string>
+    <string name="settings_search_recent">Ostatnio znalezione</string>
+    <string name="settings_search_recent_clear">Wyczyść</string>
+    <string name="settings_search_start_title">Znajdź dowolną opcję</string>
+    <string name="settings_search_start_hint">Wpisz nazwę opcji, trybu lub sekcji. Możesz też szukać po angielsku.</string>
+    <string name="settings_search_no_results">Nie znaleziono takich ustawień.</string>
+    <string name="settings_search_no_results_hint">Spróbuj krótszego słowa albo innej nazwy opcji.</string>
 </resources>

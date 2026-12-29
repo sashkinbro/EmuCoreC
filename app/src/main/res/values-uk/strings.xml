@@ -2581,4 +2581,12 @@
     <string name="settings_section_storage_desc">Теки з іграми, тека даних, резервні копії та кеш</string>
     <string name="settings_section_network_desc">Підключення до інтернету, мережевий обліковий запис і параметри мережі</string>
     <string name="settings_section_advanced_desc">Режими процесора, сумісність і параметри розробника</string>
+    <string name="settings_search">Пошук налаштувань</string>
+    <string name="settings_search_placeholder">Пошук налаштувань</string>
+    <string name="settings_search_recent">Нещодавно знайдені</string>
+    <string name="settings_search_recent_clear">Очистити</string>
+    <string name="settings_search_start_title">Знайдіть будь-яку опцію</string>
+    <string name="settings_search_start_hint">Введіть назву опції, режиму чи розділу. Можна шукати й англійською.</string>
+    <string name="settings_search_no_results">Відповідних налаштувань не знайдено.</string>
+    <string name="settings_search_no_results_hint">Спробуйте коротше слово або іншу назву опції.</string>
 </resources>

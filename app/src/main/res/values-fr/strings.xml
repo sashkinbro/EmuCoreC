@@ -2581,4 +2581,12 @@
     <string name="settings_section_storage_desc">Dossiers de jeux, dossier de données, sauvegardes et cache</string>
     <string name="settings_section_network_desc">Connexion Internet, compte en ligne et options réseau</string>
     <string name="settings_section_advanced_desc">Modes du processeur, compatibilité et options développeur</string>
+    <string name="settings_search">Rechercher des paramètres</string>
+    <string name="settings_search_placeholder">Rechercher des paramètres</string>
+    <string name="settings_search_recent">Trouvés récemment</string>
+    <string name="settings_search_recent_clear">Effacer</string>
+    <string name="settings_search_start_title">Trouvez n\'importe quelle option</string>
+    <string name="settings_search_start_hint">Saisissez une option, un mode ou une section. Vous pouvez aussi chercher en anglais.</string>
+    <string name="settings_search_no_results">Aucun paramètre correspondant trouvé.</string>
+    <string name="settings_search_no_results_hint">Essayez un mot plus court ou un autre nom de l\'option.</string>
 </resources>

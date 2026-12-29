@@ -2582,4 +2582,12 @@
     <string name="settings_section_storage_desc">Папки с играми, папка данных, резервные копии и кэш</string>
     <string name="settings_section_network_desc">Подключение к интернету, сетевая учётная запись и параметры сети</string>
     <string name="settings_section_advanced_desc">Режимы процессора, совместимость и параметры разработчика</string>
+    <string name="settings_search">Поиск настроек</string>
+    <string name="settings_search_placeholder">Поиск настроек</string>
+    <string name="settings_search_recent">Недавно найденные</string>
+    <string name="settings_search_recent_clear">Очистить</string>
+    <string name="settings_search_start_title">Найдите любую опцию</string>
+    <string name="settings_search_start_hint">Введите название опции, режима или раздела. Можно искать и на английском.</string>
+    <string name="settings_search_no_results">Подходящих настроек не найдено.</string>
+    <string name="settings_search_no_results_hint">Попробуйте слово покороче или другое название опции.</string>
 </resources>

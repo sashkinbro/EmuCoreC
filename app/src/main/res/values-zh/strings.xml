@@ -2575,4 +2575,12 @@
     <string name="settings_section_storage_desc">游戏文件夹、数据文件夹、备份和缓存</string>
     <string name="settings_section_network_desc">互联网连接、在线账户和网络选项</string>
     <string name="settings_section_advanced_desc">处理器模式、兼容性和开发者选项</string>
+    <string name="settings_search">搜索设置</string>
+    <string name="settings_search_placeholder">搜索设置</string>
+    <string name="settings_search_recent">最近找到的設定</string>
+    <string name="settings_search_recent_clear">清除</string>
+    <string name="settings_search_start_title">查找任意选项</string>
+    <string name="settings_search_start_hint">輸入選項、模式或分區的名稱，也可以用英文搜尋。</string>
+    <string name="settings_search_no_results">未找到匹配的设置。</string>
+    <string name="settings_search_no_results_hint">试试更短的词，或该选项的其他名称。</string>
 </resources>

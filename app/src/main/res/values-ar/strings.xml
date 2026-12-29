@@ -2586,4 +2586,12 @@
     <string name="settings_section_storage_desc">مجلدات الألعاب ومجلد البيانات والنسخ الاحتياطية والذاكرة المؤقتة</string>
     <string name="settings_section_network_desc">اتصال الإنترنت وحساب اللعب عبر الشبكة وخيارات الشبكة</string>
     <string name="settings_section_advanced_desc">أوضاع المعالج والتوافق وخيارات المطوّرين</string>
+    <string name="settings_search">البحث في الإعدادات</string>
+    <string name="settings_search_placeholder">البحث في الإعدادات</string>
+    <string name="settings_search_recent">عُثر عليها مؤخرًا</string>
+    <string name="settings_search_recent_clear">مسح</string>
+    <string name="settings_search_start_title">ابحث عن أي خيار</string>
+    <string name="settings_search_start_hint">اكتب اسم خيار أو وضع أو قسم. يمكنك البحث بالإنجليزية أيضًا.</string>
+    <string name="settings_search_no_results">لا توجد إعدادات مطابقة.</string>
+    <string name="settings_search_no_results_hint">جرّب كلمة أقصر أو اسمًا آخر للخيار.</string>
 </resources>

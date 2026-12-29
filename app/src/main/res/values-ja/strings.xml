@@ -2569,4 +2569,12 @@
     <string name="settings_section_storage_desc">ゲームフォルダ、データフォルダ、バックアップ、キャッシュ</string>
     <string name="settings_section_network_desc">インターネット接続、オンラインアカウント、ネットワーク設定</string>
     <string name="settings_section_advanced_desc">CPUモード、互換性、開発者向け設定</string>
+    <string name="settings_search">設定を検索</string>
+    <string name="settings_search_placeholder">設定を検索</string>
+    <string name="settings_search_recent">最近見つけた設定</string>
+    <string name="settings_search_recent_clear">消去</string>
+    <string name="settings_search_start_title">どんな項目も検索</string>
+    <string name="settings_search_start_hint">オプション、モード、セクションの名前を入力してください。英語でも検索できます。</string>
+    <string name="settings_search_no_results">一致する設定が見つかりません。</string>
+    <string name="settings_search_no_results_hint">もっと短い言葉か、別の呼び方で試してください。</string>
 </resources>

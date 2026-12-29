@@ -54,6 +54,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.sbro.emucorec.R
+import androidx.compose.runtime.CompositionLocalProvider
+import kotlinx.coroutines.delay
+import androidx.compose.ui.platform.LocalDensity
 import com.sbro.emucorec.ui.common.CollapsingHeaderLayout
 import com.sbro.emucorec.ui.common.CollapsingHeaderState
 import com.sbro.emucorec.ui.common.FadingLazyVerticalGrid
@@ -144,6 +147,8 @@ internal fun SettingsPages(
     onTab: (SettingsTab) -> Unit,
     onOpenSection: (SettingsTab) -> Unit,
     focusRequester: FocusRequester,
+    /** Where a search result leads, until its option has been pointed out. */
+    jump: SettingsJump?,
     modifier: Modifier = Modifier,
     topBar: @Composable () -> Unit,
     content: @Composable (SettingsTab) -> List<SettingsBlock>
@@ -151,6 +156,7 @@ internal fun SettingsPages(
     val tabs = state.tabs
     val view = if (look == SettingsLook.SECTIONS && !state.sectionOpen) SettingsView.Sections else SettingsView.Pages
     val rowHeights = remember { HashMap<String, Int>() }
+    val pageTop = with(LocalDensity.current) { SETTINGS_PAGE_TOP.roundToPx() }
     LaunchedEffect(tabs) { snapshotFlow { tabs.settled }.collect(tabs::rewindOthers) }
 
     CollapsingHeaderLayout(
@@ -194,11 +200,23 @@ internal fun SettingsPages(
                     SettingsView.Sections -> SettingsSectionList(state, onOpenSection, focusRequester)
                     SettingsView.Pages -> SwipedPages(tabs) { tab, pageModifier ->
                         val blocks = content(tab)
-                        SwipedPageList(tabs.list(tab), pageModifier) {
-                            item(key = "settings-content-top") { Spacer(Modifier.height(SETTINGS_PAGE_TOP)) }
-                            settingsBlocks(blocks, rowHeights, SETTINGS_BLOCK_GAP)
-                            item(key = "settings-content-bottom") {
-                                Spacer(Modifier.height(SETTINGS_PAGE_BOTTOM - SETTINGS_BLOCK_GAP))
+                        val pageJump = jump?.takeIf { it.tab == tab && it.active }
+                        if (pageJump != null) {
+                            LaunchedEffect(pageJump) {
+                                val index = pageJump.key?.let { settingsItemIndex(blocks, it) }
+                                tabs.list(tab).scrollToItem(index ?: 0, if (index == null) 0 else -pageTop)
+                                // An option that is gone has nothing to point out; do not wait for it to appear.
+                                delay(SETTINGS_JUMP_TIME_MS)
+                                pageJump.done()
+                            }
+                        }
+                        CompositionLocalProvider(LocalSettingsJump provides pageJump) {
+                            SwipedPageList(tabs.list(tab), pageModifier) {
+                                item(key = "settings-content-top") { Spacer(Modifier.height(SETTINGS_PAGE_TOP)) }
+                                settingsBlocks(blocks, rowHeights, SETTINGS_BLOCK_GAP)
+                                item(key = "settings-content-bottom") {
+                                    Spacer(Modifier.height(SETTINGS_PAGE_BOTTOM - SETTINGS_BLOCK_GAP))
+                                }
                             }
                         }
                     }

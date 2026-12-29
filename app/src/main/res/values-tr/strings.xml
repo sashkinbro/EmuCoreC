@@ -2576,4 +2576,12 @@
     <string name="settings_section_storage_desc">Oyun klasörleri, veri klasörü, yedekler ve önbellek</string>
     <string name="settings_section_network_desc">İnternet bağlantısı, çevrim içi hesap ve ağ seçenekleri</string>
     <string name="settings_section_advanced_desc">İşlemci modları, uyumluluk ve geliştirici seçenekleri</string>
+    <string name="settings_search">Ayarlarda ara</string>
+    <string name="settings_search_placeholder">Ayarlarda ara</string>
+    <string name="settings_search_recent">Son bulunanlar</string>
+    <string name="settings_search_recent_clear">Temizle</string>
+    <string name="settings_search_start_title">İstediğiniz seçeneği bulun</string>
+    <string name="settings_search_start_hint">Bir seçenek, mod veya bölüm adı yazın. İngilizce de arayabilirsiniz.</string>
+    <string name="settings_search_no_results">Böyle bir ayar bulunamadı.</string>
+    <string name="settings_search_no_results_hint">Daha kısa bir kelime veya seçeneğin başka bir adını deneyin.</string>
 </resources>

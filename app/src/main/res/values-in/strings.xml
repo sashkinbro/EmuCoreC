@@ -2567,4 +2567,12 @@
     <string name="settings_section_storage_desc">Folder game, folder data, cadangan, dan cache</string>
     <string name="settings_section_network_desc">Koneksi internet, akun online, dan opsi jaringan</string>
     <string name="settings_section_advanced_desc">Mode prosesor, kompatibilitas, dan opsi pengembang</string>
+    <string name="settings_search">Cari di pengaturan</string>
+    <string name="settings_search_placeholder">Cari di pengaturan</string>
+    <string name="settings_search_recent">Baru ditemukan</string>
+    <string name="settings_search_recent_clear">Hapus</string>
+    <string name="settings_search_start_title">Temukan opsi apa pun</string>
+    <string name="settings_search_start_hint">Ketik nama opsi, mode, atau bagian. Anda juga bisa mencari dalam bahasa Inggris.</string>
+    <string name="settings_search_no_results">Pengaturan seperti itu tidak ditemukan.</string>
+    <string name="settings_search_no_results_hint">Coba kata yang lebih pendek atau nama lain opsi itu.</string>
 </resources>
