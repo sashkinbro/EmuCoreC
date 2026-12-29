@@ -5,6 +5,7 @@
 
 package com.sbro.emucorec.ui.emulation
 
+import com.sbro.emucorec.ui.theme.style.LinearProgressIndicator
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import com.sbro.emucorec.core.DisplayResolution
 import com.sbro.emucorec.ui.common.helpAside
@@ -35,7 +36,7 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Restore
 import com.sbro.emucorec.ui.theme.style.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import com.sbro.emucorec.ui.theme.style.CircularProgressIndicator
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.withFrameNanos
@@ -95,7 +96,6 @@ import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material3.HorizontalDivider
 import com.sbro.emucorec.ui.theme.style.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.sbro.emucorec.ui.theme.style.Surface
 import com.sbro.emucorec.ui.theme.style.Switch

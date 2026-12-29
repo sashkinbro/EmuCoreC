@@ -3,9 +3,9 @@
 
 package com.sbro.emucorec.ui.theme
 
+import com.sbro.emucorec.core.runDecorationClock
 import android.content.Context
 import android.os.PowerManager
-import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,10 +48,7 @@ fun LiveThemeBackground(
     val time = remember { mutableFloatStateOf(STILL_TIME) }
     if (animate) {
         LaunchedEffect(background) {
-            val start = withFrameNanos { it }
-            while (true) {
-                withFrameNanos { now -> time.floatValue = STILL_TIME + (now - start) / 1_000_000_000f }
-            }
+            runDecorationClock { _, seconds -> time.floatValue = STILL_TIME + seconds }
         }
     }
     val palette = remember(primary, secondary, tertiary, ink) { LivePalette(primary, secondary, tertiary, ink) }
@@ -61,14 +58,10 @@ fun LiveThemeBackground(
     }
 }
 
-/** Battery saver and "Remove animations" both mean a still background. */
+/** Battery saver means a still background; so do switched off animations, which [runDecorationClock] sees to. */
 internal fun liveBackgroundsMayAnimate(context: Context): Boolean {
     val power = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
-    if (power?.isPowerSaveMode == true) return false
-    val scale = runCatching {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
-    }.getOrDefault(1f)
-    return scale > 0f
+    return power?.isPowerSaveMode != true
 }
 
 /** A frame that looks good on its own, used when the background does not animate. */

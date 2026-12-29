@@ -9,7 +9,7 @@ import com.sbro.emucorec.ui.common.AppMenu
 import com.sbro.emucorec.core.LocalTvUiEnvironment
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material3.CircularProgressIndicator
+import com.sbro.emucorec.ui.theme.style.CircularProgressIndicator
 import com.sbro.emucorec.ui.common.DestructiveConfirmDialog
 import com.sbro.emucorec.ui.common.EmptyStateCard
 import android.net.Uri
@@ -54,8 +54,8 @@ import com.sbro.emucorec.ui.common.AppAlertDialog as AlertDialog
 import com.sbro.emucorec.ui.theme.style.Button
 import androidx.compose.material3.Icon
 import com.sbro.emucorec.ui.theme.style.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import com.sbro.emucorec.ui.theme.style.LinearProgressIndicator
 import com.sbro.emucorec.ui.theme.style.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults

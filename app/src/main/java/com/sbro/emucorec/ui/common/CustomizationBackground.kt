@@ -3,6 +3,9 @@
 
 package com.sbro.emucorec.ui.common
 
+import com.sbro.emucorec.core.MotionKind
+import com.sbro.emucorec.core.AppMotion
+import androidx.compose.runtime.rememberUpdatedState
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -150,6 +153,8 @@ private fun VideoBackground(file: File, modifier: Modifier) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val videoViewHolder = remember(file.absolutePath) { arrayOfNulls<VideoView>(1) }
+    // With the decorations switched off a moving wallpaper shows one still frame.
+    val mayPlay by rememberUpdatedState(AppMotion.total(MotionKind.DECORATIONS) > 0f)
     AndroidView(
         modifier = modifier,
         factory = { ctx ->
@@ -163,7 +168,7 @@ private fun VideoBackground(file: File, modifier: Modifier) {
                     player.isLooping = true
                     player.setVolume(0f, 0f)
                     applyCenterCrop(view, player.videoWidth, player.videoHeight)
-                    view.start()
+                    if (mayPlay) view.start() else view.seekTo(1)
                 }
                 view.setOnErrorListener { _, what, extra ->
                     // The player is now in the Error state and will never
@@ -181,7 +186,9 @@ private fun VideoBackground(file: File, modifier: Modifier) {
                 view.tag = file.absolutePath
                 view.setVideoPath(file.absolutePath)
             }
-            if (!view.isPlaying && lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+            if (!mayPlay) {
+                view.pause()
+            } else if (!view.isPlaying && lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
                 view.start()
             }
         }
@@ -189,7 +196,7 @@ private fun VideoBackground(file: File, modifier: Modifier) {
     DisposableEffect(lifecycleOwner, file.absolutePath) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_START, Lifecycle.Event.ON_RESUME -> videoViewHolder[0]?.start()
+                Lifecycle.Event.ON_START, Lifecycle.Event.ON_RESUME -> if (mayPlay) videoViewHolder[0]?.start()
                 Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP -> videoViewHolder[0]?.pause()
                 else -> Unit
             }

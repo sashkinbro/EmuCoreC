@@ -3,6 +3,7 @@
 
 package com.sbro.emucorec.ui.detail
 
+import com.sbro.emucorec.core.motionPageFling
 import com.sbro.emucorec.ui.common.AppMenuDivider
 import com.sbro.emucorec.ui.common.AppMenuItem
 import com.sbro.emucorec.ui.common.AppMenu
@@ -1121,6 +1122,7 @@ private fun ScreenshotViewerOverlay(
         ) {
             HorizontalPager(
                 state = pagerState,
+                flingBehavior = motionPageFling(pagerState),
                 modifier = Modifier.fillMaxSize()
             ) { page ->
                 Box(
@@ -1237,6 +1239,7 @@ private fun VideoPlayerOverlay(
         ) {
             HorizontalPager(
                 state = pagerState,
+                flingBehavior = motionPageFling(pagerState),
                 modifier = Modifier.fillMaxSize()
             ) { page ->
                 BoxWithConstraints(

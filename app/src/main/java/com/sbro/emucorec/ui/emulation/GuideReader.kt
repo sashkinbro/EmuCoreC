@@ -53,7 +53,6 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.TextDecrease
 import androidx.compose.material.icons.rounded.TextIncrease
 import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -122,6 +121,7 @@ import com.sbro.emucorec.ui.common.tvDialogContent
 import com.sbro.emucorec.ui.theme.neon.neonButtonShape
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.style.Button
+import com.sbro.emucorec.ui.theme.style.CircularProgressIndicator
 import com.sbro.emucorec.ui.theme.style.IconButton
 import com.sbro.emucorec.ui.theme.style.Surface
 import com.sbro.emucorec.ui.theme.style.TextButton

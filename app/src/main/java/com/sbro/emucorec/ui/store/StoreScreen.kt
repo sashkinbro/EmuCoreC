@@ -3,6 +3,9 @@
 
 package com.sbro.emucorec.ui.store
 
+import com.sbro.emucorec.core.motionPageFling
+import com.sbro.emucorec.core.MotionKind
+import com.sbro.emucorec.core.AppMotion
 import com.sbro.emucorec.ui.common.AppMenuItem
 import com.sbro.emucorec.ui.common.AppMenu
 import androidx.compose.animation.AnimatedVisibility
@@ -646,7 +649,7 @@ private fun StoreFeaturedCarousel(
                 delay(5000)
                 if (!held && !pagerState.isScrollInProgress) {
                     val next = (pagerState.currentPage + 1) % items.size
-                    if (motion) pagerState.animateScrollToPage(next, animationSpec = tween(650, easing = FastOutSlowInEasing))
+                    if (motion) pagerState.animateScrollToPage(next, animationSpec = tween(AppMotion.millis(MotionKind.PAGES, 650), easing = FastOutSlowInEasing))
                     else pagerState.scrollToPage(next)
                 }
             }
@@ -671,6 +674,7 @@ private fun StoreFeaturedCarousel(
         ) {
             HorizontalPager(
                 state = pagerState,
+                flingBehavior = motionPageFling(pagerState),
                 pageSpacing = 10.dp,
                 modifier = Modifier.widthIn(max = 1000.dp).fillMaxWidth()
             ) { page ->

@@ -3,6 +3,8 @@
 
 package com.sbro.emucorec
 
+import com.sbro.emucorec.data.CustomizationPreferences
+import com.sbro.emucorec.core.AppMotion
 import android.app.Application
 import com.sbro.emucorec.core.AppVisibility
 import com.sbro.emucorec.core.BackupSessionGate
@@ -27,6 +29,8 @@ class EmuCoreCApp : Application() {
         if (Application.getProcessName() == packageName) {
             registerActivityLifecycleCallbacks(AppVisibility)
         }
+        // Before the first window, which takes its speed from here.
+        AppMotion.install(this, CustomizationPreferences(this).use { it.animationSpeeds.value })
         // Apply the persisted locale before any activity is created so
         // AppCompat can attach the correctly localized resource context.
         AppPreferences(this).applyAppLanguage()

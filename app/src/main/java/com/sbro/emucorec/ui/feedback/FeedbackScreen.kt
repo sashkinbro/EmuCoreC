@@ -3,6 +3,7 @@
 
 package com.sbro.emucorec.ui.feedback
 
+import com.sbro.emucorec.ui.theme.style.CircularProgressIndicator
 import com.sbro.emucorec.ui.common.tvChosen
 import com.sbro.emucorec.ui.common.fadingHorizontalScroll
 import com.sbro.emucorec.ui.common.EmptyStateCard
@@ -41,7 +42,6 @@ import androidx.compose.material.icons.rounded.Collections
 import androidx.compose.material.icons.rounded.UploadFile
 import com.sbro.emucorec.ui.common.AppAlertDialog as AlertDialog
 import com.sbro.emucorec.ui.theme.style.Button
-import androidx.compose.material3.CircularProgressIndicator
 import com.sbro.emucorec.ui.theme.style.FilterChip
 import androidx.compose.material3.Icon
 import com.sbro.emucorec.ui.theme.style.IconButton

@@ -24,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -59,6 +58,7 @@ import com.sbro.emucorec.ui.hub.pressScale
 import com.sbro.emucorec.ui.theme.neon.neonButtonShape
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.style.Button
+import com.sbro.emucorec.ui.theme.style.LinearProgressIndicator
 import com.sbro.emucorec.ui.theme.style.OutlinedButton
 import com.sbro.emucorec.ui.theme.style.Surface
 import com.sbro.emucorec.ui.common.FadingLazyColumn

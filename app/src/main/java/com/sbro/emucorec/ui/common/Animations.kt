@@ -3,6 +3,8 @@
 
 package com.sbro.emucorec.ui.common
 
+import com.sbro.emucorec.ui.theme.style.rememberWaitingClock
+import com.sbro.emucorec.core.AppMotion
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -81,9 +83,8 @@ fun EmuCoreLoadingAnimation(
     size: Dp = 64.dp,
     color: Color = MaterialTheme.colorScheme.primary
 ) {
-    val transition = rememberInfiniteTransition(label = "EmuCoreCLoading")
     // One master clock in seconds; every part derives its motion from it.
-    val clock = transition.animateFloat(
+    val clock = if (AppMotion.off) rememberWaitingClock(12f) else rememberInfiniteTransition(label = "EmuCoreCLoading").animateFloat(
         initialValue = 0f,
         targetValue = 12f,
         animationSpec = infiniteRepeatable(tween(12_000, easing = LinearEasing), RepeatMode.Restart),

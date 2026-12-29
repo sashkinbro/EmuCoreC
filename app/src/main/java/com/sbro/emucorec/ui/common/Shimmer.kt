@@ -3,6 +3,7 @@
 
 package com.sbro.emucorec.ui.common
 
+import com.sbro.emucorec.core.AppMotion
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -30,7 +31,7 @@ fun Modifier.shimmer(
         initialValue = -800f,
         targetValue = 1600f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1500, easing = LinearEasing),
+            animation = tween(AppMotion.loopMillis(1500), easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "shimmerTranslate"

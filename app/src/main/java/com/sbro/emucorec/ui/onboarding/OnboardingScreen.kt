@@ -8,6 +8,8 @@ package com.sbro.emucorec.ui.onboarding
 import com.sbro.emucorec.ui.common.tvChosen
 import com.sbro.emucorec.tv.LocalTvFilePicker
 import com.sbro.emucorec.tv.TvFilePurpose
+import com.sbro.emucorec.core.motionPageFling
+import com.sbro.emucorec.core.AppMotion
 import com.sbro.emucorec.core.TvUiMetrics
 import com.sbro.emucorec.core.LocalTvUiEnvironment
 import android.net.Uri
@@ -70,12 +72,12 @@ import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import com.sbro.emucorec.ui.theme.style.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import com.sbro.emucorec.ui.theme.style.CircularProgressIndicator
 import com.sbro.emucorec.ui.theme.style.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import com.sbro.emucorec.ui.theme.style.LinearProgressIndicator
 import com.sbro.emucorec.ui.theme.style.OutlinedButton
 import com.sbro.emucorec.ui.theme.style.Surface
 import androidx.compose.material3.Text
@@ -268,7 +270,7 @@ fun OnboardingScreen(
         if (isCompleting || !canComplete) return@rememberDebouncedClick
         isCompleting = true
         scope.launch {
-            delay(280)
+            delay((280 * AppMotion.scaleFactor).toLong())
             viewModel.completeOnboarding()
             onComplete()
         }
@@ -290,25 +292,25 @@ fun OnboardingScreen(
     val orbOneOffsetX by backgroundMotion.animateFloat(
         initialValue = -18f,
         targetValue = 42f,
-        animationSpec = infiniteRepeatable(animation = tween(5200), repeatMode = RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(animation = tween(AppMotion.loopMillis(5200)), repeatMode = RepeatMode.Reverse),
         label = "orb-one-offset-x"
     )
     val orbOneOffsetY by backgroundMotion.animateFloat(
         initialValue = -12f,
         targetValue = 34f,
-        animationSpec = infiniteRepeatable(animation = tween(6100), repeatMode = RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(animation = tween(AppMotion.loopMillis(6100)), repeatMode = RepeatMode.Reverse),
         label = "orb-one-offset-y"
     )
     val orbTwoOffsetX by backgroundMotion.animateFloat(
         initialValue = 20f,
         targetValue = -56f,
-        animationSpec = infiniteRepeatable(animation = tween(6800), repeatMode = RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(animation = tween(AppMotion.loopMillis(6800)), repeatMode = RepeatMode.Reverse),
         label = "orb-two-offset-x"
     )
     val orbTwoOffsetY by backgroundMotion.animateFloat(
         initialValue = 0f,
         targetValue = 58f,
-        animationSpec = infiniteRepeatable(animation = tween(5600), repeatMode = RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(animation = tween(AppMotion.loopMillis(5600)), repeatMode = RepeatMode.Reverse),
         label = "orb-two-offset-y"
     )
 
@@ -501,7 +503,7 @@ fun OnboardingScreen(
                         .fillMaxSize()
                         .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal))
                 ) {
-                    HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
+                    HorizontalPager(state = pagerState, flingBehavior = motionPageFling(pagerState), modifier = Modifier.fillMaxSize()) { page ->
                         val scene = when (page) {
                             0 -> OnboardingScene.Console
                             1 -> OnboardingScene.Games
@@ -601,6 +603,7 @@ fun OnboardingScreen(
                 Column(modifier = Modifier.fillMaxSize()) {
                     HorizontalPager(
                         state = pagerState,
+                        flingBehavior = motionPageFling(pagerState),
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f)
@@ -1234,7 +1237,7 @@ private fun FirmwareInfoButton(onClick: () -> Unit) {
         initialValue = 1f,
         targetValue = 1.08f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1200),
+            animation = tween(AppMotion.loopMillis(1200)),
             repeatMode = RepeatMode.Reverse
         ),
         label = "firmware-info-scale"
@@ -1243,7 +1246,7 @@ private fun FirmwareInfoButton(onClick: () -> Unit) {
         initialValue = 0.10f,
         targetValue = 0.22f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1200),
+            animation = tween(AppMotion.loopMillis(1200)),
             repeatMode = RepeatMode.Reverse
         ),
         label = "firmware-info-alpha"

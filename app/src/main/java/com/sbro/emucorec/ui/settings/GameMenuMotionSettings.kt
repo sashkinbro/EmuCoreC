@@ -3,6 +3,8 @@
 
 package com.sbro.emucorec.ui.settings
 
+import com.sbro.emucorec.core.MotionKind
+import com.sbro.emucorec.core.AppMotion
 import com.sbro.emucorec.ui.common.tvFocusFrame
 import com.sbro.emucorec.ui.common.tvFocusGroup
 import com.sbro.emucorec.ui.common.tvChosen
@@ -121,9 +123,9 @@ private fun MotionPreview(spec: GameMenuMotionSpec, label: String, selected: Boo
     LaunchedEffect(spec, selected) {
         while (selected) {
             open = false
-            delay(900)
+            delay(500 + (400 * AppMotion.total(MotionKind.GAME_MENU)).toLong())
             open = true
-            delay(1500)
+            delay(1000 + (500 * AppMotion.total(MotionKind.GAME_MENU)).toLong())
         }
         open = true
     }

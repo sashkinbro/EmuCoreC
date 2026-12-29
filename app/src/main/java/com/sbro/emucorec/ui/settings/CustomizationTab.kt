@@ -3,6 +3,10 @@
 
 package com.sbro.emucorec.ui.settings
 
+import kotlin.math.roundToInt
+import androidx.compose.material.icons.rounded.Speed
+import com.sbro.emucorec.core.MotionKind
+import com.sbro.emucorec.core.AnimationSpeeds
 import com.sbro.emucorec.ui.common.sliderHelp
 import com.sbro.emucorec.ui.common.tvChosen
 import com.sbro.emucorec.ui.common.sliderGroup
@@ -134,6 +138,7 @@ internal fun customizationBlocks(
             icon = Icons.Rounded.Restore
         )
     }
+    val speeds by viewModel.animationSpeeds.collectAsState()
     return settingsBlocks {
         block("preview") {
             CustomizationPreview(settings)
@@ -334,6 +339,65 @@ internal fun customizationBlocks(
                 InterfaceScaleSlider(settings.interfaceScalePercent, viewModel::updateInterfaceScalePercent)
             }
         }
+        block(
+            "animations",
+            searchAs(R.string.settings_animation_speed, R.string.settings_animation_speed_help),
+            searchAs(
+                R.string.settings_animation_separate, R.string.settings_animation_screens, R.string.settings_animation_pages,
+                R.string.settings_animation_windows, R.string.settings_animation_game_menu, R.string.settings_animation_decorations
+            ),
+            name = R.string.settings_animations_section
+        ) {
+            SectionCard(
+                title = stringResource(R.string.settings_animations_section),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)
+            ) {
+                val names = listOf(
+                    R.string.settings_animation_off, R.string.settings_animation_very_fast, R.string.settings_animation_fast,
+                    R.string.settings_animation_normal, R.string.settings_animation_slow, R.string.settings_animation_very_slow
+                )
+                SettingChoiceRow(
+                    title = stringResource(R.string.settings_animation_speed),
+                    description = stringResource(R.string.settings_animation_speed_help),
+                    onResetDefault = { viewModel.setAnimationSpeed(AnimationSpeeds.NORMAL) }
+                ) {
+                    AnimationSpeeds.PRESETS.forEachIndexed { index, preset ->
+                        FontChip(
+                            selected = speeds.all == preset,
+                            label = stringResource(names[index]),
+                            onClick = { viewModel.setAnimationSpeed(preset) }
+                        )
+                    }
+                }
+                val changed = MotionKind.entries.count { speeds.of(it) != AnimationSpeeds.NORMAL }
+                FoldingListCard(
+                    key = "animation-separate",
+                    icon = Icons.Rounded.Speed,
+                    title = stringResource(R.string.settings_animation_separate),
+                    summary = if (changed == 0) stringResource(R.string.settings_animation_separate_none)
+                    else stringResource(R.string.settings_animation_separate_changed, changed)
+                ) {
+                    val off = stringResource(R.string.settings_animation_off)
+                    MotionKind.entries.forEach { kind ->
+                        val speed = speeds.of(kind)
+                        SettingSliderRow(
+                            title = stringResource(kind.title),
+                            description = stringResource(kind.help),
+                            valueText = if (speed == 0f) off else "${formatTimes(speed)}x",
+                            onResetDefault = { viewModel.setAnimationSpeed(kind, AnimationSpeeds.NORMAL) }
+                        ) {
+                            SyncedSlider(
+                                colors = appSliderColors(),
+                                value = speed,
+                                onValueChange = { viewModel.setAnimationSpeed(kind, it) },
+                                valueRange = 0f..AnimationSpeeds.MAX,
+                                steps = 11
+                            )
+                        }
+                    }
+                }
+            }
+        }
         block("reset", searchAs(R.string.customization_reset, R.string.customization_reset_description), name = R.string.customization_reset_section) {
             SectionCard(
                 title = stringResource(R.string.customization_reset_section),
@@ -349,6 +413,28 @@ internal fun customizationBlocks(
         }
     }
 }
+
+private val MotionKind.title: Int
+    get() = when (this) {
+        MotionKind.SCREENS -> R.string.settings_animation_screens
+        MotionKind.PAGES -> R.string.settings_animation_pages
+        MotionKind.WINDOWS -> R.string.settings_animation_windows
+        MotionKind.GAME_MENU -> R.string.settings_animation_game_menu
+        MotionKind.DECORATIONS -> R.string.settings_animation_decorations
+    }
+
+private val MotionKind.help: Int
+    get() = when (this) {
+        MotionKind.SCREENS -> R.string.settings_animation_screens_help
+        MotionKind.PAGES -> R.string.settings_animation_pages_help
+        MotionKind.WINDOWS -> R.string.settings_animation_windows_help
+        MotionKind.GAME_MENU -> R.string.settings_animation_game_menu_help
+        MotionKind.DECORATIONS -> R.string.settings_animation_decorations_help
+    }
+
+/** 0.5, 1, 1.25: the number without the zeros a float would carry. */
+private fun formatTimes(value: Float): String =
+    ((value * 100).roundToInt() / 100.0).toBigDecimal().stripTrailingZeros().toPlainString()
 
 @Composable
 private fun CustomizationHelpText(text: String) {

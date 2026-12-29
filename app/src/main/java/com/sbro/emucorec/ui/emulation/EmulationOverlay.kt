@@ -8,6 +8,9 @@ package com.sbro.emucorec.ui.emulation
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import com.sbro.emucorec.core.motionDelay
+import com.sbro.emucorec.core.MotionKind
+import com.sbro.emucorec.core.AppMotion
 import com.sbro.emucorec.core.InterfaceScale
 import com.sbro.emucorec.core.inOwnSize
 import com.sbro.emucorec.core.ownSizeDensity
@@ -923,8 +926,8 @@ fun EmulationOverlayHost(
 
         AnimatedVisibility(
             visible = showQuickBar && !controlsEditMode && menuButtonVisible && touchSettings,
-            enter = fadeIn(tween(180)),
-            exit = fadeOut(tween(140)),
+            enter = fadeIn(tween(AppMotion.millis(MotionKind.GAME_MENU, 180))),
+            exit = fadeOut(tween(AppMotion.millis(MotionKind.GAME_MENU, 140))),
             modifier = Modifier.align(Alignment.TopCenter)
         ) {
             EmulationQuickBar(
@@ -962,7 +965,7 @@ fun EmulationOverlayHost(
             val surface = secondDisplaySession.gameplaySurface ?: activity.emulationSurface()
             saveStateScope.launch {
                 // Let the dock fade first; PixelCopy only reads the game surface.
-                kotlinx.coroutines.delay(160)
+                motionDelay(MotionKind.GAME_MENU, 160)
                 val saved = captureGameScreenshot(activity, surface, gameTitle)
                 Toast.makeText(activity, if (saved) screenshotSaved else screenshotFailed, Toast.LENGTH_SHORT).show()
             }
@@ -1017,8 +1020,8 @@ fun EmulationOverlayHost(
         }
         AnimatedVisibility(
             visible = gameMenuEdgeHandle && touchSettings && !menuOpen && !controlsEditMode && !activity.preparingGame,
-            enter = fadeIn(tween(220)),
-            exit = fadeOut(tween(140)),
+            enter = fadeIn(tween(AppMotion.millis(MotionKind.GAME_MENU, 220))),
+            exit = fadeOut(tween(AppMotion.millis(MotionKind.GAME_MENU, 140))),
             modifier = Modifier.fillMaxSize()
         ) {
             GameMenuEdgeHandleHost(

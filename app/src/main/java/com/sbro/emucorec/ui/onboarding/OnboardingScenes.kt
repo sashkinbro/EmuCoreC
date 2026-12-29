@@ -3,6 +3,7 @@
 
 package com.sbro.emucorec.ui.onboarding
 
+import com.sbro.emucorec.core.runDecorationClock
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
@@ -28,7 +29,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -65,10 +65,7 @@ internal fun OnboardingSceneCard(
 ) {
     var time by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(scene) {
-        val start = withFrameNanos { it }
-        while (true) {
-            withFrameNanos { now -> time = (now - start) / 1_000_000_000f }
-        }
+        runDecorationClock { _, seconds -> time = seconds }
     }
     val primary = MaterialTheme.colorScheme.primary.toArgb()
     val tertiary = MaterialTheme.colorScheme.tertiary.toArgb()

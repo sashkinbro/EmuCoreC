@@ -5,7 +5,7 @@ package com.sbro.emucorec.ui.onboarding
 
 import androidx.compose.material.icons.rounded.CloudDownload
 import com.sbro.emucorec.core.FirmwareKind
-import androidx.compose.material3.LinearProgressIndicator
+import com.sbro.emucorec.ui.theme.style.LinearProgressIndicator
 import androidx.compose.material.icons.rounded.SdStorage
 import androidx.compose.ui.text.style.TextAlign
 import com.sbro.emucorec.core.Ps3StorageLocation

@@ -3,6 +3,7 @@
 
 package com.sbro.emucorec.core.ps3
 
+import com.sbro.emucorec.core.AppMotion
 import android.content.Context
 import android.content.res.Configuration
 import com.sbro.emucorec.core.InterfaceScale
@@ -148,6 +149,8 @@ class Emulator : AppCompatActivity(), InputManager.InputDeviceListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         super.onCreate(savedInstanceState)
+        // The game's window has an older theme than the app's, so at the usual speed its dialogs are left as they are.
+        if (AppMotion.speeds.all * AppMotion.speeds.windows !in 0.9f..1.25f) AppMotion.applyToDialogs(this)
 
         // A firmware install can initialize the native core before any game has started.
         if (Ps3Runtime.hasRequestedGameBoot) Ps3Runtime.stop()

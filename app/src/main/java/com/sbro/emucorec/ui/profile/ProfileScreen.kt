@@ -89,7 +89,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import com.sbro.emucorec.ui.theme.style.Button
-import androidx.compose.material3.CircularProgressIndicator
+import com.sbro.emucorec.ui.theme.style.CircularProgressIndicator
 import com.sbro.emucorec.ui.common.AppMenu
 import com.sbro.emucorec.ui.common.AppMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -97,8 +97,8 @@ import com.sbro.emucorec.ui.theme.style.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.sbro.emucorec.ui.theme.style.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import com.sbro.emucorec.ui.theme.style.LinearProgressIndicator
 import com.sbro.emucorec.ui.theme.style.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import com.sbro.emucorec.ui.theme.style.Surface

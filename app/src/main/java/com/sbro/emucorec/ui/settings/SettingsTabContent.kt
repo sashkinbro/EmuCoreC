@@ -3,6 +3,7 @@
 
 package com.sbro.emucorec.ui.settings
 
+import com.sbro.emucorec.ui.theme.style.LinearProgressIndicator
 import com.sbro.emucorec.core.DisplayResolution
 import com.sbro.emucorec.core.LocalTvUiEnvironment
 import androidx.compose.ui.focus.focusRequester
@@ -52,10 +53,10 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.StayCurrentPortrait
 import com.sbro.emucorec.ui.theme.style.Button
 import com.sbro.emucorec.ui.common.AppAlertDialog as AlertDialog
+import com.sbro.emucorec.ui.theme.style.CircularProgressIndicator
 import com.sbro.emucorec.ui.theme.style.FilterChip
 import androidx.compose.material3.Icon
 import com.sbro.emucorec.ui.theme.style.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.sbro.emucorec.ui.theme.style.Surface
 import com.sbro.emucorec.ui.theme.style.Switch

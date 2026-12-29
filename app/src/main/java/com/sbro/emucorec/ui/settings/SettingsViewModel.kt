@@ -4,6 +4,8 @@
 package com.sbro.emucorec.ui.settings
 
 import com.sbro.emucorec.data.DrawerItemId
+import com.sbro.emucorec.core.MotionKind
+import com.sbro.emucorec.core.AnimationSpeeds
 import android.app.Application
 import android.net.Uri
 import android.util.Log
@@ -351,6 +353,18 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     fun updateInterfaceScalePercent(value: Int) {
         customizationPreferences.setInterfaceScalePercent(value)
+    }
+
+    // Apart from the big state: only the rows that set it read it.
+    val animationSpeeds: StateFlow<AnimationSpeeds> = customizationPreferences.animationSpeeds
+
+    /** One speed for everything, which drops the separate ones. */
+    fun setAnimationSpeed(scale: Float) {
+        customizationPreferences.setAnimationSpeeds(AnimationSpeeds(all = scale))
+    }
+
+    fun setAnimationSpeed(kind: MotionKind, scale: Float) {
+        customizationPreferences.setAnimationSpeeds(animationSpeeds.value.with(kind, scale))
     }
 
     fun updateAppFont(font: AppFont) {
