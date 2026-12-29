@@ -669,6 +669,9 @@ fun OnboardingScreen(
     }
 }
 
+/** What is still to be done before the first game. */
+private val RequiredStatusColor = Color(0xFFD98200)
+
 /** From this smallest width on, a device is a tablet: it keeps the one-column pages in landscape too. */
 private const val TabletSmallestWidthDp = 600
 
@@ -867,7 +870,7 @@ private fun OnboardingSetupContent(
             } else {
                 stringResource(R.string.onboarding_permission_storage_grant)
             },
-            statusColor = if (hasStoragePermission) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+            statusColor = if (hasStoragePermission) MaterialTheme.colorScheme.tertiary else RequiredStatusColor,
             onClick = {
                 if (!hasStoragePermission) {
                     requestStoragePermission()
@@ -886,7 +889,7 @@ private fun OnboardingSetupContent(
             } else {
                 stringResource(R.string.onboarding_status_install_firmware)
             },
-            statusColor = if (firmwareInstalled) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+            statusColor = if (firmwareInstalled) MaterialTheme.colorScheme.tertiary else RequiredStatusColor,
             onClick = {
                 firmwareInfoVisible = false
                 if (!hasStoragePermission) {
@@ -922,7 +925,7 @@ private fun OnboardingSetupContent(
             } else {
                 stringResource(R.string.onboarding_status_choose_folder)
             },
-            statusColor = if (displayFolderName != null) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+            statusColor = if (displayFolderName != null) MaterialTheme.colorScheme.tertiary else RequiredStatusColor,
             onClick = onPickGamesFolder
         )
 
@@ -1147,9 +1150,7 @@ private fun SetupCard(
                     Text(
                         text = description,
                         style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 21.sp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 3,
-                        overflow = TextOverflow.Ellipsis
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
