@@ -2596,4 +2596,5 @@
     <string name="settings_search_no_results_hint">جرّب كلمة أقصر أو اسمًا آخر للخيار.</string>
     <string name="play_time_duration_hours_minutes">%1$d س %2$d د</string>
     <string name="play_time_duration_minutes_seconds">%1$d د %2$d ث</string>
+    <string name="game_menu_case">الهيكل</string>
 </resources>

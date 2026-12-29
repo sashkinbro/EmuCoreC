@@ -2724,4 +2724,5 @@ Required for Demon\'s Souls.</string>
     <string name="settings_search_no_results_hint">Try a shorter word or another name for the option.</string>
     <string name="play_time_duration_hours_minutes">%1$dh %2$dm</string>
     <string name="play_time_duration_minutes_seconds">%1$dm %2$ds</string>
+    <string name="game_menu_case">Case</string>
 </resources>

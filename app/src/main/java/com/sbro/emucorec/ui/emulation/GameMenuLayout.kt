@@ -59,6 +59,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.sbro.emucorec.R
+import com.sbro.emucorec.ui.common.WholeWords
 import com.sbro.emucorec.data.GameMenuLayoutStyle
 import com.sbro.emucorec.ui.theme.neon.neonShape
 import com.sbro.emucorec.ui.theme.neon.neonShapeCorners
@@ -712,6 +713,8 @@ internal fun GameMenuButton(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = text,
+                    // A narrow button makes the letters smaller rather than breaking a word in two.
+                    autoSize = WholeWords(MaterialTheme.typography.bodyMedium.fontSize),
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold),
                     color = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
                 )

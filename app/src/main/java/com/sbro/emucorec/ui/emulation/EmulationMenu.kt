@@ -1479,18 +1479,36 @@ private fun MenuHeader(
         gameId.ifBlank { stringResource(R.string.emulation_menu_unknown_game) }
     }
     val palette = emulationMenuPalette()
+    val tv = LocalTvUiEnvironment.current.enabled
+    val sessionPill: @Composable () -> Unit = {
+        Surface(
+            shape = neonPillShape(),
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
+        ) {
+            Text(
+                text = stringResource(R.string.emulation_play_time_badge, formatPlayDuration(sessionElapsedMs)),
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+            )
+        }
+    }
     Surface(
         shape = neonShape(22.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f),
         contentColor = palette.textPrimary,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
     ) {
-        Row(
+        Column(
             modifier = Modifier.fillMaxWidth()
                 .background(Brush.horizontalGradient(listOf(
                     MaterialTheme.colorScheme.primary.copy(alpha = 0.14f), MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
                 )))
                 .padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+        Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -1538,21 +1556,19 @@ private fun MenuHeader(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth()
                 )
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    Surface(
-                        shape = neonPillShape(),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
-                    ) {
-                        Text(
-                            text = stringResource(R.string.emulation_play_time_badge, formatPlayDuration(sessionElapsedMs)),
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                        )
+                if (tv) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        sessionPill()
                     }
                 }
             }
+        }
+        // The device under the game, the time played at the lower right.
+        if (!tv) {
+            DeviceHealthBadges {
+                sessionPill()
+            }
+        }
         }
     }
 }

@@ -2591,4 +2591,5 @@
     <string name="settings_search_no_results_hint">Prueba con una palabra más corta u otro nombre de la opción.</string>
     <string name="play_time_duration_hours_minutes">%1$d h %2$d min</string>
     <string name="play_time_duration_minutes_seconds">%1$d min %2$d s</string>
+    <string name="game_menu_case">Carcasa</string>
 </resources>
