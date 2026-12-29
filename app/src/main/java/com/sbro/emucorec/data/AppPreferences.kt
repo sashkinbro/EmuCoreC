@@ -271,7 +271,6 @@ class AppPreferences(context: Context) {
             awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
         }.distinctUntilChanged()
 
-    /** The settings as tabs (0) or as a list of sections (1). */
     /** The options of the settings that were last found by the search, newest first. */
     var settingsFound: List<String>
         get() = prefs.getString(KEY_SETTINGS_FOUND, null).orEmpty().split('\n').filter { it.isNotEmpty() }
@@ -279,6 +278,7 @@ class AppPreferences(context: Context) {
             if (value.isEmpty()) remove(KEY_SETTINGS_FOUND) else putString(KEY_SETTINGS_FOUND, value.joinToString("\n"))
         }
 
+    /** The settings as tabs (0) or as a list of sections (1). */
     var settingsLook: Int
         get() = prefs.getInt(KEY_SETTINGS_LOOK, 0)
         set(value) = prefs.edit { putInt(KEY_SETTINGS_LOOK, value) }
