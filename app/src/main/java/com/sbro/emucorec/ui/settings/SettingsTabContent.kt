@@ -329,7 +329,7 @@ private fun graphicsBlocks(
                     }
                 }
             }
-            row("driver-note") {
+            if (customDriversSupported) row("driver-note") {
                 Text(
                     text = stringResource(R.string.settings_gpu_driver_manager_subtitle),
                     style = MaterialTheme.typography.bodySmall,

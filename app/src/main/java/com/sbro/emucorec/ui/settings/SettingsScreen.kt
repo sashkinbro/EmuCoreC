@@ -885,7 +885,7 @@ fun SettingChoiceRow(
     val resetToastMessage = stringResource(R.string.settings_reset_toast, title)
     val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
 
-    NameAndChoices(8.dp, Modifier.settingsJumpAnchor(title)) {
+    NameAndChoices(8.dp, Modifier.settingsJumpAnchor(title, (-8).dp)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -943,7 +943,7 @@ fun SettingSliderRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp)
-            .settingsJumpAnchor(title)
+            .settingsJumpAnchor(title, (-8).dp)
             .sliderCardFocus(sliderFocus)
             .combinedClickable(
                 interactionSource = interactionSource,
