@@ -3,6 +3,7 @@
 
 package com.sbro.emucorec.ui.settings
 
+import com.sbro.emucorec.data.DrawerItemId
 import android.app.Application
 import android.net.Uri
 import android.util.Log
@@ -373,6 +374,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     fun updateDrawerVisualStyle(style: DrawerVisualStyle) {
         customizationPreferences.setDrawerVisualStyle(style)
+    }
+
+    fun setDrawerItemVisible(item: DrawerItemId, visible: Boolean) {
+        customizationPreferences.setDrawerItemVisible(item, visible)
+    }
+
+    fun swapDrawerItems(item: DrawerItemId, other: DrawerItemId) {
+        customizationPreferences.swapDrawerItems(item, other)
     }
 
     fun importCustomizationBackground(uri: Uri, onComplete: (Result<Unit>) -> Unit) {

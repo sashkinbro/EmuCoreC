@@ -2587,4 +2587,8 @@
     <string name="play_time_duration_hours_minutes">%1$d Std. %2$d Min.</string>
     <string name="play_time_duration_minutes_seconds">%1$d Min. %2$d Sek.</string>
     <string name="game_menu_case">Gehäuse</string>
+    <string name="settings_customization_drawer_summary">Wähle, welche Einträge im Seitenmenü erscheinen.</string>
+    <string name="settings_customization_drawer_required_note">„Bibliothek“ und „Einstellungen“ sind immer verfügbar, damit du dich nicht aussperrst.</string>
+    <string name="settings_move_up">Nach oben</string>
+    <string name="settings_move_down">Nach unten</string>
 </resources>

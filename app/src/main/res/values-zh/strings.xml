@@ -2586,4 +2586,8 @@
     <string name="play_time_duration_hours_minutes">%1$d 小时 %2$d 分</string>
     <string name="play_time_duration_minutes_seconds">%1$d 分 %2$d 秒</string>
     <string name="game_menu_case">机身</string>
+    <string name="settings_customization_drawer_summary">选择侧边菜单中显示的快捷入口。</string>
+    <string name="settings_customization_drawer_required_note">“游戏库”和“设置”始终显示，这样总能打开所需页面。</string>
+    <string name="settings_move_up">上移</string>
+    <string name="settings_move_down">下移</string>
 </resources>

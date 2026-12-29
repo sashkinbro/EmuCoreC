@@ -3,6 +3,8 @@
 
 package com.sbro.emucorec.core
 
+import com.sbro.emucorec.data.sanitizeDrawerItemOrder
+import com.sbro.emucorec.data.sanitizeHiddenDrawerItems
 import android.content.Context
 import android.net.Uri
 import com.sbro.emucorec.data.AppFont
@@ -48,6 +50,8 @@ class SettingsBackupRepository(
                     .put("touchControlPressEffect", current.touchControlPressEffect.name)
                     .put("gameMenuLayoutStyle", current.gameMenuLayoutStyle.name)
                     .put("drawerVisualStyle", current.drawerVisualStyle.name)
+                    .put("hiddenDrawerItems", current.hiddenDrawerItems.joinToString(",") { it.name })
+                    .put("drawerItemOrder", current.drawerItemOrder.joinToString(",") { it.name })
                     .putNullable("customFontPath", current.customFontPath)
                     .putNullable("backgroundPath", current.backgroundPath)
                     .putNullable("backgroundMimeType", current.backgroundMimeType),
@@ -133,6 +137,13 @@ class SettingsBackupRepository(
             customizationPreferences.setDrawerVisualStyle(
                 customization.optEnum("drawerVisualStyle", customizationPreferences.current.drawerVisualStyle),
             )
+            // Absent from older backups: the drawer stays as it is.
+            if (customization.has("hiddenDrawerItems")) {
+                customizationPreferences.setHiddenDrawerItems(sanitizeHiddenDrawerItems(customization.optString("hiddenDrawerItems")))
+            }
+            if (customization.has("drawerItemOrder")) {
+                customizationPreferences.setDrawerItemOrder(sanitizeDrawerItemOrder(customization.optString("drawerItemOrder")))
+            }
         }
 
         if (applyCore) {

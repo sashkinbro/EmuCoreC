@@ -2597,4 +2597,8 @@
     <string name="play_time_duration_hours_minutes">%1$d س %2$d د</string>
     <string name="play_time_duration_minutes_seconds">%1$d د %2$d ث</string>
     <string name="game_menu_case">الهيكل</string>
+    <string name="settings_customization_drawer_summary">اختر الاختصارات التي تظهر في القائمة الجانبية.</string>
+    <string name="settings_customization_drawer_required_note">«المكتبة» و«الإعدادات» ظاهرتان دائمًا كي لا تفقد طريق التنقل.</string>
+    <string name="settings_move_up">نقل لأعلى</string>
+    <string name="settings_move_down">نقل لأسفل</string>
 </resources>

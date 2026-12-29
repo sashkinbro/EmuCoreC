@@ -2593,4 +2593,8 @@
     <string name="play_time_duration_hours_minutes">%1$d ч %2$d мин</string>
     <string name="play_time_duration_minutes_seconds">%1$d мин %2$d с</string>
     <string name="game_menu_case">Корпус</string>
+    <string name="settings_customization_drawer_summary">Выберите, какие пункты показывать в боковом меню.</string>
+    <string name="settings_customization_drawer_required_note">«Библиотека» и «Настройки» доступны всегда, чтобы вы не потеряли доступ к разделам.</string>
+    <string name="settings_move_up">Переместить вверх</string>
+    <string name="settings_move_down">Переместить вниз</string>
 </resources>

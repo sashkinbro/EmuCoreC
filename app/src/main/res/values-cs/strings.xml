@@ -2584,4 +2584,8 @@
     <string name="play_time_duration_hours_minutes">%1$d h %2$d min</string>
     <string name="play_time_duration_minutes_seconds">%1$d min %2$d s</string>
     <string name="game_menu_case">Kryt</string>
+    <string name="settings_customization_drawer_summary">Zvolte, které položky se zobrazí v bočním menu.</string>
+    <string name="settings_customization_drawer_required_note">„Knihovna“ a „Nastavení“ jsou dostupné vždy, abyste neztratili přístup k ostatním sekcím.</string>
+    <string name="settings_move_up">Posunout nahoru</string>
+    <string name="settings_move_down">Posunout dolů</string>
 </resources>

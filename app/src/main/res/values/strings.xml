@@ -2725,4 +2725,8 @@ Required for Demon\'s Souls.</string>
     <string name="play_time_duration_hours_minutes">%1$dh %2$dm</string>
     <string name="play_time_duration_minutes_seconds">%1$dm %2$ds</string>
     <string name="game_menu_case">Case</string>
+    <string name="settings_customization_drawer_summary">Choose which shortcuts appear in the navigation drawer.</string>
+    <string name="settings_customization_drawer_required_note">Library and Settings are always available so navigation cannot become locked.</string>
+    <string name="settings_move_up">Move up</string>
+    <string name="settings_move_down">Move down</string>
 </resources>

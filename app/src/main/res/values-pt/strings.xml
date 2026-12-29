@@ -2588,4 +2588,8 @@
     <string name="play_time_duration_hours_minutes">%1$d h %2$d min</string>
     <string name="play_time_duration_minutes_seconds">%1$d min %2$d s</string>
     <string name="game_menu_case">Carcaça</string>
+    <string name="settings_customization_drawer_summary">Escolha quais seções aparecem no menu lateral.</string>
+    <string name="settings_customization_drawer_required_note">A biblioteca e as configurações do aplicativo estão sempre disponíveis, para que você possa voltar a tudo.</string>
+    <string name="settings_move_up">Mover para cima</string>
+    <string name="settings_move_down">Mover para baixo</string>
 </resources>

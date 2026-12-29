@@ -2586,4 +2586,8 @@
     <string name="play_time_duration_hours_minutes">%1$d godz. %2$d min</string>
     <string name="play_time_duration_minutes_seconds">%1$d min %2$d s</string>
     <string name="game_menu_case">Obudowa</string>
+    <string name="settings_customization_drawer_summary">Wybierz, które pozycje pokazywać w menu bocznym.</string>
+    <string name="settings_customization_drawer_required_note">„Biblioteka” i „Ustawienia” są zawsze dostępne, aby nie stracić dostępu do pozostałych sekcji.</string>
+    <string name="settings_move_up">Przesuń w górę</string>
+    <string name="settings_move_down">Przesuń w dół</string>
 </resources>

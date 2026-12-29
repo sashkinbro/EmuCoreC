@@ -2588,4 +2588,8 @@
     <string name="play_time_duration_hours_minutes">%1$d h %2$d min</string>
     <string name="play_time_duration_minutes_seconds">%1$d min %2$d s</string>
     <string name="game_menu_case">Scocca</string>
+    <string name="settings_customization_drawer_summary">Scegli quali sezioni mostrare nel menu laterale.</string>
+    <string name="settings_customization_drawer_required_note">La libreria e le impostazioni dell\'app sono sempre disponibili, così puoi sempre tornare a tutto.</string>
+    <string name="settings_move_up">Sposta su</string>
+    <string name="settings_move_down">Sposta giù</string>
 </resources>

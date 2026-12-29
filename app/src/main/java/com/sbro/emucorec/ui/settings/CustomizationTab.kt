@@ -240,11 +240,30 @@ internal fun customizationBlocks(
                 )
                 StoreEntryButton(tab = "controls")
         }
-        block("drawer-style", searchAs(R.string.settings_customization_drawer_style, R.string.settings_customization_drawer_help), name = R.string.settings_customization_drawer_section) {
+        block(
+            "drawer-style",
+            searchAs(R.string.settings_customization_drawer_style, R.string.settings_customization_drawer_help),
+            searchAs(
+                R.string.settings_customization_drawer_section, R.string.nav_library, R.string.nav_ps3_mode, R.string.nav_setup,
+                R.string.nav_catalog, R.string.hub_title, R.string.nav_achievements, R.string.nav_profile, R.string.discord_title,
+                R.string.shell_launch_system_menu, R.string.shell_install_content, R.string.nav_game_manager,
+                R.string.nav_play_time, R.string.nav_save_manager, R.string.nav_save_states, R.string.nav_patches,
+                R.string.nav_settings, R.string.projects_title, R.string.feedback_title,
+                R.string.settings_customization_drawer_summary
+            ),
+            name = R.string.settings_customization_drawer_section
+        ) {
             DrawerStyleSection(
                 selected = settings.drawerVisualStyle,
                 onSelected = viewModel::updateDrawerVisualStyle
-            )
+            ) {
+                DrawerItemsEditor(
+                    hidden = settings.hiddenDrawerItems,
+                    order = settings.drawerItemOrder,
+                    onVisibleChange = viewModel::setDrawerItemVisible,
+                    onSwap = viewModel::swapDrawerItems
+                )
+            }
         }
         block("menu-style", searchAs(R.string.settings_game_menu_tab, R.string.settings_game_menu_layout_help), name = R.string.settings_game_menu_tab) {
             GameMenuStyleSection(

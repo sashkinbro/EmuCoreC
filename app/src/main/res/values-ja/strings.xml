@@ -2580,4 +2580,8 @@
     <string name="play_time_duration_hours_minutes">%1$d時間%2$d分</string>
     <string name="play_time_duration_minutes_seconds">%1$d分%2$d秒</string>
     <string name="game_menu_case">本体</string>
+    <string name="settings_customization_drawer_summary">サイドメニューに表示する項目を選びます。</string>
+    <string name="settings_customization_drawer_required_note">「ライブラリ」と「設定」は常に表示されるので、画面を開けなくなることはありません。</string>
+    <string name="settings_move_up">上へ移動</string>
+    <string name="settings_move_down">下へ移動</string>
 </resources>

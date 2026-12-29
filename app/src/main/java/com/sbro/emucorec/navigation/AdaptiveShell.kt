@@ -3,6 +3,9 @@
 
 package com.sbro.emucorec.navigation
 
+import com.sbro.emucorec.data.DrawerItemId
+import com.sbro.emucorec.data.DrawerGroupId
+import androidx.compose.runtime.key
 import com.sbro.emucorec.core.LocalTvUiEnvironment
 import com.sbro.emucorec.tv.TvMenuItem
 import com.sbro.emucorec.tv.TvMenuSection
@@ -138,53 +141,50 @@ fun AdaptiveShell(
     if (LocalTvUiEnvironment.current.enabled) {
         val resetAllSettings = LocalResetAllSettings.current
         var showResetDialog by remember { mutableStateOf(false) }
-        fun item(icon: ImageVector, label: String, destination: PrimaryDestination?, onClick: (() -> Unit)?) =
-            onClick?.let { TvMenuItem(icon, label, selected = destination == selected, onClick = it) }
+        val customization = LocalCustomizationSettings.current
+        val actions = mapOf(
+            DrawerItemId.LIBRARY to onNavigateLibrary,
+            DrawerItemId.SETUP to onNavigateSetup,
+            DrawerItemId.CATALOG_SEARCH to onNavigateSearch,
+            DrawerItemId.HUB to onNavigateHub,
+            DrawerItemId.ACHIEVEMENTS to onNavigateAchievements,
+            DrawerItemId.PROFILE to onNavigateProfile,
+            DrawerItemId.DISCORD to onNavigateDiscord,
+            DrawerItemId.SYSTEM_MENU to onLaunchSystemMenu,
+            DrawerItemId.INSTALL_CONTENT to onInstallContent,
+            DrawerItemId.REFRESH_LIBRARY to onRefreshLibrary,
+            DrawerItemId.GAME_MANAGER to onNavigateGameManager,
+            DrawerItemId.PLAY_TIME to onNavigatePlayTime,
+            DrawerItemId.SAVE_DATA to onNavigateSaveData,
+            DrawerItemId.SAVE_STATES to onNavigateSaveStates,
+            DrawerItemId.PATCHES to onNavigatePatches,
+            DrawerItemId.APP_SETTINGS to onNavigateSettings,
+            DrawerItemId.PROJECTS to onNavigateProjects,
+            DrawerItemId.FEEDBACK to onNavigateFeedback
+        )
+        @Composable
+        fun items(group: DrawerGroupId): List<TvMenuItem> =
+            group.shown(customization.drawerItemOrder, customization.hiddenDrawerItems, actions).map { (id, action) ->
+                TvMenuItem(drawerItemIcon(id), drawerItemLabel(id), selected = id.destination == selected, onClick = action)
+            }
         TvShell(
             sections = listOf(
+                TvMenuSection(stringResource(DrawerGroupId.QUICK.title), items(DrawerGroupId.QUICK)),
+                // A TV has the library's own actions and its files with the setup ones.
                 TvMenuSection(
-                    stringResource(R.string.shell_quick_actions),
-                    listOfNotNull(
-                        item(Icons.Rounded.Games, stringResource(R.string.nav_library), PrimaryDestination.Library, onNavigateLibrary),
-                        item(Icons.Rounded.SettingsEthernet, stringResource(R.string.nav_setup), PrimaryDestination.Setup, onNavigateSetup),
-                        item(Icons.Rounded.Search, stringResource(R.string.nav_catalog), PrimaryDestination.Search, onNavigateSearch),
-                        item(Icons.Rounded.Newspaper, stringResource(R.string.hub_title), PrimaryDestination.Hub, onNavigateHub),
-                        item(Icons.Rounded.EmojiEvents, stringResource(R.string.nav_achievements), PrimaryDestination.Achievements, onNavigateAchievements),
-                        item(Icons.Rounded.AccountCircle, stringResource(R.string.nav_profile), PrimaryDestination.Profile, onNavigateProfile),
-                        item(Icons.Rounded.Forum, stringResource(R.string.discord_title), PrimaryDestination.Discord, onNavigateDiscord)
-                    )
+                    stringResource(DrawerGroupId.SETUP.title),
+                    items(DrawerGroupId.SETUP) + items(DrawerGroupId.LIBRARY) + listOfNotNull(rememberTvFilesMenuItem())
                 ),
+                TvMenuSection(stringResource(DrawerGroupId.TOOLS.title), items(DrawerGroupId.TOOLS)),
                 TvMenuSection(
-                    stringResource(R.string.shell_setup_section),
-                    listOfNotNull(
-                        item(Icons.Rounded.Home, stringResource(R.string.shell_launch_system_menu), null, onLaunchSystemMenu),
-                        item(Icons.Rounded.Inventory2, stringResource(R.string.shell_install_content), null, onInstallContent),
-                        item(Icons.Rounded.Refresh, stringResource(R.string.library_refresh), null, onRefreshLibrary),
-                        rememberTvFilesMenuItem()
-                    )
-                ),
-                TvMenuSection(
-                    stringResource(R.string.shell_tools_section),
-                    listOfNotNull(
-                        item(Icons.Rounded.Tune, stringResource(R.string.nav_game_manager), PrimaryDestination.GameManager, onNavigateGameManager),
-                        item(Icons.Rounded.QueryStats, stringResource(R.string.nav_play_time), PrimaryDestination.PlayTime, onNavigatePlayTime),
-                        item(Icons.Rounded.Save, stringResource(R.string.nav_save_manager), PrimaryDestination.SaveData, onNavigateSaveData),
-                        item(Icons.Rounded.History, stringResource(R.string.nav_save_states), PrimaryDestination.SaveStates, onNavigateSaveStates),
-                        item(Icons.Rounded.Build, stringResource(R.string.nav_patches), PrimaryDestination.Patches, onNavigatePatches)
-                    )
-                ),
-                TvMenuSection(
-                    stringResource(R.string.shell_app_section),
-                    listOfNotNull(
-                        item(Icons.Rounded.Settings, stringResource(R.string.nav_settings), PrimaryDestination.Settings, onNavigateSettings),
-                        item(Icons.Rounded.Apps, stringResource(R.string.projects_title), PrimaryDestination.Projects, onNavigateProjects),
-                        item(Icons.Rounded.Feedback, stringResource(R.string.feedback_title), PrimaryDestination.Feedback, onNavigateFeedback),
+                    stringResource(DrawerGroupId.APP.title),
+                    items(DrawerGroupId.APP) + listOfNotNull(
                         resetAllSettings?.let {
                             TvMenuItem(Icons.Rounded.Restore, stringResource(R.string.settings_reset_all_action), destructive = true) { showResetDialog = true }
                         }
                     )
                 )
-            ),
+            ).filter { it.items.isNotEmpty() },
             menuEnabled = true,
             logo = R.drawable.ic_drawer_app,
             itemShape = neonShape(if (drawerVisualStyle == DrawerVisualStyle.COMPACT) 12.dp else 18.dp),
@@ -540,9 +540,31 @@ private fun SideNavigation(
             it()
         }
     }
-    val hasSetupActions = launchSystemMenu != null || installContent != null
-    val hasLibraryActions = refreshLibrary != null
-    val hasToolsActions = true
+    val customization = LocalCustomizationSettings.current
+    val actions = mapOf(
+        DrawerItemId.LIBRARY to navigateLibrary,
+        DrawerItemId.PS3_MODE to openPs3Mode,
+        DrawerItemId.SETUP to navigateSetup,
+        DrawerItemId.CATALOG_SEARCH to navigateSearch,
+        DrawerItemId.HUB to navigateHub,
+        DrawerItemId.ACHIEVEMENTS to navigateAchievements,
+        DrawerItemId.PROFILE to navigateProfile,
+        DrawerItemId.DISCORD to navigateDiscord,
+        DrawerItemId.SYSTEM_MENU to launchSystemMenu,
+        DrawerItemId.INSTALL_CONTENT to installContent,
+        DrawerItemId.REFRESH_LIBRARY to refreshLibrary,
+        DrawerItemId.GAME_MANAGER to navigateGameManager,
+        DrawerItemId.PLAY_TIME to navigatePlayTime,
+        DrawerItemId.SAVE_DATA to navigateSaveData,
+        DrawerItemId.SAVE_STATES to navigateSaveStates,
+        DrawerItemId.PATCHES to navigatePatches,
+        DrawerItemId.APP_SETTINGS to navigateSettings,
+        DrawerItemId.PROJECTS to navigateProjects,
+        DrawerItemId.FEEDBACK to navigateFeedback
+    )
+    val groups = DrawerGroupId.entries
+        .map { it to it.shown(customization.drawerItemOrder, customization.hiddenDrawerItems, actions) }
+        .filter { (_, items) -> items.isNotEmpty() }
 
     val content: @Composable () -> Unit = {
         Column(
@@ -577,153 +599,25 @@ private fun SideNavigation(
                         .padding(start = 14.dp)
                 )
             }
-            DrawerSectionTitle(stringResource(R.string.shell_quick_actions))
-            ShellItem(
-                icon = Icons.Rounded.Games,
-                label = stringResource(R.string.nav_library),
-                selected = selected == PrimaryDestination.Library,
-                onClick = navigateLibrary
-            )
-            if (openPs3Mode != null) {
-                ShellAction(
-                    icon = Icons.Rounded.VideogameAsset,
-                    label = stringResource(R.string.nav_ps3_mode),
-                    onClick = openPs3Mode
-                )
-            }
-            ShellItem(
-                icon = Icons.Rounded.SettingsEthernet,
-                label = stringResource(R.string.nav_setup),
-                selected = selected == PrimaryDestination.Setup,
-                onClick = navigateSetup
-            )
-            ShellItem(
-                icon = Icons.Rounded.Search,
-                label = stringResource(R.string.nav_catalog),
-                selected = selected == PrimaryDestination.Search,
-                onClick = navigateSearch
-            )
-            ShellItem(
-                icon = Icons.Rounded.Newspaper,
-                label = stringResource(R.string.hub_title),
-                selected = selected == PrimaryDestination.Hub,
-                onClick = navigateHub
-            )
-            ShellItem(
-                icon = Icons.Rounded.EmojiEvents,
-                label = stringResource(R.string.nav_achievements),
-                selected = selected == PrimaryDestination.Achievements,
-                onClick = navigateAchievements
-            )
-            ShellItem(
-                icon = Icons.Rounded.AccountCircle,
-                label = stringResource(R.string.nav_profile),
-                selected = selected == PrimaryDestination.Profile,
-                onClick = navigateProfile
-            )
-            ShellItem(
-                icon = Icons.Rounded.Forum,
-                label = stringResource(R.string.discord_title),
-                selected = selected == PrimaryDestination.Discord,
-                onClick = navigateDiscord
-            )
-
-            if (hasSetupActions) {
-                HorizontalDivider(
-                    thickness = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-                )
-                DrawerSectionTitle(stringResource(R.string.shell_setup_section))
-                if (launchSystemMenu != null) {
-                    ShellAction(
-                        icon = Icons.Rounded.Home,
-                        label = stringResource(R.string.shell_launch_system_menu),
-                        onClick = launchSystemMenu
+            groups.forEachIndexed { index, (group, items) ->
+                if (index > 0) {
+                    HorizontalDivider(
+                        thickness = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
                     )
                 }
-                if (installContent != null) {
-                    ShellAction(
-                        icon = Icons.Rounded.Inventory2,
-                        label = stringResource(R.string.shell_install_content),
-                        onClick = installContent
-                    )
+                DrawerSectionTitle(stringResource(group.title))
+                items.forEach { (id, action) ->
+                    key(id) {
+                        ShellItem(
+                            icon = drawerItemIcon(id),
+                            label = drawerItemLabel(id),
+                            selected = id.destination == selected,
+                            onClick = action
+                        )
+                    }
                 }
             }
-
-            if (hasLibraryActions) {
-                HorizontalDivider(
-                    thickness = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-                )
-                DrawerSectionTitle(stringResource(R.string.shell_library_section))
-                ShellAction(
-                    icon = Icons.Rounded.Refresh,
-                    label = stringResource(R.string.library_refresh),
-                    onClick = refreshLibrary
-                )
-            }
-
-            if (hasToolsActions) {
-                HorizontalDivider(
-                    thickness = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-                )
-                DrawerSectionTitle(stringResource(R.string.shell_tools_section))
-                ShellItem(
-                    icon = Icons.Rounded.Tune,
-                    label = stringResource(R.string.nav_game_manager),
-                    selected = selected == PrimaryDestination.GameManager,
-                    onClick = navigateGameManager
-                )
-                ShellItem(
-                    icon = Icons.Rounded.QueryStats,
-                    label = stringResource(R.string.nav_play_time),
-                    selected = selected == PrimaryDestination.PlayTime,
-                    onClick = navigatePlayTime
-                )
-                ShellItem(
-                    icon = Icons.Rounded.Save,
-                    label = stringResource(R.string.nav_save_manager),
-                    selected = selected == PrimaryDestination.SaveData,
-                    onClick = navigateSaveData
-                )
-                ShellItem(
-                    icon = Icons.Rounded.History,
-                    label = stringResource(R.string.nav_save_states),
-                    selected = selected == PrimaryDestination.SaveStates,
-                    onClick = navigateSaveStates
-                )
-                ShellItem(
-                    icon = Icons.Rounded.Build,
-                    label = stringResource(R.string.nav_patches),
-                    selected = selected == PrimaryDestination.Patches,
-                    onClick = navigatePatches
-                )
-            }
-
-            HorizontalDivider(
-                thickness = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-            )
-            DrawerSectionTitle(stringResource(R.string.shell_app_section))
-            ShellItem(
-                icon = Icons.Rounded.Settings,
-                label = stringResource(R.string.nav_settings),
-                selected = selected == PrimaryDestination.Settings,
-                onClick = navigateSettings
-            )
-            ShellItem(
-                icon = Icons.Rounded.Apps,
-                label = stringResource(R.string.projects_title),
-                selected = selected == PrimaryDestination.Projects,
-                onClick = navigateProjects
-            )
-            ShellItem(
-                icon = Icons.Rounded.Feedback,
-                label = stringResource(R.string.feedback_title),
-                selected = selected == PrimaryDestination.Feedback,
-                onClick = navigateFeedback
-            )
             if (resetAllSettings != null) {
                 ShellAction(
                     icon = Icons.Rounded.Restore,
@@ -779,6 +673,92 @@ private fun ShellAction(
 ) {
     ShellItem(icon = icon, label = label, selected = false, destructive = destructive, onClick = onClick)
 }
+
+/** What of a group is on the screen: not hidden, and with something to do here. */
+private fun DrawerGroupId.shown(
+    order: List<DrawerItemId>,
+    hidden: Set<DrawerItemId>,
+    actions: Map<DrawerItemId, (() -> Unit)?>
+): List<Pair<DrawerItemId, () -> Unit>> = ordered(order).mapNotNull { id ->
+    actions[id]?.takeIf { id.required || id !in hidden }?.let { id to it }
+}
+
+/** The page an item opens, lit in the drawer while it is on the screen; null for an action. */
+private val DrawerItemId.destination: PrimaryDestination?
+    get() = when (this) {
+        DrawerItemId.LIBRARY -> PrimaryDestination.Library
+        DrawerItemId.SETUP -> PrimaryDestination.Setup
+        DrawerItemId.CATALOG_SEARCH -> PrimaryDestination.Search
+        DrawerItemId.HUB -> PrimaryDestination.Hub
+        DrawerItemId.ACHIEVEMENTS -> PrimaryDestination.Achievements
+        DrawerItemId.PROFILE -> PrimaryDestination.Profile
+        DrawerItemId.DISCORD -> PrimaryDestination.Discord
+        DrawerItemId.GAME_MANAGER -> PrimaryDestination.GameManager
+        DrawerItemId.PLAY_TIME -> PrimaryDestination.PlayTime
+        DrawerItemId.SAVE_DATA -> PrimaryDestination.SaveData
+        DrawerItemId.SAVE_STATES -> PrimaryDestination.SaveStates
+        DrawerItemId.PATCHES -> PrimaryDestination.Patches
+        DrawerItemId.APP_SETTINGS -> PrimaryDestination.Settings
+        DrawerItemId.PROJECTS -> PrimaryDestination.Projects
+        DrawerItemId.FEEDBACK -> PrimaryDestination.Feedback
+        DrawerItemId.PS3_MODE, DrawerItemId.SYSTEM_MENU, DrawerItemId.INSTALL_CONTENT, DrawerItemId.REFRESH_LIBRARY -> null
+    }
+
+internal val DrawerGroupId.title: Int
+    get() = when (this) {
+        DrawerGroupId.QUICK -> R.string.shell_quick_actions
+        DrawerGroupId.SETUP -> R.string.shell_setup_section
+        DrawerGroupId.LIBRARY -> R.string.shell_library_section
+        DrawerGroupId.TOOLS -> R.string.shell_tools_section
+        DrawerGroupId.APP -> R.string.shell_app_section
+    }
+
+internal fun drawerItemIcon(item: DrawerItemId): ImageVector = when (item) {
+    DrawerItemId.LIBRARY -> Icons.Rounded.Games
+    DrawerItemId.PS3_MODE -> Icons.Rounded.VideogameAsset
+    DrawerItemId.SETUP -> Icons.Rounded.SettingsEthernet
+    DrawerItemId.CATALOG_SEARCH -> Icons.Rounded.Search
+    DrawerItemId.HUB -> Icons.Rounded.Newspaper
+    DrawerItemId.ACHIEVEMENTS -> Icons.Rounded.EmojiEvents
+    DrawerItemId.PROFILE -> Icons.Rounded.AccountCircle
+    DrawerItemId.DISCORD -> Icons.Rounded.Forum
+    DrawerItemId.SYSTEM_MENU -> Icons.Rounded.Home
+    DrawerItemId.INSTALL_CONTENT -> Icons.Rounded.Inventory2
+    DrawerItemId.REFRESH_LIBRARY -> Icons.Rounded.Refresh
+    DrawerItemId.GAME_MANAGER -> Icons.Rounded.Tune
+    DrawerItemId.PLAY_TIME -> Icons.Rounded.QueryStats
+    DrawerItemId.SAVE_DATA -> Icons.Rounded.Save
+    DrawerItemId.SAVE_STATES -> Icons.Rounded.History
+    DrawerItemId.PATCHES -> Icons.Rounded.Build
+    DrawerItemId.APP_SETTINGS -> Icons.Rounded.Settings
+    DrawerItemId.PROJECTS -> Icons.Rounded.Apps
+    DrawerItemId.FEEDBACK -> Icons.Rounded.Feedback
+}
+
+@Composable
+internal fun drawerItemLabel(item: DrawerItemId): String = stringResource(
+    when (item) {
+        DrawerItemId.LIBRARY -> R.string.nav_library
+        DrawerItemId.PS3_MODE -> R.string.nav_ps3_mode
+        DrawerItemId.SETUP -> R.string.nav_setup
+        DrawerItemId.CATALOG_SEARCH -> R.string.nav_catalog
+        DrawerItemId.HUB -> R.string.hub_title
+        DrawerItemId.ACHIEVEMENTS -> R.string.nav_achievements
+        DrawerItemId.PROFILE -> R.string.nav_profile
+        DrawerItemId.DISCORD -> R.string.discord_title
+        DrawerItemId.SYSTEM_MENU -> R.string.shell_launch_system_menu
+        DrawerItemId.INSTALL_CONTENT -> R.string.shell_install_content
+        DrawerItemId.REFRESH_LIBRARY -> R.string.library_refresh
+        DrawerItemId.GAME_MANAGER -> R.string.nav_game_manager
+        DrawerItemId.PLAY_TIME -> R.string.nav_play_time
+        DrawerItemId.SAVE_DATA -> R.string.nav_save_manager
+        DrawerItemId.SAVE_STATES -> R.string.nav_save_states
+        DrawerItemId.PATCHES -> R.string.nav_patches
+        DrawerItemId.APP_SETTINGS -> R.string.nav_settings
+        DrawerItemId.PROJECTS -> R.string.projects_title
+        DrawerItemId.FEEDBACK -> R.string.feedback_title
+    }
+)
 
 /** Asks once more before every setting goes back to its default. */
 @Composable

@@ -2578,4 +2578,8 @@
     <string name="play_time_duration_hours_minutes">%1$d j %2$d mnt</string>
     <string name="play_time_duration_minutes_seconds">%1$d mnt %2$d dtk</string>
     <string name="game_menu_case">Bodi</string>
+    <string name="settings_customization_drawer_summary">Pilih item yang tampil di menu samping.</string>
+    <string name="settings_customization_drawer_required_note">“Pustaka” dan “Pengaturan” selalu tersedia agar Anda tidak kehilangan akses ke bagian lain.</string>
+    <string name="settings_move_up">Pindah ke atas</string>
+    <string name="settings_move_down">Pindah ke bawah</string>
 </resources>

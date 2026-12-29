@@ -2587,4 +2587,8 @@
     <string name="play_time_duration_hours_minutes">%1$d घं %2$d मि</string>
     <string name="play_time_duration_minutes_seconds">%1$d मि %2$d से</string>
     <string name="game_menu_case">बॉडी</string>
+    <string name="settings_customization_drawer_summary">चुनें कि साइड मेनू में कौन से शॉर्टकट दिखें।</string>
+    <string name="settings_customization_drawer_required_note">“लाइब्रेरी” और “सेटिंग्स” हमेशा दिखती हैं, ताकि मेनू से रास्ता बंद न हो।</string>
+    <string name="settings_move_up">ऊपर ले जाएँ</string>
+    <string name="settings_move_down">नीचे ले जाएँ</string>
 </resources>

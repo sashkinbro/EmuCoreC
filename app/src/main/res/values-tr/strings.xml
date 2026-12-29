@@ -2587,4 +2587,8 @@
     <string name="play_time_duration_hours_minutes">%1$d sa %2$d dk</string>
     <string name="play_time_duration_minutes_seconds">%1$d dk %2$d sn</string>
     <string name="game_menu_case">Kasa</string>
+    <string name="settings_customization_drawer_summary">Yan menüde hangi öğelerin görüneceğini seçin.</string>
+    <string name="settings_customization_drawer_required_note">Bölümlere erişimi kaybetmemeniz için “Kitaplık” ve “Ayarlar” her zaman görünür.</string>
+    <string name="settings_move_up">Yukarı taşı</string>
+    <string name="settings_move_down">Aşağı taşı</string>
 </resources>

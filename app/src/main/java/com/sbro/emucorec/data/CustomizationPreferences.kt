@@ -59,6 +59,72 @@ enum class DrawerVisualStyle {
     CONSOLE
 }
 
+/** The entries of the navigation drawer; a required one cannot be hidden. */
+enum class DrawerItemId(val required: Boolean = false) {
+    LIBRARY(required = true),
+    PS3_MODE,
+    SETUP,
+    CATALOG_SEARCH,
+    HUB,
+    ACHIEVEMENTS,
+    PROFILE,
+    DISCORD,
+    SYSTEM_MENU,
+    INSTALL_CONTENT,
+    REFRESH_LIBRARY,
+    GAME_MANAGER,
+    PLAY_TIME,
+    SAVE_DATA,
+    SAVE_STATES,
+    PATCHES,
+    APP_SETTINGS(required = true),
+    PROJECTS(required = true),
+    FEEDBACK
+}
+
+/** The parts of the drawer, with their items in the order they have until the user changes it. */
+enum class DrawerGroupId(val items: List<DrawerItemId>) {
+    QUICK(
+        listOf(
+            DrawerItemId.LIBRARY, DrawerItemId.PS3_MODE, DrawerItemId.SETUP, DrawerItemId.CATALOG_SEARCH,
+            DrawerItemId.HUB, DrawerItemId.ACHIEVEMENTS, DrawerItemId.PROFILE, DrawerItemId.DISCORD
+        )
+    ),
+    SETUP(listOf(DrawerItemId.SYSTEM_MENU, DrawerItemId.INSTALL_CONTENT)),
+    LIBRARY(listOf(DrawerItemId.REFRESH_LIBRARY)),
+    TOOLS(
+        listOf(
+            DrawerItemId.GAME_MANAGER, DrawerItemId.PLAY_TIME, DrawerItemId.SAVE_DATA, DrawerItemId.SAVE_STATES,
+            DrawerItemId.PATCHES
+        )
+    ),
+    APP(listOf(DrawerItemId.APP_SETTINGS, DrawerItemId.PROJECTS, DrawerItemId.FEEDBACK));
+
+    /** Its items as [order] has them. */
+    fun ordered(order: List<DrawerItemId>): List<DrawerItemId> = items.sortedBy(order::indexOf)
+}
+
+val DefaultDrawerItemOrder: List<DrawerItemId> = DrawerGroupId.entries.flatMap(DrawerGroupId::items)
+
+fun sanitizeHiddenDrawerItems(raw: String?): Set<DrawerItemId> = raw.orEmpty()
+    .split(',')
+    .mapNotNull { token -> DrawerItemId.entries.firstOrNull { it.name == token.trim().uppercase() } }
+    .filterNot(DrawerItemId::required)
+    .toSet()
+
+/** Every item once; one that the stored order does not know yet stands after the one it follows by default. */
+fun sanitizeDrawerItemOrder(raw: String?): List<DrawerItemId> {
+    val order = raw.orEmpty()
+        .split(',')
+        .mapNotNull { token -> DrawerItemId.entries.firstOrNull { it.name == token.trim().uppercase() } }
+        .distinct()
+        .toMutableList()
+    DefaultDrawerItemOrder.forEachIndexed { index, item ->
+        if (item !in order) order.add(if (index == 0) 0 else order.indexOf(DefaultDrawerItemOrder[index - 1]) + 1, item)
+    }
+    return order
+}
+
 data class CustomizationSettings(
     val backgroundPath: String? = null,
     val backgroundMimeType: String? = null,
@@ -73,7 +139,9 @@ data class CustomizationSettings(
     val touchControlVisualStyle: TouchControlVisualStyle = TouchControlVisualStyle.CLASSIC,
     val touchControlPressEffect: TouchControlPressEffect = TouchControlPressEffect.GROW,
     val gameMenuLayoutStyle: GameMenuLayoutStyle = GameMenuLayoutStyle.SIDEBAR,
-    val drawerVisualStyle: DrawerVisualStyle = DrawerVisualStyle.CLASSIC
+    val drawerVisualStyle: DrawerVisualStyle = DrawerVisualStyle.CLASSIC,
+    val hiddenDrawerItems: Set<DrawerItemId> = emptySet(),
+    val drawerItemOrder: List<DrawerItemId> = DefaultDrawerItemOrder
 ) {
     companion object {
         const val DEFAULT_COVER_SIZE_PERCENT = 100
@@ -195,6 +263,26 @@ class CustomizationPreferences(context: Context) : Closeable {
         prefs.edit { putString(KEY_DRAWER_VISUAL_STYLE, style.name) }
     }
 
+    fun setHiddenDrawerItems(items: Set<DrawerItemId>) {
+        prefs.edit { putString(KEY_HIDDEN_DRAWER_ITEMS, items.filterNot(DrawerItemId::required).joinToString(",") { it.name }) }
+        _settings.value = readSettings()
+    }
+
+    fun setDrawerItemVisible(item: DrawerItemId, visible: Boolean) {
+        val hidden = current.hiddenDrawerItems
+        setHiddenDrawerItems(if (visible) hidden - item else hidden + item)
+    }
+
+    fun setDrawerItemOrder(order: List<DrawerItemId>) {
+        prefs.edit { putString(KEY_DRAWER_ITEM_ORDER, order.joinToString(",") { it.name }) }
+        _settings.value = readSettings()
+    }
+
+    /** The two change places: an item and its neighbour in the list the user sees. */
+    fun swapDrawerItems(item: DrawerItemId, other: DrawerItemId) {
+        setDrawerItemOrder(current.drawerItemOrder.map { if (it == item) other else if (it == other) item else it })
+    }
+
     fun reset() {
         prefs.edit {
             CUSTOMIZATION_KEYS.forEach(::remove)
@@ -258,7 +346,9 @@ class CustomizationPreferences(context: Context) : Closeable {
             drawerVisualStyle = prefs.enumValue(
                 KEY_DRAWER_VISUAL_STYLE,
                 DrawerVisualStyle.CLASSIC
-            )
+            ),
+            hiddenDrawerItems = sanitizeHiddenDrawerItems(prefs.getString(KEY_HIDDEN_DRAWER_ITEMS, null)),
+            drawerItemOrder = sanitizeDrawerItemOrder(prefs.getString(KEY_DRAWER_ITEM_ORDER, null))
         )
     }
 
@@ -283,6 +373,8 @@ class CustomizationPreferences(context: Context) : Closeable {
         const val KEY_TOUCH_CONTROL_PRESS_EFFECT = "touch_control_press_effect"
         const val KEY_GAME_MENU_LAYOUT_STYLE = "game_menu_layout_style"
         const val KEY_DRAWER_VISUAL_STYLE = "drawer_visual_style"
+        const val KEY_HIDDEN_DRAWER_ITEMS = "hidden_drawer_items"
+        const val KEY_DRAWER_ITEM_ORDER = "drawer_item_order"
         val CUSTOMIZATION_KEYS = setOf(
             KEY_BACKGROUND_PATH,
             KEY_BACKGROUND_MIME_TYPE,
@@ -295,7 +387,9 @@ class CustomizationPreferences(context: Context) : Closeable {
             KEY_TOUCH_CONTROL_VISUAL_STYLE,
             KEY_TOUCH_CONTROL_PRESS_EFFECT,
             KEY_GAME_MENU_LAYOUT_STYLE,
-            KEY_DRAWER_VISUAL_STYLE
+            KEY_DRAWER_VISUAL_STYLE,
+            KEY_HIDDEN_DRAWER_ITEMS,
+            KEY_DRAWER_ITEM_ORDER
         )
     }
 }
