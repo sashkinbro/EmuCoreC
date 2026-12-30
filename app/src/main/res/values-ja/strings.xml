@@ -422,6 +422,9 @@
     <string name="settings_updates_parallel_package">別アプリとして入るAPK</string>
     <string name="settings_updates_parallel_download">ダウンロード</string>
     <string name="settings_updates_parallel_unavailable">このリリースには、別アプリ用のAPKがありません。</string>
+    <string name="settings_updates_regular_title">通常版</string>
+    <string name="settings_updates_regular_package">EmuCoreC 本体アプリ</string>
+    <string name="settings_updates_regular_hint">どちらか迷ったら、こちらを選んでください。</string>
     <string name="settings_updates_cancel">キャンセル</string>
     <string name="shell_setup_section">インストール</string>
     <string name="shell_library_section">ライブラリ</string>

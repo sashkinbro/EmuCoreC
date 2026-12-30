@@ -422,6 +422,9 @@
     <string name="settings_updates_parallel_package">Osobny pakiet aplikacji</string>
     <string name="settings_updates_parallel_download">Pobierz</string>
     <string name="settings_updates_parallel_unavailable">To wydanie nie ma osobnego pliku APK.</string>
+    <string name="settings_updates_regular_title">Zwykła wersja</string>
+    <string name="settings_updates_regular_package">Główna aplikacja EmuCoreC</string>
+    <string name="settings_updates_regular_hint">Nie wiesz, której potrzebujesz? Wybierz tę.</string>
     <string name="settings_updates_cancel">Anuluj</string>
     <string name="shell_setup_section">Instalacja</string>
     <string name="shell_library_section">Biblioteka</string>

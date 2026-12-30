@@ -422,6 +422,9 @@
     <string name="settings_updates_parallel_package">بستهٔ جداگانهٔ برنامه</string>
     <string name="settings_updates_parallel_download">دانلود</string>
     <string name="settings_updates_parallel_unavailable">این نسخه APK جداگانه ندارد.</string>
+    <string name="settings_updates_regular_title">نسخهٔ معمولی</string>
+    <string name="settings_updates_regular_package">برنامهٔ اصلی EmuCoreC</string>
+    <string name="settings_updates_regular_hint">نمی‌دانید کدام را لازم دارید؟ همین را انتخاب کنید.</string>
     <string name="settings_updates_cancel">لغو</string>
     <string name="shell_setup_section">نصب</string>
     <string name="shell_library_section">کتابخانه</string>

@@ -422,6 +422,9 @@
     <string name="settings_updates_parallel_package">Samostatný balíček aplikace</string>
     <string name="settings_updates_parallel_download">Stáhnout</string>
     <string name="settings_updates_parallel_unavailable">Pro toto vydání není k dispozici samostatné APK.</string>
+    <string name="settings_updates_regular_title">Běžná verze</string>
+    <string name="settings_updates_regular_package">Hlavní aplikace EmuCoreC</string>
+    <string name="settings_updates_regular_hint">Nevíte, kterou potřebujete? Zvolte tuto.</string>
     <string name="settings_updates_cancel">Zrušit</string>
     <string name="shell_setup_section">Instalace</string>
     <string name="shell_library_section">Knihovna</string>

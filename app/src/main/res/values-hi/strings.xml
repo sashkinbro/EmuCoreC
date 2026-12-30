@@ -495,6 +495,9 @@
     <string name="settings_updates_parallel_title">एक साथ कई संस्करण</string>
     <string name="settings_updates_parallel_body">Android एक साथ EmuCoreC के कई संस्करण तभी इंस्टॉल कर सकता है जब रिलीज़ में अलग पैकेज नाम और अलग ऐप नाम वाली खास APK हो, जैसे EmuCoreC (0.1.1)। आम पुरानी APK मौजूदा ऐप की जगह ले लेती है और उसे पुराने संस्करण पर ले जाती है।</string>
     <string name="settings_updates_parallel_unavailable">इस रिलीज़ के लिए अलग APK नहीं है।</string>
+    <string name="settings_updates_regular_title">सामान्य संस्करण</string>
+    <string name="settings_updates_regular_package">मुख्य EmuCoreC ऐप</string>
+    <string name="settings_updates_regular_hint">पता नहीं कौन सा चाहिए? यही चुनें।</string>
     <string name="settings_updates_parallel_package">अलग ऐप पैकेज</string>
     <string name="settings_updates_parallel_download">डाउनलोड करें</string>
     <string name="emulation_controls_editor_touch_area_mode">टच का क्षेत्र</string>

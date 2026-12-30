@@ -495,6 +495,9 @@
     <string name="settings_updates_parallel_title">عدة إصدارات معًا</string>
     <string name="settings_updates_parallel_body">لا يستطيع Android تثبيت عدة إصدارات من EmuCoreC معًا إلا إذا تضمن الإصدار ملف APK خاصًا باسم حزمة واسم تطبيق مختلفين، مثل EmuCoreC (0.1.1). أما ملف APK العادي الأقدم فيحل محل التطبيق الحالي ويعيده إلى إصدار أقدم.</string>
     <string name="settings_updates_parallel_unavailable">لا يوجد ملف APK منفصل لهذا الإصدار.</string>
+    <string name="settings_updates_regular_title">الإصدار العادي</string>
+    <string name="settings_updates_regular_package">تطبيق EmuCoreC الأساسي</string>
+    <string name="settings_updates_regular_hint">لست متأكدًا من الإصدار الذي تحتاجه؟ اختر هذا.</string>
     <string name="settings_updates_parallel_package">حزمة تطبيق منفصلة</string>
     <string name="settings_updates_parallel_download">تنزيل</string>
     <string name="emulation_controls_editor_touch_area_mode">منطقة اللمس</string>

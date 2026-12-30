@@ -495,6 +495,9 @@
     <string name="settings_updates_parallel_title">多版本共存</string>
     <string name="settings_updates_parallel_body">只有版本中提供了包名和应用名称都不同的特殊 APK（例如 EmuCoreC (0.1.1)）时，Android 才能同时安装多个 EmuCoreC 版本。普通的旧版 APK 会替换当前应用或将其降级。</string>
     <string name="settings_updates_parallel_unavailable">此版本没有提供独立 APK。</string>
+    <string name="settings_updates_regular_title">普通版本</string>
+    <string name="settings_updates_regular_package">EmuCoreC 主应用</string>
+    <string name="settings_updates_regular_hint">不确定需要哪个？选这个即可。</string>
     <string name="settings_updates_parallel_package">独立应用包</string>
     <string name="settings_updates_parallel_download">下载</string>
     <string name="emulation_controls_editor_touch_area_mode">触摸区域</string>

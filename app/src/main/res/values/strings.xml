@@ -421,6 +421,9 @@
     <string name="settings_updates_parallel_package">Separate app package</string>
     <string name="settings_updates_parallel_download">Download</string>
     <string name="settings_updates_parallel_unavailable">Separate APK is not available for this release.</string>
+    <string name="settings_updates_regular_title">Regular version</string>
+    <string name="settings_updates_regular_package">Main EmuCoreC app</string>
+    <string name="settings_updates_regular_hint">Not sure which one you need? Choose this one.</string>
     <string name="settings_updates_cancel">Cancel</string>
     <string name="shell_setup_section">Installation</string>
     <string name="shell_library_section">Library</string>

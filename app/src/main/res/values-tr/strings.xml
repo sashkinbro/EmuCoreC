@@ -495,6 +495,9 @@
     <string name="settings_updates_parallel_title">Paralel sürümler</string>
     <string name="settings_updates_parallel_body">Android birden fazla EmuCoreC sürümünü yan yana ancak sürümde kendi paket ve uygulama adına sahip özel bir APK varsa yükleyebilir, örneğin EmuCoreC (0.1.1). Normal bir eski APK mevcut uygulamanın yerini alır ve onu eski sürüme döndürür.</string>
     <string name="settings_updates_parallel_unavailable">Bu sürüm için ayrı APK yok.</string>
+    <string name="settings_updates_regular_title">Normal sürüm</string>
+    <string name="settings_updates_regular_package">Ana EmuCoreC uygulaması</string>
+    <string name="settings_updates_regular_hint">Hangisine ihtiyacınız olduğundan emin değil misiniz? Bunu seçin.</string>
     <string name="settings_updates_parallel_package">Ayrı uygulama paketi</string>
     <string name="settings_updates_parallel_download">İndir</string>
     <string name="emulation_controls_editor_touch_area_mode">Dokunma alanı</string>

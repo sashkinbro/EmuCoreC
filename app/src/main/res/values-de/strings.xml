@@ -495,6 +495,9 @@
     <string name="settings_updates_parallel_title">Parallele Versionen</string>
     <string name="settings_updates_parallel_body">Android kann mehrere Versionen von EmuCoreC nur dann nebeneinander installieren, wenn es zu einer Version eine besondere APK mit eigenem Paket- und App-Namen gibt, zum Beispiel EmuCoreC (0.1.1). Eine normale ältere APK ersetzt die aktuelle App und setzt sie auf die ältere Version zurück.</string>
     <string name="settings_updates_parallel_unavailable">Für dieses Release gibt es keine separate APK.</string>
+    <string name="settings_updates_regular_title">Normale Version</string>
+    <string name="settings_updates_regular_package">EmuCoreC-Haupt-App</string>
+    <string name="settings_updates_regular_hint">Nicht sicher, welche Version die richtige ist? Dann diese wählen.</string>
     <string name="settings_updates_parallel_package">Eigenes App-Paket</string>
     <string name="settings_updates_parallel_download">Herunterladen</string>
     <string name="emulation_controls_editor_touch_area_mode">Touch-Bereich</string>
