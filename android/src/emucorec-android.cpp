@@ -1203,6 +1203,7 @@ static std::pair<std::string, std::u32string> g_strings[] = {
     MAKE_STRING(PROGRESS_DIALOG_LINKING_PPU_MODULES, "Linking PPU Modules..."),
     MAKE_STRING(PROGRESS_DIALOG_APPLYING_PPU_CODE, "Applying PPU Code..."),
     MAKE_STRING(PROGRESS_DIALOG_BUILDING_SPU_CACHE, "Building SPU Cache..."),
+    MAKE_STRING(PROGRESS_DIALOG_LOADING_SPU_CACHE, "Loading SPU Cache..."),
     MAKE_STRING(EMULATION_PAUSED_RESUME_WITH_START,
                 "Press and hold the START button to resume"),
     MAKE_STRING(EMULATION_RESUMING, "Resuming...!"),

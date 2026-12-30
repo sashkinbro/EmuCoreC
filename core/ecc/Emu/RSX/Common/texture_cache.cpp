@@ -10,6 +10,7 @@
 #include "util/fnv_hash.hpp"
 
 #include "texture_cache_utils.h"
+#include "tiled_texture.h"
 #include "texture_cache_helpers.h"
 #include "texture_cache_blit_helpers.h"
 
@@ -18,6 +19,17 @@ namespace rsx
 	constexpr u32 min_lockable_data_size = 4096; // Increasing this value has worse results even on systems with pages > 4k
 
 	namespace helpers = rsx::texture_cache_helpers;
+
+	address_range32 buffered_section::with_tail(const address_range32& range) const
+	{
+		auto result = range;
+		if (tail && range.end == cpu_range.end)
+		{
+			result.end += tail;
+		}
+
+		return result;
+	}
 
 	void buffered_section::init_lockable_range(const address_range32& range)
 	{
@@ -39,7 +51,19 @@ namespace rsx
 		protection_strat = section_protection_strategy::lock;
 		locked = false;
 
-		init_lockable_range(cpu_range);
+		tail = 0;
+		if (memory_range.length() >= min_lockable_data_size)
+		{
+			if (const auto* renderer = rsx::get_current_renderer())
+			{
+				if (const auto region = renderer->get_tiled_memory_region(cpu_range))
+				{
+					tail = rsx::tiled_tail(cpu_range.start - region.base_address, cpu_range.length(), region.tile->pitch, region.tile->size);
+				}
+			}
+		}
+
+		init_lockable_range(with_tail(cpu_range));
 
 		if (memory_range.length() < min_lockable_data_size)
 		{
@@ -123,11 +147,11 @@ namespace rsx
 			else
 			{
 				confirmed_range = address_range32::start_length(cpu_range.start + new_confirm.first, new_confirm.second);
-				ensure(!locked || locked_range.inside(confirmed_range.to_page_range()));
+				ensure(!locked || locked_range.inside(with_tail(confirmed_range).to_page_range()));
 			}
 
 			ensure(confirmed_range.inside(cpu_range));
-			init_lockable_range(confirmed_range);
+			init_lockable_range(with_tail(confirmed_range));
 		}
 
 		protect(prot, confirmed_range != prev_confirmed_range);

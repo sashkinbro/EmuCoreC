@@ -3232,6 +3232,9 @@ protected:
 	// Execution engine from JIT instance
 	llvm::ExecutionEngine* m_engine{};
 
+	// Told of each function of the core that compiled code calls by name
+	std::function<void(std::string_view, u64)> m_on_link;
+
 	// Endianness, affects vector element numbering (TODO)
 	bool m_is_be;
 
@@ -3353,6 +3356,11 @@ public:
 		func->setCallingConv(llvm::CallingConv::Win64);
 #endif
 		m_engine->updateGlobalMapping({lame.data(), lame.size()}, reinterpret_cast<uptr>(_func));
+
+		if (m_on_link)
+		{
+			m_on_link(lame, reinterpret_cast<uptr>(_func));
+		}
 
 		const auto inst = m_ir->CreateCall(func, {args...});
 		inst->setTailCallKind(llvm::CallInst::TCK_NoTail);

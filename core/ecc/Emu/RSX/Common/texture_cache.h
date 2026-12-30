@@ -76,6 +76,7 @@ namespace rsx
 
 			address_range32 fault_range;
 			address_range32 invalidate_range;
+			address_range32 access_range; // What was to be read or written. fault_range has whole pages.
 
 			void clear_sections()
 			{
@@ -1080,6 +1081,19 @@ namespace rsx
 				ecc::event_trace::add(ecc::event_trace::kind::watch, section->get_section_base(), section->get_section_size(), 3);
 			}
 
+			// The access that asked for this copy was a write: it comes next, and nothing would tell of it any more
+			if (data.cause.is_cpu_write())
+			{
+				for (const auto* section : data.sections_to_flush)
+				{
+					if (section->get_context() == texture_upload_context::framebuffer_storage && section->get_guarded_range().overlaps(data.access_range))
+					{
+						g_guest_writes.add(section->get_section_base(), rsx::get_shared_tag());
+						ecc::event_trace::add(ecc::event_trace::kind::watch, section->get_section_base(), section->get_section_size(), 6, data.access_range.start);
+					}
+				}
+			}
+
 			// Unprotect and discard
 			protect_ranges(ranges_to_unprotect, utils::protection::rw);
 			protect_ranges(ranges_to_protect_ro, utils::protection::ro);
@@ -1094,6 +1108,10 @@ namespace rsx
 
 		// Return a set containing all sections that should be flushed/unprotected/reprotected
 		atomic_t<u64> m_last_section_cache_tag = 0;
+
+		// The address the CPU ran into, 0 when the renderer itself is at work. Under m_cache_mutex.
+		u32 m_cpu_access = 0;
+
 		intersecting_set get_intersecting_set(const address_range32 &fault_range)
 		{
 			AUDIT(fault_range.is_page_range());
@@ -1210,6 +1228,7 @@ namespace rsx
 			result.cause = cause;
 			result.fault_range = fault_range;
 			result.invalidate_range = trampled_set.invalidate_range;
+			result.access_range = m_cpu_access ? address_range32::start_length(m_cpu_access, 1) : fault_range_in;
 
 			if (cause.use_strict_data_bounds())
 			{
@@ -1324,7 +1343,7 @@ namespace rsx
 					}
 
 					// Only guest memory changes hands here, the section was given up at the flush. See guest_writes.h
-					if (!cause.is_read() && !cause.skip_fbos() && overlaps_fault_range)
+					if (!cause.is_read() && !cause.skip_fbos() && tex.get_guarded_range().overlaps(result.access_range))
 					{
 						g_guest_writes.add(tex.get_section_base(), rsx::get_shared_tag());
 						ecc::event_trace::add(ecc::event_trace::kind::watch, tex.get_section_base(), tex.get_section_size(), 4, fault_range.start);
@@ -2243,7 +2262,10 @@ namespace rsx
 				return{};
 
 			std::lock_guard lock(m_cache_mutex);
-			return invalidate_range_impl_base(cmd, range, cause, on_data_transfer_completed, std::forward<Args>(extras)...);
+			m_cpu_access = address;
+			const auto result = invalidate_range_impl_base(cmd, range, cause, on_data_transfer_completed, std::forward<Args>(extras)...);
+			m_cpu_access = 0;
+			return result;
 		}
 
 		template <typename ...Args>
@@ -2281,7 +2303,9 @@ namespace rsx
 			else
 			{
 				// The cache contents have changed between the two readings. This means the data held is useless
+				m_cpu_access = data.access_range.start;
 				invalidate_range_impl_base(cmd, data.fault_range, data.cause.undefer(), on_data_transfer_completed, std::forward<Args>(extras)...);
+				m_cpu_access = 0;
 			}
 
 			return true;

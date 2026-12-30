@@ -39,6 +39,9 @@
 #include "util/v128.hpp"
 #include "util/simd.hpp"
 #include "util/sysinfo.hpp"
+#if defined(__APPLE__) || defined(__ANDROID__)
+#include <dlfcn.h>
+#endif
 #ifdef __APPLE__
 #include "spu_codegen_identity.h"
 #ifdef LLVM_AVAILABLE
@@ -1422,6 +1425,15 @@ void spu_cache::initialize(bool build_existing_cache)
 	atomic_t<u32> pending_progress = 0;
 	atomic_t<bool> showing_progress = false;
 
+	auto progress_text = localized_string_id::PROGRESS_DIALOG_BUILDING_SPU_CACHE;
+#if (defined(__APPLE__) || defined(__ANDROID__)) && defined(ARCH_ARM64)
+	if (!total_precompile && g_fxo->get<spu_runtime>().stored_objects >= func_list.size())
+	{
+		// Everything is there from an earlier start
+		progress_text = localized_string_id::PROGRESS_DIALOG_LOADING_SPU_CACHE;
+	}
+#endif
+
 	spu_log.success("SPU cache startup: %u saved programs, %u discovered functions, %u workers (%s)",
 		func_list.size(), total_precompile, worker_count, loc);
 
@@ -1429,7 +1441,7 @@ void spu_cache::initialize(bool build_existing_cache)
 	{
 		g_progr_ptotal += total_funcs;
 		showing_progress.release(true);
-		progress_dialog.emplace(get_localized_string(localized_string_id::PROGRESS_DIALOG_BUILDING_SPU_CACHE));
+		progress_dialog.emplace(get_localized_string(progress_text));
 	}
 
 	[[maybe_unused]] auto& stats_runtime = g_fxo->get<spu_runtime>();
@@ -1524,6 +1536,34 @@ void spu_cache::initialize(bool build_existing_cache)
 			const u32 start = func.lower_bound;
 			const u32 size0 = ::size32(func.data);
 
+			const auto report_progress = [&]()
+			{
+				if (is_first_thread && !showing_progress)
+				{
+					if (!g_progr_text && !g_progr_ptotal && !g_progr_ftotal)
+					{
+						showing_progress = true;
+						g_progr_pdone += pending_progress.exchange(0);
+						g_progr_ptotal += total_funcs;
+						progress_dialog.emplace(get_localized_string(progress_text));
+					}
+				}
+				else if (showing_progress && pending_progress)
+				{
+					// Cover missing progress due to a race
+					g_progr_pdone += pending_progress.exchange(0);
+				}
+			};
+
+#ifdef ARCH_ARM64
+			if (!spu_interp_range_contains(func.entry_point) && !spu_block_compile_failed(func.entry_point) && compiler->load_compiled(func))
+			{
+				result++;
+				report_progress();
+				continue;
+			}
+#endif
+
 			// Initialize LS with function data only
 			for (u32 i = 0, pos = start; i < size0; i++, pos += 4)
 			{
@@ -1564,22 +1604,7 @@ void spu_cache::initialize(bool build_existing_cache)
 #endif
 
 			result++;
-
-			if (is_first_thread && !showing_progress)
-			{
-				if (!g_progr_text && !g_progr_ptotal && !g_progr_ftotal)
-				{
-					showing_progress = true;
-					g_progr_pdone += pending_progress.exchange(0);
-					g_progr_ptotal += total_funcs;
-					progress_dialog.emplace(get_localized_string(localized_string_id::PROGRESS_DIALOG_BUILDING_SPU_CACHE));
-				}
-			}
-			else if (showing_progress && pending_progress)
-			{
-				// Cover missing progress due to a race
-				g_progr_pdone += pending_progress.exchange(0);
-			}
+			report_progress();
 		}
 
 		u32 last_sec_idx = umax;
@@ -1752,7 +1777,7 @@ void spu_cache::initialize(bool build_existing_cache)
 					g_progr_pdone += pending_progress.exchange(0);
 					g_progr_ptotal += total_funcs;
 
-					progress_dialog.emplace(get_localized_string(localized_string_id::PROGRESS_DIALOG_BUILDING_SPU_CACHE));
+					progress_dialog.emplace(get_localized_string(progress_text));
 				}
 			}
 			else if (showing_progress && pending_progress)
@@ -1786,10 +1811,11 @@ void spu_cache::initialize(bool build_existing_cache)
 	if (const auto spurt = g_fxo->try_get<spu_runtime>(); spurt && !spurt->get_obj_cache_path().empty())
 	{
 		const jit_obj_cache_stats& st = spurt->obj_cache_stats;
-		spu_log.success("SPU object cache: hits=%u misses=%u rejected=%u not_persisted=%u written=%u write_failed=%u evicted=%u validate_ms=%.1f walk_ms=%.1f, all threads together: analyse %.0f ms, IR %.0f ms, objects %.0f ms, publish %.0f ms",
-			st.hits.load(), st.misses.load(), st.rejected.load(), st.not_persisted.load(), st.written.load(), st.write_failed.load(), st.evicted.load(),
+		spu_log.success("SPU object cache: hits=%u (%u direct) misses=%u rejected=%u not_persisted=%u written=%u write_failed=%u evicted=%u validate_ms=%.1f walk_ms=%.1f, all threads together: analyse %.0f ms, IR %.0f ms, objects %.0f ms, publish %.0f ms, direct: read %.0f ms, link %.0f ms, publish %.0f ms",
+			st.hits.load(), st.direct.load(), st.misses.load(), st.rejected.load(), st.not_persisted.load(), st.written.load(), st.write_failed.load(), st.evicted.load(),
 			st.validate_ns.load() / 1e6, st.walk_ns.load() / 1e6,
-			st.analyse_ns.load() / 1e6, st.ir_ns.load() / 1e6, st.object_ns.load() / 1e6, st.publish_ns.load() / 1e6);
+			st.analyse_ns.load() / 1e6, st.ir_ns.load() / 1e6, st.object_ns.load() / 1e6, st.publish_ns.load() / 1e6,
+			st.direct_read_ns.load() / 1e6, st.direct_link_ns.load() / 1e6, st.direct_publish_ns.load() / 1e6);
 #if defined(__ANDROID__) || defined(__APPLE__)
 		if (const u64 skipped = st.skipped_low_space.load())
 		{
@@ -2417,7 +2443,7 @@ spu_runtime::spu_runtime()
 
 			for (auto&& entry : fs::dir(m_obj_cache_path))
 			{
-				if (!entry.is_directory)
+				if (!entry.is_directory && entry.name != "links.txt")
 				{
 					file_count++;
 #if defined(__APPLE__) || defined(__ANDROID__)
@@ -2447,6 +2473,9 @@ spu_runtime::spu_runtime()
 			}
 
 			spu_log.notice("SPU object cache: %s (%u files)", m_obj_cache_path, file_count);
+#if (defined(__APPLE__) || defined(__ANDROID__)) && defined(ARCH_ARM64)
+			stored_objects = ::narrow<u32>(file_count);
+#endif
 		}
 
 #ifdef __ANDROID__
@@ -2472,9 +2501,64 @@ spu_runtime::spu_runtime()
 				free_stat.avail_free >> 20, SPU_OBJ_CACHE_MIN_FREE >> 20);
 			m_obj_cache_path.clear();
 		}
+
+#if (defined(__APPLE__) || defined(__ANDROID__)) && defined(ARCH_ARM64)
+		if (fs::file links{m_obj_cache_path + "links.txt"}; links && !m_obj_cache_path.empty())
+		{
+			m_links.load(links.to_string());
+		}
+		else
+		{
+			// Without the list each program goes through the code generator, stored or not
+			stored_objects = 0;
+		}
+#endif
 	}
 #endif
 }
+
+#if (defined(__APPLE__) || defined(__ANDROID__)) && defined(ARCH_ARM64)
+// Where the library with this address begins in memory, 0 if it is in none. Slow, Android goes through all symbols of it.
+static u64 library_base_of(u64 address)
+{
+	Dl_info info{};
+	return dladdr(reinterpret_cast<const void*>(address), &info) ? reinterpret_cast<u64>(info.dli_fbase) : 0;
+}
+
+static u64 spu_library_base()
+{
+	static const u64 s_base = library_base_of(reinterpret_cast<u64>(&library_base_of));
+	return s_base;
+}
+
+void spu_runtime::add_link(std::string_view name, u64 address)
+{
+	if (m_obj_cache_path.empty())
+	{
+		return;
+	}
+
+	const u64 base = spu_library_base();
+
+	if (!base || library_base_of(address) != base)
+	{
+		// Made at run time, it will be elsewhere next time
+		return;
+	}
+
+	if (const std::string line = m_links.add(name, address - base); !line.empty())
+	{
+		fs::write_file(m_obj_cache_path + "links.txt", fs::write + fs::create + fs::append, line);
+	}
+}
+
+u64 spu_runtime::find_link(const std::string& name) const
+{
+	u64 offset = 0;
+	const u64 base = spu_library_base();
+	return base && m_links.find(name, offset) ? base + offset : 0;
+}
+#endif
 
 spu_item* spu_runtime::add_empty(spu_program&& data)
 {

@@ -1977,6 +1977,55 @@ std::unique_ptr<llvm::MemoryBuffer> jit_compiler::load_object(const std::string&
 	return nullptr;
 }
 
+std::unique_ptr<llvm::MemoryBuffer> jit_compiler::load_object(const std::string& path, std::string_view defined, std::vector<std::string>& undefined)
+{
+#if (defined(__APPLE__) || defined(__ANDROID__)) && defined(ARCH_ARM64)
+	std::string reason;
+	auto buffer = ObjectCache::load(path, &reason);
+#else
+	auto buffer = ObjectCache::load(path);
+#endif
+
+	if (!buffer)
+	{
+		return nullptr;
+	}
+
+	auto object = llvm::object::ObjectFile::createObjectFile(*buffer);
+
+	if (!object)
+	{
+		llvm::consumeError(object.takeError());
+		return nullptr;
+	}
+
+	bool found = false;
+
+	for (const llvm::object::SymbolRef& symbol : (*object)->symbols())
+	{
+		auto flags = symbol.getFlags();
+		auto name = symbol.getName();
+
+		if (!flags || !name)
+		{
+			llvm::consumeError(flags.takeError());
+			llvm::consumeError(name.takeError());
+			return nullptr;
+		}
+
+		if (!(*flags & llvm::object::SymbolRef::SF_Undefined))
+		{
+			found |= std::string_view{name->data(), name->size()} == defined;
+		}
+		else if (!name->empty())
+		{
+			undefined.emplace_back(name->str());
+		}
+	}
+
+	return found ? std::move(buffer) : nullptr;
+}
+
 void jit_compiler::update_global_mapping(const std::string& name, u64 addr)
 {
 	m_engine->updateGlobalMapping(name, addr);

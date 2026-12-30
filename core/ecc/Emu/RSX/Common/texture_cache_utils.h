@@ -245,7 +245,7 @@ namespace rsx
 
 		inline void add_owned_section_overlaps(section_storage_type &section)
 		{
-			u32 end = section.get_section_range().end;
+			u32 end = section.get_guarded_end();
 			for (auto *block = next_block(); block != nullptr && end >= block->get_start(); block = block->next_block())
 			{
 				block->add_unowned_section(section);
@@ -254,7 +254,7 @@ namespace rsx
 
 		inline void remove_owned_section_overlaps(section_storage_type &section)
 		{
-			u32 end = section.get_section_range().end;
+			u32 end = section.get_guarded_end();
 			for (auto *block = next_block(); block != nullptr && end >= block->get_start(); block = block->next_block())
 			{
 				block->remove_unowned_section(section);
@@ -893,8 +893,12 @@ namespace rsx
 		section_protection_strategy protection_strat = section_protection_strategy::lock;
 		u64 mem_hash = 0;
 
+		// Bytes behind cpu_range that hold rows of this section, see tiled_tail()
+		u32 tail = 0;
+
 		bool locked = false;
 		void init_lockable_range(const address_range32& range);
+		address_range32 with_tail(const address_range32& range) const;
 		u64  fast_hash_internal() const;
 
 	public:
@@ -977,6 +981,17 @@ namespace rsx
 		inline u32 get_section_base() const
 		{
 			return cpu_range.start;
+		}
+
+		inline u32 get_guarded_end() const
+		{
+			return cpu_range.end + tail;
+		}
+
+		// All the memory that holds the section
+		inline address_range32 get_guarded_range() const
+		{
+			return cpu_range.valid() ? address_range32::start_end(cpu_range.start, get_guarded_end()) : cpu_range;
 		}
 
 		inline u32 get_section_size() const

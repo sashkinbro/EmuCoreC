@@ -1513,8 +1513,31 @@ namespace vk
 		auto p_subresource_layout = &subresource_layout;
 		u32 heap_align = upload_heap_align_default;
 
-		if (auto tiled_region = rsx::get_current_renderer()->get_tiled_memory_region(rsx_range);
-			context == rsx::texture_upload_context::blit_engine_src && tiled_region)
+		const auto tiled_region = rsx::get_current_renderer()->get_tiled_memory_region(rsx_range);
+		const bool sampled_in_tiles = tiled_region && context == rsx::texture_upload_context::shader_read && rsx::is_sampled_in_tiles(
+		{
+			.tile_pitch = tiled_region.tile->pitch,
+			.pitch = pitch,
+			.width = width,
+			.block_bytes = rsx::get_format_block_size_in_bytes(static_cast<int>(gcm_format)),
+			.depth = depth,
+			.mipmaps = mipmaps,
+			.flat = type <= rsx::texture_dimension_extended::texture_dimension_2d,
+			.swizzled = swizzled
+		});
+
+		if (sampled_in_tiles)
+		{
+			// The texels are put in rows on this command buffer, the copy has to follow there
+			upload_command_flags &= ~upload_contents_async;
+
+			if (vk::is_renderpass_open(cmd))
+			{
+				vk::end_renderpass(cmd);
+			}
+		}
+
+		if (tiled_region && (sampled_in_tiles || context == rsx::texture_upload_context::blit_engine_src))
 		{
 			if (mipmaps > 1)
 			{

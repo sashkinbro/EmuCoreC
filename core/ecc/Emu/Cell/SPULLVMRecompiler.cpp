@@ -262,6 +262,9 @@ class spu_llvm_recompiler : public spu_recompiler_base, public cpu_translator
 	// Module name
 	std::string m_hash;
 
+	// Functions of the core that m_spurt already has in its list
+	std::unordered_map<std::string, u64> m_known_links;
+
 #ifdef __APPLE__
 	std::vector<std::pair<u32, u32>> m_poll_park_sites;
 
@@ -1900,6 +1903,17 @@ public:
 			// address runs but is never written (JITLLVM.cpp, module_bakes_host_address).
 			m_jit.set_obj_cache_stats(&m_spurt->obj_cache_stats);
 #endif
+#if (defined(__APPLE__) || defined(__ANDROID__)) && defined(ARCH_ARM64)
+			m_on_link = [this](std::string_view name, u64 address)
+			{
+				// The names are few, and come again for each call that is generated
+				if (const auto [found, added] = m_known_links.try_emplace(std::string(name), address); added || found->second != address)
+				{
+					found->second = address;
+					m_spurt->add_link(name, address);
+				}
+			};
+#endif
 			const auto md_name = llvm::MDString::get(m_context, "branch_weights");
 			const auto md_low = llvm::ValueAsMetadata::get(llvm::ConstantInt::get(GetType<u32>(), 1));
 			const auto md_high = llvm::ValueAsMetadata::get(llvm::ConstantInt::get(GetType<u32>(), 999));
@@ -1954,6 +1968,191 @@ public:
 		m_spu_frest_fraction_lut = new llvm::GlobalVariable(*m_module, llvm::ArrayType::get(GetType<u32>(), 32), true, llvm::GlobalValue::PrivateLinkage, llvm::ConstantDataArray::get(m_context, spu_frest_fraction_lut));
 		m_spu_frsqest_fraction_lut = new llvm::GlobalVariable(*m_module, llvm::ArrayType::get(GetType<u32>(), 64), true, llvm::GlobalValue::PrivateLinkage, llvm::ConstantDataArray::get(m_context, spu_frsqest_fraction_lut));
 	}
+
+	// Names the function after its code. The object on disk goes by this name.
+	void name_function(const spu_program& func)
+	{
+		sha1_context ctx;
+		u8 output[20];
+
+		sha1_starts(&ctx);
+		sha1_update(&ctx, reinterpret_cast<const u8*>(func.data.data()), func.data.size() * 4);
+		sha1_finish(&ctx, output);
+
+		m_hash.clear();
+		// The 'a' is a codegen generation tag, not decoration.
+		//
+		// This name keys the on-disk object cache and is built purely from the GUEST
+		// function's bytes, so it is identical before and after any change to how we compile
+		// that function. Reverting a codegen bug therefore changes nothing for anyone who
+		// already has the bad object cached -- the fix silently does not apply, and the
+		// obvious conclusion is that it did not work.
+		//
+		// The PPU side already learned this and versions its objects (v8-kusa -> v9-kusa
+		// after the XER fix). Bump this letter whenever ARM64 SPU codegen changes semantics.
+		fmt::append(m_hash, "__spu-a-0x%05x-%s", func.entry_point, fmt::base57(output));
+
+#if (defined(__ANDROID__) || defined(__APPLE__)) && defined(ARCH_ARM64)
+		// The name is also the persistent object cache's only key per function, and the code
+		// emitted for it depends on where the function's code starts as well (compile() begins
+		// at m_pos = lower_bound). The same bytes and entry with a different start would share
+		// one cached object, so a start other than the entry is part of the name.
+		if (func.lower_bound != func.entry_point)
+		{
+			fmt::append(m_hash, "-lb%05x", func.lower_bound);
+		}
+#endif
+
+#ifdef ARCH_ARM64
+		// The ARM64 retry recompiles the SAME guest function with different codegen -- it
+		// drops tbl2, then fma, to get past the register scavenger. Those attempts produce
+		// different machine code from identical guest bytes, so without this they would all
+		// claim one cache entry and a later run could load the wrong variant. Only the
+		// non-default combinations are tagged, so the common case keeps its name and existing
+		// caches stay valid.
+		if (g_spu_llvm_compile_context)
+		{
+			if (!g_spu_llvm_compile_context->use_tbl2)
+			{
+				m_hash += "-notbl2";
+			}
+
+			if (!g_spu_llvm_compile_context->use_fma)
+			{
+				m_hash += "-nofma";
+			}
+		}
+#endif
+
+		be_t<u64> hash_start;
+		std::memcpy(&hash_start, output, sizeof(hash_start));
+		m_hash_start = hash_start;
+	}
+
+#if (defined(__APPLE__) || defined(__ANDROID__)) && defined(ARCH_ARM64)
+	virtual spu_function_t load_compiled(const spu_program& func) override
+	{
+		const std::string& path = m_spurt->get_obj_cache_path();
+
+		if (path.empty() || g_cfg.core.spu_debug || m_jit.is_poisoned() || func.data.empty())
+		{
+			return nullptr;
+		}
+
+		const u64 load_start = utils::get_tsc();
+		name_function(func);
+
+		std::vector<std::string> names;
+		auto object = jit_compiler::load_object(path + m_hash + object_suffix, m_hash, names);
+
+		if (!object)
+		{
+			return nullptr;
+		}
+
+		const u64 link_start = utils::get_tsc();
+
+		// Everything it calls has to be known before anything is changed
+		const std::string patchpoint = m_hash + "-pp-";
+		std::vector<u64> addresses(names.size());
+
+		for (usz i = 0; i < names.size(); i++)
+		{
+			const std::string& name = names[i];
+
+			if (name == "spu_dispatcher")
+			{
+				addresses[i] = reinterpret_cast<u64>(spu_runtime::tr_all);
+			}
+			else if (name == "spu_dispatch")
+			{
+				addresses[i] = reinterpret_cast<u64>(spu_runtime::tr_dispatch);
+			}
+			else if (name == "spu_segment_base")
+			{
+				addresses[i] = reinterpret_cast<u64>(jit_runtime::alloc(0, 0));
+			}
+			else if (name == "spu_escape")
+			{
+				// Assembled when the app starts, so it is not in the list
+				addresses[i] = reinterpret_cast<u64>(spu_runtime::g_escape);
+			}
+			else if (name == "spu_host_vm_g_pages")
+			{
+				addresses[i] = reinterpret_cast<u64>(vm::g_pages.data());
+			}
+			else if (!name.starts_with(patchpoint))
+			{
+				if (addresses[i] = m_spurt->find_link(name); !addresses[i])
+				{
+					if (!m_spurt->obj_cache_stats.unknown_name.exchange(true))
+					{
+						spu_log.success("SPU object %s goes through the code generator: where %s is, is not known", m_hash, name);
+					}
+
+					return nullptr;
+				}
+			}
+		}
+
+		const auto item = m_spurt->add_empty(spu_program{func});
+
+		if (!item)
+		{
+			return nullptr;
+		}
+
+		if (item->llvm_state.compare_and_swap(spu_item::llvm_build_state::pending, spu_item::llvm_build_state::building) != spu_item::llvm_build_state::pending)
+		{
+			// Another thread has it, compile() waits for that
+			return nullptr;
+		}
+
+		m_engine->clearAllGlobalMappings();
+
+		for (usz i = 0; i < names.size(); i++)
+		{
+			m_engine->updateGlobalMapping(names[i], addresses[i] ? addresses[i] : reinterpret_cast<u64>(m_spurt->make_branch_patchpoint()));
+		}
+
+		u64 address = 0;
+
+		if (m_jit.add(std::move(object), m_hash))
+		{
+			// No thread of its own as for a compilation: there is no code generator to fail, and every name is known
+			m_jit.fin();
+			address = m_jit.get(m_hash);
+		}
+
+		if (!address)
+		{
+			spu_log.error("SPU object %s could not be loaded", m_hash);
+			item->llvm_state = spu_item::llvm_build_state::pending;
+			item->llvm_state.notify_all();
+			return nullptr;
+		}
+
+		asm("DSB ISH");
+		asm("ISB");
+
+		const u64 publish_start = utils::get_tsc();
+		const auto fn = reinterpret_cast<spu_function_t>(address);
+		item->compiled = fn;
+		item->llvm_state = spu_item::llvm_build_state::built;
+		item->llvm_state.notify_all();
+		m_spurt->rebuild_ubertrampoline(func.data[0]);
+		item->compiled.notify_all();
+
+		auto& stats = m_spurt->obj_cache_stats;
+		stats.hits++;
+		stats.direct++;
+		const auto step_ns = [](u64 from, u64 to) { return (to - from) * 1'000'000 / (utils::get_tsc_freq() / 1000); };
+		stats.direct_read_ns += step_ns(load_start, link_start);
+		stats.direct_link_ns += step_ns(link_start, publish_start);
+		stats.direct_publish_ns += step_ns(publish_start, utils::get_tsc());
+		return fn;
+	}
+#endif
 
 	virtual spu_function_t compile(spu_program&& _func) override
 	{
@@ -2024,63 +2223,7 @@ public:
 			}
 		}
 
-		{
-			sha1_context ctx;
-			u8 output[20];
-
-			sha1_starts(&ctx);
-			sha1_update(&ctx, reinterpret_cast<const u8*>(func.data.data()), func.data.size() * 4);
-			sha1_finish(&ctx, output);
-
-			m_hash.clear();
-			// The 'a' is a codegen generation tag, not decoration.
-			//
-			// This name keys the on-disk object cache and is built purely from the GUEST
-			// function's bytes, so it is identical before and after any change to how we compile
-			// that function. Reverting a codegen bug therefore changes nothing for anyone who
-			// already has the bad object cached -- the fix silently does not apply, and the
-			// obvious conclusion is that it did not work.
-			//
-			// The PPU side already learned this and versions its objects (v8-kusa -> v9-kusa
-			// after the XER fix). Bump this letter whenever ARM64 SPU codegen changes semantics.
-			fmt::append(m_hash, "__spu-a-0x%05x-%s", func.entry_point, fmt::base57(output));
-
-#if (defined(__ANDROID__) || defined(__APPLE__)) && defined(ARCH_ARM64)
-			// The name is also the persistent object cache's only key per function, and the code
-			// emitted for it depends on where the function's code starts as well (compile() begins
-			// at m_pos = lower_bound). The same bytes and entry with a different start would share
-			// one cached object, so a start other than the entry is part of the name.
-			if (func.lower_bound != func.entry_point)
-			{
-				fmt::append(m_hash, "-lb%05x", func.lower_bound);
-			}
-#endif
-
-#ifdef ARCH_ARM64
-			// The ARM64 retry recompiles the SAME guest function with different codegen -- it
-			// drops tbl2, then fma, to get past the register scavenger. Those attempts produce
-			// different machine code from identical guest bytes, so without this they would all
-			// claim one cache entry and a later run could load the wrong variant. Only the
-			// non-default combinations are tagged, so the common case keeps its name and existing
-			// caches stay valid.
-			if (g_spu_llvm_compile_context)
-			{
-				if (!g_spu_llvm_compile_context->use_tbl2)
-				{
-					m_hash += "-notbl2";
-				}
-
-				if (!g_spu_llvm_compile_context->use_fma)
-				{
-					m_hash += "-nofma";
-				}
-			}
-#endif
-
-			be_t<u64> hash_start;
-			std::memcpy(&hash_start, output, sizeof(hash_start));
-			m_hash_start = hash_start;
-		}
+		name_function(func);
 
 #ifdef ARCH_ARM64
 		m_use_tbl2 = !g_spu_llvm_compile_context || g_spu_llvm_compile_context->use_tbl2;
@@ -11886,6 +12029,7 @@ public:
 	{
 #if (defined(__APPLE__) || defined(__ANDROID__)) && defined(ARCH_ARM64)
 		m_engine->updateGlobalMapping(name, reinterpret_cast<u64>(addr));
+		m_on_link(name, reinterpret_cast<u64>(addr));
 		return m_module->getOrInsertGlobal(name, get_type<u8>());
 #else
 		return m_ir->CreateIntToPtr(m_ir->getInt64(reinterpret_cast<u64>(addr)), get_type<u8*>());

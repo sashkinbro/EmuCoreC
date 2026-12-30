@@ -12,6 +12,7 @@
 #include "Utilities/address_range.h"
 #include "util/bit_set.hpp"
 #include "SPUThread.h"
+#include "SPUObjectLinks.h"
 #include "SPUAnalyser.h"
 #include <vector>
 #include <memory>
@@ -138,6 +139,7 @@ class spu_runtime
 	// on module name (the per-block program hash) and validates nothing else, so every input
 	// that can change emitted code must be folded into this path. See the spu_runtime ctor.
 	std::string m_obj_cache_path;
+	spu_object_links m_links;
 #if defined(__ANDROID__) || (defined(__APPLE__) && defined(ARCH_ARM64))
 	// The key's settings as they were at boot (spu_obj_cache_settings in SPUCommonRecompiler.cpp)
 	u64 m_obj_cache_settings = 0;
@@ -146,6 +148,13 @@ class spu_runtime
 public:
 #if (defined(__APPLE__) || defined(__ANDROID__)) && defined(ARCH_ARM64)
 	jit_obj_cache_stats obj_cache_stats;
+
+	// The functions that objects on disk use, by name. add_link() has to come before the object is written.
+	void add_link(std::string_view name, u64 address);
+	u64 find_link(const std::string& name) const;
+
+	// Compiled programs that were on disk when the game started and can be used as they are
+	u32 stored_objects = 0;
 
 #endif
 	// x86-64: keep the thread header and the first GPRs within a signed byte of RSI.
@@ -920,6 +929,10 @@ public:
 
 	// Compile function
 	virtual spu_function_t compile(spu_program&&) = 0;
+
+	// Get the function from the objects on disk without going through the code generator. Null if that cannot be done,
+	// then compile() has to.
+	virtual spu_function_t load_compiled(const spu_program&) { return nullptr; }
 
 	// Default dispatch function fallback (second arg is unused)
 	static void dispatch(spu_thread&, void*, u8* rip);

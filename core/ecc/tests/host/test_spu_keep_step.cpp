@@ -15,11 +15,14 @@ namespace
 		u64 time = 1'000'000;
 		std::array<u64, 8> last{};
 		std::array<u64, 8> core_back{}; // has no core until then
+		std::array<u64, 8> transfer_end{}; // is in the middle of a transfer until then
 		u32 asked = 0;
 		bool speaks_when_back = true;
 
 		u64 now() const { return time; }
 		u64 seen(u32 i) const { return last[i]; }
+
+		bool in_transfer(u32 i) const { return time < transfer_end[i]; }
 
 		bool has_no_core(u32 i)
 		{
@@ -53,6 +56,30 @@ TEST(SpuKeepStep, WaitsForTheOneWithoutACore)
 	const u64 waited = spu.wait_for_others(group, 0, 3);
 	EXPECT_GE(group.time, group.core_back[2]);
 	EXPECT_LT(waited, 8'200u);
+}
+
+// The Last of Us: it had asked for a tile that only the GPU had, and slept until the graphics thread brought it
+TEST(SpuKeepStep, WaitsForTheOneStuckInATransfer)
+{
+	fake_group group;
+	watcher spu;
+	group.last = {group.time, group.time - 20, group.time - 500};
+	group.transfer_end[2] = group.time + 4'000;
+
+	const u64 waited = spu.wait_for_others(group, 0, 3);
+	EXPECT_GE(group.time, group.transfer_end[2]);
+	EXPECT_LT(waited, 4'200u);
+}
+
+// A transfer takes a few microseconds, so one that has just begun is no reason to stop
+TEST(SpuKeepStep, ATransferThatHasJustBegunIsNotWaitedFor)
+{
+	fake_group group;
+	watcher spu;
+	group.last[1] = group.time - min_silence / 2;
+	group.transfer_end[1] = group.time + 10;
+
+	EXPECT_EQ(spu.wait_for_others(group, 0, 3), 0u);
 }
 
 TEST(SpuKeepStep, NobodyIsAskedWhileAllAreAtWork)

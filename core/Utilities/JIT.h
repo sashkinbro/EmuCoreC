@@ -531,6 +531,8 @@ struct jit_obj_cache_stats
 {
 	atomic_t<u64> hits{0};
 	atomic_t<u64> misses{0};
+	atomic_t<u64> direct{0}; // hits that needed no code generator, see SPUObjectLinks.h
+	atomic_t<bool> unknown_name{false};
 	atomic_t<u64> rejected{0};
 	atomic_t<u64> not_persisted{0};
 	atomic_t<u64> written{0};
@@ -544,6 +546,11 @@ struct jit_obj_cache_stats
 	atomic_t<u64> ir_ns{0};
 	atomic_t<u64> object_ns{0};
 	atomic_t<u64> publish_ns{0};
+
+	// And for those that came straight from the disk
+	atomic_t<u64> direct_read_ns{0};
+	atomic_t<u64> direct_link_ns{0};
+	atomic_t<u64> direct_publish_ns{0};
 #if defined(__ANDROID__) || defined(__APPLE__)
 	// Set once free space fell under the write margin; no more objects are written this boot.
 	atomic_t<bool> disk_low{false};
@@ -632,6 +639,10 @@ public:
 
 	// Load object file
 	static std::unique_ptr<llvm::MemoryBuffer> load_object(const std::string& path);
+
+	// The same for an object that has to define a function. Gives the names it wants from elsewhere. Null if anything
+	// is wrong with it, and then leaves the file alone.
+	static std::unique_ptr<llvm::MemoryBuffer> load_object(const std::string& path, std::string_view defined, std::vector<std::string>& undefined);
 
 	// Finalize
 	void fin();

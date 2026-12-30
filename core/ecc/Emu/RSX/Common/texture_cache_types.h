@@ -115,9 +115,19 @@ namespace rsx
 		}
 
 		// The CPU ran into protected memory. The renderer itself invalidates with causes that are never deferred.
+		constexpr bool is_from_cpu() const
+		{
+			return m_flag_bits & (cause_is_deferred | cause_was_deferred);
+		}
+
 		constexpr bool is_cpu_read() const
 		{
-			return is_read() && (m_flag_bits & (cause_is_deferred | cause_was_deferred));
+			return is_read() && is_from_cpu();
+		}
+
+		constexpr bool is_cpu_write() const
+		{
+			return (m_flag_bits & cause_is_write) && is_from_cpu();
 		}
 
 		inline invalidation_cause defer() const

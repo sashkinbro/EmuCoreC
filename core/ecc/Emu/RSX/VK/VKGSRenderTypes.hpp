@@ -5,6 +5,7 @@
 #pragma once
 
 #include "vkutils/commands.h"
+#include "flush_request.h"
 #include "vkutils/descriptors.h"
 #include "VKDataHeapManager.h"
 #include "VKResourceManager.h"
@@ -322,54 +323,6 @@ namespace vk
 		{
 			last_frame_sync_time = 0;
 			heap_snapshot.clear();
-		}
-	};
-
-	struct flush_request_task
-	{
-		atomic_t<bool> pending_state{ false };  //Flush request status; true if rsx::thread is yet to service this request
-		atomic_t<int> num_waiters{ 0 };  //Number of threads waiting for this request to be serviced
-		bool hard_sync = false;
-
-		flush_request_task() = default;
-
-		void post(bool _hard_sync)
-		{
-			hard_sync = (hard_sync || _hard_sync);
-			pending_state = true;
-			num_waiters++;
-		}
-
-		void remove_one()
-		{
-			num_waiters--;
-		}
-
-		void clear_pending_flag()
-		{
-			hard_sync = false;
-			pending_state.store(false);
-		}
-
-		bool pending() const
-		{
-			return pending_state.load();
-		}
-
-		void consumer_wait() const
-		{
-			utils::spin_wait(num_waiters, [](auto v)
-			{
-				return v == 0;
-			});
-		}
-
-		void producer_wait() const
-		{
-			utils::spin_wait(pending_state, [](auto v)
-			{
-				return !v;
-			});
 		}
 	};
 

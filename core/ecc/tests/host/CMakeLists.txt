@@ -22,6 +22,7 @@ add_executable(ecc_host_test
     test_arm_core_masks.cpp
     test_draw_env.cpp
     test_driver_rules.cpp
+    test_flush_request.cpp
     test_fragment_program_memo.cpp
     test_framebuffer_layout_state.cpp
     test_guest_writes.cpp
@@ -36,7 +37,9 @@ add_executable(ecc_host_test
     test_spu_idle_poll.cpp
     test_spu_keep_step.cpp
     test_spu_line_commit.cpp
-    test_submit_serial.cpp)
+    test_spu_object_links.cpp
+    test_submit_serial.cpp
+    test_tiled_texture.cpp)
 target_include_directories(ecc_host_test PRIVATE ${ECC_CORE}/ecc ${ECC_CORE})
 target_link_libraries(ecc_host_test PRIVATE host_gtest)
 

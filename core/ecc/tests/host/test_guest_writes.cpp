@@ -67,7 +67,14 @@ TEST(GuestWrites, AReadThatHadToWaitIsStillOneOfTheCpu)
 	EXPECT_TRUE(waiting.is_cpu_read());
 	EXPECT_TRUE(waiting.undefer().is_cpu_read());
 	EXPECT_FALSE(waiting.undefer().deferred_flush());
+	EXPECT_FALSE(waiting.is_cpu_write());
 
 	EXPECT_FALSE(cause(u32{cause::cause_is_read}).is_cpu_read()); // the renderer makes room for a texture
-	EXPECT_FALSE(cause(u32{cause::cause_is_write | cause::cause_is_deferred}).is_cpu_read());
+
+	// A write that was the first to touch the picture is noted at the copy
+	const cause write(u32{cause::cause_is_write | cause::cause_is_deferred});
+	EXPECT_TRUE(write.is_cpu_write());
+	EXPECT_TRUE(write.undefer().is_cpu_write());
+	EXPECT_FALSE(write.is_cpu_read());
+	EXPECT_FALSE(cause(u32{cause::cause_is_write}).is_cpu_write());
 }

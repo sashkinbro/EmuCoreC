@@ -4,9 +4,12 @@
 
 #include "util/types.hpp"
 #include "util/logs.hpp"
+#include "util/atomic.hpp"
 
 #include <cstdio>
+#include <condition_variable>
 #include <cstdlib>
+#include <mutex>
 
 // What the core headers call from the parts of the core that these tests leave out
 
@@ -45,4 +48,22 @@ namespace utils
 	{
 		return 0;
 	}
+}
+
+namespace
+{
+	std::mutex g_wait_mutex;
+	std::condition_variable g_wait_changed;
+}
+
+void atomic_wait_engine::wait(const void* data, u32 old_value, u64 /*timeout*/, atomic_wait::info* /*ext*/)
+{
+	std::unique_lock lock(g_wait_mutex);
+	g_wait_changed.wait(lock, [&] { return static_cast<const atomic_t<u32>*>(data)->load() != old_value; });
+}
+
+void atomic_wait_engine::notify_all(const void* /*data*/)
+{
+	{ std::lock_guard lock(g_wait_mutex); }
+	g_wait_changed.notify_all();
 }

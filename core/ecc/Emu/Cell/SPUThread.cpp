@@ -4033,6 +4033,15 @@ bool spu_thread::do_list_transfer(spu_mfc_cmd& args)
 
 	keep_step(!(args.cmd & MFC_GET_CMD));
 
+	// Not before: one that waits for others must not hold them up itself
+	step_pulse.in_transfer.release(true);
+
+	struct transfer_end
+	{
+		spu_step::pulse& pulse;
+		~transfer_end() { pulse.in_transfer.release(false); }
+	} transfer_end_guard{step_pulse};
+
 	// Amount of elements to fetch in one go
 	constexpr u32 fetch_size = 6;
 
@@ -4721,7 +4730,18 @@ namespace
 			return spu ? spu->step_pulse.seen.observe() : 0;
 		}
 
-		// Ready to run, and the time it has run for stands still
+		bool in_transfer(u32 i) const
+		{
+			if (!group.threads[i]->step_pulse.in_transfer.observe())
+			{
+				return false;
+			}
+
+			ecc::event_trace::add(ecc::event_trace::kind::step, group.threads[i]->step_pulse.tid.observe(), static_cast<u32>(now() - seen(i)), 'T', 1);
+			return true;
+		}
+
+		// Ready to run or held inside a system call (D), and the time it has run for stands still
 		bool has_no_core(u32 i) const
 		{
 			const u32 tid = group.threads[i]->step_pulse.tid.observe();
@@ -4758,7 +4778,7 @@ namespace
 
 			const bool stands = before.tv_sec == after.tv_sec && before.tv_nsec == after.tv_nsec;
 			ecc::event_trace::add(ecc::event_trace::kind::step, tid, static_cast<u32>(now() - seen(i)), static_cast<u8>(state[2]), stands);
-			return state[2] == 'R' && stands;
+			return (state[2] == 'R' || state[2] == 'D') && stands;
 		}
 
 		void pause() const
