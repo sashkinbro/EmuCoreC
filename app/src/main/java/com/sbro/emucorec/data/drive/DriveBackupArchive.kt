@@ -12,7 +12,7 @@ import com.sbro.emucorec.core.EmulatorStorage
 import com.sbro.emucorec.core.SettingsBackupRepository
 import com.sbro.emucorec.core.Ps3CoreConfigRepository
 import com.sbro.emucorec.core.Ps3CoreSettingOverrides
-import com.sbro.emucorec.core.Ps3GameSettingsRepository
+import com.sbro.emucorec.core.GameSettingsBackup
 import com.sbro.emucorec.data.AppPreferences
 import com.sbro.emucorec.data.BundledPatches
 import com.sbro.emucorec.data.CustomizationPreferences
@@ -27,7 +27,6 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import java.io.IOException
-import com.sbro.emucorec.ui.emulation.TouchControlLayoutRepository
 import kotlinx.coroutines.CancellationException
 import org.json.JSONException
 import java.util.zip.ZipException
@@ -49,8 +48,7 @@ class DriveBackupArchive(private val context: Context) {
         Ps3CoreConfigRepository(context),
         CustomizationPreferences(context)
     )
-    private val gameSettings = Ps3GameSettingsRepository(context)
-    private val touchLayouts = TouchControlLayoutRepository(context)
+    private val gameSettings = GameSettingsBackup(context)
     val workDir = File(context.noBackupFilesDir, "drive-backup").apply { mkdirs() }
     private val transaction = File(context.noBackupFilesDir, "drive-restore")
     private val journal get() = AtomicFile(File(transaction, "journal.json"))
@@ -106,7 +104,7 @@ class DriveBackupArchive(private val context: Context) {
         }
         val json = sortedMapOf(
             "settings.json" to settingsRepository.exportJson(),
-            GAMES_JSON to exportGames(),
+            GAMES_JSON to gameSettings.exportJson(),
             PATCHES_JSON to exportPatches()
         )
         val manifest = JSONObject().put("format", FORMAT).put("schema", 1)
@@ -220,7 +218,7 @@ class DriveBackupArchive(private val context: Context) {
         // Finish the complete rollback image before publishing a journal or changing any target.
         val oldSettings = settingsRepository.exportJson()
         writeAtomic(File(transaction, "settings.json"), oldSettings)
-        writeAtomic(File(transaction, GAMES_JSON), exportGames())
+        writeAtomic(File(transaction, GAMES_JSON), gameSettings.exportJson())
         writeAtomic(File(transaction, PATCHES_JSON), exportPatches())
         for (i in 0 until changes.length()) {
             val change = changes.getJSONObject(i)
@@ -241,7 +239,9 @@ class DriveBackupArchive(private val context: Context) {
                 replaceFile(File(stage, change.getString("name")), File(change.getString("target")))
             }
             // Copies made before these files existed leave what they hold as it is.
-            File(stage, GAMES_JSON).takeIf { it.isFile }?.let { importGames(JSONObject(it.readText()), categories) }
+            File(stage, GAMES_JSON).takeIf { it.isFile }?.let {
+                gameSettings.importJson(JSONObject(it.readText()), games = "per-game" in categories, controls = "settings" in categories)
+            }
             if ("cheats" in categories && File(stage, "cheats/$PATCH_CONFIG").isFile) {
                 File(stage, PATCHES_JSON).takeIf { it.isFile }?.let { importPatches(JSONObject(it.readText())) }
             }
@@ -277,27 +277,11 @@ class DriveBackupArchive(private val context: Context) {
                 if (change.getBoolean("existed")) replaceFile(File(transaction, "old/${change.getString("name")}"), target)
                 else if (target.exists() && !target.delete()) throw DriveBackupException("restore")
             }
-            File(transaction, GAMES_JSON).takeIf { it.isFile }?.let { file ->
-                val games = JSONObject(file.readText())
-                gameSettings.replaceAll(games.texts("profiles"))
-                touchLayouts.replaceAll(games.texts("touchLayouts"))
-            }
+            File(transaction, GAMES_JSON).takeIf { it.isFile }?.let { gameSettings.replaceWith(JSONObject(it.readText())) }
             File(transaction, PATCHES_JSON).takeIf { it.isFile }?.let { importPatches(JSONObject(it.readText())) }
             settingsRepository.restoreJson(JSONObject(File(transaction, "settings.json").readText()))
         }
         journal.delete()
-    }
-
-    private fun exportGames(): JSONObject = JSONObject()
-        .put("profiles", JSONObject(gameSettings.exportAll().toSortedMap() as Map<*, *>))
-        .put("touchLayouts", JSONObject(touchLayouts.exportAll().toSortedMap() as Map<*, *>))
-
-    private fun importGames(json: JSONObject, categories: Set<String>) {
-        if ("per-game" in categories) gameSettings.importAll(json.texts("profiles"))
-        // The layout for all games goes with the controls, the others with their games.
-        touchLayouts.importAll(json.texts("touchLayouts").filterKeys {
-            (if (it == TouchControlLayoutRepository.KEY_LAYOUT) "settings" else "per-game") in categories
-        })
     }
 
     private fun exportPatches(): JSONObject = JSONObject()
@@ -307,10 +291,6 @@ class DriveBackupArchive(private val context: Context) {
         val keys = json.optJSONArray("turnedOn") ?: return
         BundledPatches.setTurnedOn(context, EmulatorStorage.ps3Root(context).absolutePath,
             (0 until keys.length()).mapTo(mutableSetOf()) { keys.optString(it) })
-    }
-
-    private fun JSONObject.texts(name: String): Map<String, String> = buildMap {
-        optJSONObject(name)?.let { json -> json.keys().forEach { key -> put(key, json.optString(key)) } }
     }
 
     /** Archive paths come from the source device, so they must point at the restored local files. */

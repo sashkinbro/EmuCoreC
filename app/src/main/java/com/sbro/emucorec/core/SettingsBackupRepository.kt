@@ -60,7 +60,7 @@ class SettingsBackupRepository(
     }
 
     fun exportTo(uri: Uri) {
-        val root = exportJson()
+        val root = exportJson().put("games", GameSettingsBackup(context).exportJson())
         context.contentResolver.openOutputStream(uri)?.use { output ->
             output.write(root.toString(2).toByteArray(Charsets.UTF_8))
         } ?: error("Could not open backup destination")
@@ -176,6 +176,8 @@ class SettingsBackupRepository(
             preferences.onboardingCompleted = app.optBoolean("onboardingCompleted", preferences.onboardingCompleted)
             preferences.skippedUpdateTag = app.optNullableString("skippedUpdateTag")
         }
+        // Files saved before games were in them leave the games as they are.
+        root.optJSONObject("games")?.let { GameSettingsBackup(context).importJson(it) }
         return restoreJson(root, applyApp = true, applyCore = true, applyCustomization = true)
     }
 
