@@ -7,8 +7,12 @@ import android.app.Application
 import android.net.Uri
 import com.sbro.emucorec.data.AppPreferences
 import com.sbro.emucorec.data.CustomizationPreferences
+import com.sbro.emucorec.ui.emulation.TouchControlElement
 import com.sbro.emucorec.ui.emulation.TouchControlLayoutRepository
+import com.sbro.emucorec.ui.emulation.TouchLayoutDocument
+import com.sbro.emucorec.ui.emulation.TouchLayoutPresetRepository
 import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -53,6 +57,17 @@ class SettingsFileGamesTest {
         restore(text)
         assertEquals(mapOf("game_BLUS30001" to "saved", "game_BLES00002" to "of another game"), games.exportAll())
         assertEquals(touch, layouts.exportAll())
+    }
+
+    @Test fun savedTouchLayoutsComeBackFromTheFile() = runBlocking {
+        val presets = TouchLayoutPresetRepository(context)
+        suspend fun save(name: String) = presets.add(TouchLayoutDocument(name, listOf(TouchControlElement("cross", 0.1f, 0.2f, 0.1f, 0.1f))))
+        save("saved")
+        val text = saved()
+        presets.remove(presets.list().single().id)
+        save("made later")
+        restore(text)
+        assertEquals(listOf("saved", "made later"), presets.list().map { it.document.name })
     }
 
     @Test fun aFileFromAnOlderVersionLeavesGamesAlone() {

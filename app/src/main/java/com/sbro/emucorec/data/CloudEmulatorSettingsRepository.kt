@@ -10,6 +10,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.sbro.emucorec.BuildConfig
+import com.sbro.emucorec.core.GameSettingsBackup
 import com.sbro.emucorec.core.Ps3GameSettingsRepository
 import com.sbro.emucorec.core.SettingsBackupRepository
 import com.sbro.emucorec.core.Ps3CoreConfigRepository
@@ -71,7 +72,9 @@ class CloudEmulatorSettingsRepository(context: Context) {
             error("A maximum of $MAX_PROFILES cloud profiles is supported")
         }
 
+        // A string, so that the map in the cloud gets no new shapes.
         val portable = sanitizePortableSettings(settingsRepository.exportJson())
+            .put(PORTABLE_TOUCH_LAYOUTS, GameSettingsBackup(appContext).exportJson().getJSONObject("touchLayouts").toString())
         val perGame = exportPerGameSettings()
         val payloadBytes = portable.toString().toByteArray(StandardCharsets.UTF_8).size +
             perGame.toString().toByteArray(StandardCharsets.UTF_8).size
@@ -116,6 +119,9 @@ class CloudEmulatorSettingsRepository(context: Context) {
 
         settingsRepository.restoreJson(portable, applyApp = true, applyCore = true, applyCustomization = true)
         importPerGameSettings(perGame)
+        portable.optString(PORTABLE_TOUCH_LAYOUTS).takeIf { it.isNotBlank() }?.let {
+            GameSettingsBackup(appContext).importJson(JSONObject().put("touchLayouts", JSONObject(it)))
+        }
     }
 
     suspend fun delete(profileId: String) {
@@ -212,6 +218,7 @@ class CloudEmulatorSettingsRepository(context: Context) {
         const val FIELD_UPDATED_AT = "updatedAt"
         const val SCHEMA_VERSION = 1
         const val MAX_PROFILES = 5
+        private const val PORTABLE_TOUCH_LAYOUTS = "touchLayoutsJson"
         const val MAX_NAME_LENGTH = 64
         const val MAX_PAYLOAD_BYTES = 750_000
         const val MAX_PER_GAME_FILES = 200
