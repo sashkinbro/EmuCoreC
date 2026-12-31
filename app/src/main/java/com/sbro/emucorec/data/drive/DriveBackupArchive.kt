@@ -11,7 +11,10 @@ import com.sbro.emucorec.core.BackupSessionGate
 import com.sbro.emucorec.core.EmulatorStorage
 import com.sbro.emucorec.core.SettingsBackupRepository
 import com.sbro.emucorec.core.Ps3CoreConfigRepository
+import com.sbro.emucorec.core.Ps3CoreSettingOverrides
+import com.sbro.emucorec.core.Ps3GameSettingsRepository
 import com.sbro.emucorec.data.AppPreferences
+import com.sbro.emucorec.data.BundledPatches
 import com.sbro.emucorec.data.CustomizationPreferences
 import com.sbro.emucorec.data.ProfileDeviceInfoProvider
 import kotlinx.coroutines.NonCancellable
@@ -24,6 +27,7 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import java.io.IOException
+import com.sbro.emucorec.ui.emulation.TouchControlLayoutRepository
 import kotlinx.coroutines.CancellationException
 import org.json.JSONException
 import java.util.zip.ZipException
@@ -45,6 +49,8 @@ class DriveBackupArchive(private val context: Context) {
         Ps3CoreConfigRepository(context),
         CustomizationPreferences(context)
     )
+    private val gameSettings = Ps3GameSettingsRepository(context)
+    private val touchLayouts = TouchControlLayoutRepository(context)
     val workDir = File(context.noBackupFilesDir, "drive-backup").apply { mkdirs() }
     private val transaction = File(context.noBackupFilesDir, "drive-restore")
     private val journal get() = AtomicFile(File(transaction, "journal.json"))
@@ -54,18 +60,18 @@ class DriveBackupArchive(private val context: Context) {
         if (!storage.isDirectory || !storage.canRead() || !storage.canWrite()) {
             throw DriveBackupException("storage")
         }
-        val homeRoot = File(EmulatorStorage.ps3Root(context), "config/dev_hdd0/home")
+        val coreRoot = File(EmulatorStorage.ps3Root(context), "config")
+        val homeRoot = File(coreRoot, "dev_hdd0/home")
         return linkedMapOf(
             "customization" to File(context.filesDir, "customization"),
-            "per-game" to File(EmulatorStorage.runtimeRoot(context), "config"),
-            "cheats" to File(EmulatorStorage.storageRoot(context), "cheats"),
+            "cheats" to coreRoot,
             "save-data" to homeRoot,
             "trophies" to homeRoot
         )
     }
 
     private fun allowed(name: String): Boolean {
-        if (name in JSON_FILES) return true
+        if (name in JSON_FILES || name in OPTIONAL_JSON_FILES) return true
         val parts = name.split('/')
         if (parts.size < 2 || parts.any { it.isBlank() || it == "." || it == ".." || '\\' in it || ':' in it }) return false
         return when (parts[0]) {
@@ -73,8 +79,8 @@ class DriveBackupArchive(private val context: Context) {
                 parts[1].startsWith("background.") && parts[1].substringAfterLast('.').lowercase() in setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "mp4", "webm")
                 || parts[1].startsWith("font.") && parts[1].substringAfterLast('.').lowercase() in setOf("ttf", "otf")
                 )
-            "per-game" -> parts.size == 2 && parts[1].matches(Regex("config_[A-Za-z0-9_\\-]{1,40}\\.xml"))
-            "cheats" -> parts.size == 2 && parts[1].endsWith(".psv", true)
+            // Which patches are on. The patches themselves come with the app or from the net.
+            "cheats" -> parts.size == 2 && parts[1] == PATCH_CONFIG
             "save-data" -> parts.size >= 3 && parts[1].matches(Regex("[A-Za-z0-9]{1,16}")) && parts[2] == "savedata"
             "trophies" -> parts.size >= 3 && parts[1].matches(Regex("[A-Za-z0-9]{1,16}")) && parts[2] == "trophy"
             else -> false
@@ -89,7 +95,9 @@ class DriveBackupArchive(private val context: Context) {
         val sources = sortedMapOf<String, File>()
         roots().forEach { (prefix, root) ->
             if ((prefix == "save-data" || prefix == "trophies") && !includeSaveData) return@forEach
-            if (root.isDirectory) root.walkTopDown().onEnter { !Files.isSymbolicLink(it.toPath()) }.forEach { source ->
+            // Next to the list of patches is the disk of the console, with the games.
+            val depth = if (prefix == "cheats") 1 else Int.MAX_VALUE
+            if (root.isDirectory) root.walkTopDown().maxDepth(depth).onEnter { !Files.isSymbolicLink(it.toPath()) }.forEach { source ->
                 if (source.isFile && !Files.isSymbolicLink(source.toPath())) {
                     val name = "$prefix/${source.relativeTo(root).invariantSeparatorsPath}"
                     if (allowed(name) && source.canonicalPath.startsWith(root.canonicalPath + File.separator)) sources[name] = source
@@ -97,7 +105,9 @@ class DriveBackupArchive(private val context: Context) {
             }
         }
         val json = sortedMapOf(
-            "settings.json" to settingsRepository.exportJson()
+            "settings.json" to settingsRepository.exportJson(),
+            GAMES_JSON to exportGames(),
+            PATCHES_JSON to exportPatches()
         )
         val manifest = JSONObject().put("format", FORMAT).put("schema", 1)
             .put("appVersion", BuildConfig.VERSION_NAME).put("coreVersion", ProfileDeviceInfoProvider.CORE_VERSION)
@@ -149,7 +159,7 @@ class DriveBackupArchive(private val context: Context) {
                     if (!allowed(name) || !seen.add(name)) invalid()
                     val size = spec.getLong("size")
                     if (size < 0 || size > Long.MAX_VALUE - total) invalid()
-                    if (name in JSON_FILES && size > MAX_JSON_BYTES) invalid()
+                    if ((name in JSON_FILES || name in OPTIONAL_JSON_FILES) && size > MAX_JSON_BYTES) invalid()
                     total += size
                 }
                 if (!seen.containsAll(JSON_FILES)) invalid()
@@ -171,6 +181,7 @@ class DriveBackupArchive(private val context: Context) {
                     if (actual != size || hash.digest().hex() != spec.getString("sha256")) invalid()
                 }
                 JSON_FILES.forEach { JSONObject(File(stage, it).readText()) }
+                OPTIONAL_JSON_FILES.forEach { name -> File(stage, name).takeIf { it.isFile }?.let { JSONObject(it.readText()) } }
                 return manifest
             }
         } catch (error: Throwable) {
@@ -209,6 +220,8 @@ class DriveBackupArchive(private val context: Context) {
         // Finish the complete rollback image before publishing a journal or changing any target.
         val oldSettings = settingsRepository.exportJson()
         writeAtomic(File(transaction, "settings.json"), oldSettings)
+        writeAtomic(File(transaction, GAMES_JSON), exportGames())
+        writeAtomic(File(transaction, PATCHES_JSON), exportPatches())
         for (i in 0 until changes.length()) {
             val change = changes.getJSONObject(i)
             if (change.getBoolean("existed")) {
@@ -227,8 +240,19 @@ class DriveBackupArchive(private val context: Context) {
                 val change = changes.getJSONObject(i)
                 replaceFile(File(stage, change.getString("name")), File(change.getString("target")))
             }
+            // Copies made before these files existed leave what they hold as it is.
+            File(stage, GAMES_JSON).takeIf { it.isFile }?.let { importGames(JSONObject(it.readText()), categories) }
+            if ("cheats" in categories && File(stage, "cheats/$PATCH_CONFIG").isFile) {
+                File(stage, PATCHES_JSON).takeIf { it.isFile }?.let { importPatches(JSONObject(it.readText())) }
+            }
+            val settings = JSONObject(File(stage, "settings.json").readText())
+            // The core keeps the values of games next to the global ones, but here they are chosen apart.
+            settings.optJSONObject("nativeCore")?.let { core ->
+                if ("per-game" in categories) core.optJSONObject("games")?.let { Ps3CoreSettingOverrides.restoreGames(context, it) }
+                core.put("games", Ps3CoreSettingOverrides.exportJson(context).getJSONObject("games"))
+            }
             settingsRepository.restoreJson(
-                rebaseCustomizationPaths(JSONObject(File(stage, "settings.json").readText()), categories),
+                rebaseCustomizationPaths(settings, categories),
                 applyApp = "settings" in categories, applyCore = "settings" in categories,
                 applyCustomization = "customization" in categories
             )
@@ -253,9 +277,40 @@ class DriveBackupArchive(private val context: Context) {
                 if (change.getBoolean("existed")) replaceFile(File(transaction, "old/${change.getString("name")}"), target)
                 else if (target.exists() && !target.delete()) throw DriveBackupException("restore")
             }
+            File(transaction, GAMES_JSON).takeIf { it.isFile }?.let { file ->
+                val games = JSONObject(file.readText())
+                gameSettings.replaceAll(games.texts("profiles"))
+                touchLayouts.replaceAll(games.texts("touchLayouts"))
+            }
+            File(transaction, PATCHES_JSON).takeIf { it.isFile }?.let { importPatches(JSONObject(it.readText())) }
             settingsRepository.restoreJson(JSONObject(File(transaction, "settings.json").readText()))
         }
         journal.delete()
+    }
+
+    private fun exportGames(): JSONObject = JSONObject()
+        .put("profiles", JSONObject(gameSettings.exportAll().toSortedMap() as Map<*, *>))
+        .put("touchLayouts", JSONObject(touchLayouts.exportAll().toSortedMap() as Map<*, *>))
+
+    private fun importGames(json: JSONObject, categories: Set<String>) {
+        if ("per-game" in categories) gameSettings.importAll(json.texts("profiles"))
+        // The layout for all games goes with the controls, the others with their games.
+        touchLayouts.importAll(json.texts("touchLayouts").filterKeys {
+            (if (it == TouchControlLayoutRepository.KEY_LAYOUT) "settings" else "per-game") in categories
+        })
+    }
+
+    private fun exportPatches(): JSONObject = JSONObject()
+        .put("turnedOn", JSONArray(BundledPatches.turnedOn(context, EmulatorStorage.ps3Root(context).absolutePath)))
+
+    private fun importPatches(json: JSONObject) {
+        val keys = json.optJSONArray("turnedOn") ?: return
+        BundledPatches.setTurnedOn(context, EmulatorStorage.ps3Root(context).absolutePath,
+            (0 until keys.length()).mapTo(mutableSetOf()) { keys.optString(it) })
+    }
+
+    private fun JSONObject.texts(name: String): Map<String, String> = buildMap {
+        optJSONObject(name)?.let { json -> json.keys().forEach { key -> put(key, json.optString(key)) } }
     }
 
     /** Archive paths come from the source device, so they must point at the restored local files. */
@@ -310,6 +365,11 @@ class DriveBackupArchive(private val context: Context) {
         const val FORMAT = "emucorec-drive-backup"
         val ALL_CATEGORIES = setOf("settings", "customization", "save-data", "trophies", "per-game", "cheats")
         private val JSON_FILES = setOf("settings.json")
+        private const val GAMES_JSON = "games.json"
+        private const val PATCHES_JSON = "patches.json"
+        private const val PATCH_CONFIG = "patch_config.yml"
+        /** Newer copies have them; the older ones without stay valid. */
+        private val OPTIONAL_JSON_FILES = setOf(GAMES_JSON, PATCHES_JSON)
         private const val MAX_JSON_BYTES = 32L * 1024 * 1024
         private const val SPACE_RESERVE = 32L * 1024 * 1024
         fun hasPendingRecovery(context: Context): Boolean =

@@ -4,7 +4,9 @@
 package com.sbro.emucorec.core
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.util.Log
+import androidx.core.content.edit
 import org.json.JSONObject
 
 internal val PRESENTATION_DEFAULTS = linkedMapOf(
@@ -177,15 +179,22 @@ object Ps3CoreSettingOverrides {
         val editor = prefs(context).edit().clear()
             .putString(KEY_GLOBAL, encode(global))
             .putString(KEY_BASELINE, encode(baseline))
-        root.optJSONObject("games")?.let { games ->
-            games.keys().forEach { rawTitleId ->
-                val titleId = normalizedTitleId(rawTitleId) ?: return@forEach
-                val values = readObject(games.optJSONObject(rawTitleId))
-                if (values.isNotEmpty()) editor.putString(GAME_PREFIX + titleId, encode(values))
-            }
-        }
+        root.optJSONObject("games")?.let { putGames(editor, it) }
         editor.apply()
         if (Ps3Runtime.ensureInitialized(context)) applyForGame(context, null)
+    }
+
+    /** Puts back only the values of the games in [games]; the other games and the global values stay. */
+    fun restoreGames(context: Context, games: JSONObject) {
+        prefs(context).edit(commit = true) { putGames(this, games) }
+    }
+
+    private fun putGames(editor: SharedPreferences.Editor, games: JSONObject) {
+        games.keys().forEach { rawTitleId ->
+            val titleId = normalizedTitleId(rawTitleId) ?: return@forEach
+            val values = readObject(games.optJSONObject(rawTitleId))
+            if (values.isNotEmpty()) editor.putString(GAME_PREFIX + titleId, encode(values))
+        }
     }
 
     /** Remove one per-title override and immediately restore its global value. */

@@ -4,6 +4,12 @@
 package com.sbro.emucorec.data.drive
 
 import android.app.Application
+import com.sbro.emucorec.core.EmulatorStorage
+import com.sbro.emucorec.core.Ps3CoreSettingOverrides
+import com.sbro.emucorec.core.Ps3GameSettingsRepository
+import com.sbro.emucorec.data.BundledPatchInstaller
+import com.sbro.emucorec.data.BundledPatches
+import com.sbro.emucorec.ui.emulation.TouchControlLayoutRepository
 import java.io.File
 import java.util.zip.ZipFile
 import kotlinx.coroutines.runBlocking
@@ -47,6 +53,61 @@ class DriveBackupRoundTripTest {
             val text = zip.getInputStream(entry).bufferedReader().use { it.readText() }
             entry.name to if (entry.name.endsWith(".json")) JSONObject(text).run { keys().asSequence().sorted().joinToString("\n") { "$it=${get(it)}" } } else text
         }
+    }
+
+    private val games = Ps3GameSettingsRepository(context)
+    private val layouts = TouchControlLayoutRepository(context)
+    private val patches = File(EmulatorStorage.ps3Root(context), "config/patch_config.yml").apply { parentFile!!.mkdirs() }
+    private val root = EmulatorStorage.ps3Root(context).absolutePath
+    private val patch = BundledPatchInstaller.defaults.first().key
+    private val touch = listOf("layout_v2_game_BLUS30001", "layout_v2")
+
+    private fun state(text: String, turnedOn: Set<String>) {
+        games.replaceAll(mapOf("game_BLUS30001" to text))
+        layouts.replaceAll(touch.associateWith { "[]" }.filterKeys { text == "saved" })
+        patches.writeText(text)
+        BundledPatches.setTurnedOn(context, root, turnedOn)
+        Ps3CoreSettingOverrides.recordGame(context, "BLUS30001", "Core@@Test", "\"$text\"", "0")
+    }
+
+    private fun coreValue() = Ps3CoreSettingOverrides.gameOverrides(context, "BLUS30001")["Core@@Test"]
+
+    @Test fun whatBelongsToGamesIsPutBack() = runBlocking {
+        state("saved", setOf(patch))
+        val manifest = archive.extract(archive.create().file)
+        state("changed later", emptySet())
+        games.importAll(mapOf("game_BLES00002" to "of another game"))
+        archive.restore(manifest, categories)
+        assertEquals(mapOf("game_BLUS30001" to "saved", "game_BLES00002" to "of another game"), games.exportAll())
+        // The layout for all games comes with the settings, that were not asked for.
+        assertEquals(setOf(touch[0]), layouts.exportAll().keys)
+        assertEquals("\"saved\"", coreValue())
+        assertEquals("saved", patches.readText())
+        assertEquals(setOf(patch), BundledPatches.turnedOn(context, root))
+    }
+
+    @Test fun onlyWhatIsChosenIsPutBack() = runBlocking {
+        state("saved", setOf(patch))
+        val manifest = archive.extract(archive.create().file)
+        state("changed later", emptySet())
+        archive.restore(manifest, setOf("customization"))
+        assertEquals("changed later", games.exportAll()["game_BLUS30001"])
+        assertEquals("\"changed later\"", coreValue())
+        assertEquals("changed later", patches.readText())
+        assertEquals(emptySet<String>(), BundledPatches.turnedOn(context, root))
+    }
+
+    @Test fun aRestoreThatFailsLeavesEverythingAsItWas() = runBlocking {
+        state("saved", setOf(patch))
+        val manifest = archive.extract(archive.create().file)
+        state("changed later", emptySet())
+        // Without the native core the settings, which come last, cannot be written.
+        assertThrows(Throwable::class.java) { runBlocking { archive.restore(manifest, DriveBackupArchive.ALL_CATEGORIES) } }
+        assertEquals(mapOf("game_BLUS30001" to "changed later"), games.exportAll())
+        assertEquals(emptySet<String>(), layouts.exportAll().keys)
+        assertEquals("\"changed later\"", coreValue())
+        assertEquals("changed later", patches.readText())
+        assertEquals(emptySet<String>(), BundledPatches.turnedOn(context, root))
     }
 
     @Test fun aDamagedCopyIsRefused() = runBlocking {

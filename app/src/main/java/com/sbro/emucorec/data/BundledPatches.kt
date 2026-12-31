@@ -5,6 +5,7 @@ package com.sbro.emucorec.data
 
 import android.content.Context
 import android.util.Log
+import androidx.core.content.edit
 import com.sbro.emucorec.core.Ps3Core
 import java.io.File
 
@@ -88,9 +89,20 @@ internal object BundledPatchInstaller {
 internal object BundledPatches {
     private const val REVISION = 7
 
+    private fun prefs(context: Context) = context.getSharedPreferences("bundled_patches", Context.MODE_PRIVATE)
+
+    /** The patches this app has turned on by itself, once each: what the user turned off since then stays off. */
+    fun turnedOn(context: Context, root: String): Set<String> = BundledPatchInstaller.defaults.map { it.key }
+        .filterTo(sortedSetOf()) { prefs(context).getBoolean("$root|$it", false) }
+
+    /** Goes with a list of patches put back from a copy: those newer than the copy are turned on at the next start. */
+    fun setTurnedOn(context: Context, root: String, keys: Set<String>) = prefs(context).edit(commit = true) {
+        BundledPatchInstaller.defaults.forEach { if (it.key in keys) putBoolean("$root|${it.key}", true) else remove("$root|${it.key}") }
+    }
+
     fun ensureInstalled(context: Context, root: String) {
         // Each storage root has its own patch database and its own installation state.
-        val prefs = context.getSharedPreferences("bundled_patches", Context.MODE_PRIVATE)
+        val prefs = prefs(context)
         val prefix = "$root|"
         val revisionKey = prefix + "revision"
         val database = File(root, "config/patches/patch.yml")

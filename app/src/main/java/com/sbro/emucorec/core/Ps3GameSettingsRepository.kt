@@ -131,6 +131,12 @@ class Ps3GameSettingsRepository(context: Context) {
         }
     }
 
+    /** What was there before, to the letter: games that are not in [entries] have no settings of their own any more. */
+    fun replaceAll(entries: Map<String, String>) {
+        preferences.edit(commit = true) { exportAll().keys.forEach(::remove) }
+        importAll(entries)
+    }
+
     private fun key(titleId: String): String = "game_${titleId.trim().uppercase()}"
 
     private companion object {

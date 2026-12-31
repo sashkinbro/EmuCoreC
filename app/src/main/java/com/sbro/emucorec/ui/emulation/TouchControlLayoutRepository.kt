@@ -85,17 +85,34 @@ class TouchControlLayoutRepository(context: Context) {
         preferences.edit { remove(key) }
     }
 
+    /** Every stored layout by its key: the global one is [KEY_LAYOUT], the others belong to games. */
+    fun exportAll(): Map<String, String> = preferences.all.entries
+        .filter { (name, value) -> isLayoutKey(name) && value is String }
+        .associate { (name, value) -> name to (value as String) }
+
+    fun importAll(entries: Map<String, String>) = preferences.edit(commit = true) {
+        entries.forEach { (name, value) -> if (isLayoutKey(name) && parse(value) != null) putString(name, value) }
+    }
+
+    fun replaceAll(entries: Map<String, String>) {
+        preferences.edit(commit = true) { exportAll().keys.forEach(::remove) }
+        importAll(entries)
+    }
+
+    private fun isLayoutKey(name: String) = name == KEY_LAYOUT || name.startsWith(GAME_KEY_PREFIX)
+
     private fun parse(raw: String): List<TouchControlElement>? = runCatching { decodeTouchLayout(JSONArray(raw)) }.getOrNull()
 
     private fun perGameKey(gameId: String): String {
         // The intent-carried and the core-reported title IDs can differ in
         // case/whitespace; normalize so save and load always hit the same key.
         val safe = gameId.trim().uppercase(Locale.ROOT).filter { it.isLetterOrDigit() }.take(64)
-        return "layout_v2_game_$safe"
+        return GAME_KEY_PREFIX + safe
     }
 
-    private companion object {
-        const val PREFS_NAME = "touch_control_layout"
+    companion object {
+        private const val PREFS_NAME = "touch_control_layout"
+        private const val GAME_KEY_PREFIX = "layout_v2_game_"
         // Bumped when a default-layout change must reach devices that already
         // saved a stale copy of the previous default (e.g. L3's position).
         const val KEY_LAYOUT = "layout_v2"
