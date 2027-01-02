@@ -2303,6 +2303,10 @@
     <string name="settings_tv_interface_standard">Стандартний</string>
     <string name="settings_tv_interface_tv">ТВ</string>
     <string name="settings_help_tv_interface">«Автоматично» вмикає ТВ-інтерфейс, лише коли Android визначає телевізор або пристрій Leanback. Для ТВ-приставок без сертифікації виберіть «ТВ», а щоб вимкнути — «Стандартний».</string>
+    <string name="settings_home_swipes">Свайпи на головному екрані</string>
+    <string name="settings_help_home_swipes">Відкриває вибраний екран свайпом вліво або вправо на головному екрані. Бічне меню й далі відкривається свайпом від свого краю.</string>
+    <string name="settings_home_swipe_left">Свайп вліво</string>
+    <string name="settings_home_swipe_right">Свайп вправо</string>
     <string name="tv_storage_picker_install_title">Встановіть файловий менеджер</string>
     <string name="tv_storage_picker_install_message">На цьому телевізорі не знайдено файлового менеджера. Установіть якийсь, наприклад AnExplorer, або надішліть файли через Wi-Fi.</string>
     <string name="tv_storage_picker_install_confirm">Встановити</string>

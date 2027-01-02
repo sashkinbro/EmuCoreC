@@ -2295,6 +2295,10 @@
     <string name="settings_tv_interface_standard">Standardní</string>
     <string name="settings_tv_interface_tv">TV</string>
     <string name="settings_help_tv_interface">„Automaticky“ zapne rozhraní pro TV jen tehdy, když Android hlásí televizi nebo zařízení Leanback. Pro TV boxy bez certifikace zvolte „TV“, pro vypnutí „Standardní“.</string>
+    <string name="settings_home_swipes">Přejetí na domovské obrazovce</string>
+    <string name="settings_help_home_swipes">Přejetím doleva nebo doprava na domovské obrazovce otevře zvolenou obrazovku. Postranní nabídka se dál otevírá přejetím od svého okraje.</string>
+    <string name="settings_home_swipe_left">Přejetí doleva</string>
+    <string name="settings_home_swipe_right">Přejetí doprava</string>
     <string name="tv_storage_picker_install_title">Nainstalujte správce souborů</string>
     <string name="tv_storage_picker_install_message">V této televizi nebyl nalezen žádný správce souborů. Nainstalujte si ho, například AnExplorer, nebo pošlete soubory přes Wi-Fi.</string>
     <string name="tv_storage_picker_install_confirm">Nainstalovat</string>

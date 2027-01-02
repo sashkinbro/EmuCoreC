@@ -2308,6 +2308,10 @@
     <string name="settings_tv_interface_standard">عادي</string>
     <string name="settings_tv_interface_tv">تلفاز</string>
     <string name="settings_help_tv_interface">في وضع «تلقائي» تعمل واجهة التلفاز فقط إذا تعرّف Android على تلفاز أو جهاز Leanback. اختر «تلفاز» لأجهزة التلفاز غير المعتمدة، أو «عادي» لإيقافها.</string>
+    <string name="settings_home_swipes">السحب على الشاشة الرئيسية</string>
+    <string name="settings_help_home_swipes">يفتح شاشة تختارها بالسحب إلى اليسار أو إلى اليمين على الشاشة الرئيسية. تبقى القائمة الجانبية تُفتح بالسحب من حافتها.</string>
+    <string name="settings_home_swipe_left">السحب إلى اليسار</string>
+    <string name="settings_home_swipe_right">السحب إلى اليمين</string>
     <string name="tv_storage_picker_install_title">ثبّت مدير ملفات</string>
     <string name="tv_storage_picker_install_message">لم يُعثر على مدير ملفات في هذا التلفاز. ثبّت واحدًا، مثل AnExplorer، أو أرسل الملفات عبر Wi-Fi.</string>
     <string name="tv_storage_picker_install_confirm">تثبيت</string>

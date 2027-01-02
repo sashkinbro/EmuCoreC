@@ -2303,6 +2303,10 @@
     <string name="settings_tv_interface_standard">Standard</string>
     <string name="settings_tv_interface_tv">TV</string>
     <string name="settings_help_tv_interface">« Automatique » n\'active l\'interface TV que si Android signale un téléviseur ou un appareil Leanback. Choisissez « TV » pour les box TV non certifiées, ou « Standard » pour la désactiver.</string>
+    <string name="settings_home_swipes">Balayages sur l’écran d’accueil</string>
+    <string name="settings_help_home_swipes">Ouvre l’écran de votre choix d’un balayage vers la gauche ou vers la droite sur l’écran d’accueil. Le menu latéral s’ouvre toujours en balayant depuis son bord.</string>
+    <string name="settings_home_swipe_left">Balayage vers la gauche</string>
+    <string name="settings_home_swipe_right">Balayage vers la droite</string>
     <string name="tv_storage_picker_install_title">Installez un gestionnaire de fichiers</string>
     <string name="tv_storage_picker_install_message">Aucun gestionnaire de fichiers n\'a été trouvé sur ce téléviseur. Installez-en un, par exemple AnExplorer, ou envoyez les fichiers par Wi-Fi.</string>
     <string name="tv_storage_picker_install_confirm">Installer</string>

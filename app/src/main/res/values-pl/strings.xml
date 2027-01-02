@@ -2297,6 +2297,10 @@
     <string name="settings_tv_interface_standard">Standardowy</string>
     <string name="settings_tv_interface_tv">TV</string>
     <string name="settings_help_tv_interface">„Automatycznie” włącza interfejs TV tylko wtedy, gdy Android zgłasza telewizor lub urządzenie Leanback. Wybierz „TV” na przystawkach bez certyfikatu albo „Standardowy”, aby go wyłączyć.</string>
+    <string name="settings_home_swipes">Przesunięcia na ekranie głównym</string>
+    <string name="settings_help_home_swipes">Otwiera wybrany ekran przesunięciem w lewo lub w prawo na ekranie głównym. Menu boczne nadal otwiera się przesunięciem od swojej krawędzi.</string>
+    <string name="settings_home_swipe_left">Przesunięcie w lewo</string>
+    <string name="settings_home_swipe_right">Przesunięcie w prawo</string>
     <string name="tv_storage_picker_install_title">Zainstaluj menedżer plików</string>
     <string name="tv_storage_picker_install_message">Na tym telewizorze nie znaleziono menedżera plików. Zainstaluj go, na przykład AnExplorer, albo wyślij pliki przez Wi-Fi.</string>
     <string name="tv_storage_picker_install_confirm">Zainstaluj</string>

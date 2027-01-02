@@ -2291,6 +2291,10 @@
     <string name="settings_tv_interface_standard">표준</string>
     <string name="settings_tv_interface_tv">TV</string>
     <string name="settings_help_tv_interface">“자동”은 Android가 TV나 Leanback 기기로 인식할 때만 TV 화면을 사용합니다. 인증되지 않은 TV 박스에서는 “TV”를, 끄려면 “표준”을 선택하세요.</string>
+    <string name="settings_home_swipes">홈 화면 스와이프</string>
+    <string name="settings_help_home_swipes">홈 화면에서 왼쪽이나 오른쪽으로 스와이프하면 선택한 화면이 열립니다. 사이드 메뉴는 그대로 가장자리에서 스와이프하여 엽니다.</string>
+    <string name="settings_home_swipe_left">왼쪽으로 스와이프</string>
+    <string name="settings_home_swipe_right">오른쪽으로 스와이프</string>
     <string name="tv_storage_picker_install_title">파일 관리자 설치</string>
     <string name="tv_storage_picker_install_message">이 TV에 파일 관리자가 없습니다. AnExplorer 같은 앱을 설치하거나 Wi-Fi로 파일을 보내세요.</string>
     <string name="tv_storage_picker_install_confirm">설치</string>

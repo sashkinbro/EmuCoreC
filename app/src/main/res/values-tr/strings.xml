@@ -2298,6 +2298,10 @@
     <string name="settings_tv_interface_standard">Standart</string>
     <string name="settings_tv_interface_tv">TV</string>
     <string name="settings_help_tv_interface">“Otomatik”, TV arayüzünü yalnızca Android bir TV veya Leanback cihazı bildirdiğinde açar. Sertifikasız TV kutuları için “TV”yi, kapatmak için “Standart”ı seçin.</string>
+    <string name="settings_home_swipes">Ana ekranda kaydırma</string>
+    <string name="settings_help_home_swipes">Ana ekranda sola veya sağa kaydırınca seçtiğiniz ekranı açar. Yan menü yine kendi kenarından kaydırılarak açılır.</string>
+    <string name="settings_home_swipe_left">Sola kaydırma</string>
+    <string name="settings_home_swipe_right">Sağa kaydırma</string>
     <string name="tv_storage_picker_install_title">Bir dosya yöneticisi yükleyin</string>
     <string name="tv_storage_picker_install_message">Bu TV\'de dosya yöneticisi bulunamadı. Örneğin AnExplorer yükleyin veya dosyaları Wi-Fi ile gönderin.</string>
     <string name="tv_storage_picker_install_confirm">Yükle</string>

@@ -2298,6 +2298,10 @@
     <string name="settings_tv_interface_standard">Standard</string>
     <string name="settings_tv_interface_tv">TV</string>
     <string name="settings_help_tv_interface">„Automatisch“ schaltet die TV-Oberfläche nur ein, wenn Android einen Fernseher oder ein Leanback-Gerät meldet. Wähle „TV“ für nicht zertifizierte TV-Boxen oder „Standard“, um sie auszuschalten.</string>
+    <string name="settings_home_swipes">Wischen auf dem Startbildschirm</string>
+    <string name="settings_help_home_swipes">Öffnet mit einem Wisch nach links oder rechts auf dem Startbildschirm eine gewählte Seite. Das Seitenmenü öffnet sich weiterhin mit einem Wisch von seinem Rand.</string>
+    <string name="settings_home_swipe_left">Nach links wischen</string>
+    <string name="settings_home_swipe_right">Nach rechts wischen</string>
     <string name="tv_storage_picker_install_title">Dateimanager installieren</string>
     <string name="tv_storage_picker_install_message">Auf diesem Fernseher wurde kein Dateimanager gefunden. Installiere einen, zum Beispiel AnExplorer, oder sende die Dateien über WLAN.</string>
     <string name="tv_storage_picker_install_confirm">Installieren</string>

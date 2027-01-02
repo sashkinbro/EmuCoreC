@@ -3,6 +3,9 @@
 
 package com.sbro.emucorec.navigation
 
+import com.sbro.emucorec.core.LocalTvUiEnvironment
+import com.sbro.emucorec.ui.library.HomeSwipeArea
+import com.sbro.emucorec.data.DrawerItemId
 import androidx.navigation.NamedNavArgument
 import com.sbro.emucorec.core.MotionKind
 import com.sbro.emucorec.core.AppMotion
@@ -435,22 +438,42 @@ fun AppNavigation(
                     onOpenPs3Mode = openPs3Mode,
                     onInstallContent = openInstallChoiceDialog
                 ) { openDrawer ->
-                    LibraryScreen(
-                        onLaunchGame = launchInstalledGame,
-                        onOpenSaveManager = { titleId ->
-                            navController.navigate(saveManagerRoute(titleId)) { launchSingleTop = true }
-                        },
-                        onOpenGameManager = { titleId -> navigateGameManager(titleId) },
-                        onOpenPatches = { titleId -> navigatePatches(titleId) },
-                        onOpenPlayTime = { titleId -> navigatePlayTime(titleId) },
-                        onOpenAchievements = { titleId -> navigateAchievements(titleId) },
-                        onOpenCatalogEntry = { igdbId ->
-                            navController.navigate("$ROUTE_CATALOG_DETAIL_PREFIX/$igdbId") { launchSingleTop = true }
-                        },
-                        onOpenPs3Mode = openPs3Mode,
-                        onMenuClick = openDrawer,
-                        onInstallGame = openInstallChoiceDialog
-                    )
+                    val swipes by remember(preferences) { preferences.homeSwipesFlow }.collectAsState(initial = preferences.homeSwipes)
+                    val tv = LocalTvUiEnvironment.current.enabled
+                    val swiped = { target: DrawerItemId? ->
+                        when (target) {
+                            DrawerItemId.APP_SETTINGS -> ({ navController.navigate(settingsRoute()) { launchSingleTop = true } })
+                            DrawerItemId.PS3_MODE -> openPs3Mode
+                            DrawerItemId.GAME_MANAGER -> ({ navigateGameManager(null) })
+                            DrawerItemId.HUB -> navigateHub
+                            DrawerItemId.CATALOG_SEARCH -> ({ navController.navigate(ROUTE_CATALOG) { launchSingleTop = true } })
+                            DrawerItemId.ACHIEVEMENTS -> navigateAchievementsRoot
+                            DrawerItemId.PLAY_TIME -> ({ navigatePlayTime(null) })
+                            DrawerItemId.SAVE_STATES -> navigateSaveStates
+                            DrawerItemId.SAVE_DATA -> ({ navController.navigate(saveManagerRoute()) { launchSingleTop = true } })
+                            DrawerItemId.PATCHES -> ({ navigatePatches(null) })
+                            DrawerItemId.PROFILE -> navigateProfile
+                            else -> null
+                        }.takeIf { swipes.on && !tv }
+                    }
+                    HomeSwipeArea(onLeft = swiped(swipes.left), onRight = swiped(swipes.right), drawer = openDrawer != null) {
+                        LibraryScreen(
+                            onLaunchGame = launchInstalledGame,
+                            onOpenSaveManager = { titleId ->
+                                navController.navigate(saveManagerRoute(titleId)) { launchSingleTop = true }
+                            },
+                            onOpenGameManager = { titleId -> navigateGameManager(titleId) },
+                            onOpenPatches = { titleId -> navigatePatches(titleId) },
+                            onOpenPlayTime = { titleId -> navigatePlayTime(titleId) },
+                            onOpenAchievements = { titleId -> navigateAchievements(titleId) },
+                            onOpenCatalogEntry = { igdbId ->
+                                navController.navigate("$ROUTE_CATALOG_DETAIL_PREFIX/$igdbId") { launchSingleTop = true }
+                            },
+                            onOpenPs3Mode = openPs3Mode,
+                            onMenuClick = openDrawer,
+                            onInstallGame = openInstallChoiceDialog
+                        )
+                    }
                 }
             }
             composable(

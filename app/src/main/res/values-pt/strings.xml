@@ -2299,6 +2299,10 @@
     <string name="settings_tv_interface_standard">Padrão</string>
     <string name="settings_tv_interface_tv">TV</string>
     <string name="settings_help_tv_interface">“Automático” ativa o layout de TV só quando o Android informa que o aparelho é uma TV ou um dispositivo Leanback. Use “TV” em TV Boxes não certificadas ou “Padrão” para desativá-lo.</string>
+    <string name="settings_home_swipes">Deslizar na tela inicial</string>
+    <string name="settings_help_home_swipes">Abre a tela escolhida ao deslizar para a esquerda ou para a direita na tela inicial. O menu lateral continua abrindo ao deslizar da borda dele.</string>
+    <string name="settings_home_swipe_left">Deslizar para a esquerda</string>
+    <string name="settings_home_swipe_right">Deslizar para a direita</string>
     <string name="tv_storage_picker_install_title">Instale um gerenciador de arquivos</string>
     <string name="tv_storage_picker_install_message">Nenhum gerenciador de arquivos foi encontrado nesta TV. Instale um, por exemplo o AnExplorer, ou envie os arquivos por Wi-Fi.</string>
     <string name="tv_storage_picker_install_confirm">Instalar</string>

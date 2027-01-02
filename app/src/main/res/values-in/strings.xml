@@ -2289,6 +2289,10 @@
     <string name="settings_tv_interface_standard">Standar</string>
     <string name="settings_tv_interface_tv">TV</string>
     <string name="settings_help_tv_interface">“Otomatis” mengaktifkan antarmuka TV hanya jika Android melaporkan TV atau perangkat Leanback. Pilih “TV” untuk TV box tanpa sertifikasi, atau “Standar” untuk mematikannya.</string>
+    <string name="settings_home_swipes">Geser di layar utama</string>
+    <string name="settings_help_home_swipes">Membuka layar pilihan dengan geseran ke kiri atau ke kanan di layar utama. Menu samping tetap dibuka dengan geseran dari tepinya.</string>
+    <string name="settings_home_swipe_left">Geser ke kiri</string>
+    <string name="settings_home_swipe_right">Geser ke kanan</string>
     <string name="tv_storage_picker_install_title">Pasang pengelola file</string>
     <string name="tv_storage_picker_install_message">Tidak ada pengelola file di TV ini. Pasang salah satu, misalnya AnExplorer, atau kirim file lewat Wi-Fi.</string>
     <string name="tv_storage_picker_install_confirm">Pasang</string>

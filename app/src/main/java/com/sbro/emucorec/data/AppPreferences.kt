@@ -202,6 +202,32 @@ class AppPreferences(context: Context) {
             awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
         }.distinctUntilChanged()
 
+    var homeSwipes: HomeSwipes
+        get() {
+            val usual = HomeSwipes()
+            return HomeSwipes(
+                on = prefs.getBoolean(KEY_HOME_SWIPES, usual.on),
+                left = HomeSwipes.target(prefs.getString(KEY_HOME_SWIPE_LEFT, null), usual.left),
+                right = HomeSwipes.target(prefs.getString(KEY_HOME_SWIPE_RIGHT, null), usual.right)
+            )
+        }
+        set(value) = prefs.edit {
+            putBoolean(KEY_HOME_SWIPES, value.on)
+            putString(KEY_HOME_SWIPE_LEFT, value.left?.name ?: HomeSwipes.NOTHING)
+            putString(KEY_HOME_SWIPE_RIGHT, value.right?.name ?: HomeSwipes.NOTHING)
+        }
+
+    val homeSwipesFlow: Flow<HomeSwipes>
+        get() = callbackFlow {
+            // Null after everything was cleared at once.
+            val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == null || key.startsWith(KEY_HOME_SWIPES)) trySend(homeSwipes)
+            }
+            prefs.registerOnSharedPreferenceChangeListener(listener)
+            trySend(homeSwipes)
+            awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+        }.distinctUntilChanged()
+
     val themeModeFlow: Flow<ThemeMode>
         get() = callbackFlow {
             trySend(themeMode)
@@ -537,6 +563,9 @@ class AppPreferences(context: Context) {
         .put("keepScreenOn", keepScreenOn)
         .put("showEmulationQuickBar", showEmulationQuickBar)
         .put("settingsLook", settingsLook)
+        .put("homeSwipes", homeSwipes.on)
+        .put("homeSwipeLeft", homeSwipes.left?.name ?: HomeSwipes.NOTHING)
+        .put("homeSwipeRight", homeSwipes.right?.name ?: HomeSwipes.NOTHING)
         .put("helpPreviewScene", prefs.getString(KEY_HELP_PREVIEW_SCENE, null) ?: "race")
         .put(
             "companionDisplay",
@@ -591,6 +620,14 @@ class AppPreferences(context: Context) {
         }
         if (json.has("showEmulationQuickBar")) showEmulationQuickBar = json.optBoolean("showEmulationQuickBar", false)
         if (json.has("settingsLook")) settingsLook = json.optInt("settingsLook", 0)
+        if (json.has("homeSwipes")) {
+            val usual = HomeSwipes()
+            homeSwipes = HomeSwipes(
+                on = json.optBoolean("homeSwipes", usual.on),
+                left = HomeSwipes.target(json.optString("homeSwipeLeft"), usual.left),
+                right = HomeSwipes.target(json.optString("homeSwipeRight"), usual.right)
+            )
+        }
     }
 
     var gameDirectories: Set<String>
@@ -880,6 +917,9 @@ class AppPreferences(context: Context) {
         private const val KEY_LAST_CORE_BINARY_FINGERPRINT = "last_core_binary_fingerprint"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_TV_INTERFACE_MODE = "tv_interface_mode"
+        private const val KEY_HOME_SWIPES = "home_swipes"
+        private const val KEY_HOME_SWIPE_LEFT = "home_swipes_left"
+        private const val KEY_HOME_SWIPE_RIGHT = "home_swipes_right"
         private const val KEY_THEME_PACKAGE_ID = "theme_package_id"
         private const val KEY_TOUCH_CONTROL_SKIN_PACK = "touch_control_skin_pack"
         private const val KEY_SETTINGS_LOOK = "settings_look"

@@ -2299,6 +2299,10 @@
     <string name="settings_tv_interface_standard">Standard</string>
     <string name="settings_tv_interface_tv">TV</string>
     <string name="settings_help_tv_interface">«Automatico» attiva il layout TV solo quando Android segnala un televisore o un dispositivo Leanback. Usa «TV» per i TV box non certificati oppure «Standard» per disattivarlo.</string>
+    <string name="settings_home_swipes">Scorrimenti nella schermata principale</string>
+    <string name="settings_help_home_swipes">Apre la schermata scelta scorrendo a sinistra o a destra nella schermata principale. Il menu laterale si apre ancora scorrendo dal suo bordo.</string>
+    <string name="settings_home_swipe_left">Scorrimento a sinistra</string>
+    <string name="settings_home_swipe_right">Scorrimento a destra</string>
     <string name="tv_storage_picker_install_title">Installa un file manager</string>
     <string name="tv_storage_picker_install_message">Su questo televisore non è stato trovato alcun file manager. Installane uno, ad esempio AnExplorer, oppure invia i file tramite Wi-Fi.</string>
     <string name="tv_storage_picker_install_confirm">Installa</string>

@@ -3,6 +3,10 @@
 
 package com.sbro.emucorec.ui.settings
 
+import androidx.compose.material.icons.rounded.Swipe
+import com.sbro.emucorec.data.DrawerItemId
+import com.sbro.emucorec.data.HomeSwipes
+import com.sbro.emucorec.navigation.drawerItemLabel
 import com.sbro.emucorec.ui.theme.style.LinearProgressIndicator
 import com.sbro.emucorec.core.DisplayResolution
 import com.sbro.emucorec.core.LocalTvUiEnvironment
@@ -206,6 +210,27 @@ internal fun settingsTabBlocks(
     }
 }
 
+/** What one swipe of the home screen opens, by the names the side menu gives the screens. */
+@Composable
+private fun HomeSwipeRow(title: Int, chosen: DrawerItemId?, usual: DrawerItemId?, onChosen: (DrawerItemId?) -> Unit) {
+    SettingChoiceRow(
+        title = stringResource(title),
+        description = stringResource(R.string.settings_help_home_swipes),
+        onResetDefault = { onChosen(usual) }
+    ) {
+        (HomeSwipes.TARGETS.map { it to drawerItemLabel(it) } + (null to stringResource(R.string.settings_gyro_off))).forEach { (place, label) ->
+            FilterChip(
+                modifier = Modifier.tvChosen(chosen == place),
+                colors = appFilterChipColors(),
+                shape = neonChipShape(),
+                selected = chosen == place,
+                onClick = { onChosen(place) },
+                label = { Text(label) }
+            )
+        }
+    }
+}
+
 @Composable
 private fun generalBlocks(
     uiState: SettingsUiState,
@@ -215,6 +240,10 @@ private fun generalBlocks(
     val title = stringResource(R.string.settings_tab_general)
     // Two taps on the game screen show the quick bar.
     val touch = touchSettingsShown()
+    val tv = LocalTvUiEnvironment.current.enabled
+    val context = LocalContext.current
+    val preferences = remember(context) { AppPreferences(context) }
+    val swipes by remember(preferences) { preferences.homeSwipesFlow }.collectAsState(initial = preferences.homeSwipes)
     return settingsBlocks {
         section("general", title, name = R.string.settings_tab_general) {
             row("language", searchAs(R.string.settings_app_language, R.string.help_app_language)) {
@@ -234,6 +263,28 @@ private fun generalBlocks(
                 searchAs(R.string.settings_tv_interface, R.string.settings_help_tv_interface, R.string.settings_tv_interface_auto, R.string.settings_tv_interface_standard, R.string.settings_tv_interface_tv)
             ) {
                 TvInterfaceRow()
+            }
+            if (!tv) {
+                val wayTerms = arrayOf(searchAs(R.string.settings_home_swipe_left), searchAs(R.string.settings_home_swipe_right))
+                if (!swipes.on) hidden("home-swipes", *wayTerms)
+                row("home-swipes", searchAs(R.string.settings_home_swipes, R.string.settings_help_home_swipes)) {
+                    Toggle(
+                        icon = Icons.Rounded.Swipe,
+                        title = stringResource(R.string.settings_home_swipes),
+                        description = stringResource(R.string.settings_help_home_swipes),
+                        checked = swipes.on,
+                        onCheckedChange = { preferences.homeSwipes = swipes.copy(on = it) },
+                        onResetDefault = { preferences.homeSwipes = HomeSwipes() }
+                    )
+                }
+                if (swipes.on) {
+                    row("home-swipe-left", searchAs(R.string.settings_home_swipe_left)) {
+                        HomeSwipeRow(R.string.settings_home_swipe_left, swipes.left, HomeSwipes().left) { preferences.homeSwipes = swipes.copy(left = it) }
+                    }
+                    row("home-swipe-right", searchAs(R.string.settings_home_swipe_right)) {
+                        HomeSwipeRow(R.string.settings_home_swipe_right, swipes.right, HomeSwipes().right) { preferences.homeSwipes = swipes.copy(right = it) }
+                    }
+                }
             }
             if (touch) {
                 row("quick-bar", searchAs(R.string.settings_show_quick_bar, R.string.settings_help_show_quick_bar)) {

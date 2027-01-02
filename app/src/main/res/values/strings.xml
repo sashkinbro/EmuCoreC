@@ -2436,6 +2436,10 @@ Required for Demon\'s Souls.</string>
     <string name="settings_tv_interface_standard">Standard</string>
     <string name="settings_tv_interface_tv">TV</string>
     <string name="settings_help_tv_interface">Automatic enables the TV layout only when Android reports a TV or Leanback device. Use TV for uncertified TV boxes, or Standard to disable it.</string>
+    <string name="settings_home_swipes">Swipes on the home screen</string>
+    <string name="settings_help_home_swipes">Opens a chosen screen with a swipe to the left or to the right on the home screen. The side menu still opens with a swipe from its edge.</string>
+    <string name="settings_home_swipe_left">Swipe to the left</string>
+    <string name="settings_home_swipe_right">Swipe to the right</string>
     <string name="tv_storage_picker_install_title">Install a file manager</string>
     <string name="tv_storage_picker_install_message">No file manager was found on this TV. Install one, for example AnExplorer, or send the files over Wi-Fi.</string>
     <string name="tv_storage_picker_install_confirm">Install</string>

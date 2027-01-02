@@ -2291,6 +2291,10 @@
     <string name="settings_tv_interface_standard">標準</string>
     <string name="settings_tv_interface_tv">テレビ</string>
     <string name="settings_help_tv_interface">「自動」では、Androidがテレビまたは Leanback 端末と認識した場合だけテレビ用の画面になります。未認証のTVボックスでは「テレビ」、使わない場合は「標準」を選んでください。</string>
+    <string name="settings_home_swipes">ホーム画面のスワイプ</string>
+    <string name="settings_help_home_swipes">ホーム画面で左または右にスワイプすると、選んだ画面を開きます。サイドメニューはこれまでどおり端からのスワイプで開きます。</string>
+    <string name="settings_home_swipe_left">左へスワイプ</string>
+    <string name="settings_home_swipe_right">右へスワイプ</string>
     <string name="tv_storage_picker_install_title">ファイルマネージャーをインストール</string>
     <string name="tv_storage_picker_install_message">このテレビにはファイルマネージャーがありません。AnExplorerなどをインストールするか、Wi-Fiでファイルを送ってください。</string>
     <string name="tv_storage_picker_install_confirm">インストール</string>

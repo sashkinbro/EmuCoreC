@@ -2291,6 +2291,10 @@
     <string name="settings_tv_interface_standard">استاندارد</string>
     <string name="settings_tv_interface_tv">تلویزیون</string>
     <string name="settings_help_tv_interface">در حالت «خودکار»، رابط تلویزیون فقط وقتی روشن می‌شود که Android تلویزیون یا دستگاه Leanback را تشخیص دهد. برای باکس‌های تأییدنشده «تلویزیون» و برای خاموش کردن آن «استاندارد» را انتخاب کنید.</string>
+    <string name="settings_home_swipes">کشیدن در صفحهٔ اصلی</string>
+    <string name="settings_help_home_swipes">با کشیدن به چپ یا راست در صفحهٔ اصلی، صفحهٔ انتخابی شما باز می‌شود. منوی کناری همچنان با کشیدن از لبهٔ خودش باز می‌شود.</string>
+    <string name="settings_home_swipe_left">کشیدن به چپ</string>
+    <string name="settings_home_swipe_right">کشیدن به راست</string>
     <string name="tv_storage_picker_install_title">یک مدیر فایل نصب کنید</string>
     <string name="tv_storage_picker_install_message">هیچ مدیر فایلی روی این تلویزیون پیدا نشد. یکی نصب کنید، مثلاً AnExplorer، یا فایل‌ها را با Wi-Fi بفرستید.</string>
     <string name="tv_storage_picker_install_confirm">نصب</string>
